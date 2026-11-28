@@ -591,3 +591,14 @@ Detalhes completos em `CAP_V.md`. A árvore traz o capítulo como **Concluído**
 - **[ESTABELECIDO]** Aurelian Vael falha em curar Edran, não dorme à cabeceira dele e, em segredo, aponta Namar e Nerys.
 - **[ESTABELECIDO]** Primeiro contato com Kaldrun na Rota B, na boca da Caverna Muda; `kaldrun_bond` de 0 a 3.
 - **[ESTABELECIDO]** Os **turíbulos de brasa** dos clérigos são uma pista pequena que prefigura o fogo do Ato IV.
+
+## 17. Capítulo VI — decisões aprovadas (28/11/2026); Ato II concluído
+
+Detalhes em `CAP_VI.md`. A árvore traz o capítulo e o Ato II como **Concluídos**.
+
+- **[ESTABELECIDO]** Título: **"A Noite dos Nomes"**. **Quem ninguém chama pelo nome, ninguém segura.**
+- **[ESTABELECIDO]** As duas rotas convergem num acampamento aos pés da serra. Cada rota chega com companheiros, informações e feridas diferentes.
+- **[ESTABELECIDO]** Personagens secundários: **irmão Teodor Wick** (clérigo), **Tomm Brack** e **Pell** (batedores locais). Tomm é o homem que ninguém chama pelo nome.
+- **[ESTABELECIDO]** Promessas a Wren: **ensiná-la a rastrear** (cumprível antes do Ato IV) ou **levá-la ao norte um dia** (não cumprível); ou nenhuma.
+- **[ESTABELECIDO]** Variáveis: `camp_trust`, `church_knows_nerys`, `promise_wren_teach`, `promise_wren_north`, `kaldrun_bond`. Primeiro contato de Kaldrun com a Rota A no amanhecer, com Vesemir.
+- **[ESTABELECIDO]** Fim do Ato II: os caçadores concluem "ele chama gente" (a falsa prova); o verdadeiro responsável, o dragão demoníaco, está mais fundo.

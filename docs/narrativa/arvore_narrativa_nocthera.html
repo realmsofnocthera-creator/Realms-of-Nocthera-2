@@ -82,7 +82,7 @@ const data=make("root","REALMS OF NOCTHERA","root","Primeira fase da campanha �
 function add(parent,node){parent.children.push(node);return node}
 const acts=[
  ["act1","ATO I — CHEGADA E DESCOBERTA"],["act2","ATO II — PRIMEIRA ESCOLHA"],["act3","ATO III — CONSEQUÊNCIAS"],["act4","ATO IV — RUPTURA"],["act5","ATO V — DESTINOS"]
-].map(([id,label])=>add(data,make(id,label,"act","Três capítulos neste ato.",id==="act1"?"Concluído":id==="act2"?"Em desenvolvimento":"Planejado")));
+].map(([id,label])=>add(data,make(id,label,"act","Três capítulos neste ato.",(id==="act1"||id==="act2")?"Concluído":id==="act3"?"Em desenvolvimento":"Planejado")));
 
 // Sistemas globais da campanha — aplicam-se a todos os atos e rotas.
 const systems=add(data,make("systems","SISTEMAS NARRATIVOS","system","Regras sistêmicas que afetam a campanha inteira, independentemente do ato ou da rota.","Em desenvolvimento"));
@@ -116,7 +116,7 @@ const c2=chapter(acts[0],"c2","CAPÍTULO II — OS RASTROS DO DESCONHECIDO","A e
 const c3=chapter(acts[0],"c3","CAPÍTULO III — O ÚLTIMO DOS SEUS","O Guardião e Edran encontram uma criatura adulta e sua cria. A pequena morre na estação e seu corpo murcha como se sua vitalidade tivesse sido sugada.");
 const c4=chapter(acts[1],"c4","CAPÍTULO IV — CONSELHO DAS COROAS","A investigação chega às autoridades. O Sul, pelo rei de Eldervar, convoca o Conselho das Coroas na capital do Sul. A primeira grande escolha divide a campanha em duas rotas: a Rota A conhece a política; a Rota B, a doença.","Concluído");
 const c5=chapter(acts[1],"c5","CAPÍTULO V — O SILÊNCIO CHAMA","A doença e a causa ganham corpo. Na Rota A, o corpo de um amigo (Edran); na Rota B, o de um lugar (a Caverna Muda). As duas rotas descobrem por caminhos opostos que a Chamada chama sem nome, e que quem é chamado pelo nome responde ao nome. Traz a dobradiça 2 de cada rota.","Concluído");
-const c6=chapter(acts[1],"c6","CAPÍTULO VI — A NOITE DOS NOMES","Fecha o Ato II. As rotas convergem num acampamento aos pés da serra. Numa noite, a Chamada se intensifica e só um nome detém quem é chamado, mas quem ninguém chama, ninguém segura. O capítulo termina com uma conclusão errada e sólida: o dragão chama gente.","Em desenvolvimento");
+const c6=chapter(acts[1],"c6","CAPÍTULO VI — A NOITE DOS NOMES","Fecha o Ato II. As rotas convergem num acampamento aos pés da serra. Numa noite, a Chamada se intensifica e só um nome detém quem é chamado, mas quem ninguém chama, ninguém segura. O capítulo termina com uma conclusão errada e sólida: o dragão chama gente.","Concluído");
 for(let i=7;i<=15;i++){let a=acts[Math.floor((i-1)/3)];chapter(a,"c"+i,`CAPÍTULO ${String(i).padStart(2,"0")} — A DEFINIR`,"Capítulo ainda não desenvolvido.","Não desenvolvido");}
 
 function event(parent,id,label,desc,status="Confirmado"){return add(parent,make(id,label,"event",desc,status))}
@@ -376,7 +376,7 @@ qnpc(c5,"corvin","CORVIN HASK","Caçador independente","Cerca de quarenta anos; 
 qnpc(c5,"kaldrun","KALDRUN","O Dragão Ancião, o Protetor","Nome draconiano do ancião. Desvia as criaturas para o norte para tirá-las do alcance do som. Cicatrizes de fogo no peito.","Proteger.","Falhar.","Protege, mas a proteção cria o banquete que o dragão demoníaco aproveitará.",["Os draconianos — descendentes de sua linhagem.","O dragão demoníaco — a quem mantém preso."],"Dobradiça 3. Não fala; comunica-se pelo comportamento.");
 
 // ===== CAPÍTULO VI — A NOITE DOS NOMES (PROPOSTA; detalhes em docs/narrativa/CAP_VI.md). Valores são propostas. =====
-const WP="Planejado";
+const WP="Confirmado";
 const wopt=(p,id,l,d)=>add(p,make(id,l,"detail",d,WP));
 const wpick=(p,id,l,d,t="choice")=>add(p,make(id,l,t,d,WP));
 const wfate=(p,id,l,d,s="Condicional")=>add(p,make(id,l,"fate",d,s));
@@ -433,6 +433,44 @@ wev(kal,"w_fim","Fim do Ato II: ‘Amanhã, a toca’","No acampamento, todos vi
 wnpc(c6,"teodor","IRMÃO TEODOR WICK","Jovem clérigo do acampamento (secundário)","Cerca de vinte e cinco anos. Foi enviado com os caçadores ou a comissão para bendizer o acampamento. Acredita no que diz.","Servir bem e ser visto servindo.","Que a bruxaria entre no acampamento.","Sincero, mas o medo o faz denunciar.",["Cassian Torvell — superior distante.","Nerys — a quem denuncia."],"Pode ser o primeiro a duvidar da Igreja se os eventos o obrigarem.");
 wnpc(c6,"tomm","TOMM BRACK","Batedor local","Cerca de trinta anos; contratado pelo acampamento como guia. Sem família conhecida, e ninguém ali o chama pelo nome.","Terminar o contrato e ir embora.","Não ter ninguém.","Fala pouco; é só ‘o batedor’.",["Pell — colega.","Corvin Hask — contratante."],"Se perde na Noite dos Nomes se o Guardião falha em organizar o acampamento.");
 wnpc(c6,"pell","PELL","Batedor local","Cerca de dezessete anos; de Arvend. O nome está bordado no alforje.","Ganhar dinheiro para a família.","Decepcionar a mãe.","Ousado demais para a idade.",["Tomm — colega.","A mãe, em Arvend."],"Detido se o Guardião o chama primeiro, ou se o acampamento se organiza.");
+
+// ===== CAPÍTULO VII — A ÚLTIMA VIGÍLIA (PROPOSTA; detalhes em docs/narrativa/CAP_VII.md). Valores e regras são propostas. =====
+const XP="Planejado";
+const xopt=(p,id,l,d)=>add(p,make(id,l,"detail",d,XP));
+const xpick=(p,id,l,d,t="choice")=>add(p,make(id,l,t,d,XP));
+const xfate=(p,id,l,d,s="Condicional")=>add(p,make(id,l,"fate",d,s));
+const xev=(p,id,l,d)=>event(p,id,l,d,XP);
+const xnpc=(...a)=>{const n=npc(...a);n.status=XP;n.children.forEach(c=>{c.status=XP;c.children.forEach(g=>{g.status=XP})});return n};
+const c7=acts[2].children.find(c=>c.id==="c7");
+c7.label="CAPÍTULO VII — A ÚLTIMA VIGÍLIA";
+c7.desc="Abre o Ato III e traz a dobradiça 3: o destino do protetor. A manhã depois da Noite dos Nomes: o acampamento está convencido de que o dragão chama gente, e a boca da caverna está a poucos passos. O Guardião enfrenta a decisão em que não decidir também é decidir.";
+c7.status="Em desenvolvimento";
+
+const manha=xev(c7,"x_manha","A manhã depois","Conselho de guerra no acampamento. Em R1, o capitão imperial e Corvin querem entrar com tudo; em R2, o oficial da comissão exige estudo antes de matar; em R3, o tenente de Brenna quer prazo e ordem. Todos olham para o Guardião.");
+const expChoice=xpick(manha,"x_exp_choice","ESCOLHA IMPORTANTE — QUEM ENTRA NA CAVERNA","Efeitos propostos. Hostilidade é a soma oculta que decide o desfecho da dobradiça 3.","importantChoice");
+xopt(expChoice,"x_exp_a","Poucos, sem armas pesadas (Godric, Vesemir e um ou dois guias)","Hostilidade −1. Menos risco de provocar.");
+xopt(expChoice,"x_exp_b","A força toda","Hostilidade +1. Mais violência certa.");
+xopt(expChoice,"x_exp_c","Dois grupos: um estuda, outro espera na boca","Hostilidade 0. Dividido.");
+const ferreiro=xev(manha,"x_ferreiro","O ferreiro exilado","Na borda do acampamento, um draconiano forja e conserta. Soldados o provocam; ele não responde. Thalvar Kess: ‘Os humanos chamam de dragão. O nome dele é Kaldrun.’");
+const ferrChoice=xpick(ferreiro,"x_ferreiro_choice","ESCOLHA — O FERREIRO DRACONIANO","Efeitos propostos.");
+xopt(ferrChoice,"x_ferr_a","Falar com ele como igual","Thalvar +4. Ele conta o nome e o que sabe das runas. Flag kaldrun_name.");
+xopt(ferrChoice,"x_ferr_b","Defendê-lo dos soldados","Thalvar +3. camp_trust −1: os soldados se ressentem. Ele só diz que ‘o nome é de quem o conhece’.");
+xopt(ferrChoice,"x_ferr_c","Ignorá-lo","Thalvar 0.");
+const desc=xev(ferreiro,"x_descida","A descida","Entram na Caverna Muda, passando pelo casulo aberto. Na Rota A é a primeira vez; na B, a segunda. Quem quiser pode colher a resina, ingrediente da cura.");
+const runas=xev(desc,"x_runas","As runas dos vigias","Nas paredes, runas antigas. Vesemir reconhece o draconiano arcaico; só com Thalvar (ou kaldrun_name) elas são lidas: a caverna é um posto de vigia dos draconianos, sobre uma rachadura nas raízes, uma das passagens raras do selo. ‘Aqui vigia quem vigia o que sobe das raízes.’ Sem Thalvar, ficam ininteligíveis.");
+const guarda=xev(runas,"x_guarda","O que ele guarda","Condicional: exige kaldrun_name e kaldrun_bond de pelo menos 2. Kaldrun permite que o Guardião, sozinho, atravesse a barreira de fogo velho e veja o que está no fundo: uma coisa pequena, errada, ainda mal formada, presa em resina e fogo, chamando. As cicatrizes de fogo no peito dele são de tê-la mantido assim. O Guardião sabe a verdade: Kaldrun não é a causa; é a barreira.");
+const conf=xev(guarda,"x_confronto","O confronto","Do lado de fora, a autoridade perde a paciência ou o prazo. Regra de hostilidade (proposta): R1 +3, R3 +2, R2 +1; cocoon_lair +1; Tomm perdido +1; local reportado ao comando (Rota B) +1; expedição ‘força toda’ +1. Subtrai: cocoon_prevented −1; camp_trust de pelo menos 1: −1; expedição ‘poucos’ −1. Hostilidade de 4 ou mais: a autoridade não recua (P3). De 3 ou menos: recua (P4).");
+const dob3=xpick(conf,"x_dobradica","ESCOLHA IMPORTANTE — DOBRADIÇA 3: O DESTINO DO PROTETOR","Efeitos propostos.","importantChoice");
+xopt(dob3,"x_dob_a","Atacar com os caçadores","Sempre disponível. Leva a P1.");
+xopt(dob3,"x_dob_b","Deixar os caçadores agirem e ficar","Sempre disponível. Leva a P2.");
+xopt(dob3,"x_dob_c","Interpor-se e chamar Kaldrun pelo nome","Exige kaldrun_name e ter visto o que ele guarda. Leva a P3 ou P4, conforme a hostilidade.");
+xopt(dob3,"x_dob_d","Convencer a autoridade com os fatos (runas e Godric)","R2 e R3. Pode levar diretamente a P4.");
+xfate(conf,"x_p1","P1 — A morte por engano","O Guardião ataca com os caçadores. Kaldrun luta defendendo-se, sem querer matar, e cai; seu último olhar é para o Guardião. O dragão demoníaco rompe o teto e sobe para o norte. O falso triunfo.");
+xfate(conf,"x_p2","P2 — A morte vista","Os caçadores matam Kaldrun com o Guardião presente, sem agir. Thalvar vira as costas. A omissão: o desejo de ‘não deixar rastro’ cobra o preço. Na Rota B, Edran o confronta.");
+xfate(conf,"x_p3","P3 — A morte por escolha","O Guardião chama o nome. Kaldrun o reconhece, usa a última chama para cobrir a retirada do grupo e cai de pé. O demônio escapa ferido, mais devagar. A equipe sabe a verdade; o mundo não.");
+xfate(conf,"x_p4","P4 — O ancião vive","A autoridade recua. Kaldrun fica, enfraquecido, e a Igreja o marca para ser caçado depois. O demônio continua preso, mas o fogo do ancião não dura. Detalhes do Ato V em aberto: proposta de que Kaldrun siga o demônio ao norte e lute ao lado do Guardião.");
+xev(conf,"x_apos","A falsa calma","Quando Kaldrun cai (P1, P2, P3), a Chamada cessa no sul: o demônio foi para longe. Edran (A) e Rhys (B) acordam sem a febre alta e o acampamento comemora. Nerys avisa: os parasitas continuam dentro. A calma é perigosa: o jogador pode adiar a cura. Em P4, a Chamada continua, mais fraca. Missões opcionais até o Ato IV: as lições de Wren (se promise_wren_teach), a flor do lago, a voz (o ritual da cura) e a resina.");
+xnpc(c7,"thalvar","THALVAR KESS","Draconiano exilado; ferreiro","Cerca de quarenta e cinco anos. Mal visto no Sul. Sabe quem Kaldrun é e lê as runas dos vigias.","Ser aceito.","Perder o que resta da sua gente.","Não responde à hostilidade com violência.",["Orruveth — a anciã dos Picos.","Kaldrun — o protetor da linhagem dele."],"A reação dele à morte (ou à vida) de Kaldrun define a relação com o Guardião. Pode morrer.");
 
 // Act II placeholders and open future acts are intentionally empty but present.
 
@@ -524,6 +562,13 @@ byId.w_clerigo.kids=[byId.w_clerigo_choice,byId.w_menina];byId.w_clerigo_choice.
 byId.w_menina.kids=[byId.w_menina_choice,byId.w_noite];byId.w_menina_choice.kids=[...byId.w_menina_choice.children];
 byId.w_noite.kids=[byId.w_noite_choice,byId.w_kaldrun];byId.w_noite_choice.kids=[...byId.w_noite_choice.children];
 byId.w_kaldrun.kids=[byId.w_kaldrun_choice,byId.w_kal_rb,byId.w_fim];byId.w_kaldrun_choice.kids=[...byId.w_kaldrun_choice.children];
+// Capítulo VII
+const g7=make('c7_np','Personagens','group','Personagens apresentados neste capítulo.','');g7.kids=[byId.thalvar];byId.c7_np=g7;
+byId.c7.kids=[byId.x_manha,byId.c7_np];
+byId.x_manha.kids=[byId.x_exp_choice,byId.x_ferreiro];byId.x_exp_choice.kids=[...byId.x_exp_choice.children];
+byId.x_ferreiro.kids=[byId.x_ferreiro_choice,byId.x_descida];byId.x_ferreiro_choice.kids=[...byId.x_ferreiro_choice.children];
+byId.x_descida.kids=[byId.x_runas];byId.x_runas.kids=[byId.x_guarda];byId.x_guarda.kids=[byId.x_confronto];
+byId.x_confronto.kids=[byId.x_dobradica,byId.x_p1,byId.x_p2,byId.x_p3,byId.x_p4,byId.x_apos];byId.x_dobradica.kids=[...byId.x_dobradica.children];
 const TL={root:'Campanha',act:'Ato',chapter:'Capítulo',event:'Acontecimento',npc:'Personagem',detail:'Contexto narrativo',choice:'Escolha',importantChoice:'Escolha importante',fate:'Destino',routeA:'Rota A',routeB:'Rota B',system:'Sistema',group:'Grupo'};
 const COL={root:'#c7a66c',act:'#e0bd7e',chapter:'#5aa0d6',event:'#6fb88a',npc:'#a58ee0',detail:'#9aabba',choice:'#f0c050',importantChoice:'#ff7b9c',fate:'#e0707f',routeA:'#56b4ff',routeB:'#b08cff',system:'#e0a66b',group:'#8798ad'};
 const PATH={
@@ -567,7 +612,7 @@ const PATH={
  close:'M18 6 6 18|M6 6l12 12',legend:'M8 6h13|M8 12h13|M8 18h13|M3 6h.01|M3 12h.01|M3 18h.01',collapse:'M4 14h6v6|M20 10h-6V4|M14 10l7-7|M3 21l7-7',expand:'M15 3h6v6|M9 21H3v-6|M21 3l-7 7|M3 21l7-7',moon:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'};
 const ico=(k,sz=18)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(PATH[k]||PATH.detail).split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 const ST={'Confirmado':['ok','#6fb88a'],'Concluído':['ok','#6fb88a'],'Em desenvolvimento':['pen','#e0bd7e'],'Planejado':['clock','#56b4ff'],'Em aberto':['help','#ff7b9c'],'Não desenvolvido':['dash','#7d8ea6'],'Condicional':['choice','#b08cff'],'Destino condicional':['choice','#b08cff']};
-const BYID={alaric:'crown',w_comum:'route',w_a_viagem:'route',w_a_godric:'chat',w_b_namar:'landmark',w_b_volta:'route',w_b_reencontro:'chat',w_acamp:'landmark',w_clerigo:'chat',w_menina:'sparkle',w_noite:'pulse',w_kaldrun:'crown',w_fim:'history',v_a_open:'route',v_a_estacao:'landmark',v_a_rastro:'pulse',v_a_aurelian:'heart',v_a_decisao:'warn',v_a_namar:'landmark',v_a_end:'chat',v_b_open:'route',v_b_rhys:'chat',v_b_cave:'skull',v_b_kaldrun:'crown',v_b_decisao:'warn',v_b_chamada2:'pulse',v_b_end:'chat',e4_wren:'chat',e4_hosts:'landmark',e4_garden:'sparkle',e4_orlan:'chat',e4_alaric_private:'crown',e4_resolution:'crown',e4_closing:'history',b_salgueira:'landmark',b_namar:'landmark',b_chamada:'pulse',severan:'crown',evelyne:'crown',e4_arrival:'route',e4_city:'landmark',e4_evelyne_meeting:'chat',e4_evelyne_impression:'sparkle',e4_preparation:'list',e4_council_session:'crown',e4_departure:'route',e1prophecy:'sparkle',a_dies:'skull',a_survives:'heart',a_disease:'pulse',a_edran_hurt:'chat',a_edran_memory:'bookmark',a_edran_dialogue:'chat',a_edran_promise:'bookmark',rel_range:'system',rel_hidden:'lock',rel_choices:'choice',rel_fates:'hourglass',rel_trust:'heart',rel_distrust:'eyeoff',rel_rules:'check',rel_feedback:'eye',rel_memory:'bookmark',rel_data:'db',rel_open:'help',rel_implementation:'code',e4_road_conversation:'chat',e4_vesemir_private:'chat',nocthera_society:'sparkle',sun_church:'landmark'};
+const BYID={alaric:'crown',x_manha:'crown',x_ferreiro:'chat',x_descida:'route',x_runas:'sparkle',x_guarda:'skull',x_confronto:'warn',x_apos:'history',w_comum:'route',w_a_viagem:'route',w_a_godric:'chat',w_b_namar:'landmark',w_b_volta:'route',w_b_reencontro:'chat',w_acamp:'landmark',w_clerigo:'chat',w_menina:'sparkle',w_noite:'pulse',w_kaldrun:'crown',w_fim:'history',v_a_open:'route',v_a_estacao:'landmark',v_a_rastro:'pulse',v_a_aurelian:'heart',v_a_decisao:'warn',v_a_namar:'landmark',v_a_end:'chat',v_b_open:'route',v_b_rhys:'chat',v_b_cave:'skull',v_b_kaldrun:'crown',v_b_decisao:'warn',v_b_chamada2:'pulse',v_b_end:'chat',e4_wren:'chat',e4_hosts:'landmark',e4_garden:'sparkle',e4_orlan:'chat',e4_alaric_private:'crown',e4_resolution:'crown',e4_closing:'history',b_salgueira:'landmark',b_namar:'landmark',b_chamada:'pulse',severan:'crown',evelyne:'crown',e4_arrival:'route',e4_city:'landmark',e4_evelyne_meeting:'chat',e4_evelyne_impression:'sparkle',e4_preparation:'list',e4_council_session:'crown',e4_departure:'route',e1prophecy:'sparkle',a_dies:'skull',a_survives:'heart',a_disease:'pulse',a_edran_hurt:'chat',a_edran_memory:'bookmark',a_edran_dialogue:'chat',a_edran_promise:'bookmark',rel_range:'system',rel_hidden:'lock',rel_choices:'choice',rel_fates:'hourglass',rel_trust:'heart',rel_distrust:'eyeoff',rel_rules:'check',rel_feedback:'eye',rel_memory:'bookmark',rel_data:'db',rel_open:'help',rel_implementation:'code',e4_road_conversation:'chat',e4_vesemir_private:'chat',nocthera_society:'sparkle',sun_church:'landmark'};
 const FICO={identity:'user',history:'history',dream:'sparkle',fear:'warn',contradiction:'shuffle',relations:'link',destiny:'hourglass'};
 function iconFor(n){if(BYID[n.id])return BYID[n.id];
  const m=n.id.match(/_(identity|history|dream|fear|contradiction|relations|destiny)$/);if(m)return FICO[m[1]];
@@ -580,7 +625,7 @@ const SPLIT=new Set(['act','chapter','importantChoice','routeA','routeB']);
 function parts(n){const p=pretty(n.label),i=p.indexOf(' — ');
  if(i>0&&SPLIT.has(n.type)){const r=p.slice(i+3);return [p.slice(0,i),r.charAt(0).toUpperCase()+r.slice(1)]}
  return [n.seq?`${TL[n.type]} ${n.seq}`:(TL[n.type]||''),p]}
-const DEF=['act3','act4','act5','c6_np','w_a_viagem','w_b_reencontro','w_acamp','w_clerigo_choice','w_menina_choice','w_noite_choice','w_kaldrun_choice','c5_np','v_a_open','v_b_open','v_wren_choice','v_aurelian_choice','v_a_dobradica','v_b_reading_choice','v_b_kaldrun_choice','v_b_dobradica','relationship_system','a_nocthera_context','e4_arrival_choice','e4_evelyne_first_choice','e4_preparation_choice','c4_np','e4_wren_choice','e4_report_choice','e4_testimony_choice','e4_garden_choice','e4_alaric_choice','e4_resolution','b_family_choice','b_salgueira_choice','b_chamada_choice','b_council_news','c1_ev','c1_np','c2_ev','c2_np','c3_ev','c3_np'];
+const DEF=['act3','act4','act5','c7_np','x_exp_choice','x_ferreiro_choice','x_dobradica','c6_np','w_a_viagem','w_b_reencontro','w_acamp','w_clerigo_choice','w_menina_choice','w_noite_choice','w_kaldrun_choice','c5_np','v_a_open','v_b_open','v_wren_choice','v_aurelian_choice','v_a_dobradica','v_b_reading_choice','v_b_kaldrun_choice','v_b_dobradica','relationship_system','a_nocthera_context','e4_arrival_choice','e4_evelyne_first_choice','e4_preparation_choice','c4_np','e4_wren_choice','e4_report_choice','e4_testimony_choice','e4_garden_choice','e4_alaric_choice','e4_resolution','b_family_choice','b_salgueira_choice','b_chamada_choice','b_council_news','c1_ev','c1_np','c2_ev','c2_np','c3_ev','c3_np'];
 const collapsed=new Set(DEF);
 const vis=n=>collapsed.has(n.id)?[]:n.kids;
 const reach=new Set(),par={};
