@@ -602,3 +602,16 @@ Detalhes em `CAP_VI.md`. A árvore traz o capítulo e o Ato II como **Concluído
 - **[ESTABELECIDO]** Promessas a Wren: **ensiná-la a rastrear** (cumprível antes do Ato IV) ou **levá-la ao norte um dia** (não cumprível); ou nenhuma.
 - **[ESTABELECIDO]** Variáveis: `camp_trust`, `church_knows_nerys`, `promise_wren_teach`, `promise_wren_north`, `kaldrun_bond`. Primeiro contato de Kaldrun com a Rota A no amanhecer, com Vesemir.
 - **[ESTABELECIDO]** Fim do Ato II: os caçadores concluem "ele chama gente" (a falsa prova); o verdadeiro responsável, o dragão demoníaco, está mais fundo.
+
+## 18. Capítulo VII — decisões aprovadas (28/11/2026)
+
+Detalhes em `CAP_VII.md`. A árvore traz o capítulo como **Concluído**.
+
+- **[ESTABELECIDO]** Título: **"A Última Vigília"**. Contém a **dobradiça 3**.
+- **[ESTABELECIDO]** A **Caverna Muda** é um **posto de vigia dos draconianos sobre uma rachadura nas raízes** (uma das "passagens raras" do selo). Runas: *"Aqui vigia quem vigia o que sobe das raízes."*
+- **[ESTABELECIDO]** **Kaldrun não é a causa; é a barreira.** O dragão demoníaco, ainda mal formado, está preso em resina e fogo no fundo da caverna. Só o Guardião, com `kaldrun_name` e `kaldrun_bond` ≥ 2, pode vê-lo.
+- **[ESTABELECIDO]** **Thalvar Kess** (draconiano exilado) conhece o nome do ancião e lê as runas.
+- **[ESTABELECIDO]** Quatro caminhos: **P1** a morte por engano; **P2** a morte vista (a omissão); **P3** a morte por escolha; **P4** o ancião vive. Em todos, o dragão demoníaco vai ao norte e morre em Althor (ponto fixo).
+- **[ESTABELECIDO]** Regra de hostilidade: R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expedição "força toda" +1; subtraem `cocoon_prevented`, `camp_trust` ≥ 1 e expedição "poucos". Com 4 ou mais, a autoridade não recua (P3); com 3 ou menos, recua (P4).
+- **[ESTABELECIDO]** **P4:** Kaldrun segue o demônio ao norte e pode lutar ao lado do Guardião no Ato V.
+- **[ESTABELECIDO]** **A falsa calma:** quando Kaldrun cai, a Chamada cessa no sul. Os parasitas continuam dentro, e sem a cura levarão os hospedeiros.
