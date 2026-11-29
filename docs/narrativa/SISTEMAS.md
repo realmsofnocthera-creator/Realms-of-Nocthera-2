@@ -261,3 +261,14 @@ Fonte: `SEC_PERSONAGEM_1.md` (aprovado) e `SEC_PERSONAGEM_2.md` (proposta). Mesm
 | NA-15 *(proposta)* | `inn_name`, `inn_blank`, `inn_chosen` → epílogo do mundo |
 | NA-16 *(proposta)* | `lantern_wren`, `lantern_kaldrun`, `lantern_edran`, `lantern_none` → Cap. XIV, epílogo de Namar (`voices` +1) |
 | PE-09 *(aprovada)* | `evelyne_mill` → epílogo de Lysenne (Laço) |
+| IN-01 *(proposta)* | `in01_clues`, `namar_called`, `namar_lost` → Cap. VIII |
+| IN-02 *(proposta)* | `in02_clues`, `condemned_report` → Cap. VIII |
+| IN-03 *(proposta)* | `in03_clues`, `piers_exposed`, `piers_covered`, `piers_handed` → Cap. IX |
+| IN-04 *(proposta)* | `in04_clues`, `poison_alaric`, `poison_accident`, `poison_blame` → Cap. IV |
+| IN-05 *(proposta)* | `in05_clues`, `in05_wool`, `in05_names`, `in05_move` → Cap. IX |
+| IN-06 *(proposta)* | `in06_clues`, `depots_brenna`, `depots_alaric`, `depots_rumor`, `depots_kept` → Cap. IX |
+| IN-07 *(proposta)* | `in07_clues`, `forger_konrad`, `forger_alaric`, `forger_free`, `forger_burned` → Cap. XI |
+| IN-08 *(proposta)* | `in08_clues`, `map_restored`, `map_hidden`, `map_private` → Cap. IX |
+| IN-09 *(proposta)* | `in09_clues`, `named_burners`, `burners_*` → Cap. XI; par excludente com PE-12 |
+| IN-10 *(proposta)* | `in10_clues`, `caravan_names`, `caravan_supplies`, `caravan_followed`, `caravan_burned`, `caravan_left` → Cap. XIII |
+| IN-11 *(proposta)* | `in11_clues`, `dragon_healed`, `dragon_mercy`, `dragon_left` → Caps. XII, XIII |

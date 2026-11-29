@@ -116,7 +116,7 @@ Perguntas com pistas, suspeitos e uma verdade que pode ser parcial.
 
 | ID | Título | Janela | Abre | Disponível | Local | Gancho | Gatilho e perda | Impacto |
 |---|---|---|---|---|---|---|---|---|
-| IN-01 | **O Desaparecido de Namar** | II | Cap. V | Caps. V–VII | Charcos de Namar | Um vizinho sumiu como o pesquisador da Estação: ouviu um som e partiu. | Perdida no Cap. VIII. Bram ≥ 12 acelera. | Pequeno: pista sobre os hospedeiros. |
+| IN-01 | **O Desaparecido de Namar** | II | Cap. VI | Caps. VI–VII | Charcos de Namar | Um vizinho sumiu como o pesquisador da Estação: ouviu um som e partiu. | Perdida no Cap. VIII. Bram ≥ 12 acelera. | Pequeno: pista sobre os hospedeiros. |
 | IN-02 | **Os Condenados que Sumiram** | III | Cap. VII | Caps. VII–IX | Eldervar / Elaris | Condenados desaparecem na véspera da pira, e ninguém vê o carcereiro. | Exige a Igreja ter presença local. Perdida no Cap. X. | Pequeno: uma pista genérica, sem apontar para ninguém. |
 | IN-03 | **O Escriturário de Eldraven** | II | Cap. V | Caps. V–VIII | Eldraven | Um escriturário que auditava grãos para os depósitos imperiais foi morto. | Piers ≥ 10. | Pequeno: abre `intel_depots` sem pagar. |
 | IN-04 | **O Veneno do Jardim** | II | Cap. IV | Caps. IV–VI | Eldervar | Um delegado menor do Conselho é envenenado, e cada facção é suspeita. | Só Rota A. Perdida no Cap. VI. | Pequeno: relação com Hugh ou Brenna. |
@@ -180,8 +180,8 @@ Em que capítulo cada missão **abre** (e, entre parênteses, até onde fica dis
 | Capítulo | Abrem neste capítulo |
 |---|---|
 | **Cap. IV** | EX-01 (IV–IX), HC-01 (IV–VI), IN-04 (IV–VI), NA-01 (IV–VI), NA-02 (IV–VIII), NA-03 (IV–VI), NA-04 (IV–VI), PE-07 (IV–XI) |
-| **Cap. V** | IN-01 (V–VII), IN-03 (V–VIII), PE-09 (V–VI), PE-11 (V–IX) |
-| **Cap. VI** | PE-13 (VI–VIII) |
+| **Cap. V** | IN-03 (V–VIII), PE-09 (V–VI), PE-11 (V–IX) |
+| **Cap. VI** | IN-01 (VI–VII), PE-13 (VI–VIII) |
 | **Cap. VII** | EX-02 (VII–IX), EX-03 (VII–IX), EX-04 (VII–IX), EX-05 (VII–IX), HC-02 (VII–IX), HC-03 (VII–IX), IN-02 (VII–IX), IN-05 (VII–IX), IN-08 (VII–VIII), NA-06 (VII–IX), NA-07 (VII–IX), NA-09 (VII–IX), PE-02 (VII–IX), PE-03 (VII–IX), PE-05 (VII–IX), PE-06 (VII–VIII), PE-08 (VII–IX), PE-14 (VII–IX) |
 | **Cap. VIII** | IN-06 (VIII–IX), NA-05 (VIII–IX), NA-08 (VIII), PE-01 (VIII–IX), PE-04 (VIII–IX), PE-10 (VIII–IX) |
 | **Cap. IX** | IN-11 (IX–XI), PE-15 (IX–XI) |
@@ -192,7 +192,7 @@ Em que capítulo cada missão **abre** (e, entre parênteses, até onde fica dis
 | **Cap. XIV** | — |
 | **Cap. XV** | Nenhuma abre; a campanha fecha as pendentes. |
 
-**Contagem por capítulo de abertura:** IV: 8 · V: 4 · VI: 1 · VII: 18 · VIII: 6 · IX: 2 · X: 11 · XI: 2 · XII: 3 · XIII: 5 · XIV: 0.
+**Contagem por capítulo de abertura:** IV: 8 · V: 3 · VI: 2 · VII: 18 · VIII: 6 · IX: 2 · X: 11 · XI: 2 · XII: 3 · XIII: 5 · XIV: 0.
 
 **Regra de prazo:** a janela fecha **ao começar** o capítulo seguinte ao último disponível. As exceções de dia (PE-06 e PE-13) fecham no dia 3 do Cap. VIII, antes do ritual da cura; NA-08 só existe no dia da festa.
 ---

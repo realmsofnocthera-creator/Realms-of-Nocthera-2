@@ -1,6 +1,6 @@
 # MISSÕES SECUNDÁRIAS — LOTE 4: NARRATIVAS INDEPENDENTES (PARTE 2)
 
-**NA-09 a NA-16.** **Status:** **[PROPOSTA]** aguardando aprovação. Na árvore de secundárias entram como **Em desenvolvimento** até a aprovação. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
+**NA-09 a NA-16.** **Status:** **[APROVADO]** pelo autor em 29/11/2026. Na árvore de secundárias, nós **Confirmados**. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
 
 **Tom do lote.** A primeira metade (NA-09) ainda é a falsa paz. O resto acontece **depois da invasão**: são histórias pequenas de gente que sobreviveu e precisa decidir o que fazer com o que sobrou. Os que reaparecem têm código **SEC-n**; os de uma cena só são **figurantes nomeados** (**FIG-n**), conforme a regra aprovada.
 
