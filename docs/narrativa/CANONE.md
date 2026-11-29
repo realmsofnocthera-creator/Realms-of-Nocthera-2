@@ -651,3 +651,16 @@ Detalhes em `CAP_X.md`. A árvore traz o capítulo como **Concluído**. Abre o A
 - **[ESTABELECIDO]** **Teodor** fica entre as cinzas. Escolhas: matá-lo (`teodor_killed`), poupá-lo (`teodor_spared`) ou levá-lo como testemunha (`teodor_witness`).
 - **[ESTABELECIDO]** **Maren abandona Godric**; o Guardião escolhe com quem ficar, ou segue a vanguarda por vingança. Quem mata pela primeira vez recebe `first_blood`.
 - **[ESTABELECIDO]** Variáveis: `salgueira_evacuated`, `first_blood`, `teodor_*`, `wren_lessons`.
+
+## 22. Capítulo XI — decisões aprovadas (29/11/2026)
+
+Detalhes em `CAP_XI.md`. A árvore traz o capítulo como **Concluído**.
+
+- **[ESTABELECIDO]** Título: **"O Peso da Ordem"**. Do luto à guerra. Pergunta: o que se faz com o que se recebeu (uma ordem, um luto, um nome).
+- **[ESTABELECIDO]** **A chamada dos nomes:** os mortos são chamados três vezes em voz alta, costume tomado de Namar. Se o Guardião chama Wren, é a **primeira vez que dá voz a um nome** (`named_wren`). Vesemir enterra o pássaro de madeira da irmã com Wren.
+- **[ESTABELECIDO]** **Edran (Rota A, sem cura) morre**; pede: *"Queimem. Não quero alimentar aquilo."* Queimar o corpo enfraquece o dragão demoníaco (`demon_weaker`). O mapa do terreno de Trigalva passa ao Guardião. Curado, ou na Rota B, ele vive e, com relacionamento ≥ 25, segue ao norte.
+- **[ESTABELECIDO]** **Godric:** *amparado* (relacionamento ≥ 35 e o Guardião ficou com ele), *corrompido* (`parasite_kept`, ou foi deixado só; chega um baú com o selo dos Arquivos da Igreja; flag `read_chest`) ou *obcecado* (desaparece para estudar a rachadura nas raízes).
+- **[ESTABELECIDO]** **Aldric** vê a ordem escrita: se mostrada em privado com testemunha, ele se volta contra Severan; exposta diante das tropas, ele endurece e o Guardião vira procurado (`outlawed`); levada ao Conselho, Nocthera rompe com o Império (`nocthera_ally`).
+- **[ESTABELECIDO]** **O cerco de Eldervar** por regra de pesos: resiste (3 ou mais), rende-se por negociação de Osric (1 ou 2) ou cai (0 ou menos). Se cai, Alaric é capturado e levado ao norte; Brenna morre nos portões.
+- **[ESTABELECIDO]** **Lysenne e Caelith** fogem; o Guardião as ajuda, persuade a ficar ou avisa Evelyne.
+- **[ESTABELECIDO]** Fim do capítulo: **a Grande Caça**. Severan proclama uma cruzada ao norte; Cassian parte à frente; o Guardião decide ir ao norte.
