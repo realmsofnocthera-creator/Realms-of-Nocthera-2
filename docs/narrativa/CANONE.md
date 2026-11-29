@@ -690,3 +690,14 @@ Detalhes em `CAP_XIII.md`. A árvore traz o capítulo como **Concluído**. Abre 
 - **[ESTABELECIDO]** **Ilka**, a irmã morta de Vesemir, chama-o de **"Vesi"**. A criatura é um fragmento da amalgamação de consciências do Caos: *"Sou muitos que morreram. Empresto rostos."* Escolhas: segurá-lo, deixá-lo ouvir ou perguntar quem ela é (`ilka_truth`).
 - **[ESTABELECIDO]** Fim do capítulo: **Cassian ordena queimar os chamados** antes que o que está dentro deles chegue ao dragão. A primeira chama é acesa.
 - **[ESTABELECIDO]** Variáveis: `dragons_trust`, `demon_weaker`, `demon_stronger`, `ilka_truth`.
+
+## 25. Capítulo XIV — decisões aprovadas (29/11/2026)
+
+Detalhes em `CAP_XIV.md`. A árvore traz o capítulo como **Concluído**. Contém a **dobradiça 5**.
+
+- **[ESTABELECIDO]** Título: **"O Devorador de Essência"**.
+- **[ESTABELECIDO]** **A pira dos chamados:** o fogo avança em silêncio. Escolhas: chamar os chamados pelo nome (as vozes decidem quantos; Aurelian e Teodor ajudam, se aliados), ajudar a queimar (`mercy_fire`, `demon_weaker` +2) ou salvar quem puder. Cassian: *"Piedade que não queima é crueldade lenta."*
+- **[ESTABELECIDO]** **O Anel dos Vigias:** os dragões ancestrais seguram o Devorador mas **não podem matá-lo**, porque a morte dele abre a rachadura. Deixam passar quem não tem nome.
+- **[ESTABELECIDO]** **O Devorador de Essência** tem a pele como resina onde se movem rostos e um zumbido que repete nomes. Chama o Guardião pelos nomes que lhe deram os **mortos**; só os **vivos** o seguram. Com menos de três vozes vivas, o Guardião pode **perder a voz** (`voice_lost`), o que tranca o final Laço.
+- **[ESTABELECIDO]** **Vesemir:** salvo, mas esvaziado (relacionamento ≥ 30 e a flor reservada de Nerys), tomado por Ilka, ou **escolhe ficar**: *"É a única voz que me chama por um nome que eu amo."*
+- **[ESTABELECIDO]** **Dobradiça 5:** os quatro finais são **ações**: *chamar pelos nomes* (Laço), *capturar a essência* (Saber, só Rota A), *partir* (Fuga, só Rota B), *o fogo* (Poder). Só os possíveis são oferecidos; os demais aparecem acinzentados com a razão. A tendência acumulada destaca um.
