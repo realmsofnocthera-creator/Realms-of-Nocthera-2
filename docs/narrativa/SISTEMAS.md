@@ -220,3 +220,28 @@ R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expe
 1. **Pesos retroativos** (4.3) e **efeito de `demon_weaker`/`demon_stronger`** (3.4).
 2. **Faixas, teto de relações rompidas e interface** (1.4).
 3. **Valores iniciais** de Teodor, Morvárias e Ilse.
+
+---
+
+## 6. Flags de missões secundárias
+
+Fonte: `SEC_PERSONAGEM_1.md` (aprovado) e `SEC_PERSONAGEM_2.md` (proposta). Mesmas regras: ocultas, sem valor mostrado ao jogador; tendência por missão ≤ +1 e total ≤ +3 por contador.
+
+| Missão | Flags (onde nascem → onde pesam) |
+|---|---|
+| PE-01 | `wren_mirantes`, `light_code`, `wren_hope` → Caps. IX, X, XI |
+| PE-02 | `godric_came`, `maren_chair`, `maren_lied_to` → Caps. XI, XII |
+| PE-03 | `loric_letters_shared`, `loric_letters_burned` → Caps. XI, XIV |
+| PE-04 | `edran_deed`, `edran_deed_shared` → Caps. IX, XIV, XV |
+| PE-05 | `danka_grave`, `danka_named`, `danka_stone` → Caps. XI, XIII |
+| PE-06 | `edran_known` (0 a 3), `widow_jar`, `edran_told_jar` → Cap. VIII, epílogo |
+| PE-07 | `rhys_name`, `rhys_known` → Caps. X, XII, epílogo |
+| PE-08 | `dunstan_lied`, `dunstan_obeyed` → Caps. X, XI |
+| PE-09 *(proposta)* | `lysenne_letter`, `caelith_promise`, `evelyne_told_truth` → Caps. XI, XII, XV |
+| PE-10 *(proposta)* | `ilaria_visit`, `ilaria_list`, `south_ready` +1 → Cap. XI |
+| PE-11 *(proposta)* | `orlan_field`, `orlan_glass`, `orlan_notes` → Caps. XI, XIV |
+| PE-12 *(proposta)* | `zofia_papers`, `zofia_arrested` → Cap. XI; par excludente com IN-09 |
+| PE-13 *(proposta)* | `tobias_ward`, `tobias_book`, `seen_by_church` → Cap. VIII |
+| PE-14 *(proposta)* | `hospital_names`, `hospital_truth`, `aurelian_told_cure` → Caps. VIII, IX |
+| PE-15 *(proposta)* | `mage_families_namar`, `solva_smuggle`, `ingvar_notes` → Caps. XII, epílogo |
+

@@ -1,6 +1,6 @@
 # MISSÕES SECUNDÁRIAS — LOTE 1: PERSONAGEM (PARTE 1)
 
-**PE-01 a PE-08.** **Status:** **[PROPOSTA]** aguardando aprovação. Na árvore, quando aprovado, tudo entra como **Planejado**. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md` (seção 3).
+**PE-01 a PE-08.** **Status:** **[APROVADO]** pelo autor em 29/11/2026. Na árvore, nós **Confirmados** (seção Missões Secundárias), com ecos nos pontos afetados da campanha principal. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md` (seção 3).
 
 **Convenções do lote:** NPCs secundários usam códigos **SEC-n** (nomes na fase das fichas). O Guardião não tem nome, e quem fala com ele usa o apelido que a relação permite. "Janela" segue o plano: II = Caps. IV–VI, III = VII–IX, IV = X–XII.
 
