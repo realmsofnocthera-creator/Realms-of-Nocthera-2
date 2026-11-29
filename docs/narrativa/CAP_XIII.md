@@ -22,12 +22,12 @@ O Guardião entra nas Montanhas Geladas de Althor e descobre que **não é o pri
 |---|---|
 | Vesemir | Ouve a irmã; a criatura o chama |
 | Ansel Pryce | O primeiro hospedeiro, com o diário |
-| Ilka (a criatura) | A voz da irmã de Vesemir |
+| Danka (a criatura) | A voz da irmã de Vesemir |
 | Os vigias (dragões) | O lamento; os guardiões |
 | Kaldrun | Se P4, responde ao lamento |
 | Thalvar, Orruveth | A tradição |
 | Cassian | A coluna chega |
-| Godric, Halric, Rhys | Quem pode chamar Ansel |
+| Godric, Dunstan, Rhys | Quem pode chamar Ansel |
 | Nerys, Bram, os da caravana | As vozes |
 
 ---
@@ -53,13 +53,13 @@ O Guardião entra nas Montanhas Geladas de Althor e descobre que **não é o pri
  - **Subir sem parar.** Fuga +1. O demônio engorda (`demon_stronger` +1); muitos morrem.
 
 **4. Ansel Pryce.** Na primeira fila, **Ansel**, o pesquisador que sumiu no Ato I: o hospedeiro mais antigo, seco, respirando. Num bolso, o **diário**. **Escolha: quem o chama** (só quem o conhece pode):
- - **Godric** (Godric +2), **Halric** (se vivo; Halric +2), **Rhys** (Rhys +2), **Vesemir** (Vesemir +2).
+ - **Godric** (Godric +2), **Dunstan** (se vivo; Dunstan +2), **Rhys** (Rhys +2), **Vesemir** (Vesemir +2).
  Se um deles está presente e chama, **Ansel é libertado**: o primeiro hospedeiro salvo. Se **ninguém** que o conheça está ali, o Guardião tenta chamá-lo e Ansel abre os olhos por um instante, diz *"Obrigado"* e morre. O **diário** conta: a Chamada primeiro chama sem nome; quando o hospedeiro está perto, passa a chamá-lo **pelo nome, na voz de quem ele ama**. Para P1 e P2, é a prova de que o ancião era inocente.
 
-**5. A irmã.** Na borda da congregação, **uma menina** de uns oito anos, descalça, na neve, sem tremer. **Ilka**, a irmã de Vesemir. Ela diz: *"Vesi."* (o apelido que só ela usava) *"Eu caí. Você disse que ia me segurar."* Vesemir anda em direção a ela. **Escolha importante:**
- - **Chamá-lo pelo nome e segurá-lo.** Vesemir fica, mas se ressente (−2). Ilka recua: *"Eu espero, Vesi."* Laço +1.
+**5. A irmã.** Na borda da congregação, **uma menina** de uns oito anos, descalça, na neve, sem tremer. **Danka**, a irmã de Vesemir. Ela diz: *"Vesi."* (o apelido que só ela usava) *"Eu caí. Você disse que ia me segurar."* Vesemir anda em direção a ela. **Escolha importante:**
+ - **Chamá-lo pelo nome e segurá-lo.** Vesemir fica, mas se ressente (−2). Danka recua: *"Eu espero, Vesi."* Laço +1.
  - **Deixá-lo ouvir.** Ele fala com ela, e ela leva uma lembrança, a do acidente. Vesemir se sente perdoado e não lembra de ter sentido culpa. Primeiro grau de esvaziamento. Saber +1.
- - **Perguntar à criatura quem ela é.** Ela responde, sem a voz da menina: *"Sou muitos que morreram. Empresto rostos."* É um fragmento da amalgamação de consciências do Caos: o que Gwyndolin é, em pequeno. Vesemir sabe que não é ela. Saber +1; flag `ilka_truth`.
+ - **Perguntar à criatura quem ela é.** Ela responde, sem a voz da menina: *"Sou muitos que morreram. Empresto rostos."* É um fragmento da amalgamação de consciências do Caos: o que Gorthuun é, em pequeno. Vesemir sabe que não é ela. Saber +1; flag `danka_truth`.
 
 **6. A coluna chega.** **Cassian** e a Grande Caça chegam à bacia (ou já estão ali, se o Guardião marchou com eles). Os clérigos acendem os turíbulos. Cassian, ao ver os chamados: *"Queimem-nos antes que o que está dentro deles chegue lá em cima."* **A primeira chama é acesa.** Fim do capítulo.
 
@@ -78,7 +78,7 @@ O Guardião entra nas Montanhas Geladas de Althor e descobre que **não é o pri
 | Lamento | `dragons_trust`; Thalvar +2 |
 | Congregação | Laço +2, Saber +1/Laço +1 ou Fuga +1; `demon_weaker` ou `demon_stronger` |
 | Ansel | Quem o chama (+2); Ansel livre ou morto |
-| A irmã | Vesemir −2; esvaziamento; `ilka_truth` |
+| A irmã | Vesemir −2; esvaziamento; `danka_truth` |
 | Coluna | A primeira chama |
 
 ## 7. Continuidade e ganchos para o Capítulo XIV
@@ -105,5 +105,5 @@ O Guardião entra nas Montanhas Geladas de Althor e descobre que **não é o pri
 2. O **lamento dos vigias** como revelação da verdade, com as quatro variantes?
 3. A **congregação de neve** e a escolha de quantos libertar?
 4. **Ansel** e o diário, e que só quem o conhece possa libertá-lo?
-5. **Ilka** (irmã de Vesemir, "Vesi"), o fragmento "muitos que morreram, empresto rostos", e as três saídas?
+5. **Danka** (irmã de Vesemir, "Vesi"), o fragmento "muitos que morreram, empresto rostos", e as três saídas?
 6. Cassian ordenando **queimar os chamados** como fim do capítulo?

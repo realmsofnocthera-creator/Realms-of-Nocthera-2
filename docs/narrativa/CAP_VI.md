@@ -25,7 +25,7 @@ As duas rotas se encontram num acampamento aos pés da serra, onde se juntam a p
 | Edran (A) / Rhys (B) | O doente; quem é chamado pelo nome |
 | Nerys Aldermere | Cura e riscos com o clérigo |
 | Corvin Hask | R1: caçador; R2/R3: tolerado nas bordas |
-| Irmão Teodor Wick | Clérigo do acampamento (secundário) |
+| Irmão Teodor Ames | Clérigo do acampamento (secundário) |
 | Wren Hawkins | Cena 3: a promessa |
 | Tomm Brack, Pell | Batedores locais; um deles não tem quem o chame |
 | Kaldrun | Amanhecer na boca da caverna |
@@ -39,7 +39,7 @@ As duas rotas se encontram num acampamento aos pés da serra, onde se juntam a p
 
 **1. A viagem à serra.** Conforme a dobradiça 2A:
  - **Ir a Namar com Edran:** o Guardião, Edran e Nerys (com as lanternas, pois ela precisa da resina da caverna) sobem juntos.
- - **Seguir com o mandato:** o Guardião sobe com Godric e Vesemir; Edran chega depois, com Halric, Rhys e Nerys.
+ - **Seguir com o mandato:** o Guardião sobe com Godric e Vesemir; Edran chega depois, com Dunstan, Rhys e Nerys.
  - **Todos a Namar:** sobem todos, com atraso, e encontram os outros já instalados.
 
 **2. Godric e a ferida.** Godric examina o calor que se move sob as costelas de Edran e diz, devagar, a palavra que evita: **Fragmento do Caos**. Se o relacionamento com o Guardião é ≥ 20, conta que o pai, Loric, arrancou os próprios olhos "para não ver mais" (Godric +2). Se não, fecha-se: "Não é um assunto para esta tenda."
@@ -62,15 +62,15 @@ As duas rotas se encontram num acampamento aos pés da serra, onde se juntam a p
  - **R2:** a comissão (mago de Orlan, observadores imperiais, o selo de Tamsyn); Corvin está nas bordas, contratado em particular, sem poder entrar na caverna.
  - **R3:** a coluna do Sul sob o tenente de Brenna; Corvin e batedores imperiais sob ordens dele.
 
-**2. O clérigo e a curandeira.** O **irmão Teodor Wick**, jovem clérigo, vê Nerys e a chama de "bruxa do brejo". Cassian está longe, mas o relatório de Teodor chegaria a ele. **Escolha importante:**
+**2. O clérigo e a curandeira.** O **irmão Teodor Ames**, jovem clérigo, vê Nerys e a chama de "bruxa do brejo". Cassian está longe, mas o relatório de Teodor chegaria a ele. **Escolha importante:**
  - **Interceder: "Ela cura, e eu respondo por ela."** Nerys +2; `camp_trust` +1 (o acampamento respeita quem salva gente); Teodor reporta o caso (`church_knows_nerys`).
  - **Deixar Godric argumentar com fatos.** Nerys +1; neutro.
  - **Dizer que ela é da Igreja.** Só funciona se há `aurelian_secret` (a carta de Aurelian a protege): `camp_trust` +1, sem relatório. Sem a carta, Teodor expõe a mentira: Nerys −2, `camp_trust` −1, `church_knows_nerys`.
 
-**3. A menina no acampamento.** **Wren**, escondida num carroção de Halric, chega ao acampamento para ver Edran ou Rhys. Maren mandou um bilhete: "Traga-a de volta." Wren tem um caderno novo: os pássaros pararam, e os desenhos têm uma única direção. **Escolha (a promessa):**
+**3. A menina no acampamento.** **Wren**, escondida num carroção de Dunstan, chega ao acampamento para ver Edran ou Rhys. Maren mandou um bilhete: "Traga-a de volta." Wren tem um caderno novo: os pássaros pararam, e os desenhos têm uma única direção. **Escolha (a promessa):**
  - **Prometer ensiná-la a rastrear.** Wren +3. Flag `promise_wren_teach`; pode ser cumprida em cenas curtas nos Caps. VII a IX, antes do Ato IV.
  - **Prometer levá-la ao norte um dia.** Wren +3. Flag `promise_wren_north`; **não pode ser cumprida**, pois ela morre no Ato IV. É a promessa que fica.
- - **Mandá-la de volta, sem prometer.** Wren 0. Halric a leva ao amanhecer.
+ - **Mandá-la de volta, sem prometer.** Wren 0. Dunstan a leva ao amanhecer.
 
 **4. A Noite dos Nomes.** Na madrugada, a Chamada aumenta. Os **doentes** se levantam: o doente do Guardião (Edran, A, ou Rhys, B), e os dois **batedores locais**, **Tomm Brack** e **Pell**, que chegaram perto da caverna dias antes. Soldados acordam, clérigos rezam, cães uivam. O Guardião aprende, vendo, o que a Rota B já sabia: **o nome detém**. **Escolha importante, quem o Guardião chama primeiro:**
  - **O amigo** (Edran ou Rhys). Ele é contido, sem mudar de estágio. **Tomm e Pell caminham para o escuro.**
@@ -125,5 +125,5 @@ As duas rotas se encontram num acampamento aos pés da serra, onde se juntam a p
 1. Título "A Noite dos Nomes" serve?
 2. Estrutura e escolhas (clérigo e curandeira, promessa a Wren, Noite dos Nomes, Kaldrun)?
 3. **Tomm** (o homem que ninguém chama) como o que se perde se o Guardião falhar?
-4. **Pell e Tomm** como batedores locais? **Irmão Teodor Wick** como clérigo do acampamento?
+4. **Pell e Tomm** como batedores locais? **Irmão Teodor Ames** como clérigo do acampamento?
 5. A promessa a Wren: as duas versões (ensinar, levá-la ao norte) e a recusa?

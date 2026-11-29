@@ -25,7 +25,7 @@ A falsa paz se rompe. As migrações recomeçam, outros dragões ancestrais cruz
 | Piers Tallowmere | O mercador de Eldraven, que vende informação |
 | Ilse Corrow | A cartomante |
 | Godric, Vesemir, Edran/Rhys, Nerys | A equipe e o mapa das migrações |
-| Alaric, Brenna, Ilaria, Osric | O Sul sem resposta |
+| Alaric, Brenna, Ilaria, Hugh | O Sul sem resposta |
 | Evelyne, Orlan | Nocthera como aliada possível |
 | Aurelian | A Igreja que duvida |
 | Orruveth | Os Picos, longe |
@@ -55,14 +55,14 @@ A falsa paz se rompe. As migrações recomeçam, outros dragões ancestrais cruz
 
 **6. O conselho da equipe.** Godric traz o mapa: as linhas de migração convergem em **Althor**; os parasitas expelidos rastejam para lá. Vesemir quer ir já. Nerys quer ficar com os doentes. Edran (ou Rhys) quer defender Salgueira.
  - **P1 ou P2:** Godric: "O dragão morreu e o fenômeno continua. A hipótese estava errada." O peso volta ao Guardião.
- - **P3 ou P4:** a equipe sabe. Godric: "Preciso de fatos, não de visões." Alaric ouve; Osric descarta; Evelyne quer ver.
+ - **P3 ou P4:** a equipe sabe. Godric: "Preciso de fatos, não de visões." Alaric ouve; Hugh descarta; Evelyne quer ver.
 
 **7. A quem pedir ajuda.** **Escolha importante.** Cada opção soma a uma **tendência** (Laço, Saber, Fuga, Poder; valores propostos e ocultos):
  - **Alaric e o Sul.** Laço +2. Brenna mobiliza; Ilaria vira aliada (`south_ready` +1).
  - **Evelyne e Nocthera.** Poder +2. Orlan e mágicos como conselheiros (`nocthera_ally`). Custo: Evelyne cobra um favor em Althor (flag `evelyne_favor`).
  - **Orruveth e os Picos.** Saber +2, Fuga +1. Uma viagem de cerca de seis dias ao extremo noroeste (`draconian_ally`). **O Guardião estará longe de Salgueira** quando o ataque vier.
  - **Aurelian e a dissidência da Igreja.** Laço +1, Saber +1. A dúvida cresce dentro da Igreja (`aurelian_ally`).
- - **Ninguém: preparar Salgueira.** Laço +1. Evacuação planejada com Halric (`salgueira_prepared`): mais aldeões vivos, mas **não Wren**.
+ - **Ninguém: preparar Salgueira.** Laço +1. Evacuação planejada com Dunstan (`salgueira_prepared`): mais aldeões vivos, mas **não Wren**.
 
 **8. O Posto de Reth não responde.** Alaric escreveu três cartas a Severan, sem resposta. O **Posto de Vigia de Reth**, nas Planícies de Arvend, deixa de sinalizar. À noite, fumaça no horizonte. Brenna: "O Império cruzou a fronteira." Wren, no telhado, lia luzes pequenas na orla da floresta: eram os escoteiros. Fim do Ato III.
 

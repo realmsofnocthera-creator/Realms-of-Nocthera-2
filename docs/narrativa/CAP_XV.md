@@ -74,14 +74,14 @@ Quando o Devorador de Essência morre, o ar acima do Anel se abre, **do tamanho 
 |---|---|
 | **Edran** | Vivo no terreno (Fuga, Laço); morto (A, sem cura); recusou e partiu (Poder) |
 | **Godric** | Amparado (escreve com a equipe); obcecado (na rachadura); corrompido (a serviço dos Arquivos); no Saber, lê através da fissura |
-| **Vesemir** | Salvo e esvaziado (calmo, sem memória); tomado (por Ilka); ficou (morreu em paz) |
+| **Vesemir** | Salvo e esvaziado (calmo, sem memória); tomado (por Danka); ficou (morreu em paz) |
 | **Lysenne e Caelith** | Livres (Fuga); em Nocthera (Laço); sucedendo (Poder) |
 | **Nerys e Bram** | Guardam a cura (Laço); estudam (Saber); perseguidos (Poder) |
 | **Rhys** | Vivo; herói; morto |
-| **Zofia e Aldric** | Testemunha e desertor; ou Aldric endurecido |
+| **Zofia e Konrad** | Testemunha e desertor; ou Konrad endurecido |
 | **Teodor e Aurelian** | Dúvida na Igreja; ou luto |
 | **Cassian** | Imortal; triunfa (Poder) ou perde |
-| **Maren e Halric** | Reconstruindo; ou luto |
+| **Maren e Dunstan** | Reconstruindo; ou luto |
 | **Thalvar e Orruveth** | Os draconianos, aceitos, ou mais isolados |
 | **Kaldrun** | Dorme (Laço); morre (Saber, Fuga); queimado (Poder) |
 | **O Sul** | Alaric e Ilaria; Eldervar (resiste, rende-se, caiu) |
@@ -122,7 +122,7 @@ Meses depois, num porão de Arvend, um coveiro encontra **um demônio dormindo**
 | Mundo | Guerra, Sul, Igreja e magia, Nocthera, Nythara, selo |
 | Nomes | Alcunhas por grupo e nome público |
 | Dívidas | `morvaria_debt`, `evelyne_favor`; promessas a Wren, a Edran |
-| Conhecimentos | `demon_nameable`, `ilka_truth`, `read_chest` |
+| Conhecimentos | `demon_nameable`, `danka_truth`, `read_chest` |
 | Âncoras | Os governantes e o Guardião persistem |
 
 ## 7. Continuidade

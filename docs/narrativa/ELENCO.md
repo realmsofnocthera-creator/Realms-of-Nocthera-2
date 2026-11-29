@@ -184,10 +184,10 @@ Convenção por cultura: Sul (nomes rurais e medievais) · Império (duros, esla
 | CAM-5 | **Zofia Karst** | Desertora imperial |
 | EST-1 | **Maren Hawkins** | Esposa de Godric |
 | EST-2 | **Wren Hawkins** | Filha de Godric |
-| EST-3 | **Halric Stroud** | Segundo guardião |
+| EST-3 | **Dunstan Stroud** | Segundo guardião |
 | EST-4 | **Ansel Pryce** | Pesquisador desaparecido |
 | SUL-1 | **Brenna Rathmore** | Capitã-General |
-| SUL-2 | **Osric Delaval** | Chanceler |
+| SUL-2 | **Hugh Delaval** | Chanceler |
 | SUL-3 | **Ilaria Veyrond** | Herdeira (neta de Alaric) |
 | SUL-4 | **Piers Tallowmere** | Mercador de Eldraven |
 | NOC-1 | **Lysenne Duskryn** | Irmã de Evelyne |
@@ -198,12 +198,12 @@ Convenção por cultura: Sul (nomes rurais e medievais) · Império (duros, esla
 | IMP-2 | **Cassian Torvell** | Arcebispo, o Inquisidor |
 | IMP-3 | **Lucan Ardelis** | Arcebispo, o Diplomata |
 | IMP-4 | **Ottilie Marrow** | Arcebispa, a Cronista |
-| IMP-5 | **Aldric Vorsk** | Marechal Imperial |
+| IMP-5 | **Konrad Vorsk** | Marechal Imperial |
 | NYT-1 | **Ysmera, Oweth e Nerlith** | As Morvárias (Morvária é título) |
 | NYT-2 | **Tamsyn Ulwen** | Representante de Nythara |
 | NYT-3 | **Bram Ostrel** | Guardião das Lanternas |
 | ILH-1 | **Ingvar Skarholt** | Governante das Ilhas |
-| ILH-2 | **Sölva Brand** | Dissidente das Ilhas |
+| ILH-2 | **Sölva Hartt** | Dissidente das Ilhas |
 | DRA-1 | **Thalvar Kess** | Draconiano exilado |
 | DRA-2 | **Orruveth** | Anciã dos Picos |
 | MIS-1 | **Ilse Corrow** | Cartomante |

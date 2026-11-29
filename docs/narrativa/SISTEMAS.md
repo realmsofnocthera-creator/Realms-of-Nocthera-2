@@ -2,7 +2,7 @@
 
 Tabela única, pronta para implementação, de tudo o que os capítulos IV a XV usam: relacionamento, flags, contadores, tendência e herança. Fonte: `CAP_IV.md` a `CAP_XV.md`, as fichas e o `CANONE.md`.
 
-**Legenda:** **[ESTABELECIDO]** já aprovado nos capítulos. **[PROPOSTA]** preenche uma lacuna encontrada na revisão de 29/11/2026 e precisa de aprovação. Nada aqui é mostrado em número ao jogador.
+**Legenda:** **[ESTABELECIDO]** já aprovado nos capítulos. **[APROVADO — 29/11/2026]** preenche uma lacuna encontrada na revisão de 29/11/2026 e foi aprovado pelo autor. Nada aqui é mostrado em número ao jogador.
 
 ---
 
@@ -15,10 +15,10 @@ Tabela única, pronta para implementação, de tudo o que os capítulos IV a XV 
 | Valor | Personagens |
 |---|---|
 | 3 a 6 | Ingvar 3 · Severan 5 · Cassian 5 · Orruveth 5 · Corvin 6 · Thalvar 6 |
-| 8 a 10 | Orlan 8 · Caelith 8 · Lucan 8 · Aldric 8 · Zofia 8 · Tamsyn 8 · Ansel 8 · Edran 10 · Osric 10 · Ilaria 10 · Piers 10 · Lysenne 10 · Tobias 10 · Halric 10 · Nerys 10 · Sölva 10 |
+| 8 a 10 | Orlan 8 · Caelith 8 · Lucan 8 · Konrad 8 · Zofia 8 · Tamsyn 8 · Ansel 8 · Edran 10 · Hugh 10 · Ilaria 10 · Piers 10 · Lysenne 10 · Tobias 10 · Dunstan 10 · Nerys 10 · Sölva 10 |
 | 12 a 15 | Evelyne 12 · Brenna 12 · Ottilie 12 · Maren 12 · Rhys 12 · Bram 12 · Odo 14 · Godric 15 · Alaric 15 · Aurelian 15 · Wren 15 |
 | 20 | Vesemir 20 |
-| **[PROPOSTA]** | Teodor 10 · As Morvárias 5 · Ilse Corrow 10 |
+| **[APROVADO — 29/11/2026]** | Teodor 10 · As Morvárias 5 · Ilse Corrow 10 |
 
 ### 1.2 Magnitudes usadas
 
@@ -33,7 +33,7 @@ Pequena ±1, média ±2, grande ±3 (e +4 só em escolhas de reconhecimento, com
 | 30 | Vesemir pode ser salvo (XIV) |
 | 35 | Godric "amparado" (XI) |
 
-### 1.4 Faixas, recuperação e interface — **[PROPOSTA]**
+### 1.4 Faixas, recuperação e interface — **[APROVADO — 29/11/2026]**
 
 - **Faixas:** 0 a 9 reserva; 10 a 19 neutra; 20 a 29 confiança; 30 a 39 vínculo; 40 a 50 laço profundo.
 - **Recuperação:** toda relação sobe por gestos; uma **ruptura marcada** (traição declarada, promessa quebrada em momento crítico) **limita o teto a 25**, e a memória permanece.
@@ -113,10 +113,10 @@ Tipos: **B** booleano; **N** numérico; **E** enumerado.
 | Flag | Tipo | Nasce | Pesa em |
 |---|---|---|---|
 | `first_blood` | B | X | Nome público |
-| `teodor_killed` / `teodor_spared` / `teodor_witness` | E | X | XI (Aldric), XIV |
+| `teodor_killed` / `teodor_spared` / `teodor_witness` | E | X | XI (Konrad), XIV |
 | `outlawed` | B | XI | Nome público ("o Procurado") |
 | `read_chest` | B | XI | Pista pequena |
-| `ilka_truth` | B | XIII | XIV, XV |
+| `danka_truth` | B | XIII | XIV, XV |
 | `dragons_trust` | B | XIII | XV (Laço) |
 | `mercy_fire` | B | XIV | Nome público ("o Carrasco de Brasa") |
 | `voice_lost` | B | XIV | Tranca o final Laço |
@@ -135,9 +135,9 @@ R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expe
 
 ### 3.3 Cerco de Eldervar (Cap. XI)
 
-`south_ready` +1, `nocthera_ally` +1, Aldric voltado +2, `intel_depots` +1, ordem ao Conselho +1, Brenna viva +1; −1 pela guarnição imperial de R1. **≥ 3** resiste; **1 ou 2** rendição negociada; **≤ 0** Eldervar cai.
+`south_ready` +1, `nocthera_ally` +1, Konrad voltado +2, `intel_depots` +1, ordem ao Conselho +1, Brenna viva +1; −1 pela guarnição imperial de R1. **≥ 3** resiste; **1 ou 2** rendição negociada; **≤ 0** Eldervar cai.
 
-### 3.4 Força do Devorador de Essência — **[PROPOSTA]**
+### 3.4 Força do Devorador de Essência — **[APROVADO — 29/11/2026]**
 
 `demon_weaker` e `demon_stronger` já são lançados (queimar parasitas, corpos e chamados; libertar ou não a congregação; os nomes), mas **nenhum capítulo define o efeito**. Regra proposta: **líquido = `demon_weaker` − `demon_stronger`**. **≥ +3:** o clímax custa **uma perda a menos** (por exemplo, o companheiro do Laço-A não morre). **de 0 a +2:** sem efeito. **≤ −1:** o clímax custa **uma perda a mais**.
 
@@ -154,7 +154,7 @@ R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expe
 - Quatro contadores ocultos: **Laço, Saber, Fuga, Poder**.
 - **Gating de rota:** **Saber só na Rota A; Fuga só na B.** Pontos em um final trancado ficam dormentes.
 - **Destaque:** entre os finais disponíveis, o de maior contador vem destacado. Empate: o que recebeu pontos por último. Qualquer disponível pode ser escolhido.
-- **Disponibilidade (Cap. XIV):** **Laço:** três vozes vivas, sem `voice_lost`, chamados ainda vivos. **Saber (A):** Godric presente, a resina, e `demon_nameable` ou `ilka_truth`. **Fuga (B):** Edran vivo com `edran_land_invite`, ou Lysenne e Caelith presentes. **Poder:** um patrocinador (Cassian, Evelyne ou Alaric). **Rede de segurança:** sem nenhuma, **Poder por omissão**.
+- **Disponibilidade (Cap. XIV):** **Laço:** três vozes vivas, sem `voice_lost`, chamados ainda vivos. **Saber (A):** Godric presente, a resina, e `demon_nameable` ou `danka_truth`. **Fuga (B):** Edran vivo com `edran_land_invite`, ou Lysenne e Caelith presentes. **Poder:** um patrocinador (Cassian, Evelyne ou Alaric). **Rede de segurança:** sem nenhuma, **Poder por omissão**.
 
 ### 4.2 Pontos já aprovados (Caps. IX a XIV)
 
@@ -181,7 +181,7 @@ R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expe
 | XIV | Pira: chamar / queimar | Laço +1 / Poder +1 |
 | XIV | Nomes: esperar os vivos | Laço +1 |
 
-### 4.3 Pesos retroativos dos Caps. IV a VIII — **[PROPOSTA]**
+### 4.3 Pesos retroativos dos Caps. IV a VIII — **[APROVADO — 29/11/2026]**
 
 **Lacuna:** nenhum capítulo anterior ao IX lança tendência, apesar da regra aprovada de que o final resulta das escolhas **acumuladas**. Proposta:
 
@@ -213,7 +213,7 @@ R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expe
 
 ## 5. Herança (para as 8 atualizações)
 
-**[ESTABELECIDO]** Passam adiante: **final e variante**; quem vive, morre ou partiu; **relacionamentos (0 a 50)**; estado do mundo (guerra, Sul, Igreja e magia, Nocthera, Nythara, selo); **alcunhas** por grupo e nome público; **dívidas** (`morvaria_debt`, `evelyne_favor`) e promessas; **conhecimentos** (`demon_nameable`, `ilka_truth`, `read_chest`). Os governantes e o Guardião persistem.
+**[ESTABELECIDO]** Passam adiante: **final e variante**; quem vive, morre ou partiu; **relacionamentos (0 a 50)**; estado do mundo (guerra, Sul, Igreja e magia, Nocthera, Nythara, selo); **alcunhas** por grupo e nome público; **dívidas** (`morvaria_debt`, `evelyne_favor`) e promessas; **conhecimentos** (`demon_nameable`, `danka_truth`, `read_chest`). Os governantes e o Guardião persistem.
 
 ## 6. Lacunas que o autor ainda precisa decidir
 

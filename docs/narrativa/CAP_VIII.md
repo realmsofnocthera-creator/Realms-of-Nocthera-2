@@ -42,7 +42,7 @@ A calma depois da tempestade, e a calma que antecede a outra. O sul respira: a C
  - **P4:** Kaldrun vive, ferido, na caverna; a Igreja o marca. A Chamada continua, fraca.
  O Guardião volta a **Salgueira**, onde Maren e Wren o esperam.
 
-**2. Interlúdio: a mesa de mapas** *(cena não jogável)*. Em Valdren, Severan, Lucan e o Marechal Aldric diante de um mapa do Sul. Marcas vermelhas em povoados, entre eles **Salgueira**. Em **R1**, as tropas que ficaram "para garantir a paz" já estão posicionadas. Severan: "A paz não se constrói sozinha." Lucan não afirma nada. Aldric olha o mapa mais tempo que os outros.
+**2. Interlúdio: a mesa de mapas** *(cena não jogável)*. Em Valdren, Severan, Lucan e o Marechal Konrad diante de um mapa do Sul. Marcas vermelhas em povoados, entre eles **Salgueira**. Em **R1**, as tropas que ficaram "para garantir a paz" já estão posicionadas. Severan: "A paz não se constrói sozinha." Lucan não afirma nada. Konrad olha o mapa mais tempo que os outros.
 
 **3. O fundo do lago (dia 2).** Em Namar, **Bram** e **Nerys** levam o Guardião ao Lago das Lanternas. À noite, mergulho para colher a **flor do fundo**. Na superfície, a imagem dos que andaram até aqui. **Escolha:**
  - **Só o necessário.** Bram +2; flag `nythara_respect`.
@@ -64,7 +64,7 @@ A calma depois da tempestade, e a calma que antecede a outra. O sul respira: a C
 
 **6. As lições de Wren (dias 4 a 6).** Três cenas curtas, **se `promise_wren_teach`** (cada uma soma 1 a `wren_lessons`, de 0 a 3): ler pegadas, seguir uma trilha, ler o vento. No fim, Wren lê sozinha **rastros de cavalos ferrados de Valdren** no limite da floresta: escoteiros (flag `wren_tracks`). **Se `promise_wren_north`**, o Guardião desenha com ela um **mapa do norte** que ela guarda num caderno (objeto que reaparece no Ato IV). **Sem promessa**, Wren só o observa de longe.
 
-**7. A festa de Salgueira (dia 6).** O último jantar, na mesma mesa: Maren, Wren, Halric, Edran, Rhys, Nerys, Godric e Vesemir, se vivos e presentes.
+**7. A festa de Salgueira (dia 6).** O último jantar, na mesma mesa: Maren, Wren, Dunstan, Edran, Rhys, Nerys, Godric e Vesemir, se vivos e presentes.
  - **Godric e Maren.** Ele chegou tarde, com um embrulho. **Escolha:** pedir que ele fique até o fim (Godric +1; ele fica, flag `godric_stayed`); deixá-lo ir escrever (ele sai e Maren o observa partir); se há `godric_letter`, ele entrega a carta (Maren +2).
  - **Vesemir e Wren.** Wren oferece um desenho. Vesemir, que evita crianças, mostra o **pássaro de madeira** da irmã dele. (Se Vesemir ≥ 25.)
  - **Edran e o terreno.** Edran convida o Guardião para ver o terreno perto de Trigalva "quando isso acabar". **Escolha:** aceitar (flag `edran_land_invite`, semente do final **Fuga** na Rota B); dizer que não sabe; recusar.
@@ -93,7 +93,7 @@ A calma depois da tempestade, e a calma que antecede a outra. O sul respira: a C
 
 - **Fixos:** a invasão do Ato IV; Wren morre; Edran morre (A) se a cura for adiada demais.
 - **Salgueira:** os clérigos de Cassian conhecem agora o caminho e a aldeia. No Ato IV, voltarão com o fogo.
-- **Pistas pequenas:** os corpos que somem antes da pira; o turíbulo; o olhar de Aldric no mapa; os escoteiros ferrados.
+- **Pistas pequenas:** os corpos que somem antes da pira; o turíbulo; o olhar de Konrad no mapa; os escoteiros ferrados.
 - **Cap. IX:** novas migrações, outros dragões ancestrais indo ao norte; a decisão de ir.
 
 ## 8. Avaliação crítica

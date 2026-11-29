@@ -30,7 +30,7 @@ O capítulo em que a crise ecológica vira política. O Sul convoca os poderes d
 | Lysenne Duskryn, Caelith Ravenor | A fuga que não quer a sala; dá o primeiro nome ao Guardião |
 | Ingvar Skarholt | Ilhas: devoto, a favor da caça |
 | Tamsyn Ulwen | Nythara: "já vimos isto" |
-| Osric, Brenna, Ilaria | A corte do Sul, dividida |
+| Hugh, Brenna, Ilaria | A corte do Sul, dividida |
 | Nerys Aldermere, Bram Ostrel | Rota B: o povo de Namar e a Chamada |
 
 ---
@@ -53,7 +53,7 @@ O capítulo em que a crise ecológica vira política. O Sul convoca os poderes d
 6. **Despedida de Edran**, **Edran investiga sozinho**, **a enfermidade e a cura** **[existente]**.
 7. **Partida, estrada e conversa privada com Vesemir** **[existente]** (+2, +3, +1).
 8. **Chegada a Eldervar e a entrada na capital** **[existente]**. Escolha de perguntas (Godric +1, Vesemir +1, ou apenas observar).
-9. **Os anfitriões do Sul** *(novo)*. **Osric Delaval** recebe-os com cortesia treinada; **Brenna Rathmore** é direta ("quantos homens essa coisa devora?"); **Ilaria Veyrond** quer saber como era a cria. O Sul explica por que chamou o Conselho: não pode carregar a crise sozinho, e não esperava que o Império viesse tão pronto. A corte está dividida: Brenna quer fortificar, Osric quer negociar. Relacionamentos iniciais: Brenna 12, Osric 10, Ilaria 10.
+9. **Os anfitriões do Sul** *(novo)*. **Hugh Delaval** recebe-os com cortesia treinada; **Brenna Rathmore** é direta ("quantos homens essa coisa devora?"); **Ilaria Veyrond** quer saber como era a cria. O Sul explica por que chamou o Conselho: não pode carregar a crise sozinho, e não esperava que o Império viesse tão pronto. A corte está dividida: Brenna quer fortificar, Hugh quer negociar. Relacionamentos iniciais: Brenna 12, Hugh 10, Ilaria 10.
 10. **Encontro com Evelyne** **[existente, detalhado]**. Em um terraço, Evelyne já conhece Godric e Vesemir e quer ver "o guarda que carregou a criatura". Ela pergunta o nome dele. O Guardião responde "Guardião". Ela: "Isso é um ofício. Não é um nome." Passa a chamá-lo de **"o Sem-Nome"**. **Escolha:** apresentar-se formalmente (Evelyne +2); reservado, deixando Godric explicar (Evelyne +1); curioso sobre Nocthera (Evelyne +3, mas **Lucan Ardelis nota** a simpatia pela magia: flag `lucan_notice`).
 11. **Preparação** **[existente]**. Ajudar Godric (Godric +2, flag `godric_support`: **C+1**); conversar com Vesemir (Vesemir +2, ele confessa o medo de que o Conselho queira sangue); descansar.
 12. **O Conselho das Coroas** *(expandido)*, no Salão das Coroas.
@@ -69,9 +69,9 @@ O capítulo em que a crise ecológica vira política. O Sul convoca os poderes d
 13. **Depois da sessão** *(novo)*.
  - **O jardim.** Fugindo da sala, o Guardião encontra **Lysenne Duskryn** sentada num muro; Caelith está numa árvore, imóvel. Lysenne: "Você também fugiu da sala?" **Escolha:** honesto ("Precisava de ar") Lysenne +2; revelador ("Eu não fujo. Só não quero ser visto") Lysenne +3; silêncio, Lysenne +1. Em todas, ela o chama de **"Quieto"**, o primeiro nome que alguém lhe dá por conta própria. Ela solta uma frase torta sobre velhos escolhendo a hora de quem morre.
  - **Orlan.** O arquimago fala com o Guardião em passagem: "Não gosto de quem escreve a história de quem não esteve lá. Eu estive." Olha para Lucan. Pista pequena, sem explicação.
- - **A audiência privada com Alaric** **(escolha importante)**. À noite, o rei chama "o rapaz de Velária": "Se fosse a sua casa, abriria a porta?" **Escolha:** "Aceite a ajuda, eles têm homens e nós não" (**H+2**, Osric aprova, Brenna reprova); "Recuse. Quem entra em casa alheia depois não sai" (**C+2**, Alaric +2); "Não sei. Mas decida olhando para quem vai pagar" (Alaric +3, sem efeito em H/C; respeito pela honestidade).
+ - **A audiência privada com Alaric** **(escolha importante)**. À noite, o rei chama "o rapaz de Velária": "Se fosse a sua casa, abriria a porta?" **Escolha:** "Aceite a ajuda, eles têm homens e nós não" (**H+2**, Hugh aprova, Brenna reprova); "Recuse. Quem entra em casa alheia depois não sai" (**C+2**, Alaric +2); "Não sei. Mas decida olhando para quem vai pagar" (Alaric +3, sem efeito em H/C; respeito pela honestidade).
  - **A resolução do Conselho** (ver seção 6).
-14. **Fim: Carta de Velária.** Ao amanhecer, com o mandato em mãos, chega um cavaleiro de **Halric Stroud**: Edran saiu para o norte há quatro dias e não voltou. Disse que ouvia "um zumbido nas árvores" que ninguém mais ouvia. Se o Guardião prometeu voltar, a carta inclui: "Ele disse que você viria." Lysenne, de longe, acena. Fim do capítulo.
+14. **Fim: Carta de Velária.** Ao amanhecer, com o mandato em mãos, chega um cavaleiro de **Dunstan Stroud**: Edran saiu para o norte há quatro dias e não voltou. Disse que ouvia "um zumbido nas árvores" que ninguém mais ouvia. Se o Guardião prometeu voltar, a carta inclui: "Ele disse que você viria." Lysenne, de longe, acena. Fim do capítulo.
 
 ### Parte 3 — Rota B: o campo
 
@@ -100,7 +100,7 @@ O capítulo em que a crise ecológica vira política. O Sul convoca os poderes d
 
 Soma H e C a partir de: relatório (C+1, H+2, ou C+2), testemunho (C+2, 0, H+2, 0), apoio de Godric (C+1), audiência com Alaric (H+2, C+2, ou 0). Na Rota B, base **H+1** e só contam o relatório, a despedida e as relações.
 
-- **H − C ≥ 2 → R1.** **O Auxílio de Caça Imperial.** O Conselho autoriza caçadores e tropas do Império, com clérigos, por 90 dias. Pretexto jurídico sólido para a invasão do Ato IV. Brenna furiosa; Osric satisfeito; Evelyne se afasta; Aldric posiciona batedores. A dobradiça 3 se inclina para a morte do ancião por caçadores imperiais (Corvin Hask).
+- **H − C ≥ 2 → R1.** **O Auxílio de Caça Imperial.** O Conselho autoriza caçadores e tropas do Império, com clérigos, por 90 dias. Pretexto jurídico sólido para a invasão do Ato IV. Brenna furiosa; Hugh satisfeito; Evelyne se afasta; Konrad posiciona batedores. A dobradiça 3 se inclina para a morte do ancião por caçadores imperiais (Corvin Hask).
 - **C − H ≥ 2 → R2.** **A Comissão de Investigação.** Comissão conjunta (Sul, Nocthera, Nythara como observadora, e dois imperiais) por 60 dias; o grupo recebe cartas de mandato e acesso a Namar e a Orlan. Severan fica ressentido e buscará outro pretexto. Nocthera se aproxima do Sul. Caçadores particulares ainda entram.
 - **Caso contrário → R3.** **A Caça sob Comando do Sul.** Os caçadores entram sob o comando de Brenna e com prazo de 30 dias. O Sul se prepara; espiões imperiais circulam. Tensão máxima.
 

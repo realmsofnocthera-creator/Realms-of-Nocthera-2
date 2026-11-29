@@ -43,16 +43,16 @@ O autor é a autoridade final. Nada marcado como PROPOSTA vale como cânone sem 
 - No princípio havia o **Caos**, força primordial incontrolável, e a **Chama Primordial**, que lentamente se apagava.
 - Um fragmento do Caos consumiu parte da chama e tornou-se **Lautrec**, o primeiro deus. Outros fragmentos deram origem a outras divindades.
 - Lautrec, amargurado, criou a **Morte** e os **Malefícios**. Antes da Morte, fragmentos destruídos retornavam ao Caos; a Morte encerrou esse ciclo.
-- **Lana** (Vida e Amor) plantou a semente de **Yggdrasil**. A semente recebeu luz e calor e o fogo e sua propagação de **Nimb** (Caos e Fogo), o mais poderoso dos deuses originais depois de Lautrec.
-- Nimb enfrentou Lautrec por décadas e venceu. Lautrec recuou ao Caos por séculos, alimentando-se dele.
+- **Lana** (Vida e Amor) plantou a semente de **Yggdrasil**. A semente recebeu luz e calor e o fogo e sua propagação de **Vulkhar** (Caos e Fogo), o mais poderoso dos deuses originais depois de Lautrec.
+- Vulkhar enfrentou Lautrec por décadas e venceu. Lautrec recuou ao Caos por séculos, alimentando-se dele.
 - Lautrec retornou muito mais poderoso, tomou o pé e as raízes de Yggdrasil como domínio (a **Zona do Caos**), criou demônios e escondeu a Chama Primordial lá dentro. Seus irmãos o selaram em seu próprio domínio.
-- Com um fragmento do Caos, parte da chama e seu próprio sangue e vísceras, Lautrec criou **Gwyndolin**, o **Grande Caos de Yggdrasil**. Gwyndolin é uma força instintiva ligada à amalgamação de consciências que retornam ao Caos quando criaturas morrem.
+- Com um fragmento do Caos, parte da chama e seu próprio sangue e vísceras, Lautrec criou **Gorthuun**, o **Grande Caos de Yggdrasil**. Gorthuun é uma força instintiva ligada à amalgamação de consciências que retornam ao Caos quando criaturas morrem.
 - Os deuses superiores recuaram ao Caos para descansar e dar livre-arbítrio às criações. Com o tempo, religiões e instituições distorceram a história: **a versão conhecida pelas civilizações não corresponde necessariamente à verdade cosmológica**.
 - O selo de Lautrec está sendo corroído lentamente pela **Ideia do Caos**. Há rachaduras que permitem passagens raras.
 
-### Gwyndolin — decisão de nomenclatura
+### Gorthuun — decisão de nomenclatura
 
-- Gwyndolin **devorou todas as outras folhas** de Yggdrasil. Milhares de mundos existiram; restam apenas **12**, os que já foram listados. Os 12 estão entre os milhares.
+- Gorthuun **devorou todas as outras folhas** de Yggdrasil. Milhares de mundos existiram; restam apenas **12**, os que já foram listados. Os 12 estão entre os milhares.
 - O epíteto é **"o Devorador"** (ou "Devorador de Mundos"), **sem número**. A expressão "Devorador dos Nove Mundos" do dossiê está obsoleta. O código do jogo não usa o número, então nenhuma correção é necessária lá.
 
 ---
@@ -64,7 +64,7 @@ O autor é a autoridade final. Nada marcado como PROPOSTA vale como cânone sem 
 | Mundo | Resumo |
 |---|---|
 | **Asgard** | Lar dos Æsir e das divindades, no topo de Yggdrasil. Segundo maior mundo. Mar dourado que transborda e alimenta a base da árvore. Cicatrizes de guerras antigas. |
-| **Helheim** | Mundo dos mortos desonrados, antes governado por Hela. Devorado por Gwyndolin; resta só a base, sob nevasca interminável. Só a Chama Primordial a derrete. |
+| **Helheim** | Mundo dos mortos desonrados, antes governado por Hela. Devorado por Gorthuun; resta só a base, sob nevasca interminável. Só a Chama Primordial a derrete. |
 | **Zona do Caos** | Domínio de Lautrec, nas raízes inferiores. Único mundo selado. Demônios, criaturas antigas, a Chama Primordial. |
 | **Vhaldoria** | Último mundo descoberto por humanos, na região intermediária de Yggdrasil. **Ainda não é governado pela Igreja.** Já sofreu ocupações de vampiros superiores e demônios de alta hierarquia. Seção 3. |
 | **Midgard (Mundo Antigo)** | Primeiro mundo humano; origem da Igreja do Sol Resplandecente. Parcialmente destruído e abandonado, tomado por névoa negra venenosa, mortos-vivos, demônios e devoradores de almas. Nas profundezas repousa o **Rasga-Astral**, que consome inconscientemente a energia vital do mundo e está ligado à futura ruptura completa do selo. |
@@ -106,7 +106,7 @@ O autor é a autoridade final. Nada marcado como PROPOSTA vale como cânone sem 
 
 **[ESTABELECIDO]** Reunião dos governantes das grandes regiões, convocada pelo Sul. Local: **Eldervar**.
 
-Participantes conhecidos: Severan Dravik (Valdren), Evelyne Duskryn (Nocthera), Alaric Veyrond (anfitrião do Sul). Representante de Nythara: **Tamsyn Ulwen**. Governante das Ilhas: **Ingvar Skarholt**. Presentes também: Lucan Ardelis (conselheiro de Severan) e a corte do Sul (Osric, Brenna, Ilaria).
+Participantes conhecidos: Severan Dravik (Valdren), Evelyne Duskryn (Nocthera), Alaric Veyrond (anfitrião do Sul). Representante de Nythara: **Tamsyn Ulwen**. Governante das Ilhas: **Ingvar Skarholt**. Presentes também: Lucan Ardelis (conselheiro de Severan) e a corte do Sul (Hugh, Brenna, Ilaria).
 
 **[ESTABELECIDO]** Alaric expôs a fraqueza do Sul ao convocar o Conselho, o que casa com seu medo de ser "o rei que perdeu o sul" e dá a Severan um pretexto para a invasão.
 
@@ -230,8 +230,8 @@ Títulos de cartas lendárias que sugerem eventos históricos. **Só os títulos
 
 ### 4.4 Linha do tempo — **[APROVADO — DIREÇÃO]**
 
-1. **Antes da Era de Ouro:** o Caos e a Chama, Lautrec, o Primeiro Pecado (a Morte), Nimb vence Lautrec, Yggdrasil, o retorno de Lautrec, a Zona do Caos e o selo. O aprisionamento marca o início da Era de Ouro. *(cânone)*
-2. **Era de Ouro:** *(inferência)* criação de Gwyndolin e o devorar das folhas; recuo dos deuses.
+1. **Antes da Era de Ouro:** o Caos e a Chama, Lautrec, o Primeiro Pecado (a Morte), Vulkhar vence Lautrec, Yggdrasil, o retorno de Lautrec, a Zona do Caos e o selo. O aprisionamento marca o início da Era de Ouro. *(cânone)*
+2. **Era de Ouro:** *(inferência)* criação de Gorthuun e o devorar das folhas; recuo dos deuses.
 3. **Transição Ouro-Prata:** visões e sinais aos seguidores dos deuses ausentes. *(código)*
 4. **Era de Prata:** ordens guerreiras, feiticeiros, clãs disciplinados, queda de muitos reinos. *(código)* **A Guerra dos Três Sóis**, em Midgard: cisma entre três seitas ancestrais (Sol Resplandecente vencedor, com o fragmento de Lautrec por trás; Sol Negro, a seita que percebeu a falsidade do Sol Resplandecente, derrotada e exilada, cujos descendentes fundaram as ilhas, que **hoje aceitam a fé do Sol Resplandecente**; um terceiro sol apagado da história). **[APROVADO]**
 5. **Fim da Prata (ano 0 D.E.P.):** queda parcial de Midgard, que explica as migrações humanas. *(proposta)*
@@ -585,7 +585,7 @@ Detalhes em `CAP_VI.md`. A árvore traz o capítulo e o Ato II como **Concluído
 
 - **[ESTABELECIDO]** Título: **"A Noite dos Nomes"**. **Quem ninguém chama pelo nome, ninguém segura.**
 - **[ESTABELECIDO]** As duas rotas convergem num acampamento aos pés da serra. Cada rota chega com companheiros, informações e feridas diferentes.
-- **[ESTABELECIDO]** Personagens secundários: **irmão Teodor Wick** (clérigo), **Tomm Brack** e **Pell** (batedores locais). Tomm é o homem que ninguém chama pelo nome.
+- **[ESTABELECIDO]** Personagens secundários: **irmão Teodor Ames** (clérigo), **Tomm Brack** e **Pell** (batedores locais). Tomm é o homem que ninguém chama pelo nome.
 - **[ESTABELECIDO]** Promessas a Wren: **ensiná-la a rastrear** (cumprível antes do Ato IV) ou **levá-la ao norte um dia** (não cumprível); ou nenhuma.
 - **[ESTABELECIDO]** Variáveis: `camp_trust`, `church_knows_nerys`, `promise_wren_teach`, `promise_wren_north`, `kaldrun_bond`. Primeiro contato de Kaldrun com a Rota A no amanhecer, com Vesemir.
 - **[ESTABELECIDO]** Fim do Ato II: os caçadores concluem "ele chama gente" (a falsa prova); o verdadeiro responsável, o dragão demoníaco, está mais fundo.
@@ -608,7 +608,7 @@ Detalhes em `CAP_VII.md`. A árvore traz o capítulo como **Concluído**.
 Detalhes em `CAP_VIII.md`. A árvore traz o capítulo como **Concluído**.
 
 - **[ESTABELECIDO]** Título: **"Dias de Falsa Paz"**. Seis dias entre a dobradiça 3 e o Ato IV.
-- **[ESTABELECIDO]** Interlúdio não jogável: **a mesa de mapas** de Severan, Lucan e Aldric, com **Salgueira** marcada. Aldric olha o mapa mais tempo que os outros.
+- **[ESTABELECIDO]** Interlúdio não jogável: **a mesa de mapas** de Severan, Lucan e Konrad, com **Salgueira** marcada. Konrad olha o mapa mais tempo que os outros.
 - **[ESTABELECIDO]** **A cura:** a flor do fundo do lago, a resina do casulo e a voz. O ritual é mútuo: o doente responde ao nome de quem o chama com o nome de quem o chamou.
 - **[ESTABELECIDO]** A criatura expelida pode ser **queimada** (cada uma enfraquece o dragão demoníaco, `demon_weaker`) ou **entregue a Godric** (`parasite_kept`, abre o Saber, com risco).
 - **[ESTABELECIDO]** **Cassian** chega a Salgueira com clérigos e turíbulo. **Tobias** carrega a pista pequena: *os corpos dos condenados somem antes da pira*. Dilema de Tobias: esconder, mandar a Namar ou não se envolver (omissão: ele é queimado).
@@ -647,8 +647,8 @@ Detalhes em `CAP_XI.md`. A árvore traz o capítulo como **Concluído**.
 - **[ESTABELECIDO]** **A chamada dos nomes:** os mortos são chamados três vezes em voz alta, costume tomado de Namar. Se o Guardião chama Wren, é a **primeira vez que dá voz a um nome** (`named_wren`). Vesemir enterra o pássaro de madeira da irmã com Wren.
 - **[ESTABELECIDO]** **Edran (Rota A, sem cura) morre**; pede: *"Queimem. Não quero alimentar aquilo."* Queimar o corpo enfraquece o dragão demoníaco (`demon_weaker`). O mapa do terreno de Trigalva passa ao Guardião. Curado, ou na Rota B, ele vive e, com relacionamento ≥ 25, segue ao norte.
 - **[ESTABELECIDO]** **Godric:** *amparado* (relacionamento ≥ 35 e o Guardião ficou com ele), *corrompido* (`parasite_kept`, ou foi deixado só; chega um baú com o selo dos Arquivos da Igreja; flag `read_chest`) ou *obcecado* (desaparece para estudar a rachadura nas raízes).
-- **[ESTABELECIDO]** **Aldric** vê a ordem escrita: se mostrada em privado com testemunha, ele se volta contra Severan; exposta diante das tropas, ele endurece e o Guardião vira procurado (`outlawed`); levada ao Conselho, Nocthera rompe com o Império (`nocthera_ally`).
-- **[ESTABELECIDO]** **O cerco de Eldervar** por regra de pesos: resiste (3 ou mais), rende-se por negociação de Osric (1 ou 2) ou cai (0 ou menos). Se cai, Alaric é capturado e levado ao norte; Brenna morre nos portões.
+- **[ESTABELECIDO]** **Konrad** vê a ordem escrita: se mostrada em privado com testemunha, ele se volta contra Severan; exposta diante das tropas, ele endurece e o Guardião vira procurado (`outlawed`); levada ao Conselho, Nocthera rompe com o Império (`nocthera_ally`).
+- **[ESTABELECIDO]** **O cerco de Eldervar** por regra de pesos: resiste (3 ou mais), rende-se por negociação de Hugh (1 ou 2) ou cai (0 ou menos). Se cai, Alaric é capturado e levado ao norte; Brenna morre nos portões.
 - **[ESTABELECIDO]** **Lysenne e Caelith** fogem; o Guardião as ajuda, persuade a ficar ou avisa Evelyne.
 - **[ESTABELECIDO]** Fim do capítulo: **a Grande Caça**. Severan proclama uma cruzada ao norte; Cassian parte à frente; o Guardião decide ir ao norte.
 
@@ -674,9 +674,9 @@ Detalhes em `CAP_XIII.md`. A árvore traz o capítulo como **Concluído**. Abre 
 - **[ESTABELECIDO]** **O lamento dos vigias:** à noite, os dragões ancestrais cantam o nome **Kaldrun**; a verdade (que ele era a barreira) vem pelo som. Em P4, Kaldrun responde, vivo.
 - **[ESTABELECIDO]** **A congregação de neve:** centenas de chamados, de pé, na bacia de gelo. As vozes reunidas decidem quantos se libertam; escolha entre libertar todos (Laço +2, `demon_weaker`), só os conhecidos (Saber +1/Laço +1) ou subir sem parar (Fuga +1, `demon_stronger`).
 - **[ESTABELECIDO]** **Ansel Pryce** é o hospedeiro mais antigo, com o **diário**. Só quem o conhece pode libertá-lo; senão, morre dizendo "Obrigado". O diário prova que o ancião era inocente e que a Chamada, perto do fim, chama pelo nome, na voz de quem o doente ama.
-- **[ESTABELECIDO]** **Ilka**, a irmã morta de Vesemir, chama-o de **"Vesi"**. A criatura é um fragmento da amalgamação de consciências do Caos: *"Sou muitos que morreram. Empresto rostos."* Escolhas: segurá-lo, deixá-lo ouvir ou perguntar quem ela é (`ilka_truth`).
+- **[ESTABELECIDO]** **Danka**, a irmã morta de Vesemir, chama-o de **"Vesi"**. A criatura é um fragmento da amalgamação de consciências do Caos: *"Sou muitos que morreram. Empresto rostos."* Escolhas: segurá-lo, deixá-lo ouvir ou perguntar quem ela é (`danka_truth`).
 - **[ESTABELECIDO]** Fim do capítulo: **Cassian ordena queimar os chamados** antes que o que está dentro deles chegue ao dragão. A primeira chama é acesa.
-- **[ESTABELECIDO]** Variáveis: `dragons_trust`, `demon_weaker`, `demon_stronger`, `ilka_truth`.
+- **[ESTABELECIDO]** Variáveis: `dragons_trust`, `demon_weaker`, `demon_stronger`, `danka_truth`.
 
 ## 25. Capítulo XIV — decisões aprovadas (29/11/2026)
 
@@ -686,7 +686,7 @@ Detalhes em `CAP_XIV.md`. A árvore traz o capítulo como **Concluído**. Conté
 - **[ESTABELECIDO]** **A pira dos chamados:** o fogo avança em silêncio. Escolhas: chamar os chamados pelo nome (as vozes decidem quantos; Aurelian e Teodor ajudam, se aliados), ajudar a queimar (`mercy_fire`, `demon_weaker` +2) ou salvar quem puder. Cassian: *"Piedade que não queima é crueldade lenta."*
 - **[ESTABELECIDO]** **O Anel dos Vigias:** os dragões ancestrais seguram o Devorador mas **não podem matá-lo**, porque a morte dele abre a rachadura. Deixam passar quem não tem nome.
 - **[ESTABELECIDO]** **O Devorador de Essência** tem a pele como resina onde se movem rostos e um zumbido que repete nomes. Chama o Guardião pelos nomes que lhe deram os **mortos**; só os **vivos** o seguram. Com menos de três vozes vivas, o Guardião pode **perder a voz** (`voice_lost`), o que tranca o final Laço.
-- **[ESTABELECIDO]** **Vesemir:** salvo, mas esvaziado (relacionamento ≥ 30 e a flor reservada de Nerys), tomado por Ilka, ou **escolhe ficar**: *"É a única voz que me chama por um nome que eu amo."*
+- **[ESTABELECIDO]** **Vesemir:** salvo, mas esvaziado (relacionamento ≥ 30 e a flor reservada de Nerys), tomado por Danka, ou **escolhe ficar**: *"É a única voz que me chama por um nome que eu amo."*
 - **[ESTABELECIDO]** **Dobradiça 5:** os quatro finais são **ações**: *chamar pelos nomes* (Laço), *capturar a essência* (Saber, só Rota A), *partir* (Fuga, só Rota B), *o fogo* (Poder). Só os possíveis são oferecidos; os demais aparecem acinzentados com a razão. A tendência acumulada destaca um.
 
 ## 26. Capítulo XV — decisões aprovadas (29/11/2026); Ato V e primeira campanha concluídos
@@ -699,3 +699,11 @@ Detalhes em `CAP_XV.md`. A árvore traz o capítulo, o Ato V e **toda a primeira
 - **[ESTABELECIDO]** **Nomes finais:** *Quem Chamou*, *Quem Abriu a Porta*, *Sem Rastro*, *A Espada do Sol*. O nome público do Cap. XII modifica o tom.
 - **[ESTABELECIDO]** **Epílogos modulares** por personagem e por mundo; **herança** para as atualizações (final, variante, mortes, estados do mundo, nomes, dívidas, promessas, conhecimentos, relacionamentos de 0 a 50).
 - **[ESTABELECIDO]** **Pós-créditos:** um coveiro de Arvend encontra um demônio dormindo; um mensageiro da Igreja o vê, sorri e guarda silêncio.
+
+## 27. Revisão de nomes e aprovação dos sistemas (29/11/2026)
+
+- **[APROVADO — DIREÇÃO]** **Nomes de divindades trocados:** Gwyndolin → **Gorthuun**; Azgher → **Heliodar**; Nimb → **Vulkhar**. Ids técnicos no código e nomes dos arquivos de imagem ficam como estão; mudam só os nomes exibidos.
+- **[APROVADO — DIREÇÃO]** **Nomes que se confundiam:** Aldric → **Konrad** (Vorsk); Halric → **Dunstan** (Stroud); Osric → **Hugh** (Delaval); Ilka → **Danka** (flag `danka_truth`); Teodor Wick → **Teodor Ames**; Sölva Brand → **Sölva Hartt**.
+- **[APROVADO — DIREÇÃO]** Todas as propostas de `SISTEMAS.md` (pesos retroativos dos Caps. IV–VIII, regra demon_weaker/stronger, faixas e recuperação de relacionamento, direção da interface, valores iniciais de Teodor 10, As Morvárias 5 e Ilse 10) passam a **[ESTABELECIDO]**.
+- **[EM ABERTO]** Nomes definitivos de Alaric e Severan; relação Evelyne–Lysenne; voto do Sul no Conselho.
+

@@ -17,7 +17,7 @@
 **Desejo / Medo.** **[CÂNONE]** Preservar a estabilidade do Sul e deixar um legado de paz. Teme ser lembrado como o rei que perdeu o Sul, ver Eldervar submetido ao Império, ou morrer antes de estabilizar a região.
 **Contradição e limites.** **[CÂNONE]** A cautela pode deixar a ameaça crescer. Convocar o Conselho foi o ato mais ousado do reinado, e nasceu do medo. Não declara guerra primeiro.
 **Sabe / Ignora.** Sabe o tamanho real do exército do Sul. Ignora o segredo da Igreja.
-**Relações.** Ilaria (neta e herdeira), Brenna (confia), Osric (confia demais), Severan (rival respeitoso).
+**Relações.** Ilaria (neta e herdeira), Brenna (confia), Hugh (confia demais), Severan (rival respeitoso).
 **Vida fora das cenas.** Escreve um diário do reinado que ninguém lê.
 **Relacionamento inicial.** 15/50. **Chama o Guardião de:** "o rapaz de Velária".
 **Aparições.** **A:** Eldervar (IV-VI); IV: o ataque; V: o desfecho do Sul. **B:** só por relatos.
@@ -32,7 +32,7 @@
 **Desejo / Medo.** **[CÂNONE]** Expandir a influência imperial, incorporar territórios estratégicos e unificar Vhaldoria sob um centro. Teme perder as regiões conquistadas ou parecer incapaz de manter as fronteiras.
 **Contradição e limites.** **[CÂNONE]** Acredita que a guerra gera uma paz duradoura; busca estabilidade pela submissão. Tem um argumento legítimo: um mundo dividido não se protege. É manipulado pela Igreja sem saber. Não ataca sem pretexto jurídico. **[ESTABELECIDO]** Ele deu a ordem de queimar aldeias do Sul na invasão, para forçar a submissão pelo terror.
 **Sabe / Ignora.** Sabe das fraquezas do Sul. Ignora que é peça de Lautrec.
-**Relações.** Lucan Ardelis (conselheiro), Aldric Vorsk (marechal), Alaric (rival respeitoso).
+**Relações.** Lucan Ardelis (conselheiro), Konrad Vorsk (marechal), Alaric (rival respeitoso).
 **Vida fora das cenas.** Mantém uma mesa de mapas com as províncias perdidas marcadas a tinta.
 **Relacionamento inicial.** 5/50. **Chama o Guardião de:** "o garoto do Sul".
 **Aparições.** **A:** Eldervar (IV-VI); IV: a invasão; V: o resultado. **B:** por enviados.
@@ -65,7 +65,7 @@
 **Desejo / Medo.** Fortificar o Sul antes que seja tarde. Teme perder o exército numa guerra sem saída e ser culpada.
 **Contradição e limites.** Leal, mas pensa em agir sem ordens. Nunca abandona civis.
 **Sabe / Ignora.** Sabe que o Sul é mais fraco do que aparenta. Ignora o momento do ataque.
-**Relações.** Alaric (amigo frustrado), Ilaria (mentora), Osric (rival), Halric (serviu com ela).
+**Relações.** Alaric (amigo frustrado), Ilaria (mentora), Hugh (rival), Dunstan (serviu com ela).
 **Vida fora das cenas.** Treina recrutas à noite, sozinha.
 **Relacionamento inicial.** 12/50. **Chama o Guardião de:** "recruta".
 **Aparições.** **A:** Eldervar (IV-VI); IV: a defesa. **B:** no ataque.
@@ -73,7 +73,7 @@
 **Nos finais.** Laço, Poder (Sul).
 **Filosofia.** Responsabilidade, dever.
 
-## SUL-2: OSRIC DELAVAL — Chanceler de Alaric
+## SUL-2: HUGH DELAVAL — Chanceler de Alaric
 
 **Quem é.** Cerca de sessenta anos; polido; administra a agenda de Alaric.
 **Passado.** Acredita que o Sul não pode vencer militarmente.
@@ -94,11 +94,11 @@
 **Desejo / Medo.** Uma paz que não se construa sobre o medo. Teme ser a rainha que precise trair os próprios princípios.
 **Contradição e limites.** Idealista que nunca foi testada. Recusa ferir civis.
 **Sabe / Ignora.** Sabe como funciona a corte. Ignora a realidade militar.
-**Relações.** Alaric (adora), Brenna (mentora), Osric (tutor), Lysenne (rapport natural: duas herdeiras com visões opostas do trono).
+**Relações.** Alaric (adora), Brenna (mentora), Hugh (tutor), Lysenne (rapport natural: duas herdeiras com visões opostas do trono).
 **Vida fora das cenas.** Faz visitas anônimas às aldeias, sem anunciar o título.
 **Relacionamento inicial.** 10/50. **Chama o Guardião de:** "senhor Guardião", depois "amigo".
 **Aparições.** **A:** Eldervar (IV-VI); IV-V.
-**Arco e gatilhos.** **Pode morrer** no ataque, e então a linhagem de Alaric acaba, o que abre crise de sucessão com Osric. Se sobrevive, é o futuro do Sul.
+**Arco e gatilhos.** **Pode morrer** no ataque, e então a linhagem de Alaric acaba, o que abre crise de sucessão com Hugh. Se sobrevive, é o futuro do Sul.
 **Nos finais.** Laço (principalmente).
 **Filosofia.** Idealismo, dever.
 
@@ -109,7 +109,7 @@
 **Desejo / Medo.** Crescer. Teme perder tudo.
 **Contradição e limites.** Vende para os dois lados, mas sente carinho pela terra. Cumpre contratos.
 **Sabe / Ignora.** Sabe das rotas e dos rumores; as caravanas dele veem tropas. Ignora a ecologia.
-**Relações.** Odo Wickham (fornecedor), Osric (cliente), Zofia Karst (contrabando).
+**Relações.** Odo Wickham (fornecedor), Hugh (cliente), Zofia Karst (contrabando).
 **Vida fora das cenas.** Guarda um livro de contas em dois volumes.
 **Relacionamento inicial.** 10/50. **Chama o Guardião de:** "cliente".
 **Aparições.** III.
@@ -216,7 +216,7 @@
 **Sabe / Ignora.** Conhece os segredos do Império. Ignora o segredo da Igreja.
 **Relacionamento inicial.** 8/50. **Chama o Guardião de:** "senhor Guardião".
 **Aparições.** **A:** Conselho (IV-VI). **B:** como enviado.
-**Arco e gatilhos.** Propõe a resolução da caça ao dragão. Negocia com Osric.
+**Arco e gatilhos.** Propõe a resolução da caça ao dragão. Negocia com Hugh.
 
 ## IMP-4: OTTILIE MARROW — a Cronista
 
@@ -228,7 +228,7 @@
 **Aparições.** III; pós-campanha.
 **Arco e gatilhos.** Dá textos a Godric (caminho "corrompido"). É a fonte principal de pistas nas atualizações.
 
-## IMP-5: ALDRIC VORSK — Marechal Imperial
+## IMP-5: KONRAD VORSK — Marechal Imperial
 
 **Quem é.** Cerca de cinquenta e cinco anos; homem de honra.
 **Desejo / Medo.** Uma guerra limpa, com pouco custo civil. Teme o desonra.
@@ -245,5 +245,5 @@
 
 - **Resolvidas:** datação do Dia que Sangrou (cerca de 60 anos); origem dos corpos (condenados da Inquisição, Rito da Renovação); postura de Evelyne; Wren morre quando o Império invade o Sul e as tropas queimam aldeões em suas casas.
 - **Identidade do fragmento:** registrada em `SEGREDOS_DO_AUTOR.md` (spoiler).
-- **Resolvidas:** Severan deu a ordem de queimar aldeias, e a vanguarda leva clérigos de Cassian; Osric é sincero.
+- **Resolvidas:** Severan deu a ordem de queimar aldeias, e a vanguarda leva clérigos de Cassian; Hugh é sincero.
 - **Em aberto:** a relação de Evelyne com Lysenne.

@@ -24,7 +24,7 @@ A crise deixa de ser uma ideia. Na **Rota A**, ela tem o corpo de um amigo: Edra
 | Edran | A: o doente. B: o mestre que, pela primeira vez, chama alguém pelo nome |
 | Rhys Ashcombe | A: o mensageiro que traz o Guardião de volta. B: o jovem que ouve a Chamada |
 | Wren Hawkins | A: cena 2 e a promessa de trazer Edran de volta |
-| Halric Stroud | A: chefe da Estação, preocupado |
+| Dunstan Stroud | A: chefe da Estação, preocupado |
 | Aurelian Vael | A: o Curador que falha e escolhe ajudar |
 | Nerys Aldermere, Bram Ostrel | A: a cura. B: continuam em Namar |
 | Corvin Hask | B: o caçador que encontra o Guardião |
@@ -42,7 +42,7 @@ A crise deixa de ser uma ideia. Na **Rota A**, ela tem o corpo de um amigo: Edra
  - **R2:** a comissão viaja com o grupo: um jovem mago de Orlan, dois observadores imperiais (um oficial e um clérigo) e o selo de Tamsyn. A viagem é lenta, cheia de formalidades.
  - **R3:** uma coluna do Sul sob um tenente de Brenna, com batedores imperiais nas bordas. A sensação de estar sendo vigiado.
 
-**2. A volta à Estação.** **Halric Stroud** relata: Edran saiu há quatro dias, com a corda e a água, e deixou um bilhete: "Se eu não voltar, não vão atrás sozinhos." No pátio, o grupo imperial (R1), a comissão (R2) ou a coluna (R3) se instala. **Wren**, cena 2: ela viu Edran partir ao amanhecer ("ele disse que ia ouvir mais de perto") e pergunta se o Guardião vai trazê-lo. Se há `wren_notebook`, ela entrega a página que mostra a direção do silêncio, que coincide com o caminho de Edran e poupa um dia de busca. **Escolha (promessa):** prometer trazê-lo (Wren +3, flag `promise_wren_edran`); dizer que vai tentar (Wren +2); não prometer (Wren 0). Em R1, Wren desenha "o homem com um sol de brasa": a imagem do turíbulo.
+**2. A volta à Estação.** **Dunstan Stroud** relata: Edran saiu há quatro dias, com a corda e a água, e deixou um bilhete: "Se eu não voltar, não vão atrás sozinhos." No pátio, o grupo imperial (R1), a comissão (R2) ou a coluna (R3) se instala. **Wren**, cena 2: ela viu Edran partir ao amanhecer ("ele disse que ia ouvir mais de perto") e pergunta se o Guardião vai trazê-lo. Se há `wren_notebook`, ela entrega a página que mostra a direção do silêncio, que coincide com o caminho de Edran e poupa um dia de busca. **Escolha (promessa):** prometer trazê-lo (Wren +3, flag `promise_wren_edran`); dizer que vai tentar (Wren +2); não prometer (Wren 0). Em R1, Wren desenha "o homem com um sol de brasa": a imagem do turíbulo.
 
 **3. O rastro de Edran.** O Guardião segue os sinais que o próprio Edran lhe ensinou: cortes de faca na casca a cada cem passos, depois irregulares. Edran está **amarrado a um carvalho com a própria corda**, sentado, lúcido por intervalos: "Eu me amarrei. Foi o que deu pra fazer." Ele descreve o som como "alguém chamando meu nome do outro lado de uma parede, mas não é o meu nome". Sob as costelas, um calor que se move. A recepção depende do que ficou da despedida:
  - Se o Guardião prometeu voltar: "Você disse que voltaria. Eu não acreditei. Estou feliz de estar errado."
@@ -53,7 +53,7 @@ A crise deixa de ser uma ideia. Na **Rota A**, ela tem o corpo de um amigo: Edra
 
 **5. Dobradiça 2A: o tempo ou o amigo.** Edran piora a cada dia. O mandato tem relógio (R1: os caçadores começam sem eles em três dias; R2: dia 9 dos 60; R3: o prazo de 30 dias aperta). **Escolha importante:**
  - **Ir a Namar com Edran** (Godric e Vesemir seguem com o mandato). Edran +3; se havia promessa, é cumprida. Custa cerca de quatro dias do mandato.
- - **Seguir com o mandato; Halric e Rhys levam Edran.** Godric +2. Edran −3 e a promessa, se houver, se quebra (flag `promise_broken_edran`). Nerys apenas retarda; a cura exige o Guardião antes do Ato IV.
+ - **Seguir com o mandato; Dunstan e Rhys levam Edran.** Godric +2. Edran −3 e a promessa, se houver, se quebra (flag `promise_broken_edran`). Nerys apenas retarda; a cura exige o Guardião antes do Ato IV.
  - **Todos vão a Namar.** Vesemir +3, Godric +2, flag `saber_early`. Custa cerca de seis dias; os outros chegam à serra sem eles.
 
 **6. Namar** (se foram). Nythara, os Charcos, Bram e Nerys. Nerys examina Edran: "A Chamada. Os que ficam dentro, chamamos de Visitante." As lanternas **retardam**. Para curar, são necessárias **três coisas:** a **flor do fundo do lago** (Namar), a **resina do casulo** (Caverna Muda) e **a voz de quem conhece o doente**: "Quem é chamado por um nome responde ao nome." Bram confirma o pedido de silêncio de Nythara: "O véu vê o que a lanterna não vê." Nerys chama o Guardião de **"Pé-Leve"**.
@@ -67,7 +67,7 @@ A crise deixa de ser uma ideia. Na **Rota A**, ela tem o corpo de um amigo: Edra
  - **R2:** um batedor da comissão, jovem mago de Orlan, com um bilhete de Nocthera.
  - **R3:** soldados do Sul sob um tenente de Brenna e um observador imperial.
 
-**2. Rhys alcança os dois.** **Rhys**, enviado por Halric com mantimentos e uma carta, encontra o Guardião e Edran. Ele os idolatra e fala demais; Edran o chama de moleque e o ensina a ler a trilha. Cenas pequenas: Edran deixa Rhys dormir mais; o Guardião divide a vigília.
+**2. Rhys alcança os dois.** **Rhys**, enviado por Dunstan com mantimentos e uma carta, encontra o Guardião e Edran. Ele os idolatra e fala demais; Edran o chama de moleque e o ensina a ler a trilha. Cenas pequenas: Edran deixa Rhys dormir mais; o Guardião divide a vigília.
 
 **3. A Caverna Muda.** Ao anoitecer, o silêncio total: nenhum inseto, nenhum pássaro (se há `wren_notebook`, o Guardião reconhece a direção do silêncio). Carcaças ressecadas. No fundo, o **casulo aberto**: uma membrana do tamanho de uma casa, rasgada **de fora para dentro**, bordas chamuscadas, resina negra, garras no chão do tamanho de um homem. As botas de Ansel passam pela boca da caverna sem entrar. Edran: "Alguém abriu isto de fora. Quem nasceu aqui não terminou." Rhys: "A toca do dragão!" **Escolha importante, o que o casulo significa:**
  - "É a toca de um dragão." H+2; flag `cocoon_lair`; Rhys orgulhoso; Edran franze a testa.
@@ -129,7 +129,7 @@ A crise deixa de ser uma ideia. Na **Rota A**, ela tem o corpo de um amigo: Edra
 - **Rhys infectado é uma proposta nova** e muda o destino dele. Pede aprovação.
 - **O Curador pode parecer só "o bom da Igreja".** Mitigação: ele **falha**, e o jogador sabe que há algo que ele não diz.
 - **A cura em três ingredientes pode virar lista de tarefas.** Mitigação: cada ingrediente é uma missão com personagem e custo próprio (Capítulos VI a IX).
-- **Excesso de nomes novos.** Mitigação: reutilizamos Nerys, Bram, Rhys, Wren e Halric, sem criar personagens além do planejado.
+- **Excesso de nomes novos.** Mitigação: reutilizamos Nerys, Bram, Rhys, Wren e Dunstan, sem criar personagens além do planejado.
 
 ## 9. Para sua aprovação
 

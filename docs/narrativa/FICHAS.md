@@ -112,7 +112,7 @@
 
 **O que sabe.** Rastrear. **O que ignora.** O parasita (até a Rota A); a verdade sobre a Igreja.
 
-**Relações independentes.** Halric Stroud (velho companheiro, discorda dele na fé); Wren e Rhys (o admiram); a viúva; o Guardião.
+**Relações independentes.** Dunstan Stroud (velho companheiro, discorda dele na fé); Wren e Rhys (o admiram); a viúva; o Guardião.
 
 **Vida fora das cenas.** **[PROPOSTA]** Guarda um mapa dobrado do terreno que nunca visitou.
 

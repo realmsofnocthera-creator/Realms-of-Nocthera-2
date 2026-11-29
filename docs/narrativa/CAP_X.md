@@ -16,7 +16,7 @@ O Império cruza a fronteira e o fogo chega às casas. É o capítulo em que a c
 - **Dobradiça 4:** onde o Guardião está e o que faz, determinado pela escolha de aliados do Capítulo IX.
 - Dá peso real às **lições de Wren** (salvam crianças), à **promessa que fica** e ao **desejo de paz** do Guardião, que o mundo não respeita.
 - Põe um rosto no fogo: o **irmão Teodor**, que o jogador conhece.
-- Planta a prova que virará Aldric: a **ordem escrita de Severan** que Zofia traz.
+- Planta a prova que virará Konrad: a **ordem escrita de Severan** que Zofia traz.
 
 ## 3. Personagens
 
@@ -24,12 +24,12 @@ O Império cruza a fronteira e o fogo chega às casas. É o capítulo em que a c
 |---|---|
 | Wren, Maren | A vítima e a que perde; a escola |
 | Godric | O pai; o ponto de quebra |
-| Halric Stroud | Chefe de defesa; vê os clérigos com o fogo |
+| Dunstan Stroud | Chefe de defesa; vê os clérigos com o fogo |
 | Zofia Karst | A desertora que avisa e traz a ordem escrita |
 | Capitão Osmund Kray | Comanda a vanguarda (secundário) |
-| Irmão Teodor Wick | O clérigo que acende ou não acende |
+| Irmão Teodor Ames | O clérigo que acende ou não acende |
 | Edran/Rhys, Nerys | Aliados na defesa |
-| Aldric Vorsk | Ausente; o mapa de que ele não gosta |
+| Konrad Vorsk | Ausente; o mapa de que ele não gosta |
 
 ---
 
@@ -44,7 +44,7 @@ Conforme a escolha de aliados do Capítulo IX:
 
 ### 2. A desertora
 
-**Zofia Karst** chega a cavalo, exausta, e conta o plano: **queimar aldeias, com clérigos acompanhando, por ordem de Severan**. Traz **a ordem escrita**, com o selo do Marechal e a bênção de Cassian. Ela diz que o Marechal Aldric obedece, "e se arrependerá". Se o Guardião está longe, ela encontra **Halric**. Nomeia o comandante da vanguarda: **Capitão Osmund Kray**.
+**Zofia Karst** chega a cavalo, exausta, e conta o plano: **queimar aldeias, com clérigos acompanhando, por ordem de Severan**. Traz **a ordem escrita**, com o selo do Marechal e a bênção de Cassian. Ela diz que o Marechal Konrad obedece, "e se arrependerá". Se o Guardião está longe, ela encontra **Dunstan**. Nomeia o comandante da vanguarda: **Capitão Osmund Kray**.
 
 ### 3. As doze horas *(se o Guardião está em Salgueira ou perto)*
 
@@ -56,7 +56,7 @@ Conforme a escolha de aliados do Capítulo IX:
 
 ### 4. O Dia da Brasa
 
-A vanguarda chega ao amanhecer com cavalos e **turíbulos de brasa**. Os clérigos bendizem a aldeia. **Halric**, vendo-os acender o fogo sob o estandarte da Igreja, vê a fé se partir: ele luta pelo povoado. **Wren**, que sempre soube onde as crianças menores se escondem, **volta à escola** para tirá-las do sótão.
+A vanguarda chega ao amanhecer com cavalos e **turíbulos de brasa**. Os clérigos bendizem a aldeia. **Dunstan**, vendo-os acender o fogo sob o estandarte da Igreja, vê a fé se partir: ele luta pelo povoado. **Wren**, que sempre soube onde as crianças menores se escondem, **volta à escola** para tirá-las do sótão.
  - **Se o Guardião ensinou Wren** (`wren_lessons` = 3), ela as leva pela janela dos fundos: **três crianças se salvam**.
  - **Se não**, só uma.
  O teto cede. A cena **não é mostrada**: o jogo mostra o antes e o depois.
@@ -71,7 +71,7 @@ A vanguarda chega ao amanhecer com cavalos e **turíbulos de brasa**. Os clérig
 
 ### 6. As cinzas
 
-O que restou. O caderno de Wren, **intacto sob o corpo ou nas mãos**. Se há `promise_wren_north`, o **mapa do norte** está dentro, com uma anotação: *"Para quando formos."* É a promessa que não se pode cumprir. Se houve `promise_wren_teach`, uma página de rastros e: *"Aprendi."* Se o Guardião não estava, **chega a esse silêncio**. Halric, se vivo, ferido; se morto, o corpo ao lado do portão.
+O que restou. O caderno de Wren, **intacto sob o corpo ou nas mãos**. Se há `promise_wren_north`, o **mapa do norte** está dentro, com uma anotação: *"Para quando formos."* É a promessa que não se pode cumprir. Se houve `promise_wren_teach`, uma página de rastros e: *"Aprendi."* Se o Guardião não estava, **chega a esse silêncio**. Dunstan, se vivo, ferido; se morto, o corpo ao lado do portão.
 
 ### 7. O irmão Teodor
 
@@ -112,7 +112,7 @@ A vanguarda segue para Eldervar. A fumaça sobe de outros povoados. O Guardião,
 ## 7. Continuidade e ganchos
 
 - **Fixos:** Wren morre; Maren abandona Godric; a invasão avança sobre Eldervar; Edran (A, sem cura) morre no Cap. XI.
-- **Cap. XI:** a guerra no Sul; a ordem de Zofia; Aldric e a ordem; Godric e o que ele se torna; Edran.
+- **Cap. XI:** a guerra no Sul; a ordem de Zofia; Konrad e a ordem; Godric e o que ele se torna; Edran.
 - **Cap. XII:** a viagem ao norte.
 - **Pistas pequenas:** o turíbulo que acendeu o fogo; a bênção de Cassian na ordem; Teodor.
 

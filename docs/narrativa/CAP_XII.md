@@ -25,8 +25,8 @@ O Guardião deixa o sul em ruínas. A "ruptura" do Ato IV é também a dele: já
 | Cassian | Estrada Imperial |
 | Orruveth, Thalvar | Rota dos Dragões |
 | As Morvárias | Pântano de Nythara |
-| Bram, Odo, Halric, Rhys, Edran | Caminho das Aldeias |
-| Zofia, Aldric, Teodor | A força |
+| Bram, Odo, Dunstan, Rhys, Edran | Caminho das Aldeias |
+| Zofia, Konrad, Teodor | A força |
 | Lysenne, Caelith | A fuga |
 | Godric, Nerys | Os saberes |
 | Kaldrun | Se P4, segue o demônio |
@@ -38,10 +38,10 @@ O Guardião deixa o sul em ruínas. A "ruptura" do Ato IV é também a dele: já
 **1. A partida.** O sul para trás. Maren dá ao Guardião um desenho de Wren: o **homem com um sol de brasa** (Cassian). Se P4, na noite da partida a rachadura cede e **o demônio escapa**: a Chamada volta a toda força, as lanternas morrem, e **Kaldrun** passa voando, ferido, atrás dele. O tempo acabou.
 
 **2. O caminho ao norte.** **Escolha importante.** A **matriz de rotas** decide o que cada estrada soma, já que o Saber é só da Rota A e a Fuga só da B:
- - **A Estrada Imperial.** Poder +2 (A e B). Companheiros: Zofia, Aldric (se voltado), Teodor (se testemunha). Rápida, protegida, e com Cassian na frente.
+ - **A Estrada Imperial.** Poder +2 (A e B). Companheiros: Zofia, Konrad (se voltado), Teodor (se testemunha). Rápida, protegida, e com Cassian na frente.
  - **A Rota dos Dragões.** Saber +2 na A; na B, Laço +1 e Fuga +1. Companheiros: Thalvar (se amigo), Godric (se amparado), Nerys. Lenta e fria; leva a **Orruveth**.
  - **O Pântano de Nythara.** Fuga +2 na B; na A, Saber +1 e Laço +1. Companheiros: Lysenne e Caelith (se ajudou), Edran (se vivo), Rhys. Leva às **Morvárias**.
- - **O Caminho das Aldeias.** Laço +2 (A e B). Companheiros: Edran, Rhys, Halric, Bram, Odo, Nerys. A mais lenta, mas cria uma **caravana de vozes** (`voices`).
+ - **O Caminho das Aldeias.** Laço +2 (A e B). Companheiros: Edran, Rhys, Dunstan, Bram, Odo, Nerys. A mais lenta, mas cria uma **caravana de vozes** (`voices`).
  **Vesemir vai sempre.**
 
 **3. As quatro estradas.**

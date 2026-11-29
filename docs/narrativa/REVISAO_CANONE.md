@@ -25,7 +25,7 @@ Li, de ponta a ponta, o `CANONE.md`, o `ELENCO.md`, as três partes das fichas, 
 | 5 | `wren_lessons` decidia quantas crianças Wren salva (Cap. X), mas nunca fora definida | Definida no Cap. VIII: 0 a 3, uma por lição |
 | 6 | `cure_for_all` era exigida no ritual de Vesemir (Cap. XIV) sem origem | Nasce na escolha da flor (Cap. VIII: "o máximo" ou "uma a mais") |
 | 7 | A regra de hostilidade citava "Corvin que respeitou o Guardião", sem flag | Passa a ser `corvin_met` = *verdade* |
-| 8 | **"O Devorador"** designava Gwyndolin (decisão sua) e o dragão demoníaco | Regra: **"o Devorador" é Gwyndolin; o dragão é "o Devorador de Essência"** ou "o dragão demoníaco". Corrigido nos capítulos XIV e XV e em 8 trechos da árvore |
+| 8 | **"O Devorador"** designava Gorthuun (decisão sua) e o dragão demoníaco | Regra: **"o Devorador" é Gorthuun; o dragão é "o Devorador de Essência"** ou "o dragão demoníaco". Corrigido nos capítulos XIV e XV e em 8 trechos da árvore |
 | 9 | A árvore mantinha como "em aberto" valores iniciais, magnitudes e limiares do relacionamento | Preenchidos |
 | 10 | Na árvore, os destinos de Godric, Vesemir e Edran (Caps. I e II) estavam desatualizados | Atualizados |
 | 11 | A árvore não tinha o sistema de tendência nem o glossário de flags | Dois nós de sistema acrescentados |
@@ -51,13 +51,13 @@ Nenhum nome foi alterado. Se aprovar, aplico em massa nos documentos e na árvor
 
 | Grupo | Nomes | Problema | Recomendação |
 |---|---|---|---|
-| **-ric** | **Alaric** Veyrond (rei), **Aldric** Vorsk (marechal), **Halric** Stroud (guardião), **Osric** Delaval (chanceler), Loric (pai de Godric) | Três deles são lidos quase iguais; Alaric e Aldric têm papéis políticos vizinhos | Aldric → **Konrad Vorsk**; Halric → **Dunstan Stroud**; Osric → **Hugh Delaval**. Alaric fica |
-| **Il-** | **Ilse** Corrow (cartomante), **Ilka** (irmã de Vesemir), **Ilaria** Veyrond (neta de Alaric) | Três personagens com a mesma sílaba inicial | Ilka → **Danka** (o apelido "Vesi" fica) |
+| **-ric** | **Alaric** Veyrond (rei), **Konrad** Vorsk (marechal), **Dunstan** Stroud (guardião), **Hugh** Delaval (chanceler), Loric (pai de Godric) | Três deles são lidos quase iguais; Alaric e Konrad têm papéis políticos vizinhos | Konrad → **Konrad Vorsk**; Dunstan → **Dunstan Stroud**; Hugh → **Hugh Delaval**. Alaric fica |
+| **Il-** | **Ilse** Corrow (cartomante), **Danka** (irmã de Vesemir), **Ilaria** Veyrond (neta de Alaric) | Três personagens com a mesma sílaba inicial | Danka → **Danka** (o apelido "Vesi" fica) |
 | **Wick** | Teodor **Wick**, Odo **Wick**ham | Sobrenome quase igual | Teodor → **Teodor Ames** |
-| **B-** | Brenna, Bram, Sölva Brand, Tomm Brack | Muitos B | Sölva Brand → **Sölva Hartt** |
+| **B-** | Brenna, Bram, Sölva Hartt, Tomm Brack | Muitos B | Sölva Hartt → **Sölva Hartt** |
 | T-, C- | Teodor, Thalvar, Tobias, Tomm, Tamsyn, Tallowmere; Cassian, Corvin, Caelith, Corrow | Muitas iniciais iguais, mas funções bem distintas | Manter |
 
-**Nomes que coincidem com outras obras** (aviso anterior, mantido): **Vesemir** (*The Witcher*), **Lautrec** e **Gwyndolin** (*Dark Souls*), **Azgher** e **Nimb** (*Tormenta*). Por ser um jogo comercial, vale decidir se mantém.
+**Nomes que coincidem com outras obras** (aviso anterior, mantido): **Vesemir** (*The Witcher*), **Lautrec** e **Gorthuun** (*Dark Souls*), **Heliodar** e **Vulkhar** (*Tormenta*). Por ser um jogo comercial, vale decidir se mantém.
 
 ---
 
@@ -89,7 +89,7 @@ Nenhum nome foi alterado. Se aprovar, aplico em massa nos documentos e na árvor
 | Final | Rota A | Rota B | O que exige |
 |---|---|---|---|
 | **Laço** | sim | sim | três vozes vivas; sem `voice_lost` |
-| **Saber** | **sim** | não | Godric presente; a resina; `demon_nameable` ou `ilka_truth` |
+| **Saber** | **sim** | não | Godric presente; a resina; `demon_nameable` ou `danka_truth` |
 | **Fuga** | não | **sim** | Edran vivo com `edran_land_invite`, ou Lysenne e Caelith |
 | **Poder** | sim | sim | um patrocinador (Cassian, Evelyne ou Alaric) |
 
@@ -130,9 +130,9 @@ Verificado: **nenhum jogador fica sem final** (rede de segurança: Poder por omi
 | VIII | Dias de Falsa Paz | A cura; Cassian chega; Tobias; as lições de Wren; a festa |
 | IX | O Norte Não Responde | A ponte; Ilse; os dragões vão vigiar; a escolha de aliados; Reth |
 | X | O Dia da Brasa | A invasão; Wren volta à escola; Teodor |
-| XI | O Peso da Ordem | O luto; Edran; Godric; Aldric e a ordem; o cerco; Lysenne |
+| XI | O Peso da Ordem | O luto; Edran; Godric; Konrad e a ordem; o cerco; Lysenne |
 | XII | O Caminho ao Norte | Quatro estradas; os nomes que te dão; o Portão de Neve |
-| XIII | Os Que Chegaram Antes | O lamento dos vigias; a congregação; Ansel; Ilka |
+| XIII | Os Que Chegaram Antes | O lamento dos vigias; a congregação; Ansel; Danka |
 | XIV | O Devorador de Essência | A pira; os nomes que te chamam; Vesemir; a decisão final |
 | XV | A Primeira Fissura | Quatro finais; "Obrigado"; o demônio encontrado |
 
@@ -144,3 +144,10 @@ Verificado: **nenhum jogador fica sem final** (rede de segurança: Poder por omi
 2. **Ler o restante do código** (monstros, chefes, armas, emblemas), que pode ter mais lore.
 3. **Planejar as 8 atualizações**, a começar pelo mapa de pistas a plantar e pela missão do demônio encontrado.
 4. **Implementar os sistemas** de `SISTEMAS.md`.
+
+---
+
+## 10. Decisões do autor (29/11/2026)
+
+Nomes trocados e sistemas aprovados conforme a seção 27 de `CANONE.md`. Resta decidir: nomes de Alaric e Severan, Evelyne–Lysenne e o voto do Sul.
+

@@ -6,13 +6,13 @@
 
 ## 1. Conceito
 
-Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Aldric obedeceu, a que Godric dá à própria dor, a que Edran dá ao próprio corpo. O capítulo vai do íntimo ao público: começa com o **luto** e termina com a **guerra**. A pergunta que o atravessa: **o que se faz com o que se recebeu: uma ordem, um luto, um nome?**
+Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Konrad obedeceu, a que Godric dá à própria dor, a que Edran dá ao próprio corpo. O capítulo vai do íntimo ao público: começa com o **luto** e termina com a **guerra**. A pergunta que o atravessa: **o que se faz com o que se recebeu: uma ordem, um luto, um nome?**
 
 ## 2. Função narrativa
 
 - Dá ao luto um capítulo, antes da guerra (pilar 8).
 - **Resolve o destino de Edran** (morre sem cura, na Rota A) e **o que Godric se torna** (ponto planejado, com três variantes).
-- Põe **a ordem escrita de Zofia** nas mãos de Aldric e vê o que ele faz.
+- Põe **a ordem escrita de Zofia** nas mãos de Konrad e vê o que ele faz.
 - **Resolve o cerco de Eldervar**, o estado da guerra Norte-Sul.
 - Planta o **plano do Império** de levar a guerra ao norte, em nome dos dragões.
 - Aprofunda o tema do **nome**: agora honra os mortos.
@@ -23,9 +23,9 @@ Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Aldric o
 |---|---|
 | Maren, Godric, Vesemir | O luto; o bem que fica |
 | Edran | O destino; a vontade dele |
-| Aldric Vorsk | O Marechal diante da ordem |
+| Konrad Vorsk | O Marechal diante da ordem |
 | Zofia Karst, Teodor | Testemunhas |
-| Alaric, Brenna, Osric, Ilaria | O cerco |
+| Alaric, Brenna, Hugh, Ilaria | O cerco |
 | Evelyne, Orlan, Lysenne, Caelith | A fuga de Lysenne |
 | Severan, Cassian | A Grande Caça |
 
@@ -44,19 +44,19 @@ Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Aldric o
  - **Rota A, curado, ou Rota B:** Edran está vivo. Se a relação é de 25 ou mais, decide seguir com o Guardião ao norte: *"Eu prometi."* Se não, fica ajudando os sobreviventes, e o convite do terreno fica em suspenso.
 
 **3. O que Godric se torna.** Regra proposta:
- - **Amparado:** relacionamento de 35 ou mais **e** o Guardião ficou com ele no Cap. X. Godric fica, quebrado, mas presente: entrega o posto a Halric (ou a Edran) e oferece suas notas ao Guardião: *"Fatos: o parasita, os dragões, o mapa."* Decide ir ao norte como pesquisador.
+ - **Amparado:** relacionamento de 35 ou mais **e** o Guardião ficou com ele no Cap. X. Godric fica, quebrado, mas presente: entrega o posto a Dunstan (ou a Edran) e oferece suas notas ao Guardião: *"Fatos: o parasita, os dragões, o mapa."* Decide ir ao norte como pesquisador.
  - **Corrompido:** `parasite_kept` ou o Guardião o deixou só (e relacionamento abaixo de 35). Chega um **baú de arquivos** com o selo dos Arquivos da Igreja, "de um admirador". Godric o aceita. **Escolha:** ler antes de deixá-lo ir (flag `read_chest`: pista pequena; Saber +1); impedir e queimar o baú (Godric −3; ele fica furioso); deixá-lo ir (a omissão de novo).
  - **Obcecado** (padrão): Godric desaparece numa noite, deixando um bilhete: *"Preciso entender."* Foi estudar **a rachadura nas raízes**, sob a Caverna Muda.
 
-**4. O Marechal e a ordem.** O Guardião cavalga sob bandeira branca ao acampamento de **Aldric**, fora de Eldervar, com **Zofia** (se viva) e **Teodor** (se `teodor_witness`). Aldric vê a ordem escrita, o selo dele, e a bênção de Cassian. Ele não diz nada por um tempo. **Escolha importante:**
- - **Mostrar-lhe em privado.** Se há a ordem e a testemunha (Teodor ou Zofia), **Aldric se volta**: suspende as queimas e ordena a retirada das aldeias. Severan o destitui; Aldric vira desertor (ou aliado).
+**4. O Marechal e a ordem.** O Guardião cavalga sob bandeira branca ao acampamento de **Konrad**, fora de Eldervar, com **Zofia** (se viva) e **Teodor** (se `teodor_witness`). Konrad vê a ordem escrita, o selo dele, e a bênção de Cassian. Ele não diz nada por um tempo. **Escolha importante:**
+ - **Mostrar-lhe em privado.** Se há a ordem e a testemunha (Teodor ou Zofia), **Konrad se volta**: suspende as queimas e ordena a retirada das aldeias. Severan o destitui; Konrad vira desertor (ou aliado).
  - **Expô-lo diante das tropas.** Ele endurece, para não perder a honra: continua a queimar e manda prender o Guardião, que vira procurado (flag `outlawed`).
- - **Levá-la ao Conselho** (Alaric e Evelyne). A ordem rompe o que resta da diplomacia: Nocthera rompe com o Império (`nocthera_ally` +1). Aldric segue endurecido.
+ - **Levá-la ao Conselho** (Alaric e Evelyne). A ordem rompe o que resta da diplomacia: Nocthera rompe com o Império (`nocthera_ally` +1). Konrad segue endurecido.
  Sem a ordem (se foi perdida), só resta o endurecimento.
 
-**5. O cerco de Eldervar.** A guerra se decide. Regra proposta: soma `south_ready` +1, `nocthera_ally` +1, Aldric voltado +2, `intel_depots` +1, ordem levada ao Conselho +1, Brenna viva +1; subtrai guarnição imperial de R1 −1.
+**5. O cerco de Eldervar.** A guerra se decide. Regra proposta: soma `south_ready` +1, `nocthera_ally` +1, Konrad voltado +2, `intel_depots` +1, ordem levada ao Conselho +1, Brenna viva +1; subtrai guarnição imperial de R1 −1.
  - **3 ou mais:** **Eldervar resiste.** Alaric vive; Brenna segura os portões.
- - **1 ou 2:** **Rendição negociada** por Osric, com termos: o Sul perde a independência, mas Eldervar não arde (caminho que se encaixa no Poder).
+ - **1 ou 2:** **Rendição negociada** por Hugh, com termos: o Sul perde a independência, mas Eldervar não arde (caminho que se encaixa no Poder).
  - **0 ou menos:** **Eldervar cai.** Alaric é capturado e levado ao norte; Brenna morre nos portões. A sucessão (Ilaria) vira crise. Âncora: o jogador não o mata, mas a história o tira de cena.
 
 **6. A fuga de Lysenne.** No caos, **Lysenne** e **Caelith** escapam. Na **Rota A**, no cerco, ao pé da muralha; na **Rota B**, na estrada. Ela pede que o Guardião a conduza. **Escolha:**
@@ -71,7 +71,7 @@ Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Aldric o
 ## 5. Dimensão emocional e filosófica
 
 - **O jogador deve sentir:** o silêncio depois do fogo; o luto como ritual; a ternura de ouvir um nome pronunciado; a raiva diante de uma ordem; a pressa de quem sabe que o tempo se esgotou.
-- **Questões:** *quem é responsável: quem manda, quem executa, quem cala?* (Aldric); *o que resta de uma pessoa quando se perde o filho?* (Godric); *o conhecimento é fuga do luto?* (a rachadura); *o nome como honra, não só como arma.*
+- **Questões:** *quem é responsável: quem manda, quem executa, quem cala?* (Konrad); *o que resta de uma pessoa quando se perde o filho?* (Godric); *o conhecimento é fuga do luto?* (a rachadura); *o nome como honra, não só como arma.*
 - **O Guardião:** ele **dá voz** a um nome pela primeira vez. É a virada do personagem que "nasceu pensando em ser desconhecido".
 
 ## 6. Efeitos em chaves
@@ -81,7 +81,7 @@ Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Aldric o
 | Chamada dos nomes | `named_wren`; Maren; Laço +1 |
 | Edran | Queimar o corpo ou enterrar; herança do terreno; ou segue ao norte |
 | Godric | Amparado, corrompido (`read_chest`) ou obcecado |
-| Aldric | Voltado, endurecido ou rompe com o Império (`nocthera_ally`); `outlawed` |
+| Konrad | Voltado, endurecido ou rompe com o Império (`nocthera_ally`); `outlawed` |
 | Cerco | Resiste, rende-se ou cai |
 | Lysenne | Fuga +1, Laço +1 ou Poder +1; `evelyne_favor` |
 
@@ -99,7 +99,7 @@ Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Aldric o
 - **Muitos fios depois de um clímax.** Mitigação: o capítulo é modular: a chamada dos nomes tem espaço; Lysenne e o cerco podem ser breves.
 - **A morte de Edran pode parecer cruel se o jogador não percebeu o relógio.** Mitigação: o jogo avisou em três capítulos; e a vontade dele (queimar o corpo) dá sentido.
 - **O baú pode virar vilania óbvia.** Mitigação: o selo é discreto e "de um admirador".
-- **A cena de Aldric pode virar discurso.** Mitigação: poucas falas; peso no silêncio e na ordem escrita.
+- **A cena de Konrad pode virar discurso.** Mitigação: poucas falas; peso no silêncio e na ordem escrita.
 - **A regra do cerco é opaca.** Mitigação: o jogador vê os efeitos (Alaric vive ou não), não os números.
 
 ## 9. Para sua aprovação
@@ -108,7 +108,7 @@ Depois do fogo, cada um carrega uma ordem: a que Severan assinou, a que Aldric o
 2. A chamada dos nomes, e o Guardião dar voz ao nome de Wren pela primeira vez?
 3. A **vontade de Edran** ("Queimem. Não quero alimentar aquilo"), com a escolha de queimar o corpo?
 4. As três variantes de Godric, com a regra proposta?
-5. A cena de **Aldric** e as saídas (voltar-se, endurecer, romper pela via do Conselho)?
+5. A cena de **Konrad** e as saídas (voltar-se, endurecer, romper pela via do Conselho)?
 6. O cerco de Eldervar (resiste, rende-se, cai) e a regra?
 7. **Lysenne** e as três escolhas?
 8. A **Grande Caça** como fim do capítulo?

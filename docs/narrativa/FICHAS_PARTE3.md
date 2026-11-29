@@ -17,7 +17,7 @@
 **Desejo / Medo.** Que Godric volte para casa. Teme que Wren siga o caminho do pai e desapareça no trabalho.
 **Contradição e limites.** Tolera a ausência por amor e a recusa por orgulho. Não deixa Wren sozinha.
 **Sabe / Ignora.** Sabe do que Godric tem medo (Loric). Ignora a pesquisa dele.
-**Relações.** Godric, Wren, Halric (vizinho e amigo).
+**Relações.** Godric, Wren, Dunstan (vizinho e amigo).
 **Vida fora das cenas.** Ensina letras às crianças; guarda as cartas de Godric dos primeiros anos.
 **Relacionamento inicial.** 12/50. **Chama o Guardião de:** "o Guardião do meu marido".
 **Aparições.** II-IV.
@@ -36,10 +36,10 @@
 **Relacionamento inicial.** 15/50. **Chama o Guardião de:** "Seu Guarda".
 **Aparições.** II-IV.
 **Cenas preparatórias (mínimo de três antes da morte).** (1) Ela entra escondida para ver a cria preservada; Vesemir se esquiva. (2) Edran a ensina a rastrear. (3) O Guardião vê o caderno e pode fazer uma promessa a ela (por exemplo, ensiná-la ou levá-la a ver o norte).
-**Arco e gatilhos.** **[CÂNONE]** Morre quando o Império invade o Sul e as tropas incendeiam as casas. **É ponto fixo.** O que varia: se o Guardião estava por perto, o que ele consegue salvar (outros aldeões, Maren, Halric), e se a promessa a ela é cumprida ou quebrada.
+**Arco e gatilhos.** **[CÂNONE]** Morre quando o Império invade o Sul e as tropas incendeiam as casas. **É ponto fixo.** O que varia: se o Guardião estava por perto, o que ele consegue salvar (outros aldeões, Maren, Dunstan), e se a promessa a ela é cumprida ou quebrada.
 **Filosofia.** Inocência, perda.
 
-## EST-3: HALRIC STROUD — Segundo Guardião
+## EST-3: DUNSTAN STROUD — Segundo Guardião
 
 **Quem é.** Cerca de cinquenta anos; guardião veterano; chefe de defesa da Estação. Já presente no Ato I.
 **Passado.** Serviu sob Brenna. Fé sincera na Igreja.
@@ -122,7 +122,7 @@
 **Desejo / Medo.** Evitar que o plano de queimar aldeias se cumpra. Teme ser julgada como traidora.
 **Contradição e limites.** Desertou por consciência, mas ainda acredita no Império. Não mente sobre números.
 **Sabe / Ignora.** Viu o plano da invasão: **queimar aldeias, com clérigos acompanhando**, por ordem de Severan. Ignora o que o plano significa para a Igreja.
-**Relações.** Aldric (serviu sob ele; acha que ele só obedece e que se arrependerá), Piers (contrabando).
+**Relações.** Konrad (serviu sob ele; acha que ele só obedece e que se arrependerá), Piers (contrabando).
 **Relacionamento inicial.** 8/50. **Chama o Guardião de:** "civil".
 **Aparições.** IV-V.
 **Arco e gatilhos.** Avisa o Guardião antes da invasão. **Não impede a morte de Wren**, mas pode salvar outros. **Pode morrer.**
@@ -178,7 +178,7 @@
 **Arco e gatilhos.** Âncora.
 **Pista [APROVADO].** O mito de fundação diz que os ancestrais foram expulsos por "ver o escuro do sol". Era a memória do segredo da Igreja. Hoje as ilhas aceitam a fé do Sol Resplandecente e ensinam o "Sol Negro" como a sombra dos hereges. A verdade virou xenofobia e depois esquecimento.
 
-## ILH-2: SÖLVA BRAND — Dissidente das Ilhas
+## ILH-2: SÖLVA HARTT — Dissidente das Ilhas
 
 **Quem é.** Cerca de vinte e oito anos; marinheira; contrabandeia refugiados.
 **Desejo / Medo.** Acabar com o preconceito. Teme ser descoberta.
@@ -241,4 +241,4 @@
 
 # Pendências
 
-Todas resolvidas: Severan deu a ordem de queimar aldeias e a vanguarda leva clérigos de Cassian; tabu e véu das Morvárias; Guerra dos Três Sóis revisada (as ilhas hoje aceitam a fé do Sol Resplandecente); origens de Ilse e de Orruveth criadas; Osric é sincero.
+Todas resolvidas: Severan deu a ordem de queimar aldeias e a vanguarda leva clérigos de Cassian; tabu e véu das Morvárias; Guerra dos Três Sóis revisada (as ilhas hoje aceitam a fé do Sol Resplandecente); origens de Ilse e de Orruveth criadas; Hugh é sincero.

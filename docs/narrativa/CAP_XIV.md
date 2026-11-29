@@ -24,7 +24,7 @@ O confronto. O Guardião enfrenta, na mesma noite, **o fogo de Cassian, a voz do
 | Cassian, os clérigos | A pira |
 | Aurelian (`aurelian_ally`), Teodor (`teodor_witness`) | A dúvida da Igreja |
 | Os companheiros | As últimas palavras; as vozes |
-| Vesemir, Ilka | A resolução da profecia |
+| Vesemir, Danka | A resolução da profecia |
 | O Devorador de Essência | O dragão demoníaco |
 | Os vigias, Kaldrun (P4) | O perímetro |
 | Nerys, Godric, Edran, Lysenne, Thalvar, Orlan | As opções do final |
@@ -41,20 +41,20 @@ O confronto. O Guardião enfrenta, na mesma noite, **o fogo de Cassian, a voz do
 
 **2. As palavras antes do Anel.** Quem está presente diz algo curto: Edran (vivo): *"O terreno é seu se der errado. Se der certo, a gente planta alguma coisa."* Lysenne: *"Eu escolhi estar aqui. Lembre disso."* Nerys: *"Se eu falhar na cura, fale o nome deles bem alto."* Godric (amparado): *"Fatos. E volte."* Thalvar: *"Chame-o pelo nome quando ele cair."* Zofia: *"Ainda não sei se sou desertora ou testemunha."* Rhys: *"Eu quero ser lembrado."*
 
-**3. O Anel.** Uma bacia de gelo cercada por pilares de pedra, o **Anel dos Vigias**, onde os dragões ancestrais esperam, imóveis. No centro, **o Devorador de Essência**: maior que Kaldrun e muito mais errado, a pele como resina onde se movem rostos, um zumbido que repete nomes. **Ilka** está ao lado dele. Os vigias o seguram, mas **não podem matá-lo**: a morte dele abre a rachadura. Eles deixam passar quem não tem nome. Em P4, Kaldrun está no perímetro.
+**3. O Anel.** Uma bacia de gelo cercada por pilares de pedra, o **Anel dos Vigias**, onde os dragões ancestrais esperam, imóveis. No centro, **o Devorador de Essência**: maior que Kaldrun e muito mais errado, a pele como resina onde se movem rostos, um zumbido que repete nomes. **Danka** está ao lado dele. Os vigias o seguram, mas **não podem matá-lo**: a morte dele abre a rachadura. Eles deixam passar quem não tem nome. Em P4, Kaldrun está no perímetro.
 
 **4. Os nomes que te chamam.** O demônio chama o Guardião **pelos nomes que lhe deram os mortos**: *"Seu Guarda"* (Wren), *"Parceiro"* (Edran, se morto). **Escolha:**
  - **Responder ao nome de quem perdeu.** Ele dá um passo; os vivos precisam chamá-lo de volta. Com **três ou mais** vozes vivas presentes, ele volta, com a cicatriz. **Com menos, perde a voz para os nomes** (flag `voice_lost`: ele não poderá mais chamar nomes em voz alta; tranca o final Laço).
  - **Esperar que os vivos o chamem.** Confiar. Laço +1.
  - **Dizer: "Eu não tenho nome. Mas tenho quem me chame."** O demônio recua: não pode segurar quem tem nomes dos vivos. Exige ao menos uma voz viva. `demon_weaker` +1.
 
-**5. Vesemir e Ilka.** Ilka chama Vesemir de novo, do centro. Ele anda. **Escolha importante:**
- - **Chamá-lo pelo nome e fazer o ritual com Nerys.** Se o relacionamento é ≥ 30 e Nerys tem a flor reservada (`cure_for_all`), **Vesemir é salvo, mas esvaziado**: perde toda a memória de Ilka, e o que buscava. Vive, calmo, sem saber por que chora. Se não, ele é **tomado**: Ilka controla seu corpo.
- - **Deixá-lo ir.** Ele **escolhe ficar**, sabendo a verdade (se `ilka_truth`) ou não: *"É a única voz que me chama por um nome que eu amo."* Morre em paz, ou se junta aos chamados.
+**5. Vesemir e Danka.** Danka chama Vesemir de novo, do centro. Ele anda. **Escolha importante:**
+ - **Chamá-lo pelo nome e fazer o ritual com Nerys.** Se o relacionamento é ≥ 30 e Nerys tem a flor reservada (`cure_for_all`), **Vesemir é salvo, mas esvaziado**: perde toda a memória de Danka, e o que buscava. Vive, calmo, sem saber por que chora. Se não, ele é **tomado**: Danka controla seu corpo.
+ - **Deixá-lo ir.** Ele **escolhe ficar**, sabendo a verdade (se `danka_truth`) ou não: *"É a única voz que me chama por um nome que eu amo."* Morre em paz, ou se junta aos chamados.
 
 **6. A decisão final (dobradiça 5).** O Guardião está diante do Devorador de Essência, com o Anel atrás e a coluna na borda. **Escolha importante.** Só são oferecidos os finais ainda possíveis; os demais aparecem **acinzentados**, com a razão. **A tendência acumulada** pesa: o final com mais pontos vem destacado, mas qualquer disponível pode ser escolhido.
  - **Chamar pelos nomes** *(Laço, A e B)*. Todos os presentes chamam o nome de cada um dos devorados (os chamados, as criaturas, Kaldrun, Wren, Tomm), até a essência voltar ao mundo. **Exige:** três ou mais vozes vivas; sem `voice_lost`; os chamados ainda não queimados.
- - **Capturar a essência** *(Saber, só Rota A)*. Godric e a resina prendem o Devorador de Essência para estudo; a essência fica retida. **Exige:** Godric presente (amparado); a resina; `demon_nameable` ou `ilka_truth`.
+ - **Capturar a essência** *(Saber, só Rota A)*. Godric e a resina prendem o Devorador de Essência para estudo; a essência fica retida. **Exige:** Godric presente (amparado); a resina; `demon_nameable` ou `danka_truth`.
  - **Partir** *(Fuga, só Rota B)*. O Guardião vira as costas ao Anel e deixa os vigias matarem o demônio, a um custo para eles. Parte com Edran ou com Lysenne e Caelith. **Exige:** Edran vivo e `edran_land_invite`, ou Lysenne e Caelith presentes.
  - **O fogo** *(Poder, A e B)*. O Guardião desfere o golpe com o fogo da Igreja; a essência é canalizada. **Exige:** um patrocinador: Cassian (estrada Imperial ou oferta aceita), Evelyne (`nocthera_ally`, com `evelyne_favor` cobrado) ou Alaric (cerco resistido).
 
