@@ -2,7 +2,7 @@
 
 Mapa dos NPCs principais: que papel cada um cumpre e onde aparece. As fichas completas vêm depois (seção 7 traz o modelo).
 
-**Status:** todo o conteúdo novo deste documento é **[PROPOSTA]** até aprovação. Fatos já estabelecidos estão no `CANONE.md` e são citados como tais.
+**Status:** o conteúdo deste documento foi **aprovado em 29/11/2026**. Fatos já estabelecidos estão no `CANONE.md` e são citados como tais.
 
 **Convenções:**
 - Os 30 NPCs novos usam **códigos de vaga** (ex.: CAM-1), sem nome. Os nomes vêm na fase das fichas.
@@ -51,7 +51,7 @@ Pendentes de origem (fora de cena): **Loric Hawkins** (pai de Godric), **a irmã
 
 | Código | Papel | Aparece | Rota | Liga a |
 |---|---|---|---|---|
-| **CAM-1** | **O Jovem Guardião.** Espelho invertido do Guardião: quer ser conhecido e fazer nome. Admira Edran | Estação (II), campo (III-IV) | Ambas | Laço |
+| **CAM-1** | **O Jovem Guardião.** Espelho invertido do Guardião: quer ser conhecido e fazer nome. Admira Edran. Na Rota B, ouve a Chamada na Caverna Muda (Cap. V) | Estação (II), campo (III-IV) | Ambas | Laço |
 | **CAM-2** | **A Curandeira Itinerante.** Reconhece os sinais do parasita; vem do povo de Namar. Chave da cura de Edran | II-IV | Ambas (A: cura de Edran) | Laço, Saber |
 | **CAM-3** | **O Caçador Independente.** Contratado para caçar o ancião; moral cinza | III | Ambas | Dobradiça 3; Poder (B) |
 | **CAM-4** | **O Barqueiro de Elaris.** A voz do povo comum: mostra o efeito da migração nas vidas | III-IV | Ambas | Laço, Fuga |
@@ -166,7 +166,7 @@ Quem é · passado · desejo · medo · defeito e contradição · valores e lim
 
 ## 8. Em aberto
 
-- Quais corpos humanos o fragmento usa e como (confirmado: ele mantém a imortalidade dos outros três).
+- (Resolvido) O Rito da Renovação, com os corpos dos condenados da Inquisição.
 - Os 20 a 25 NPCs secundários (missões secundárias), em fase posterior.
 
 ---

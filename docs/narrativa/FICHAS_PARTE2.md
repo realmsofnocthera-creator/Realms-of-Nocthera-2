@@ -2,7 +2,7 @@
 
 **Conteúdo:** Alaric, Severan, Evelyne; o Sul (SUL-1 a SUL-4); Nocthera (NOC-1 a NOC-4); Império e Igreja (IMP-1 a IMP-5).
 
-**Convenção:** o que está marcado **[CÂNONE]** já foi estabelecido. **Todo o resto é [PROPOSTA]**, sem repetir a marca em cada linha. Os relacionamentos (0 a 50) são ocultos ao jogador. A linha "Chama o Guardião de" aplica o sistema de nomes: cada grupo dá um nome diferente a ele.
+**Convenção:** o que está marcado **[CÂNONE]** já foi estabelecido. **Todo o resto foi aprovado em 29/11/2026**, sem repetir a marca em cada linha. Os relacionamentos (0 a 50) são ocultos ao jogador. A linha "Chama o Guardião de" aplica o sistema de nomes: cada grupo dá um nome diferente a ele.
 
 **Datação [APROVADO]:** O Dia em que Vhaldoria Sangrou aconteceu há cerca de 60 anos (por volta de 1192 D.E.P.), dentro da memória de pessoas vivas.
 

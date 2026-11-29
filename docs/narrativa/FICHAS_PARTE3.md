@@ -2,7 +2,7 @@
 
 **Conteúdo:** Estação (EST-1 a EST-4); campo (CAM-1 a CAM-5); Nythara e Namar (NYT-1 a NYT-3); Ilhas (ILH-1, ILH-2); draconianos (DRA-1, DRA-2); a cartomante (MIS-1); o Dragão Ancião e o Dragão Demoníaco.
 
-**Convenção:** o que está marcado **[CÂNONE]** já foi estabelecido; **todo o resto é [PROPOSTA]**. Relacionamentos de 0 a 50 são ocultos. "Chama o Guardião de" aplica o sistema de nomes.
+**Convenção:** o que está marcado **[CÂNONE]** já foi estabelecido; **todo o resto foi aprovado em 29/11/2026**. Relacionamentos de 0 a 50 são ocultos. "Chama o Guardião de" aplica o sistema de nomes.
 
 ---
 

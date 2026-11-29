@@ -1,6 +1,6 @@
 # REALMS OF NOCTHERA — CÂNONE NARRATIVO
 
-Registro vivo das decisões de história, mundo e estrutura. Última atualização: 27/11/2026.
+Registro vivo das decisões de história, mundo e estrutura. Última atualização: 29/11/2026 (revisão completa do cânone).
 
 ---
 
@@ -8,7 +8,7 @@ Registro vivo das decisões de história, mundo e estrutura. Última atualizaç�
 
 ### Hierarquia de fontes (quando houver conflito)
 
-1. A árvore narrativa oficial (`arvore_narrativa_nocthera (2).html`, de 25/11/2026), **exceto** nos pontos listados na seção 14, que as decisões posteriores já corrigiram.
+1. A árvore narrativa (`docs/narrativa/arvore_narrativa_nocthera.html`, versão de 29/11/2026), que já incorpora as decisões posteriores à de 25/11/2026.
 2. As decisões do autor nesta conversa.
 3. Os documentos de Geografia e de História/Futuro.
 4. O lore presente no código do jogo (raças, classes, cartas). Ele é **cânone** por decisão do autor, mas fica abaixo dos itens anteriores em caso de conflito.
@@ -25,6 +25,14 @@ O autor é a autoridade final. Nada marcado como PROPOSTA vale como cânone sem 
 | **[CONDICIONAL]** | Depende de escolhas do jogador. |
 | **[PROPOSTA]** | Sugestão ainda não aprovada. |
 | **[EM ABERTO]** | Precisa ser decidido. |
+
+---
+
+### Estado atual do cânone (revisão de 29/11/2026)
+
+- **A primeira campanha está completa:** cinco atos, quinze capítulos, quatro finais com variantes. Todos os capítulos estão **Concluídos** na árvore.
+- **Onde está cada coisa:** este documento é o registro; `CAP_IV.md` a `CAP_XV.md` trazem os capítulos; `ELENCO.md` e `FICHAS*.md`, os personagens; `SISTEMAS.md`, as regras (relacionamento, flags, tendência); `SEGREDOS_DO_AUTOR.md`, os spoilers; `REVISAO_CANONE.md`, o relatório desta revisão.
+- **O que continua em aberto** está na seção 13 e em `REVISAO_CANONE.md`. Os itens marcados **[PROPOSTA]** em `SISTEMAS.md` aguardam aprovação.
 
 ---
 
@@ -81,7 +89,7 @@ O autor é a autoridade final. Nada marcado como PROPOSTA vale como cânone sem 
 **[ESTABELECIDO]**
 
 1. **Grande Império de Valdren**: o **Império do Norte**, governado por Severan Dravik. (Antes chamado "Grande Reino de Valdren"; o nome oficial agora é Império.)
-2. **Ilhas do Sol Negro**: região insular, especialmente perigosa para usuários de magia, com preconceito contra outras raças. **[ESTABELECIDO]** As ilhas **aceitam a fé do Sol Resplandecente**. Governante **[EM ABERTO]** (proposta: Ingvar Skarholt).
+2. **Ilhas do Sol Negro**: região insular, especialmente perigosa para usuários de magia, com preconceito contra outras raças. **[ESTABELECIDO]** As ilhas **aceitam a fé do Sol Resplandecente**. Governante: **Ingvar Skarholt** **[ESTABELECIDO]**.
 3. **Ducado de Nocthera**: governado pela duquesa Evelyne Duskryn. É ducado, não reino. A magia faz parte do cotidiano de quase toda a população.
 4. **Pântano de Nythara**: governado por **As Morvárias**, três mulheres anciãs praticamente desconhecidas. Ninguém vê o rosto delas há muitos anos. Os **Charcos de Namar** (pântanos do sul) **pertencem a Nythara**.
 
@@ -98,9 +106,9 @@ O autor é a autoridade final. Nada marcado como PROPOSTA vale como cânone sem 
 
 **[ESTABELECIDO]** Reunião dos governantes das grandes regiões, convocada pelo Sul. Local: **Eldervar**.
 
-Participantes conhecidos: Severan Dravik (Valdren), Evelyne Duskryn (Nocthera), Alaric Veyrond (anfitrião do Sul). Representante de Nythara e governante das Ilhas **[EM ABERTO]**.
+Participantes conhecidos: Severan Dravik (Valdren), Evelyne Duskryn (Nocthera), Alaric Veyrond (anfitrião do Sul). Representante de Nythara: **Tamsyn Ulwen**. Governante das Ilhas: **Ingvar Skarholt**. Presentes também: Lucan Ardelis (conselheiro de Severan) e a corte do Sul (Osric, Brenna, Ilaria).
 
-**[PROPOSTA]** Alaric expôs a fraqueza do Sul ao convocar o Conselho, o que casa com seu medo de ser "o rei que perdeu o sul" e dá a Severan um pretexto para a invasão.
+**[ESTABELECIDO]** Alaric expôs a fraqueza do Sul ao convocar o Conselho, o que casa com seu medo de ser "o rei que perdeu o sul" e dá a Severan um pretexto para a invasão.
 
 ### 3.5 Igreja do Sol Resplandecente
 
@@ -125,7 +133,7 @@ Participantes conhecidos: Severan Dravik (Valdren), Evelyne Duskryn (Nocthera), 
 - São **mal vistos em praticamente todo o mundo**.
 - Têm **participação no arco, mas não forte**.
 
-**[EM ABERTO]** "Extremo noroeste" de quê? Presume-se de Vhaldoria. Devem permanecer distintos dos Altos de Kharven (noroeste da região sul) e das Montanhas Geladas de Althor, salvo decisão contrária.
+**[ESTABELECIDO]** O "extremo noroeste" é o dos **Picos**, onde vive a comunidade de **Orruveth**. Distinto dos Altos de Kharven (noroeste da região sul) e das Montanhas Geladas de Althor.
 
 ### 3.8 Facções — **[APROVADO — DIREÇÃO]** (posições provisórias)
 
@@ -136,8 +144,8 @@ Participantes conhecidos: Severan Dravik (Valdren), Evelyne Duskryn (Nocthera), 
 | **O Sul** (Alaric, Eldervar) | Paz e sobrevivência | Ser absorvido | Cautela | Dividido, quer provas | Laço, Poder |
 | **Nocthera** (Evelyne) | Proteger o povo; magia livre | Ser a próxima perseguida | Livre | Pragmática, quer informação | Poder; a irmã na Fuga |
 | **Nythara** (Morvárias) | Ficar isolada | Ser vista | Livre | Silêncio | Saber (conhecimento do pântano) |
-| **Ilhas do Sol Negro** | Pureza e fechamento | Contágio externo | Perseguem, com preconceito racial | Caçar | **[EM ABERTO]** |
-| **Draconianos** | Sobreviver isolados | Serem caçados com o dragão | **[EM ABERTO]** | Contra a caça | Participação pequena |
+| **Ilhas do Sol Negro** | Pureza e fechamento | Contágio externo | Perseguem, com preconceito racial | Caçar | Poder (aliada do Império e da Igreja) |
+| **Draconianos** | Sobreviver isolados | Serem caçados com o dragão | Neutra | Contra a caça | Participação pequena; Saber e Fuga |
 
 Princípio: cada facção tem razões legítimas, não é só obstáculo.
 
@@ -162,12 +170,12 @@ Princípio: cada facção tem razões legítimas, não é só obstáculo.
 
 **[EM ABERTO]**
 - Como a imortalidade aparece para o público.
-- A origem da imortalidade dos outros três, que não sabem a verdade.
+- (Resolvido) A imortalidade dos outros três vem do **Rito da Renovação**, com os corpos dos condenados da Inquisição.
 - Como escapou do selo e quando fundou a Igreja.
-- Como manipula Severan e o Império.
-- Quais são as pistas da campanha e das atualizações (mapa de pistas, Fase 5).
+- (Parcialmente resolvido) Manipula Severan por Lucan, o Diplomata, e pelo Auxílio de Caça; detalhes nas atualizações.
+- (Resolvido) O mapa de pistas está em `SEGREDOS_DO_AUTOR.md`.
 - Por que persegue a magia, e por que Nocthera e Nythara são as exceções.
-- Relação com o dragão demoníaco e com a caça ao dragão ancião.
+- (Resolvido) O plano de Lautrec provoca a morte do dragão demoníaco; Cassian e a Igreja empurram a caça ao ancião.
 - Relação com a barreira do Novo Mundo e com Midgard.
 - (Resolvido) A Guerra dos Três Sóis foi revisada na seção 4.4.
 
@@ -176,9 +184,9 @@ Princípio: cada facção tem razões legítimas, não é só obstáculo.
 ### 3.10 O subsolo de Vhaldoria — **[ESTABELECIDO]**
 
 - O Dia em que Vhaldoria Sangrou continua sendo uma **libertação**, mas **por baixo dos panos**: hoje **demônios e Vampiros Superiores vivem abaixo da terra, em cavernas subterrâneas, esperando o dia certo**.
-- **[ESTABELECIDO]** A fissura **não** é "o dia certo". Uma **missão secundária pós-campanha** mostra o primeiro sinal: **um demônio é encontrado**. (A frase do autor sobre o que a missão mostra foi interrompida; completar.)
-- **[EM ABERTO]** Onde ficam as cavernas e suas entradas; o que é "o dia certo"; se há relação com a Caverna do Casulo.
-- **[PROPOSTA]** Nocthera desconfia da "vitória" porque seus magos lutaram e viram as criaturas recuarem, sem saber a verdade.
+- **[ESTABELECIDO]** A fissura **não** é "o dia certo". Uma **missão secundária pós-campanha** mostra o primeiro sinal: **um demônio é encontrado**.
+- **[EM ABERTO]** Onde ficam as cavernas e suas entradas; o que é "o dia certo" (tema das atualizações). **[ESTABELECIDO]** A Caverna Muda é um posto de vigia draconiano sobre uma rachadura nas raízes (seção 18).
+- **[ESTABELECIDO]** Nocthera desconfia da "vitória" porque seus magos lutaram e viram as criaturas recuarem, sem saber a verdade.
 
 ---
 
@@ -242,7 +250,9 @@ Costa no extremo sul (falésias, praias rochosas, enseadas, estuários). Terras 
 
 **[ESTABELECIDO]** O ponto inicial é a **Estação Ecológica de Velária**, na floresta de Velária. O nome "Valeria"/"Base de Pesquisa de Valeria" e "Folha Viva" foram descartados.
 
-### 5.3 Subdivisões **[PROPOSTA]** (nomes não confirmados)
+### 5.3 Subdivisões e localidades
+
+**[ESTABELECIDO]** Usados na campanha: Eldervar, Velária, **Salgueira** (povoado próximo da Estação), Trigalva, Eldraven, Ponte de Avelorn, Posto de Vigia de Reth, Charcos de Namar, Lago das Lanternas, Caverna Muda, Planícies de Arvend, Bacia de Elaris e Dornavel. Kharven é só citada. Os demais nomes abaixo continuam **[PROPOSTA]**.
 
 Costa das Brumas · Floresta de Velária · Planícies de Arvend · Bacia de Elaris · Charcos de Namar (agora ligados a Nythara) · Altos de Kharven.
 
@@ -252,7 +262,7 @@ Localidades sugeridas (todas pendentes): Dornavel, Farol de Merídia, Enseada do
 
 - **Caverna do Casulo** **[PLANEJADO]**: no sul, na transição para as terras elevadas. Não está em Althor.
 - **Altos de Kharven**: terras elevadas do noroeste do sul. **Kharven não é Althor.**
-- **Montanhas Geladas de Althor** **[ESTABELECIDO]**: destino setentrional do dragão demoníaco. Geografia **[EM ABERTO]**.
+- **Montanhas Geladas de Althor** **[ESTABELECIDO]**: destino setentrional do dragão demoníaco. **[ESTABELECIDO]** A bacia gelada dos chamados, o **Anel dos Vigias** e o **Portão de Neve**. O resto da geografia fica em aberto.
 
 ---
 
@@ -289,13 +299,13 @@ Localidades sugeridas (todas pendentes): Dornavel, Farol de Merídia, Enseada do
 - Na viagem, conversa privada com Vesemir. Respostas: A "Porque ainda estava viva…" (**+2**); B "Eu não sabia se conseguiríamos salvá-la. Só queria tentar." (**+3**); C "Não sei. Talvez tenha sido apenas um impulso." (**+1**). Godric **0** nas três.
 - Chegada a Eldervar, encontro com Evelyne antes do Conselho, preparação, Conselho.
 
-**Rota B:** o Guardião volta com Edran à região dos rastros. A enfermidade da Rota A **não** se aplica automaticamente. Sequência **[EM ABERTO]**. O que acontece com Godric e Vesemir em Eldervar **[EM ABERTO]**.
+**Rota B:** o Guardião volta com Edran à região dos rastros. A enfermidade da Rota A **não** se aplica automaticamente. Sequência em `CAP_IV.md` e `CAP_V.md` **[ESTABELECIDO]**. O que acontece em Eldervar sem o Guardião é decidido por flags e relações (seção 15).
 
-**[PROPOSTA]** Na Rota B, o resultado do Conselho é definido pelas relações e memórias de Godric e Vesemir com o Guardião, e o jogador o descobre depois.
+**[ESTABELECIDO]** Na Rota B, o resultado do Conselho é definido pelas relações e memórias de Godric e Vesemir com o Guardião, e o jogador o descobre depois.
 
 ### 6.3 Capítulos V a XV
 
-**[EM ABERTO]** Não desenvolvidos.
+**[ESTABELECIDO]** Desenvolvidos; ver as seções 16 a 26 e os arquivos `CAP_V.md` a `CAP_XV.md`.
 
 ---
 
@@ -317,21 +327,21 @@ Localidades sugeridas (todas pendentes): Dornavel, Farol de Merídia, Enseada do
 
 **[ESTABELECIDO] Sistema de nomes:** o Guardião nunca tem um nome próprio. **Pessoas diferentes o chamam de nomes diferentes, e esses nomes mudam ao longo da história.**
 
-**[PROPOSTA]** Cada grupo (Edran, Godric, Vesemir, Evelyne, Igreja, Império, Morvárias, draconianos) tem uma alcunha dominante registrada como flag. Elas alteram o tratamento dos NPCs e entram no cálculo dos finais.
+**[ESTABELECIDO]** Cada grupo (Edran, Godric, Vesemir, Evelyne, Igreja, Império, Morvárias, draconianos) tem uma alcunha dominante registrada como flag (ver as fichas e `SISTEMAS.md`). Elas alteram o tratamento dos NPCs e entram no cálculo dos finais.
 
 ### 7.2 Godric Hawkins — comandante da estação
 
 **[ESTABELECIDO]** Fechou-se ao mundo e à família. Pesquisa a Chama Primordial e os Fragmentos do Caos, acreditando que o conhecimento unificará os reinos. **Medo:** enlouquecer como o pai, Loric, que arrancou os próprios olhos. **Contradição:** deseja paz, mas sacrificaria tudo pelo conhecimento; ama a esposa e a filha e está ausente.
 
-**[PLANEJADO]** Num ataque do norte ao sul, perde a filha, Wren, **[ESTABELECIDO]** quando o Império invade o Sul e as tropas matam aldeões incendiando suas casas. A esposa o abandona. Ele deixa o posto e pesquisa obsessivamente o Caos e a Chama, podendo tornar-se louco e perverso. Variações entre rotas **[EM ABERTO]**.
+**[ESTABELECIDO]** Num ataque do norte ao sul, perde a filha, Wren, quando o Império invade o Sul e as tropas matam aldeões incendiando suas casas. A esposa o abandona. Ele deixa o posto e pesquisa obsessivamente o Caos e a Chama, podendo tornar-se louco e perverso. Variações entre rotas **[EM ABERTO]**.
 
-**[PROPOSTA]** Os parasitas seriam fragmentos do Caos, e Godric seria o primeiro a percebê-lo.
+**[ESTABELECIDO]** Os parasitas são fragmentos do Caos, e Godric foi o primeiro a percebê-lo (Cap. VI). As variantes do destino dele (amparado, corrompido, obcecado) estão na seção 22.
 
 ### 7.3 Vesemir Novak — pesquisador-chefe
 
 **[ESTABELECIDO]** Move-o a profecia da cartomante: "Ao norte, nas montanhas mais gélidas, aquilo que todo homem busca aguarda a sua chegada." **Medo:** descobrir o que procura e perder o propósito. **Culpa:** causou acidentalmente a morte da irmã mais nova.
 
-**[PLANEJADO]** Encontra algo que acredita ser a irmã; na verdade é uma criatura que consome suas memórias para controlar seu corpo. Possibilidade de salvação **[EM ABERTO]**.
+**[ESTABELECIDO]** Encontra algo que acredita ser a irmã; na verdade é uma criatura que consome suas memórias para controlar seu corpo. Salvação: *salvo, mas esvaziado*, *tomado* ou *escolhe ficar* (seção 25).
 
 **[APROVADO — DIREÇÃO]** Essa criatura é parente do parasita.
 
@@ -344,12 +354,12 @@ Localidades sugeridas (todas pendentes): Dornavel, Farol de Merídia, Enseada do
 - **Alaric Veyrond** — Rei do Sul, soberano de Eldervar. Envelhecido, cauteloso, quer deixar um legado de paz. Teme ser o rei que perdeu o sul. **[ESTABELECIDO]** (nome provisório na árvore).
 - **Severan Dravik** — Imperador do Norte (Grande Império de Valdren). Expansionista, acredita que a guerra produz paz duradoura. **[ESTABELECIDO]** (nome provisório na árvore). **[ESTABELECIDO]** Ele deu a ordem de queimar aldeias do Sul na invasão.
 - **Evelyne Duskryn** — Duquesa de Nocthera. Pragmática, carismática, põe o povo acima de tudo. Quer que a irmã a suceda. **[APROVADO]** Postura sobre a perseguição: proteção prioritária do ducado, com cautela diplomática e ajuda discreta a magos perseguidos. Relação inicial com o Guardião: curiosidade, sem conexão especial. Destino **[EM ABERTO]**.
-- **A irmã de Evelyne** — herdeira que rejeita a sucessão e quer fugir para viver livre. Nome, aparência, presença no Conselho, momento da fuga e destino **[EM ABERTO]**.
-- **As Morvárias** — três anciãs que governam Nythara. Rostos há muito tempo invisíveis. O motivo **[EM ABERTO]**. Quem as representa no Conselho **[EM ABERTO]**.
+- **Lysenne Duskryn** — irmã e herdeira de Evelyne; rejeita a sucessão e quer fugir para viver livre. Nome e destino por final **[ESTABELECIDO]** (seções 22 e 26).
+- **As Morvárias** — três anciãs que governam Nythara. Rostos há muito tempo invisíveis. O motivo: é **tabu** e elas usam véu (o que há atrás fica em aberto). Representante no Conselho: **Tamsyn Ulwen**.
 
 ### 7.6 Personagens ainda a criar
 
-A esposa e a filha de Godric; o pesquisador desaparecido e o segundo guardião do Cap. II; o representante de Nythara; o governante das Ilhas do Sol Negro; um personagem draconiano secundário **[PROPOSTA]**.
+A esposa e a filha de Godric; o pesquisador desaparecido e o segundo guardião do Cap. II; o representante de Nythara; o governante das Ilhas do Sol Negro; um personagem draconiano secundário. **[ESTABELECIDO]** Todos criados e nomeados em `ELENCO.md` (seção 9) e nas fichas.
 
 **[ESTABELECIDO] Meta de elenco:** pelo menos **30 novos NPCs importantes** ao longo dos capítulos e **20 a 25 secundários** (missões secundárias e outros), além dos personagens já existentes.
 
@@ -367,11 +377,11 @@ A esposa e a filha de Godric; o pesquisador desaparecido e o segundo guardião d
 | Draconianos | 2 |
 | Mistério e Caos | 1 |
 
-**[PROPOSTA]** Cada ficha inclui um gatilho de morte ou partida ("o que acontece com ele se o jogador fizer X").
+**[ESTABELECIDO]** Cada ficha inclui um gatilho de morte ou partida ("o que acontece com ele se o jogador fizer X").
 
-**[EM ABERTO]** Os Quatro Arcebispos Imortais ocupam quase todos os 5 lugares de Império e Igreja. Como o mínimo é 30, o grupo pode ser ampliado.
+**[ESTABELECIDO]** O elenco passou de 30: há mais de 40 personagens nomeados (`ELENCO.md` e fichas).
 
-**[ESTABELECIDO]** O mapa de papéis e aparições dos NPCs principais está em `docs/narrativa/ELENCO.md` (conteúdo ainda em PROPOSTA).
+**[ESTABELECIDO]** O mapa de papéis e aparições dos NPCs principais está em `docs/narrativa/ELENCO.md` (conteúdo aprovado em 29/11/2026).
 
 ---
 
@@ -391,10 +401,10 @@ A esposa e a filha de Godric; o pesquisador desaparecido e o segundo guardião d
 - **[ESTABELECIDO] A enfermidade** é uma criatura que vive dentro do hospedeiro e drena sua energia vital até a morte; depois **segue para o dragão demoníaco**. Humanos e criaturas são afetados de forma parecida.
 - **[APROVADO — DIREÇÃO]** Hospedeiros humanos começam a **ouvir o som** inaudível do dragão (sintoma perceptível pelo jogador). A cria do Cap. III era hospedeira. A criatura que consome Vesemir é parente do parasita.
 - **[ESTABELECIDO]** O plano de Lautrec inclui provocar a morte do dragão demoníaco para abrir a fissura no selo (seção 3.9). Em todos os finais a fissura se abre.
-- **[PROPOSTA]** A morte do ancião libera muita energia, e o demoníaco, ao absorvê-la, amadurece. A falsa vitória alimentaria o vilão.
-- **[PROPOSTA]** A migração para o norte, orientada pelo ancião, tira as criaturas do alcance do som. Quando o demoníaco foge para Althor, ele segue o rebanho. A proteção cria o banquete.
-- **[PROPOSTA]** A migração de outros dragões ancestrais para o norte, após a morte do primeiro, seria a continuação dessa proteção.
-- **[EM ABERTO]** Como o parasita é transmitido, como é curado, o que acontece com os parasitas se o dragão demoníaco morre, e como o jogador diferencia sintomas humanos dos das criaturas.
+- **[APROVADO — DIREÇÃO]** A morte do ancião libera muita energia, e o demoníaco, ao absorvê-la, amadurece. A falsa vitória alimentaria o vilão.
+- **[ESTABELECIDO]** A migração para o norte, orientada pelo ancião, tira as criaturas do alcance do som. Quando o demoníaco foge para Althor, ele segue o rebanho. A proteção cria o banquete.
+- **[ESTABELECIDO]** Os outros dragões ancestrais **não fogem, vão vigiar** (Cap. IX): é a continuação dessa proteção.
+- **[ESTABELECIDO]** Cura: flor do lago, resina do casulo e voz de quem conhece o doente (Cap. V). O parasita expelido pode ser queimado (enfraquece o dragão) ou estudado. **[EM ABERTO]** Como o parasita se transmite entre pessoas (hoje: o toque na casca do casulo e a exposição ao som).
 
 ---
 
@@ -409,25 +419,25 @@ A esposa e a filha de Godric; o pesquisador desaparecido e o segundo guardião d
 3. **Convergência com cicatriz:** as rotas se reencontram nos pontos fixos, mas chegam com companheiros, informações e feridas diferentes.
 4. **[ESTABELECIDO] O jogo tem 4 finais definitivos.** Cada final varia internamente conforme as escolhas do jogador (pessoas diferentes, mortes diferentes, acontecimentos finais diferentes), de modo que nem todo jogador vive o mesmo final. O final alcançado resulta das escolhas acumuladas da campanha, não de um menu solto no fim. Epílogos modulares: destino de cada personagem, estado do Sul, relação com a Igreja, nome do Guardião. Quais são os quatro finais: seção 9.4.
 
-### 9.2 Eixos de estado do mundo (propostos)
+### 9.2 Eixos de estado do mundo
 
 Verdade que a equipe conhece sobre os dragões · guerra Norte-Sul · poder da Igreja e perseguição à magia · propagação da enfermidade · tamanho da fissura no selo · alcunhas do Guardião.
 
-### 9.3 Dobradiças candidatas
+### 9.3 Dobradiças
 
 | # | Onde | Decisão | O que muda | Estado |
 |---|---|---|---|---|
 | 1 | Cap. IV | Rota A ou B | Quem sabe o quê, Edran, contato com Evelyne e Severan | [ESTABELECIDO] |
-| 2 | Cap. V-VI | A: influenciar o voto do Conselho. B: o que fazer com o que se descobre no campo | Verdade e política | [PROPOSTA] |
+| 2 | Cap. V | A: o tempo ou o amigo. B: o que fazer com o que se descobriu | Tempo do mandato, Edran, onde os caçadores chegam | [ESTABELECIDO] |
 | 3 | Ato III | **O destino do protetor** | Quem o mata ou se ele sobrevive, culpa, quem fica | **[ESTABELECIDO] dobradiça aberta** |
-| 4 | Ato IV | Ataque imperial: onde o Guardião está | Sobreviventes, destino de Godric | [PROPOSTA] |
-| 5 | Ato V | Vesemir, o dragão demoníaco, a fissura | Finais | [PROPOSTA] |
+| 4 | Cap. IX-X | A quem pedir ajuda (define onde o Guardião está no ataque) | Sobreviventes, destino de Godric | [ESTABELECIDO] |
+| 5 | Cap. XIV | Vesemir, o dragão demoníaco, a decisão final | Finais | [ESTABELECIDO] |
 
-**Dobradiça 3 — saídas em estudo (sem custo definido):**
+**Dobradiça 3 — saídas (resolvidas no Cap. VII como P1 a P4):**
 - A equipe o mata por engano.
 - Caçadores imperiais o matam, com o Guardião presente.
 - O Guardião descobre a verdade a tempo e o ancião morre por escolha própria.
-- O ancião sobrevive. **[EM ABERTO]** o que isso faz com o dragão demoníaco, a fissura e o Guardião (por exemplo, o Império o caçaria mesmo assim).
+- O ancião sobrevive (P4): Kaldrun segue o demônio ao norte e pode lutar ao lado do Guardião (seção 18).
 
 ### 9.4 Os quatro finais — **[APROVADO — DIREÇÃO]** (nomes e detalhes provisórios)
 
@@ -448,7 +458,7 @@ Regras:
 - **[ESTABELECIDO]** O final alcançado vale para as campanhas futuras. O jogo terá **8 atualizações de história após o lançamento**, mais curtas, e ainda existirão mais depois delas.
 - **[ESTABELECIDO]** Dependendo da rota, alguns finais **não aparecem**.
 - **[APROVADO]** Quais finais cada rota tranca (matriz abaixo).
-- **[PROPOSTA]** A decisão final oferece só os finais que o jogador ainda pode escolher; nenhum final é "o bom" ou "o mau".
+- **[ESTABELECIDO]** A decisão final oferece só os finais que o jogador ainda pode escolher; nenhum final é "o bom" ou "o mau".
 
 **Matriz de rotas [APROVADO]:**
 
@@ -461,17 +471,17 @@ Regras:
 
 Cada rota alcança 3 dos 4 finais; Laço e Poder são comuns, mas por caminhos diferentes. O jogador precisa das duas rotas para ver os quatro.
 
-### 9.5 Herança para as atualizações pós-lançamento — **[PROPOSTA]**
+### 9.5 Herança para as atualizações pós-lançamento — **[APROVADO]**
 
 **[ESTABELECIDO]** O que o jogador escolhe agora vale para as campanhas futuras (8 atualizações curtas e outras depois).
 
-**[PROPOSTA]** Um registro de herança, gravado ao fim da campanha: final e variante; quem vive, morre ou partiu; estado do mundo (guerra, Sul, Igreja e magia, Nocthera, selo); alcunhas do Guardião; promessas cumpridas ou quebradas. Os valores de relacionamento (0 a 50) **continuam** nas atualizações **[ESTABELECIDO]**.
+**[APROVADO]** Um registro de herança, gravado ao fim da campanha: final e variante; quem vive, morre ou partiu; estado do mundo (guerra, Sul, Igreja e magia, Nocthera, selo); alcunhas do Guardião; promessas cumpridas ou quebradas. Os valores de relacionamento (0 a 50) **continuam** nas atualizações **[ESTABELECIDO]**.
 
 **[ESTABELECIDO]** Os detalhes das atualizações serão decididos quando elas forem planejadas. Por ora valem os finais definidos até aqui.
 
-**[PROPOSTA]** Cada atualização tem uma história-base comum e **camadas reativas** limitadas (quem está presente, o que os NPCs dizem, a postura das facções, uma ou duas cenas por final), para não multiplicar o conteúdo por quatro finais e suas variantes.
+**[APROVADO — DIREÇÃO]** Cada atualização tem uma história-base comum e **camadas reativas** limitadas (quem está presente, o que os NPCs dizem, a postura das facções, uma ou duas cenas por final), para não multiplicar o conteúdo por quatro finais e suas variantes.
 
-**[PROPOSTA]** Premissa que cada final planta para as atualizações:
+**[ESTABELECIDO]** Premissa que cada final planta para as atualizações:
 
 - **Laço:** defender o que foi construído com os que ficaram.
 - **Saber:** o preço da cura e o conhecimento sobre a fissura.
@@ -480,7 +490,7 @@ Cada rota alcança 3 dos 4 finais; Laço e Poder são comuns, mas por caminhos d
 
 **[ESTABELECIDO] Personagens-âncora:** só os **governantes** e o **Guardião** persistem em qualquer final. A maioria dos demais personagens **pode morrer por causa das escolhas do jogador**, e a ausência deles faz parte das atualizações. Os personagens-âncora podem ser usados de formas diferentes no futuro.
 
-**[PROPOSTA — adotada como padrão]** O jogador não pode matar os governantes-âncora, mas a história pode trocá-los por sucessão ou morte natural (por exemplo, Alaric, que é idoso, e Evelyne, cuja irmã é a sucessora). O autor corrige se discordar.
+**[ESTABELECIDO]** O jogador não pode matar os governantes-âncora, mas a história pode trocá-los por sucessão ou morte natural (por exemplo, Alaric, que é idoso, e Evelyne, cuja irmã é a sucessora). O autor corrige se discordar.
 
 ---
 
@@ -493,7 +503,7 @@ Cada rota alcança 3 dos 4 finais; Laço e Poder são comuns, mas por caminhos d
 - Consequências **não** são automáticas por atingir um número; cada efeito é definido na narrativa.
 - **Memória não é pontuação.** O jogo registra promessas feitas, cumpridas ou quebradas, personagens abandonados, investigações interrompidas, informações reveladas ou escondidas, ajuda oferecida ou recusada.
 
-**[EM ABERTO]** Valores iniciais por personagem, magnitude das alterações, limiares, quais relações são recuperáveis e quais acontecimentos são irreversíveis, apresentação visual.
+**[APROVADO — DIREÇÃO]** Valores iniciais, magnitudes e limiares: ver `SISTEMAS.md`. **[EM ABERTO]** Faixas, teto de relações rompidas e interface (propostas em `SISTEMAS.md`).
 
 ---
 
@@ -512,59 +522,36 @@ Cada rota alcança 3 dos 4 finais; Laço e Poder são comuns, mas por caminhos d
 
 ---
 
-## 12. Propostas aguardando aprovação (lore do código)
+## 12. Propostas do lore do código (resolvidas)
 
-O autor pediu propostas, **sem envolver Azgher**.
-
-**[APROVADO — DIREÇÃO, 28/11/2026]** As opções recomendadas foram aprovadas: Guerra dos Três Sóis A e O Dia em que Vhaldoria Sangrou B. A "Era atual" foi resolvida pelo calendário 1252 D.E.P. (seção 4.2). O Dia em que Vhaldoria Sangrou e a Guerra dos Três Sóis já foram revisados à luz do segredo da Igreja (seções 3.10 e 4.4).
-
-### Era atual
-- **A. Era de Ferro**, seguindo o padrão das Eras. Seguro, previsível.
-- **B.** Sem nova Era: o presente é o fim da Era de Bronze. Mínima invenção.
-- Recomendação: **B**, até a campanha exigir um nome.
-
-### A Guerra dos Três Sóis
-- **A (recomendada).** Cisma entre três seitas ancestrais da Igreja, ainda em Midgard: o Sol Resplandecente (vencedor), o **Sol Negro** (derrotado, cujos exilados teriam se estabelecido nas ilhas que hoje levam o nome) e um terceiro sol apagado da história oficial. O terceiro é um mistério para o futuro. Reforça o tema de que a Igreja distorce a história.
-- **B.** Guerra entre três dinastias humanas que usavam o sol como emblema.
-
-### O Dia em que Vhaldoria Sangrou
-- **A.** A primeira noite da ocupação dos Vampiros Superiores e demônios: um massacre.
-- **B (recomendada).** O dia da libertação, que custou mais caro: a Igreja reivindica o mérito, mas quem lutou foram magos de Nocthera, depois perseguidos. É a distorção da história em ação.
-
-### Dragão das Raízes Eternas
-Sem proposta ainda. Pode ser gancho para o arco do selo e da Zona do Caos.
+- **Era atual:** Era de Bronze, em **1252 D.E.P.** (seção 4.2).
+- **A Guerra dos Três Sóis:** cisma entre três seitas em Midgard; o Sol Negro, a seita que percebeu a falsidade do Sol Resplandecente, foi derrotada e exilada, e as ilhas que levam o nome hoje aceitam a fé do vencedor (seção 4.4).
+- **O Dia em que Vhaldoria Sangrou:** a libertação, cerca de **60 anos atrás** (por volta de 1192 D.E.P.), com demônios e Vampiros Superiores ainda no subsolo (seções 3.10 e 4.4).
+- **O Dragão das Raízes Eternas:** o primeiro dragão, que enrolou-se nas raízes de Yggdrasil para segurar o selo; a tradição dos Picos (seção 23). Se ele ainda existe, fica em aberto.
 
 ---
 
-## 13. Pontos em aberto (consolidados)
+## 13. Pontos em aberto (consolidados na revisão de 29/11/2026)
 
-**Mundo:** qual Arcebispo é o fragmento e a origem da imortalidade dos outros três · como o fragmento manipula o Império · localização e entradas das cavernas subterrâneas · Vanaheim · governante das Ilhas do Sol Negro · representante e rostos das Morvárias · voto do Sul no Conselho · localização exata do "extremo noroeste" dos draconianos · fronteiras das quatro regiões · geografia das Montanhas de Althor · curso do rio principal · nomes das subdivisões do sul · confirmar o nome da Era atual (Bronze).
+**Mundo:** Vanaheim · direito de voto do Sul no Conselho · fronteiras exatas das quatro regiões · curso do rio principal · o "dia certo" do subsolo e as entradas das cavernas · o que há atrás do véu das Morvárias, e o que Ilse viu · como o fragmento escapou do selo e quando fundou a Igreja · por que Nocthera e Nythara são exceções à Igreja · a barreira do Novo Mundo e o Rasga-Astral · se o Dragão das Raízes Eternas ainda existe · destino de Lautrec e do selo.
 
-**Parasita:** transmissão, cura, destino dos parasitas se o dragão morrer.
+**Personagens:** nomes definitivos de **Alaric** e **Severan** (ainda "provisórios" na árvore) · a relação de Evelyne com Lysenne · o destino de Loric Hawkins.
 
-**Personagens:** nome e destino da irmã de Evelyne · postura de Evelyne · relação inicial Evelyne-Guardião · salvação de Vesemir · variações do destino de Godric por rota · alcunhas por grupo.
+**Parasita:** como se transmite entre pessoas.
 
-**Finais e herança:** conteúdo das 8 atualizações (decidir depois) · destino de Godric no final Saber · lugar da irmã de Evelyne no final Fuga (se ele só existe na Rota B).
+**Sistemas** (propostas em `SISTEMAS.md`): pesos retroativos de tendência (Caps. IV a VIII) · efeito de `demon_weaker`/`demon_stronger` · faixas, teto de relações rompidas e interface · valores iniciais de Teodor, Morvárias e Ilse.
 
-**Estrutura:** Rota B inteira · capítulos V a XV · desfecho e custos da dobradiça 3 · dobradiças 2, 4 e 5 · ataque do norte ao sul · destino final do selo · integração da trama dos dragões aos atos · valores do sistema de relacionamento.
+**Atualizações:** conteúdo das 8 atualizações e das seguintes.
 
-**Código ainda não lido:** monstros, chefes, armas, emblemas.
+**Nomes:** colisões a decidir (ver `REVISAO_CANONE.md`).
+
+**Código ainda não lido:** monstros, chefes, armas e emblemas.
 
 ---
 
-## 14. Alterações pendentes na árvore narrativa
+## 14. Alterações na árvore narrativa (aplicadas)
 
-A árvore ainda contém termos que as decisões posteriores corrigiram. Atualizar quando o autor autorizar:
-
-1. "Base de Pesquisa de Valeria" / "Valeria" → **Estação Ecológica de Velária**.
-2. "Grande Reino de Valdren" → **Grande Império de Valdren**.
-3. A Igreja deixa de ser descrita como "instituição do Norte": é a **principal instituição do mundo (exceto Nythara e Nocthera), com forte vínculo com o Império**.
-4. Registrar que o **Conselho foi convocado pelo Sul** e que Eldervar é a capital do Sul, que não é uma das quatro grandes regiões.
-5. Registrar Charcos de Namar como parte de Nythara e as Morvárias como governantes de Nythara.
-6. Registrar a **dobradiça 3** como aberta.
-7. Registrar o parasita e o sistema de nomes do Guardião.
-8. "Devorador dos Nove Mundos" → **o Devorador**.
-9. Registrar o calendário **1252 D.E.P.** e o **segredo da Igreja** (seção 3.9) como informação oculta, com níveis de conhecimento por personagem.
+Todas as alterações antes pendentes **foram aplicadas** na árvore de 29/11/2026: Velária no lugar de Valeria; Grande Império de Valdren; a Igreja como principal instituição do mundo (exceto Nythara e Nocthera), com vínculo com o Império; o Conselho convocado pelo Sul; Namar em Nythara e as Morvárias; as dobradiças; o parasita e o sistema de nomes; o calendário 1252 D.E.P. **O segredo da Igreja não está na árvore, de propósito** (fica em `SEGREDOS_DO_AUTOR.md`).
 
 ---
 
@@ -701,3 +688,14 @@ Detalhes em `CAP_XIV.md`. A árvore traz o capítulo como **Concluído**. Conté
 - **[ESTABELECIDO]** **O Devorador de Essência** tem a pele como resina onde se movem rostos e um zumbido que repete nomes. Chama o Guardião pelos nomes que lhe deram os **mortos**; só os **vivos** o seguram. Com menos de três vozes vivas, o Guardião pode **perder a voz** (`voice_lost`), o que tranca o final Laço.
 - **[ESTABELECIDO]** **Vesemir:** salvo, mas esvaziado (relacionamento ≥ 30 e a flor reservada de Nerys), tomado por Ilka, ou **escolhe ficar**: *"É a única voz que me chama por um nome que eu amo."*
 - **[ESTABELECIDO]** **Dobradiça 5:** os quatro finais são **ações**: *chamar pelos nomes* (Laço), *capturar a essência* (Saber, só Rota A), *partir* (Fuga, só Rota B), *o fogo* (Poder). Só os possíveis são oferecidos; os demais aparecem acinzentados com a razão. A tendência acumulada destaca um.
+
+## 26. Capítulo XV — decisões aprovadas (29/11/2026); Ato V e primeira campanha concluídos
+
+Detalhes em `CAP_XV.md`. A árvore traz o capítulo, o Ato V e **toda a primeira campanha** como **Concluídos**.
+
+- **[ESTABELECIDO]** Título: **"A Primeira Fissura"**. O Devorador de Essência morre e a **fissura (pequena) se abre em todos os finais**. Uma voz fria diz *"Obrigado."* com o timbre de cada final.
+- **[ESTABELECIDO]** **Regras gerais:** o Guardião não morre em nenhum final; nenhum final é "o bom"; o jogador nunca fica sem final (sem ação disponível, a Igreja mata o dragão sem ele: **Poder por omissão**).
+- **[ESTABELECIDO]** **Laço** ("Chamar pelos nomes"), **Saber** ("Capturar a essência", só Rota A), **Fuga** ("Partir", só Rota B) e **Poder** ("O fogo"), cada um com três variantes: pelos vigias (Laço, Saber, Fuga) ou pelo patrocinador (Poder: Cassian, Evelyne ou Alaric).
+- **[ESTABELECIDO]** **Nomes finais:** *Quem Chamou*, *Quem Abriu a Porta*, *Sem Rastro*, *A Espada do Sol*. O nome público do Cap. XII modifica o tom.
+- **[ESTABELECIDO]** **Epílogos modulares** por personagem e por mundo; **herança** para as atualizações (final, variante, mortes, estados do mundo, nomes, dívidas, promessas, conhecimentos, relacionamentos de 0 a 50).
+- **[ESTABELECIDO]** **Pós-créditos:** um coveiro de Arvend encontra um demônio dormindo; um mensageiro da Igreja o vê, sorri e guarda silêncio.

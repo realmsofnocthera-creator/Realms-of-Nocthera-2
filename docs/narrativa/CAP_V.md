@@ -1,6 +1,6 @@
 # CAPÍTULO V — O SILÊNCIO CHAMA
 
-**Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores de relacionamento (0 a 50) são ocultos ao jogador e são propostas.
+**Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores de relacionamento (0 a 50) são ocultos ao jogador e são propostas.
 
 ---
 
@@ -42,7 +42,7 @@ A crise deixa de ser uma ideia. Na **Rota A**, ela tem o corpo de um amigo: Edra
  - **R2:** a comissão viaja com o grupo: um jovem mago de Orlan, dois observadores imperiais (um oficial e um clérigo) e o selo de Tamsyn. A viagem é lenta, cheia de formalidades.
  - **R3:** uma coluna do Sul sob um tenente de Brenna, com batedores imperiais nas bordas. A sensação de estar sendo vigiado.
 
-**2. A volta à Estação.** **Halric Stroud** relata: Edran saiu há quatro dias, com a corda e a água, e deixou um bilhete: "Se eu não voltar, não vão atrás sozinhos." No pátio, o grupo imperial (R1), a comissão (R2) ou a coluna (R3) se instala. **Wren**, cena 2: ela viu Edran partir ao amanhecer ("ele disse que ia ouvir mais de perto") e pergunta se o Guardião vai trazê-lo. Se há `wren_notebook`, ela entrega a página que mostra a direção do silêncio, que coincide com o caminho de Edran e poupa um dia de busca. **Escolha (promessa):** prometer trazê-lo (Wren +3, flag `promise_wren`); dizer que vai tentar (Wren +2); não prometer (Wren 0). Em R1, Wren desenha "o homem com um sol de brasa": a imagem do turíbulo.
+**2. A volta à Estação.** **Halric Stroud** relata: Edran saiu há quatro dias, com a corda e a água, e deixou um bilhete: "Se eu não voltar, não vão atrás sozinhos." No pátio, o grupo imperial (R1), a comissão (R2) ou a coluna (R3) se instala. **Wren**, cena 2: ela viu Edran partir ao amanhecer ("ele disse que ia ouvir mais de perto") e pergunta se o Guardião vai trazê-lo. Se há `wren_notebook`, ela entrega a página que mostra a direção do silêncio, que coincide com o caminho de Edran e poupa um dia de busca. **Escolha (promessa):** prometer trazê-lo (Wren +3, flag `promise_wren_edran`); dizer que vai tentar (Wren +2); não prometer (Wren 0). Em R1, Wren desenha "o homem com um sol de brasa": a imagem do turíbulo.
 
 **3. O rastro de Edran.** O Guardião segue os sinais que o próprio Edran lhe ensinou: cortes de faca na casca a cada cem passos, depois irregulares. Edran está **amarrado a um carvalho com a própria corda**, sentado, lúcido por intervalos: "Eu me amarrei. Foi o que deu pra fazer." Ele descreve o som como "alguém chamando meu nome do outro lado de uma parede, mas não é o meu nome". Sob as costelas, um calor que se move. A recepção depende do que ficou da despedida:
  - Se o Guardião prometeu voltar: "Você disse que voltaria. Eu não acreditei. Estou feliz de estar errado."
@@ -105,7 +105,7 @@ A crise deixa de ser uma ideia. Na **Rota A**, ela tem o corpo de um amigo: Edra
 
 | Escolha | Efeito |
 |---|---|
-| Promessa a Wren | `promise_wren`; pesa na morte dela (Ato IV) |
+| Promessa a Wren | `promise_wren_edran`; pesa na morte dela (Ato IV) |
 | Aurelian | `aurelian_secret`, `church_knows_host` |
 | Dobradiça 2A | Tempo do mandato; promessa a Edran; `saber_early` |
 | O casulo | `cocoon_lair`, `cocoon_prevented`, `cocoon_samples` (resina) |

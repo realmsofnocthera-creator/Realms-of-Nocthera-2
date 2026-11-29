@@ -1,6 +1,6 @@
 # CAPÍTULO XV — A PRIMEIRA FISSURA
 
-**Fecha o Ato V (Destinos) e a primeira campanha.** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
+**Fecha o Ato V (Destinos) e a primeira campanha.** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
 
 ---
 
@@ -11,7 +11,7 @@ O Devorador de Essência morre, e a fissura se abre. Em todos os finais. O que m
 ## 2. Função narrativa
 
 - **Executa a dobradiça 5** em quatro finais, cada um com **três variantes**.
-- **Mantém o ponto fixo:** o Devorador morre em Althor e uma **pequena fissura** se abre no selo de Lautrec.
+- **Mantém o ponto fixo:** o Devorador de Essência morre em Althor e uma **pequena fissura** se abre no selo de Lautrec.
 - **Cobra e paga** tudo: a rota, a tendência, os vivos e os mortos, a guerra, o nome.
 - **Fecha os destinos** com cartas de epílogo modulares.
 - **Dá ao Guardião o nome que o mundo lhe dá** (sem que ele o escolha).
@@ -32,7 +32,7 @@ O Devorador de Essência morre, e a fissura se abre. Em todos os finais. O que m
 ### 4.1 Os quatro finais
 
 **Laço: "Chamar pelos nomes"** (Rota A e B). *Devolver.*
- O Guardião chama o primeiro nome: **"Wren."** Os chamados libertos chamam os seus mortos; a caravana ecoa; se os vigias se juntam, os dragões cantam. Os rostos na pele do Devorador se soltam e se desfazem em neve: a essência volta ao mundo. O gelo racha, e o vento é morno pela primeira vez.
+ O Guardião chama o primeiro nome: **"Wren."** Os chamados libertos chamam os seus mortos; a caravana ecoa; se os vigias se juntam, os dragões cantam. Os rostos na pele do Devorador de Essência se soltam e se desfazem em neve: a essência volta ao mundo. O gelo racha, e o vento é morno pela primeira vez.
  - **Variante A, os vigias não se juntam** (P1/P2): os dragões lembram Kaldrun e não cantam. O Guardião faz o chamado só com humanos, e custa vidas: um companheiro (o mais fraco) morre sustentando o chamado. No fim, um vigia se junta, tarde (`dragons_trust`).
  - **Variante B, os vigias cantam** (P3): o lamento de Kaldrun vira coro. Um vigia morre dando a chama para fechar a fissura pequena.
  - **Variante C, Kaldrun** (P4): ele lidera o coro e **vive**: adormece no Anel, a vigília terminada.
@@ -40,7 +40,7 @@ O Devorador de Essência morre, e a fissura se abre. Em todos os finais. O que m
  **Premissa das atualizações:** *defender o que foi construído com os que ficaram.*
 
 **Saber: "Capturar a essência"** (só Rota A). *Reter.*
- Godric, com a resina, e Nerys, prendem o Devorador num relicário de gelo e resina. A essência fica retida. A rachadura **fica entreaberta** e Godric lê através dela.
+ Godric, com a resina, e Nerys, prendem o Devorador de Essência num relicário de gelo e resina. A essência fica retida. A rachadura **fica entreaberta** e Godric lê através dela.
  - **Variante A, os vigias hostis** (P1/P2): não permitem a retenção. O Guardião e Godric a fazem contra eles; um vigia morre. O relicário é frágil.
  - **Variante B, os vigias consentem** (P3): Thalvar e as runas draconianas reforçam o selo. Mais seguro.
  - **Variante C, Kaldrun segura a prisão** (P4): ele gasta a vida mantendo o fogo, e morre.
@@ -48,7 +48,7 @@ O Devorador de Essência morre, e a fissura se abre. Em todos os finais. O que m
  **Premissa das atualizações:** *o preço da cura e o conhecimento sobre a fissura.*
 
 **Fuga: "Partir"** (só Rota B). *Abandonar.*
- O Guardião vira as costas ao Anel e deixa os vigias matarem o Devorador, quebrando a vigília, a um custo para eles. Parte com **Edran** (e Rhys) para o terreno perto de Trigalva; ou com **Lysenne e Caelith** para a costa.
+ O Guardião vira as costas ao Anel e deixa os vigias matarem o Devorador de Essência, quebrando a vigília, a um custo para eles. Parte com **Edran** (e Rhys) para o terreno perto de Trigalva; ou com **Lysenne e Caelith** para a costa.
  - **Variante A, os vigias ressentidos** (P1/P2): muitos morrem; a linhagem diminui. Thalvar chora. A paz do Guardião é assombrada.
  - **Variante B, os vigias respeitam** (P3): entendem a saída como um direito. O luto de Kaldrun se abranda.
  - **Variante C, Kaldrun mata sozinho** (P4): ele cai, e diz ao Guardião: *"Vá."*
@@ -66,7 +66,7 @@ O Devorador de Essência morre, e a fissura se abre. Em todos os finais. O que m
 
 ### 4.2 A fissura
 
-Quando o Devorador morre, o ar acima do Anel se abre, **do tamanho de uma mão**. Uma luz fria. E uma voz, com o timbre de cada final: *"Obrigado."* É Lautrec, ou o que dele passa. **O plano dele cumpriu-se, em todos os finais.** O que muda é a quem a voz agradece: ao Guardião (Laço, com tristeza), a Godric (Saber, com interesse), a ninguém (Fuga, com desdém), ao Sol (Poder, com orgulho).
+Quando o Devorador de Essência morre, o ar acima do Anel se abre, **do tamanho de uma mão**. Uma luz fria. E uma voz, com o timbre de cada final: *"Obrigado."* É Lautrec, ou o que dele passa. **O plano dele cumpriu-se, em todos os finais.** O que muda é a quem a voz agradece: ao Guardião (Laço, com tristeza), a Godric (Saber, com interesse), a ninguém (Fuga, com desdém), ao Sol (Poder, com orgulho).
 
 ### 4.3 Os epílogos (cartas modulares)
 
@@ -127,7 +127,7 @@ Meses depois, num porão de Arvend, um coveiro encontra **um demônio dormindo**
 
 ## 7. Continuidade
 
-- **Fixos cumpridos:** o Devorador morre; a fissura abre; Wren morreu; os parasitas foram expelidos ou queimados.
+- **Fixos cumpridos:** o Devorador de Essência morre; a fissura abre; Wren morreu; os parasitas foram expelidos ou queimados.
 - **Em aberto para as atualizações:** o "dia certo" do subsolo; o véu das Morvárias; o Dragão das Raízes Eternas; o segredo da Igreja; o destino de Lautrec.
 - **Pistas pequenas:** o sorriso do mensageiro; o selo da Igreja; *"Obrigado."*
 

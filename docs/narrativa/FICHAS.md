@@ -2,7 +2,7 @@
 
 **Parte 1: núcleo (Godric, Vesemir, Edran).** As próximas partes seguem a ordem do `ELENCO.md`.
 
-**Legenda:** **[CÂNONE]** já estabelecido (árvore, documentos ou decisões do autor). **[PROPOSTA]** sugestão ainda sem aprovação. Valores de relacionamento são de 0 a 50 e **ocultos** ao jogador.
+**Legenda:** **[CÂNONE]** já estabelecido (árvore, documentos ou decisões do autor). **[PROPOSTA]** sugestão, **aprovada em 29/11/2026** junto com as fichas. Valores de relacionamento são de 0 a 50 e **ocultos** ao jogador.
 
 ---
 

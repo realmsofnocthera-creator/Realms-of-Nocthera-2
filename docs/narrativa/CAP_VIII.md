@@ -1,6 +1,6 @@
 # CAPÍTULO VIII — DIAS DE FALSA PAZ
 
-**Meio do Ato III.** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores são ocultos e são propostas.
+**Meio do Ato III.** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores são ocultos e são propostas.
 
 ---
 
@@ -46,8 +46,8 @@ A calma depois da tempestade, e a calma que antecede a outra. O sul respira: a C
 
 **3. O fundo do lago (dia 2).** Em Namar, **Bram** e **Nerys** levam o Guardião ao Lago das Lanternas. À noite, mergulho para colher a **flor do fundo**. Na superfície, a imagem dos que andaram até aqui. **Escolha:**
  - **Só o necessário.** Bram +2; flag `nythara_respect`.
- - **O máximo possível** (flores para os doentes de Salgueira). Bram −2; flag `lake_harmed`; Nythara se ofende. Mais gente salva.
- - **Uma flor a mais para Nerys estudar.** Nerys +2; ela poderá repetir a cura depois.
+ - **O máximo possível** (flores para os doentes de Salgueira). Bram −2; flags `lake_harmed` e `cure_for_all`; Nythara se ofende. Mais gente salva.
+ - **Uma flor a mais para Nerys estudar.** Nerys +2; flag `cure_for_all`: ela poderá repetir a cura depois (usada em Vesemir, Cap. XIV).
 
 **4. A voz (dia 3).** O ritual: a flor chama o parasita à superfície, a resina o prende, e a voz de quem conhece o doente o ancora.
  - **Rota A:** o Guardião chama **"Edran"**; Edran responde, de volta, com o nome do Guardião (**"Parceiro"** se o relacionamento é ≥ 25; **"Novato"** se não).
@@ -62,7 +62,7 @@ A calma depois da tempestade, e a calma que antecede a outra. O sul respira: a C
  - **Mandá-lo a Namar**, sob a proteção de Nythara. Tobias +2; Nythara fica em dívida (`nythara_respect` +1).
  - **Não se envolver.** Cassian o encontra; ele é queimado diante do Guardião. A omissão de novo.
 
-**6. As lições de Wren (dias 4 a 6).** Três cenas curtas, **se `promise_wren_teach`**: ler pegadas, seguir uma trilha, ler o vento. No fim, Wren lê sozinha **rastros de cavalos ferrados de Valdren** no limite da floresta: escoteiros (flag `wren_tracks`). **Se `promise_wren_north`**, o Guardião desenha com ela um **mapa do norte** que ela guarda num caderno (objeto que reaparece no Ato IV). **Sem promessa**, Wren só o observa de longe.
+**6. As lições de Wren (dias 4 a 6).** Três cenas curtas, **se `promise_wren_teach`** (cada uma soma 1 a `wren_lessons`, de 0 a 3): ler pegadas, seguir uma trilha, ler o vento. No fim, Wren lê sozinha **rastros de cavalos ferrados de Valdren** no limite da floresta: escoteiros (flag `wren_tracks`). **Se `promise_wren_north`**, o Guardião desenha com ela um **mapa do norte** que ela guarda num caderno (objeto que reaparece no Ato IV). **Sem promessa**, Wren só o observa de longe.
 
 **7. A festa de Salgueira (dia 6).** O último jantar, na mesma mesa: Maren, Wren, Halric, Edran, Rhys, Nerys, Godric e Vesemir, se vivos e presentes.
  - **Godric e Maren.** Ele chegou tarde, com um embrulho. **Escolha:** pedir que ele fique até o fim (Godric +1; ele fica, flag `godric_stayed`); deixá-lo ir escrever (ele sai e Maren o observa partir); se há `godric_letter`, ele entrega a carta (Maren +2).

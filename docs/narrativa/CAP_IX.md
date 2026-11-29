@@ -1,6 +1,6 @@
 # CAPÍTULO IX — O NORTE NÃO RESPONDE
 
-**Fecha o Ato III.** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores são ocultos e são propostas.
+**Fecha o Ato III.** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores são ocultos e são propostas.
 
 ---
 

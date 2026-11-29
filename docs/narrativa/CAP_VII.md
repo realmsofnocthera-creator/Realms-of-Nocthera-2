@@ -1,6 +1,6 @@
 # CAPÍTULO VII — A ÚLTIMA VIGÍLIA
 
-**Abre o Ato III (Consequências) e contém a dobradiça 3: o destino do protetor.** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras numéricas são propostas e ocultas ao jogador.
+**Abre o Ato III (Consequências) e contém a dobradiça 3: o destino do protetor.** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras numéricas são propostas e ocultas ao jogador.
 
 ---
 
@@ -56,7 +56,7 @@ A manhã depois da Noite dos Nomes. O acampamento está convencido de que o drag
 
 ### A regra da hostilidade (proposta)
 
-Soma a favor da violência: R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado ao comando (Rota B) +1; expedição "força toda" +1. Subtrai: `cocoon_prevented` −1; `camp_trust` ≥ 1: −1; expedição "poucos" −1; Corvin que respeitou o Guardião −1.
+Soma a favor da violência: R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado ao comando (Rota B) +1; expedição "força toda" +1. Subtrai: `cocoon_prevented` −1; `camp_trust` ≥ 1: −1; expedição "poucos" −1; `corvin_met` = verdade −1 (o respeito compensa o relato).
  - **Hostilidade ≥ 4:** a autoridade não recua. A escolha de interpor-se leva a **P3**.
  - **Hostilidade ≤ 3:** a autoridade recua. Leva a **P4**.
 

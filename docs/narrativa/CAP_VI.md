@@ -1,6 +1,6 @@
 # CAPÍTULO VI — A NOITE DOS NOMES
 
-**Fecha o Ato II.** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores de relacionamento (0 a 50) são ocultos e são propostas.
+**Fecha o Ato II.** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores de relacionamento (0 a 50) são ocultos e são propostas.
 
 ---
 

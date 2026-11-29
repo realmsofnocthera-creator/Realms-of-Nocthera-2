@@ -1,6 +1,6 @@
 # CAPÍTULO X — O DIA DA BRASA
 
-**Abre o Ato IV (Ruptura).** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores são ocultos e são propostas.
+**Abre o Ato IV (Ruptura).** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores são ocultos e são propostas.
 
 **Nota de tom.** Este capítulo contém a perda de uma criança. O roteiro conduz com contenção: o jogo mostra o antes e o depois, nunca o ato. Não há tela de "fracasso" nem forma de impedir o ponto fixo; há formas de **carregá-lo**.
 

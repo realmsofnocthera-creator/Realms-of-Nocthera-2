@@ -1,6 +1,6 @@
 # CAPÍTULO XIII — OS QUE CHEGARAM ANTES
 
-**Abre o Ato V (Destinos).** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
+**Abre o Ato V (Destinos).** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
 
 ---
 

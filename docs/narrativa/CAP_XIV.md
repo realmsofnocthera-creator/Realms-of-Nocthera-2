@@ -1,6 +1,6 @@
 # CAPÍTULO XIV — O DEVORADOR DE ESSÊNCIA
 
-**Meio do Ato V.** Contém a **dobradiça 5**. **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
+**Meio do Ato V.** Contém a **dobradiça 5**. **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
 
 ---
 
@@ -52,13 +52,13 @@ O confronto. O Guardião enfrenta, na mesma noite, **o fogo de Cassian, a voz do
  - **Chamá-lo pelo nome e fazer o ritual com Nerys.** Se o relacionamento é ≥ 30 e Nerys tem a flor reservada (`cure_for_all`), **Vesemir é salvo, mas esvaziado**: perde toda a memória de Ilka, e o que buscava. Vive, calmo, sem saber por que chora. Se não, ele é **tomado**: Ilka controla seu corpo.
  - **Deixá-lo ir.** Ele **escolhe ficar**, sabendo a verdade (se `ilka_truth`) ou não: *"É a única voz que me chama por um nome que eu amo."* Morre em paz, ou se junta aos chamados.
 
-**6. A decisão final (dobradiça 5).** O Guardião está diante do Devorador, com o Anel atrás e a coluna na borda. **Escolha importante.** Só são oferecidos os finais ainda possíveis; os demais aparecem **acinzentados**, com a razão. **A tendência acumulada** pesa: o final com mais pontos vem destacado, mas qualquer disponível pode ser escolhido.
+**6. A decisão final (dobradiça 5).** O Guardião está diante do Devorador de Essência, com o Anel atrás e a coluna na borda. **Escolha importante.** Só são oferecidos os finais ainda possíveis; os demais aparecem **acinzentados**, com a razão. **A tendência acumulada** pesa: o final com mais pontos vem destacado, mas qualquer disponível pode ser escolhido.
  - **Chamar pelos nomes** *(Laço, A e B)*. Todos os presentes chamam o nome de cada um dos devorados (os chamados, as criaturas, Kaldrun, Wren, Tomm), até a essência voltar ao mundo. **Exige:** três ou mais vozes vivas; sem `voice_lost`; os chamados ainda não queimados.
- - **Capturar a essência** *(Saber, só Rota A)*. Godric e a resina prendem o Devorador para estudo; a essência fica retida. **Exige:** Godric presente (amparado); a resina; `demon_nameable` ou `ilka_truth`.
+ - **Capturar a essência** *(Saber, só Rota A)*. Godric e a resina prendem o Devorador de Essência para estudo; a essência fica retida. **Exige:** Godric presente (amparado); a resina; `demon_nameable` ou `ilka_truth`.
  - **Partir** *(Fuga, só Rota B)*. O Guardião vira as costas ao Anel e deixa os vigias matarem o demônio, a um custo para eles. Parte com Edran ou com Lysenne e Caelith. **Exige:** Edran vivo e `edran_land_invite`, ou Lysenne e Caelith presentes.
  - **O fogo** *(Poder, A e B)*. O Guardião desfere o golpe com o fogo da Igreja; a essência é canalizada. **Exige:** um patrocinador: Cassian (estrada Imperial ou oferta aceita), Evelyne (`nocthera_ally`, com `evelyne_favor` cobrado) ou Alaric (cerco resistido).
 
-**7. Fim: o primeiro golpe.** O Guardião dá um passo à frente. O Devorador abre os olhos que são nomes. *"Quieto."* É a voz de Lysenne, ou a de Wren, ou a de alguém. Ele responde.
+**7. Fim: o primeiro golpe.** O Guardião dá um passo à frente. O Devorador de Essência abre os olhos que são nomes. *"Quieto."* É a voz de Lysenne, ou a de Wren, ou a de alguém. Ele responde.
 
 ---
 
@@ -79,7 +79,7 @@ O confronto. O Guardião enfrenta, na mesma noite, **o fogo de Cassian, a voz do
 
 ## 7. Continuidade e ganchos para o Capítulo XV
 
-- **Fixos:** o Devorador morre; a fissura abre (pequena).
+- **Fixos:** o Devorador de Essência morre; a fissura abre (pequena).
 - **O que muda:** como ele morre e **para onde vai a essência**: ao mundo (Laço), retida (Saber), perdida (Fuga) ou capturada (Poder).
 - **Cap. XV:** a morte, a fissura, os quatro finais com variantes, os epílogos modulares e o nome do Guardião.
 - **Pistas pequenas:** Cassian insistir em queimar; o patrocínio; a fala *"Piedade que não queima é crueldade lenta."*
@@ -102,4 +102,4 @@ O confronto. O Guardião enfrenta, na mesma noite, **o fogo de Cassian, a voz do
 3. Os **nomes que te chamam**, e perder a voz se faltarem vozes vivas?
 4. A resolução de **Vesemir** (salvo e esvaziado, tomado, ou escolhe ficar)?
 5. A **decisão final** com os quatro finais como ações, com as condições de cada um?
-6. O **Devorador** como uma criatura com rostos na pele, e que os vigias não possam matá-lo?
+6. O **Devorador de Essência** como uma criatura com rostos na pele, e que os vigias não possam matá-lo?

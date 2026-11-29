@@ -1,6 +1,6 @@
 # CAPÍTULO XI — O PESO DA ORDEM
 
-**Meio do Ato IV (Ruptura).** **Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
+**Meio do Ato IV (Ruptura).** **Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entra como **Planejado**. Valores e regras são ocultos e são propostas.
 
 ---
 

@@ -1,6 +1,6 @@
 # CAPÍTULO IV — CONSELHO DAS COROAS (versão completa)
 
-**Status:** **[PROPOSTA]** para aprovação. Na árvore, tudo o que é novo entrou como **Planejado**; o que já era canônico mantém o status. Depois da sua aprovação, os nós passam a **Confirmado**.
+**Status:** **[APROVADO]** em 29/11/2026. Na árvore, tudo o que é novo entrou como **Planejado**; o que já era canônico mantém o status. Depois da sua aprovação, os nós passam a **Confirmado**.
 
 **Legenda dos números:** os valores de relacionamento (0 a 50) são ocultos ao jogador e são **propostas**. **H** = peso a favor da caça; **C** = peso a favor da investigação e da cautela (ver seção 6).
 
