@@ -664,3 +664,17 @@ Detalhes em `CAP_XI.md`. A árvore traz o capítulo como **Concluído**.
 - **[ESTABELECIDO]** **O cerco de Eldervar** por regra de pesos: resiste (3 ou mais), rende-se por negociação de Osric (1 ou 2) ou cai (0 ou menos). Se cai, Alaric é capturado e levado ao norte; Brenna morre nos portões.
 - **[ESTABELECIDO]** **Lysenne e Caelith** fogem; o Guardião as ajuda, persuade a ficar ou avisa Evelyne.
 - **[ESTABELECIDO]** Fim do capítulo: **a Grande Caça**. Severan proclama uma cruzada ao norte; Cassian parte à frente; o Guardião decide ir ao norte.
+
+## 23. Capítulo XII — decisões aprovadas (29/11/2026); Ato IV concluído
+
+Detalhes em `CAP_XII.md`. A árvore traz o capítulo e o Ato IV como **Concluídos**.
+
+- **[ESTABELECIDO]** Título: **"O Caminho ao Norte"**. Quatro estradas, cada uma com companheiros, custos e uma verdade; **Vesemir vai sempre**.
+- **[ESTABELECIDO]** **Matriz de rotas das estradas:** Imperial, Poder +2. Dragões, Saber +2 na A e Laço +1/Fuga +1 na B. Pântano, Fuga +2 na B e Saber +1/Laço +1 na A. Aldeias, Laço +2. O Saber é só da Rota A e a Fuga só da B.
+- **[ESTABELECIDO]** **Cassian** não nega a ordem escrita: *"Foi necessário. Quando o Caos entra numa casa, não se negocia com a casa."* O Guardião pode aceitar marchar com a Grande Caça, recusar, ou mostrar o desenho de Wren.
+- **[ESTABELECIDO]** **Orruveth:** *"O que sobe das raízes não tem nome. Quem lhe dá um nome o torna alguém, e alguém pode morrer."* E: *"Quem não tem nome só pode ser chamado pelos nomes que lhe deram."* (`demon_nameable`).
+- **[ESTABELECIDO]** **As Morvárias** chamam o Guardião de **"o Ausente"** e lhe dão uma lanterna cuja luz chama sem som, cobrando que ele responda quando elas chamarem (`morvaria_debt`). O que há atrás do véu continua em aberto.
+- **[ESTABELECIDO]** **A caravana de vozes** (`voices`); Maren acompanha se `named_wren` e Maren +3.
+- **[ESTABELECIDO]** **Nome público** (`public_name`): *o Que Chamou Wren*, *o Que Poupou*, *o Carrasco de Brasa*, *o Procurado* ou *o Sem-Nome*.
+- **[ESTABELECIDO]** Fim do Ato IV: o **Portão de Neve**; Vesemir ouve o próprio nome na voz da irmã; o Guardião o chama de volta.
+- **[ESTABELECIDO]** Em P4, o demônio escapa na noite da partida e Kaldrun o segue ao norte.
