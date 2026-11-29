@@ -627,3 +627,14 @@ Detalhes em `CAP_VIII.md`. A árvore traz o capítulo como **Concluído**.
 - **[ESTABELECIDO]** **Cassian** chega a Salgueira com clérigos e turíbulo. **Tobias** carrega a pista pequena: *os corpos dos condenados somem antes da pira*. Dilema de Tobias: esconder, mandar a Namar ou não se envolver (omissão: ele é queimado).
 - **[ESTABELECIDO]** **Lições de Wren** (se `promise_wren_teach`); ela lê rastros de cavalos ferrados de Valdren (`wren_tracks`). **Mapa do norte** (se `promise_wren_north`): objeto que reaparece no Ato IV.
 - **[ESTABELECIDO]** **A festa de Salgueira** é o último jantar com todos. Edran convida o Guardião a ver o terreno perto de Trigalva (`edran_land_invite`, semente do final Fuga na Rota B).
+
+## 20. Capítulo IX — decisões aprovadas (29/11/2026); Ato III concluído
+
+Detalhes em `CAP_IX.md`. A árvore traz o capítulo e o Ato III como **Concluídos**.
+
+- **[ESTABELECIDO]** Título: **"O Norte Não Responde"**, com dois sentidos: as montanhas geladas e o Império que cala antes de atacar.
+- **[ESTABELECIDO]** **Os outros dragões ancestrais não fogem, vão vigiar.** É a tradição dos Picos: o primeiro dragão (das Raízes Eternas) segurou o selo, e seus descendentes herdam o dever.
+- **[ESTABELECIDO]** **A leitura de Ilse:** *"Ao norte, alguém vai chamá-lo pelo nome. Ele vai responder."* A profecia de Vesemir tem duas leituras: o que todo homem busca é ser chamado pelo nome, e isso também é a arma da criatura de Althor.
+- **[ESTABELECIDO]** **A escolha de aliados** soma a uma **tendência oculta** (Laço, Saber, Fuga, Poder): Alaric (Laço +2), Evelyne (Poder +2, com favor cobrado em Althor), Orruveth e os Picos (Saber +2, Fuga +1; o Guardião estará longe de Salgueira no ataque), Aurelian (Laço +1, Saber +1), ou ninguém, preparando Salgueira (Laço +1; mais aldeões vivos, mas não Wren).
+- **[ESTABELECIDO]** Fim do Ato III: o **Posto de Vigia de Reth** deixa de responder; "O Império cruzou a fronteira." As luzes na orla que Wren viu eram escoteiros.
+- **[ESTABELECIDO]** Variáveis: `dragons_spared`, `dragon_shot`, `intel_depots`, `south_ready`, `nocthera_ally`, `evelyne_favor`, `draconian_ally`, `aurelian_ally`, `salgueira_prepared`.

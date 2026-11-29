@@ -82,7 +82,7 @@ const data=make("root","REALMS OF NOCTHERA","root","Primeira fase da campanha �
 function add(parent,node){parent.children.push(node);return node}
 const acts=[
  ["act1","ATO I — CHEGADA E DESCOBERTA"],["act2","ATO II — PRIMEIRA ESCOLHA"],["act3","ATO III — CONSEQUÊNCIAS"],["act4","ATO IV — RUPTURA"],["act5","ATO V — DESTINOS"]
-].map(([id,label])=>add(data,make(id,label,"act","Três capítulos neste ato.",(id==="act1"||id==="act2")?"Concluído":id==="act3"?"Em desenvolvimento":"Planejado")));
+].map(([id,label])=>add(data,make(id,label,"act","Três capítulos neste ato.",(id==="act1"||id==="act2"||id==="act3")?"Concluído":id==="act4"?"Em desenvolvimento":"Planejado")));
 
 // Sistemas globais da campanha — aplicam-se a todos os atos e rotas.
 const systems=add(data,make("systems","SISTEMAS NARRATIVOS","system","Regras sistêmicas que afetam a campanha inteira, independentemente do ato ou da rota.","Em desenvolvimento"));
@@ -519,7 +519,7 @@ ynpc(c8,"cassian","CASSIAN TORVELL","Arcebispo Imortal, o Inquisidor","Aparenta 
 ynpc(c8,"tobias","TOBIAS QUILLON","Mago refugiado","Cerca de trinta e cinco anos; ex-professor que fugiu da perseguição da Igreja. Perdeu a família num processo da Inquisição.","Um lugar seguro.","Ser capturado.","Esconde a magia, mas não resiste a ajudar. Não mata.",["Nerys Aldermere — conhecida.","Cassian Torvell — perseguidor.","Sölva Brand — contrabandista de refugiados."],"Pode morrer se Cassian o encontra. Carrega a pista pequena: os corpos dos condenados somem antes da pira.");
 
 // ===== CAPÍTULO IX — O NORTE NÃO RESPONDE (PROPOSTA; detalhes em docs/narrativa/CAP_IX.md). Valores são propostas. =====
-const ZP="Planejado";
+const ZP="Confirmado";
 const zopt=(p,id,l,d)=>add(p,make(id,l,"detail",d,ZP));
 const zpick=(p,id,l,d,t="choice")=>add(p,make(id,l,t,d,ZP));
 const zfate=(p,id,l,d,s="Condicional")=>add(p,make(id,l,"fate",d,s));
@@ -528,7 +528,7 @@ const znpc=(...a)=>{const n=npc(...a);n.status=ZP;n.children.forEach(c=>{c.statu
 const c9=acts[2].children.find(c=>c.id==="c9");
 c9.label="CAPÍTULO IX — O NORTE NÃO RESPONDE";
 c9.desc="Fecha o Ato III. A falsa paz se rompe: as migrações recomeçam, outros dragões ancestrais cruzam o céu rumo ao norte e as cartas do Sul ao Império ficam sem resposta. ‘O Norte não responde’ tem dois sentidos: as montanhas geladas e o Império que cala antes de atacar. O capítulo termina quando o último posto de vigia da fronteira deixa de responder.";
-c9.status="Em desenvolvimento";
+c9.status="Concluído";
 
 const zCor=zev(c9,"z_cor","Os corredores de migração","Dez dias depois da festa. Na Ponte de Avelorn, o rio está cheio de animais atravessando para o norte, em silêncio. Odo Wickham conduz a balsa. A sombra de três dragões ancestrais passa alta, rumo ao norte. Pânico. Na ponte, os arqueiros da autoridade (R1, os remanescentes de Corvin; R2, a guarda da comissão; R3, o esquadrão do tenente) erguem os arcos.");
 const zPonte=zpick(zCor,"z_ponte_choice","ESCOLHA IMPORTANTE — OS ARQUEIROS NA PONTE","Efeitos propostos.","importantChoice");
@@ -563,6 +563,51 @@ zev(zEq,"z_reth","O Posto de Reth não responde","Alaric escreveu três cartas a
 znpc(c9,"odo","ODO WICKHAM","Barqueiro de Elaris","Cerca de cinquenta anos; perdeu a roça com a migração. Conduz a balsa na Ponte de Avelorn.","Recomeçar.","A ruína.","Brinca para esconder a amargura. Não cobra de quem não tem.",["Piers Tallowmere — fornecedor.","O Guardião — passageiro."],"Pode morrer na guerra. Na Fuga, ajuda a partir.");
 znpc(c9,"piers","PIERS TALLOWMERE","Mercador de Eldraven","Cerca de quarenta anos; chefe da guilda do centro comercial. Vê a crise como risco de ruína e oportunidade.","Crescer.","Perder tudo.","Vende para os dois lados, mas sente carinho pela terra. Cumpre contratos.",["Odo Wickham — fornecedor.","Osric Delaval — cliente.","Zofia Karst — contrabando."],"Pode morrer quando a guerra o arruína. Na Fuga, pode contrabandear Edran e o Guardião para fora. No Poder, vende informação ao Império.");
 znpc(c9,"ilse","ILSE CORROW","A Cartomante","Cerca de sessenta anos. Foi vidente de Nythara; quebrou o tabu ao ver o rosto das Morvárias, fugiu e vive no Sul vendendo previsões. A profecia a Vesemir foi uma visão verdadeira, ambígua de propósito.","Ficar longe do véu.","Que ele a ouça.","Nunca esclarece o que ‘aquilo que todo homem busca’ significa.",["Vesemir — a quem deu a profecia.","As Morvárias — o que viu atrás do véu."],"Origem enigmática. Pós-campanha: pista.");
+
+// ===== CAPÍTULO X — O DIA DA BRASA (PROPOSTA; detalhes em docs/narrativa/CAP_X.md). Valores são propostas. Nota de tom: o ato nunca é mostrado. =====
+const KP="Planejado";
+const kopt=(p,id,l,d)=>add(p,make(id,l,"detail",d,KP));
+const kpick=(p,id,l,d,t="choice")=>add(p,make(id,l,t,d,KP));
+const kfate=(p,id,l,d,s="Condicional")=>add(p,make(id,l,"fate",d,s));
+const kev=(p,id,l,d)=>event(p,id,l,d,KP);
+const knpc=(...a)=>{const n=npc(...a);n.status=KP;n.children.forEach(c=>{c.status=KP;c.children.forEach(g=>{g.status=KP})});return n};
+const c10=acts[3].children.find(c=>c.id==="c10");
+c10.label="CAPÍTULO X — O DIA DA BRASA";
+c10.desc="Abre o Ato IV. O Império cruza a fronteira e o fogo chega às casas. Ponto fixo: Wren morre quando as tropas incendeiam o povoado; Godric perde a filha e Maren o abandona. O jogador não pode impedir, mas o que faz com as horas anteriores e o que vem depois define quem sobrevive, quem o culpa e o que ele carrega. Nota de tom: o ato nunca é mostrado.";
+c10.status="Em desenvolvimento";
+
+const kVes=kev(c10,"k_vespera","A véspera: onde o Guardião está","Conforme a escolha de aliados do Capítulo IX.");
+kfate(kVes,"k_pres_e","Em Salgueira","Presente, com doze horas e agência plena (preparou a defesa).");
+kfate(kVes,"k_pres_p","Perto","Com Alaric em Eldervar ou com Aurelian em Trigalva: a um dia de Salgueira; chega depois do fogo.");
+kfate(kVes,"k_pres_l","Longe","Com Evelyne em Nocthera ou nos Picos: dias de distância; chega muito depois.");
+const kZof=kev(kVes,"k_zofia","A desertora","Zofia Karst chega a cavalo, exausta, e conta o plano: queimar aldeias, com clérigos acompanhando, por ordem de Severan. Traz a ordem escrita, com o selo do Marechal e a bênção de Cassian. Diz que o Marechal Aldric obedece, ‘e se arrependerá’. Se o Guardião está longe, ela encontra Halric. Nomeia o comandante da vanguarda: o Capitão Osmund Kray.");
+const kHor=kev(kZof,"k_horas","As doze horas","Condicional: o Guardião está em Salgueira ou perto.");
+const kHorChoice=kpick(kHor,"k_horas_choice","ESCOLHA IMPORTANTE — AS DOZE HORAS","Efeitos propostos.","importantChoice");
+kopt(kHorChoice,"k_horas_a","Evacuar o povoado para a floresta","Muitos saem; Maren recusa deixar a escola enquanto houver criança (flag salgueira_evacuated). Mais vivos.");
+kopt(kHorChoice,"k_horas_b","Ir ao encontro do Capitão com a ordem escrita","O Capitão se recusa; Teodor ouve e hesita (planta a dúvida dele).");
+kopt(kHorChoice,"k_horas_c","Emboscar a vanguarda na estrada","O Guardião mata pela primeira vez (flag first_blood). A vanguarda ataca com mais fúria. Poder +1.");
+kopt(kHorChoice,"k_horas_d","Enviar mensageiros a Eldervar e esperar","Brenna manda reforços, que chegam tarde.");
+const kBra=kev(kHor,"k_brasa","O Dia da Brasa","A vanguarda chega ao amanhecer com cavalos e turíbulos de brasa. Os clérigos bendizem a aldeia. Halric, vendo-os acender o fogo sob o estandarte da Igreja, vê a fé se partir e luta pelo povoado. Wren, que sempre soube onde as crianças menores se escondem, volta à escola para tirá-las do sótão. Se o Guardião a ensinou (wren_lessons = 3), ela as leva pela janela dos fundos: três crianças se salvam. Se não, só uma. O teto cede. A cena não é mostrada: o jogo mostra o antes e o depois.");
+const kEsc=kev(kBra,"k_escola","A escola","Condicional: o Guardião está presente.");
+const kEscChoice=kpick(kEsc,"k_escola_choice","ESCOLHA IMPORTANTE — A ESCOLA","Em todas as opções Wren morre. A diferença é como ele a carrega.","importantChoice");
+kopt(kEscChoice,"k_escola_a","Entrar atrás de Wren","Ele tira duas crianças. Chega tarde para ela. first_blood se tiver que lutar para entrar.");
+kopt(kEscChoice,"k_escola_b","Segurar o portão enquanto o povoado sai","Mais adultos se salvam; Wren morre sozinha.");
+kopt(kEscChoice,"k_escola_c","Levar Maren, que tenta correr para dentro","Maren sobrevive; a culpa dela contra o Guardião é um peso.");
+const kCin=kev(kBra,"k_cinzas","As cinzas","O que restou. O caderno de Wren, intacto sob o corpo ou nas mãos. Se há promise_wren_north, o mapa do norte está dentro, com uma anotação: ‘Para quando formos.’ É a promessa que não se pode cumprir. Se houve promise_wren_teach, uma página de rastros e: ‘Aprendi.’ Se o Guardião não estava, chega a esse silêncio. Halric, se vivo, ferido; se morto, o corpo ao lado do portão.");
+const kTeo=kev(kCin,"k_teodor","O irmão Teodor","Teodor ficou. A vanguarda seguiu; ele não. Está sentado entre as cinzas, segurando uma lousa queimada, sem conseguir falar.");
+const kTeoChoice=kpick(kTeo,"k_teodor_choice","ESCOLHA IMPORTANTE — TEODOR","Efeitos propostos.","importantChoice");
+kopt(kTeoChoice,"k_teo_a","Matá-lo","Primeira vingança. Flag teodor_killed. A Igreja o lembra como mártir; Aurelian chora. Poder +1.");
+kopt(kTeoChoice,"k_teo_b","Poupá-lo e deixá-lo ir","Flag teodor_spared. O destino dele depende dele.");
+kopt(kTeoChoice,"k_teo_c","Levá-lo como testemunha, com a ordem de Zofia","Flag teodor_witness. Ele pode depor ao Conselho, e a dúvida dentro da Igreja ganha um rosto. Laço +1, Saber +1.");
+const kGod=kev(kTeo,"k_godric","Godric e Maren","Godric chega ou é chamado. Ele carrega a filha. Maren o olha: ‘Você tinha uma filha.’ Ela o abandona (ponto fixo).");
+const kGodChoice=kpick(kGod,"k_godric_choice","ESCOLHA — GODRIC E MAREN","Efeitos propostos.");
+kopt(kGodChoice,"k_gm_a","Ficar com Maren e levá-la a salvo","Maren +3. Godric fica só; ele piora (obcecado).");
+kopt(kGodChoice,"k_gm_b","Ficar com Godric","Godric +3. Maren vai sem ele. Ajuda a amparar Godric (caminho amparado, se o relacionamento é de 35 ou mais).");
+kopt(kGodChoice,"k_gm_c","Seguir a vanguarda","O Guardião parte para o norte por vingança. Godric e Maren ficam sozinhos. Poder +1, Fuga +1.");
+kev(kGod,"k_fim","Fim: a fumaça no sul","A vanguarda segue para Eldervar. A fumaça sobe de outros povoados. O Guardião, com o caderno de Wren no peito e a ordem de Zofia no alforje, olha para o norte, e pela primeira vez entende que a violência não o evita: ela o escolhe.");
+knpc(c10,"zofia","ZOFIA KARST","Desertora imperial","Cerca de trinta e três anos; ex-oficial de logística do Império. Desertou ao ver o plano de queimar aldeias.","Evitar que o plano se cumpra.","Ser julgada como traidora.","Desertou por consciência, mas ainda acredita no Império. Não mente sobre números.",["Aldric Vorsk — serviu sob ele; acha que ele só obedece e que se arrependerá.","Piers Tallowmere — contrabando."],"Traz a ordem escrita de Severan. Não impede a morte de Wren, mas pode salvar outros. Pode morrer.");
+knpc(c10,"halric","HALRIC STROUD","Segundo Guardião; chefe de defesa da Estação","Cerca de cinquenta anos; guardião veterano; já presente no Ato I. Serviu sob Brenna. Fé sincera na Igreja.","Proteger a Estação e o povoado.","Que a fé falhe.","Crê na Igreja e a vê falhar diante do parasita. Não abandona o posto.",["Edran — velho companheiro; discordam na fé.","Maren — amiga.","Brenna Rathmore."],"No ataque, vê clérigos acendendo o fogo sob o estandarte da Igreja: a fé se parte. Aliado do Guardião ou abandona tudo. Pode morrer defendendo o povoado.");
+knpc(c10,"osmund","CAPITÃO OSMUND KRAY","Comandante da vanguarda imperial (secundário)","Cerca de quarenta anos; oficial imperial leal a Severan; conduz a vanguarda com clérigos de Cassian.","Cumprir a ordem.","Falhar diante do Marechal.","Obedece sem perguntar; acredita que o terror encurta a guerra.",["Aldric Vorsk — seu comandante.","Teodor Wick — o clérigo que o acompanha."],"Responsável direto pelo fogo em Salgueira. Pode morrer na guerra.");
 
 // Act II placeholders and open future acts are intentionally empty but present.
 
@@ -681,6 +726,17 @@ byId.z_mercador.kids=[byId.z_merc_choice,byId.z_carta];byId.z_merc_choice.kids=[
 byId.z_carta.kids=[byId.z_carta_choice,byId.z_thalvar];byId.z_carta_choice.kids=[...byId.z_carta_choice.children];
 byId.z_thalvar.kids=[byId.z_th_p34,byId.z_th_choice,byId.z_equipe];byId.z_th_choice.kids=[...byId.z_th_choice.children];
 byId.z_equipe.kids=[byId.z_ajuda,byId.z_reth];byId.z_ajuda.kids=[...byId.z_ajuda.children];
+// Capítulo X
+const g10=make('c10_np','Personagens','group','Personagens apresentados neste capítulo.','');g10.kids=[byId.zofia,byId.halric,byId.osmund];byId.c10_np=g10;
+byId.c10.kids=[byId.k_vespera,byId.c10_np];
+byId.k_vespera.kids=[byId.k_pres_e,byId.k_pres_p,byId.k_pres_l,byId.k_zofia];
+byId.k_zofia.kids=[byId.k_horas];
+byId.k_horas.kids=[byId.k_horas_choice,byId.k_brasa];byId.k_horas_choice.kids=[...byId.k_horas_choice.children];
+byId.k_brasa.kids=[byId.k_escola,byId.k_cinzas];
+byId.k_escola.kids=[byId.k_escola_choice];byId.k_escola_choice.kids=[...byId.k_escola_choice.children];
+byId.k_cinzas.kids=[byId.k_teodor];
+byId.k_teodor.kids=[byId.k_teodor_choice,byId.k_godric];byId.k_teodor_choice.kids=[...byId.k_teodor_choice.children];
+byId.k_godric.kids=[byId.k_godric_choice,byId.k_fim];byId.k_godric_choice.kids=[...byId.k_godric_choice.children];
 const TL={root:'Campanha',act:'Ato',chapter:'Capítulo',event:'Acontecimento',npc:'Personagem',detail:'Contexto narrativo',choice:'Escolha',importantChoice:'Escolha importante',fate:'Destino',routeA:'Rota A',routeB:'Rota B',system:'Sistema',group:'Grupo'};
 const COL={root:'#c7a66c',act:'#e0bd7e',chapter:'#5aa0d6',event:'#6fb88a',npc:'#a58ee0',detail:'#9aabba',choice:'#f0c050',importantChoice:'#ff7b9c',fate:'#e0707f',routeA:'#56b4ff',routeB:'#b08cff',system:'#e0a66b',group:'#8798ad'};
 const PATH={
@@ -724,7 +780,7 @@ const PATH={
  close:'M18 6 6 18|M6 6l12 12',legend:'M8 6h13|M8 12h13|M8 18h13|M3 6h.01|M3 12h.01|M3 18h.01',collapse:'M4 14h6v6|M20 10h-6V4|M14 10l7-7|M3 21l7-7',expand:'M15 3h6v6|M9 21H3v-6|M21 3l-7 7|M3 21l7-7',moon:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'};
 const ico=(k,sz=18)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(PATH[k]||PATH.detail).split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 const ST={'Confirmado':['ok','#6fb88a'],'Concluído':['ok','#6fb88a'],'Em desenvolvimento':['pen','#e0bd7e'],'Planejado':['clock','#56b4ff'],'Em aberto':['help','#ff7b9c'],'Não desenvolvido':['dash','#7d8ea6'],'Condicional':['choice','#b08cff'],'Destino condicional':['choice','#b08cff']};
-const BYID={alaric:'crown',z_cor:'route',z_terreno:'landmark',z_mercador:'chat',z_carta:'sparkle',z_thalvar:'chat',z_equipe:'list',z_reth:'warn',y_regresso:'route',y_mesa:'landmark',y_lago:'sparkle',y_voz:'chat',y_cassian:'skull',y_licoes:'bookmark',y_festa:'heart',y_vw:'chat',y_fim:'history',x_manha:'crown',x_ferreiro:'chat',x_descida:'route',x_runas:'sparkle',x_guarda:'skull',x_confronto:'warn',x_apos:'history',w_comum:'route',w_a_viagem:'route',w_a_godric:'chat',w_b_namar:'landmark',w_b_volta:'route',w_b_reencontro:'chat',w_acamp:'landmark',w_clerigo:'chat',w_menina:'sparkle',w_noite:'pulse',w_kaldrun:'crown',w_fim:'history',v_a_open:'route',v_a_estacao:'landmark',v_a_rastro:'pulse',v_a_aurelian:'heart',v_a_decisao:'warn',v_a_namar:'landmark',v_a_end:'chat',v_b_open:'route',v_b_rhys:'chat',v_b_cave:'skull',v_b_kaldrun:'crown',v_b_decisao:'warn',v_b_chamada2:'pulse',v_b_end:'chat',e4_wren:'chat',e4_hosts:'landmark',e4_garden:'sparkle',e4_orlan:'chat',e4_alaric_private:'crown',e4_resolution:'crown',e4_closing:'history',b_salgueira:'landmark',b_namar:'landmark',b_chamada:'pulse',severan:'crown',evelyne:'crown',e4_arrival:'route',e4_city:'landmark',e4_evelyne_meeting:'chat',e4_evelyne_impression:'sparkle',e4_preparation:'list',e4_council_session:'crown',e4_departure:'route',e1prophecy:'sparkle',a_dies:'skull',a_survives:'heart',a_disease:'pulse',a_edran_hurt:'chat',a_edran_memory:'bookmark',a_edran_dialogue:'chat',a_edran_promise:'bookmark',rel_range:'system',rel_hidden:'lock',rel_choices:'choice',rel_fates:'hourglass',rel_trust:'heart',rel_distrust:'eyeoff',rel_rules:'check',rel_feedback:'eye',rel_memory:'bookmark',rel_data:'db',rel_open:'help',rel_implementation:'code',e4_road_conversation:'chat',e4_vesemir_private:'chat',nocthera_society:'sparkle',sun_church:'landmark'};
+const BYID={alaric:'crown',k_vespera:'warn',k_zofia:'chat',k_horas:'clock',k_brasa:'skull',k_escola:'warn',k_cinzas:'bookmark',k_teodor:'chat',k_godric:'heart',k_fim:'history',z_cor:'route',z_terreno:'landmark',z_mercador:'chat',z_carta:'sparkle',z_thalvar:'chat',z_equipe:'list',z_reth:'warn',y_regresso:'route',y_mesa:'landmark',y_lago:'sparkle',y_voz:'chat',y_cassian:'skull',y_licoes:'bookmark',y_festa:'heart',y_vw:'chat',y_fim:'history',x_manha:'crown',x_ferreiro:'chat',x_descida:'route',x_runas:'sparkle',x_guarda:'skull',x_confronto:'warn',x_apos:'history',w_comum:'route',w_a_viagem:'route',w_a_godric:'chat',w_b_namar:'landmark',w_b_volta:'route',w_b_reencontro:'chat',w_acamp:'landmark',w_clerigo:'chat',w_menina:'sparkle',w_noite:'pulse',w_kaldrun:'crown',w_fim:'history',v_a_open:'route',v_a_estacao:'landmark',v_a_rastro:'pulse',v_a_aurelian:'heart',v_a_decisao:'warn',v_a_namar:'landmark',v_a_end:'chat',v_b_open:'route',v_b_rhys:'chat',v_b_cave:'skull',v_b_kaldrun:'crown',v_b_decisao:'warn',v_b_chamada2:'pulse',v_b_end:'chat',e4_wren:'chat',e4_hosts:'landmark',e4_garden:'sparkle',e4_orlan:'chat',e4_alaric_private:'crown',e4_resolution:'crown',e4_closing:'history',b_salgueira:'landmark',b_namar:'landmark',b_chamada:'pulse',severan:'crown',evelyne:'crown',e4_arrival:'route',e4_city:'landmark',e4_evelyne_meeting:'chat',e4_evelyne_impression:'sparkle',e4_preparation:'list',e4_council_session:'crown',e4_departure:'route',e1prophecy:'sparkle',a_dies:'skull',a_survives:'heart',a_disease:'pulse',a_edran_hurt:'chat',a_edran_memory:'bookmark',a_edran_dialogue:'chat',a_edran_promise:'bookmark',rel_range:'system',rel_hidden:'lock',rel_choices:'choice',rel_fates:'hourglass',rel_trust:'heart',rel_distrust:'eyeoff',rel_rules:'check',rel_feedback:'eye',rel_memory:'bookmark',rel_data:'db',rel_open:'help',rel_implementation:'code',e4_road_conversation:'chat',e4_vesemir_private:'chat',nocthera_society:'sparkle',sun_church:'landmark'};
 const FICO={identity:'user',history:'history',dream:'sparkle',fear:'warn',contradiction:'shuffle',relations:'link',destiny:'hourglass'};
 function iconFor(n){if(BYID[n.id])return BYID[n.id];
  const m=n.id.match(/_(identity|history|dream|fear|contradiction|relations|destiny)$/);if(m)return FICO[m[1]];
@@ -737,7 +793,7 @@ const SPLIT=new Set(['act','chapter','importantChoice','routeA','routeB']);
 function parts(n){const p=pretty(n.label),i=p.indexOf(' — ');
  if(i>0&&SPLIT.has(n.type)){const r=p.slice(i+3);return [p.slice(0,i),r.charAt(0).toUpperCase()+r.slice(1)]}
  return [n.seq?`${TL[n.type]} ${n.seq}`:(TL[n.type]||''),p]}
-const DEF=['act3','act4','act5','c9_np','z_ponte_choice','z_merc_choice','z_carta_choice','z_th_choice','z_ajuda','c8_np','y_regresso','y_lago_choice','y_voz_choice','y_cassian_choice','y_festa_godric','y_festa_edran','c7_np','x_exp_choice','x_ferreiro_choice','x_dobradica','c6_np','w_a_viagem','w_b_reencontro','w_acamp','w_clerigo_choice','w_menina_choice','w_noite_choice','w_kaldrun_choice','c5_np','v_a_open','v_b_open','v_wren_choice','v_aurelian_choice','v_a_dobradica','v_b_reading_choice','v_b_kaldrun_choice','v_b_dobradica','relationship_system','a_nocthera_context','e4_arrival_choice','e4_evelyne_first_choice','e4_preparation_choice','c4_np','e4_wren_choice','e4_report_choice','e4_testimony_choice','e4_garden_choice','e4_alaric_choice','e4_resolution','b_family_choice','b_salgueira_choice','b_chamada_choice','b_council_news','c1_ev','c1_np','c2_ev','c2_np','c3_ev','c3_np'];
+const DEF=['act3','act4','act5','c10_np','k_vespera','k_horas_choice','k_escola_choice','k_teodor_choice','k_godric_choice','c9_np','z_ponte_choice','z_merc_choice','z_carta_choice','z_th_choice','z_ajuda','c8_np','y_regresso','y_lago_choice','y_voz_choice','y_cassian_choice','y_festa_godric','y_festa_edran','c7_np','x_exp_choice','x_ferreiro_choice','x_dobradica','c6_np','w_a_viagem','w_b_reencontro','w_acamp','w_clerigo_choice','w_menina_choice','w_noite_choice','w_kaldrun_choice','c5_np','v_a_open','v_b_open','v_wren_choice','v_aurelian_choice','v_a_dobradica','v_b_reading_choice','v_b_kaldrun_choice','v_b_dobradica','relationship_system','a_nocthera_context','e4_arrival_choice','e4_evelyne_first_choice','e4_preparation_choice','c4_np','e4_wren_choice','e4_report_choice','e4_testimony_choice','e4_garden_choice','e4_alaric_choice','e4_resolution','b_family_choice','b_salgueira_choice','b_chamada_choice','b_council_news','c1_ev','c1_np','c2_ev','c2_np','c3_ev','c3_np'];
 const collapsed=new Set(DEF);
 const vis=n=>collapsed.has(n.id)?[]:n.kids;
 const reach=new Set(),par={};
