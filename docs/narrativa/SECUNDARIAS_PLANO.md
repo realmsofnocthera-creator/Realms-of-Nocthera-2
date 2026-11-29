@@ -156,10 +156,10 @@ Pequenas histórias com começo, desenvolvimento e conclusão, sem ligação com
 | NA-02 | **O Sino de Salgueira** | II | Cap. IV | Caps. IV–VIII | Salgueira | O sino sumiu, e a aldeia precisa dele para anunciar a colheita. | Perdida no Cap. IX. | Eco: o sino toca na invasão (Cap. X). |
 | NA-03 | **A Dívida do Estalajadeiro** | II | Cap. IV | Caps. IV–VI | Eldervar | Um estalajadeiro paga com serviços uma dívida a um fantasma. | Ambas. | Nenhum. |
 | NA-04 | **A Herdeira do Moinho** | II | Cap. IV | Caps. IV–VI | Trigalva | Dois irmãos disputam o moinho, e a mais nova só quer partir. | Ambas. | Eco: espelho de Evelyne e Lysenne. |
-| NA-05 | **O Retrato de Quem Não Posou** | III | Cap. VII | Caps. VII–IX | Eldervar | Uma pintora quer retratar o Guardião e não sabe com que nome assinar. | Ambas. | Eco: o nome público (Cap. XII). |
+| NA-05 | **O Retrato de Quem Não Posou** | III | Cap. VIII | Caps. VIII–IX | Salgueira (a festa) | Uma pintora quer retratar o Guardião e não sabe com que nome assinar. | Ambas. | Eco: o nome público (Cap. XII). |
 | NA-06 | **O Julgamento do Cão** | III | Cap. VII | Caps. VII–IX | Trigalva | A aldeia julga um cão acusado de matar ovelhas. | Perdida no Cap. X. | Nenhum. |
 | NA-07 | **A Última Colheita** | III | Cap. VII | Caps. VII–IX | Planícies de Arvend | Um fazendeiro se recusa a sair antes da guerra. | Perdida no Cap. X. | Eco: ele aparece, vivo ou não, no Cap. XI. |
-| NA-08 | **O Teatro Itinerante** | III | Cap. VII | Caps. VII–VIII | Eldervar | Uma companhia encena 'a Caçada ao Dragão' na festa da falsa paz. | Perdida no Cap. IX. | Eco: a peça é lembrada no Cap. XII. |
+| NA-08 | **O Teatro Itinerante** | III | Cap. VIII | Cap. VIII | Salgueira (a festa) | Uma companhia encena 'a Caçada ao Dragão' na festa da falsa paz. | Perdida no Cap. IX. | Eco: a peça é lembrada no Cap. XII. |
 | NA-09 | **O Jogo de Dados com a Morte** | III | Cap. VII | Caps. VII–IX | Bacia de Elaris | Um primo de Odo aposta a vida contra uma lenda. | Odo ≥ 14. | Nenhum. |
 | NA-10 | **A Pedra de Remendos** | IV | Cap. X | Caps. X–XII | Planícies de Arvend | Um soldado imperial ferido se esconde num celeiro. | Após o Cap. X. | Pequeno: relação com Konrad. |
 | NA-11 | **O Pão de Eldervar** | IV | Cap. X | Caps. X–XII | Eldervar | Durante o cerco, uma padeira esconde o último saco de farinha. | Só Rota A. | Eco: moral do cerco. |
@@ -182,8 +182,8 @@ Em que capítulo cada missão **abre** (e, entre parênteses, até onde fica dis
 | **Cap. IV** | EX-01 (IV–IX), HC-01 (IV–VI), IN-04 (IV–VI), NA-01 (IV–VI), NA-02 (IV–VIII), NA-03 (IV–VI), NA-04 (IV–VI), PE-07 (IV–XI) |
 | **Cap. V** | IN-01 (V–VII), IN-03 (V–VIII), PE-09 (V–VI), PE-11 (V–IX) |
 | **Cap. VI** | PE-13 (VI–VIII) |
-| **Cap. VII** | EX-02 (VII–IX), EX-03 (VII–IX), EX-04 (VII–IX), EX-05 (VII–IX), HC-02 (VII–IX), HC-03 (VII–IX), IN-02 (VII–IX), IN-05 (VII–IX), IN-08 (VII–VIII), NA-05 (VII–IX), NA-06 (VII–IX), NA-07 (VII–IX), NA-08 (VII–VIII), NA-09 (VII–IX), PE-02 (VII–IX), PE-03 (VII–IX), PE-05 (VII–IX), PE-06 (VII–VIII), PE-08 (VII–IX), PE-14 (VII–IX) |
-| **Cap. VIII** | IN-06 (VIII–IX), PE-01 (VIII–IX), PE-04 (VIII–IX), PE-10 (VIII–IX) |
+| **Cap. VII** | EX-02 (VII–IX), EX-03 (VII–IX), EX-04 (VII–IX), EX-05 (VII–IX), HC-02 (VII–IX), HC-03 (VII–IX), IN-02 (VII–IX), IN-05 (VII–IX), IN-08 (VII–VIII), NA-06 (VII–IX), NA-07 (VII–IX), NA-09 (VII–IX), PE-02 (VII–IX), PE-03 (VII–IX), PE-05 (VII–IX), PE-06 (VII–VIII), PE-08 (VII–IX), PE-14 (VII–IX) |
+| **Cap. VIII** | IN-06 (VIII–IX), NA-05 (VIII–IX), NA-08 (VIII), PE-01 (VIII–IX), PE-04 (VIII–IX), PE-10 (VIII–IX) |
 | **Cap. IX** | IN-11 (IX–XI), PE-15 (IX–XI) |
 | **Cap. X** | EX-06 (X–XII), EX-07 (X–XII), EX-08 (X–XII), HC-04 (X–XII), HC-05 (X–XII), IN-07 (X–XII), IN-09 (X–XI), NA-10 (X–XII), NA-11 (X–XII), NA-12 (X–XII), NA-13 (X–XII), NA-14 (X–XII), PE-12 (X–XI) |
 | **Cap. XI** | — |
@@ -192,10 +192,9 @@ Em que capítulo cada missão **abre** (e, entre parênteses, até onde fica dis
 | **Cap. XIV** | — |
 | **Cap. XV** | Nenhuma abre; a campanha fecha as pendentes. |
 
-**Contagem por capítulo de abertura:** IV: 8 · V: 4 · VI: 1 · VII: 20 · VIII: 4 · IX: 2 · X: 13 · XI: 0 · XII: 2 · XIII: 6 · XIV: 0.
+**Contagem por capítulo de abertura:** IV: 8 · V: 4 · VI: 1 · VII: 18 · VIII: 6 · IX: 2 · X: 13 · XI: 0 · XII: 2 · XIII: 6 · XIV: 0.
 
-**Regra de prazo:** a janela fecha **ao começar** o capítulo seguinte ao último disponível. As exceções de dia (PE-06 e PE-13) fecham no dia 3 do Cap. VIII, antes do ritual da cura.
-
+**Regra de prazo:** a janela fecha **ao começar** o capítulo seguinte ao último disponível. As exceções de dia (PE-06 e PE-13) fecham no dia 3 do Cap. VIII, antes do ritual da cura; NA-08 só existe no dia da festa.
 ---
 
 ## 5. Ligações entre missões

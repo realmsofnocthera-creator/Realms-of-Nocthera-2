@@ -244,4 +244,11 @@ Fonte: `SEC_PERSONAGEM_1.md` (aprovado) e `SEC_PERSONAGEM_2.md` (proposta). Mesm
 | PE-13 *(proposta)* | `tobias_ward`, `tobias_book`, `seen_by_church` → Cap. VIII |
 | PE-14 *(proposta)* | `hospital_names`, `hospital_truth`, `aurelian_told_cure` → Caps. VIII, IX |
 | PE-15 *(proposta)* | `mage_families_namar`, `solva_smuggle`, `ingvar_notes` → Caps. XII, epílogo |
-
+| NA-01 *(proposta)* | `river_home`, `river_bridge`, `bride_landed` → Cap. IX |
+| NA-02 *(proposta)* | `bell_restored`, `bell_hidden`, `bell_pattern` → Caps. X, XI |
+| NA-03 *(proposta)* | `ghost_gone`, `ghost_guest` → nenhum |
+| NA-04 *(proposta)* | `mill_buyout`, `mill_year`, `mill_sold`, `mill_stay` → Cap. XI |
+| NA-05 *(proposta)* | `portrait_face`, `portrait_faceless`, `portrait_none` → Cap. XII, epílogo |
+| NA-06 *(proposta)* | `dog_cleared`, `dog_quiet`, `dog_condemned` → Caps. X, XI |
+| NA-07 *(proposta)* | `farmer_grain`, `farmer_left` → Caps. XI, XII |
+| NA-08 *(proposta)* | `legend_true`, `legend_heroic`, `legend_soft` → Caps. VIII, XII |
