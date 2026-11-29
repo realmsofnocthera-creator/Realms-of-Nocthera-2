@@ -1,6 +1,8 @@
 # REALMS OF NOCTHERA — MISSÕES SECUNDÁRIAS: PLANO
 
-**Status:** **[PROPOSTA]** aguardando aprovação do autor. Nada aqui é cânone até a aprovação; ao aprovar, o que for aceito passa para o `CANONE.md` (seção 28) e para a árvore.
+**Status:** **[APROVADO]** pelo autor em 29/11/2026 (plano, lista, regras e ordem de escrita). Decisões: Nocthera e os Picos ficam fora das secundárias; as missões começam no Cap. IV; a missão PE-03 propõe o destino de Loric e o autor aprova depois. Cada lote escrito segue **[PROPOSTA]** até aprovação, e só então vai para o `CANONE.md` e a árvore.
+
+**Ajustes pós-aprovação (revisão de fichas):** PE-01 usa `promise_wren_teach` ou `promise_wren_north` (nomes reais das flags); PE-06 passou a se chamar *Quem Conhece o Doente*, para não repetir a flor e a resina do Cap. VIII; PE-05 liga-se ao Cap. XIII (a irmã de Vesemir), não ao XIV.
 
 **Fontes:** `CANONE.md`, `ELENCO.md`, `FICHAS*.md`, `SISTEMAS.md`, `CAP_IV.md` a `CAP_XV.md`. Nenhuma missão revela o segredo da Igreja; as pistas seguem `SEGREDOS_DO_AUTOR.md` e ficam genéricas.
 
@@ -78,12 +80,12 @@ Aprofundam um NPC principal fora da trama central.
 
 | ID | Título | Janela | Local | Gancho | Gatilho e perda | Impacto |
 |---|---|---|---|---|---|---|
-| PE-01 | **Os Três Mirantes** | III | Salgueira | Wren quer mapear as luzes da floresta de três pontos altos e leva o Guardião junto. | Exige `promise_wren`. Expira no Cap. X (Wren morre). | Pequeno: no Cap. IX ela reconhece os escoteiros nas luzes; Maren comenta. |
+| PE-01 | **Os Três Mirantes** | III | Salgueira | Wren quer mapear as luzes da floresta de três pontos altos e leva o Guardião junto. | Exige `promise_wren_teach` ou `promise_wren_north`. Expira no Cap. X (Wren morre). | Pequeno: no Cap. IX ela reconhece os escoteiros nas luzes; Maren comenta. |
 | PE-02 | **A Cadeira Vazia** | III | Povoado de Salgueira | Maren põe a mesa para Godric toda noite e pede ajuda: convencê-lo a jantar ou deixá-la partir em paz. | Exige Maren ≥ 8. Perdida se o Guardião a magoou antes (ver Caps. VII–VIII). | Eco: o luto de Godric (Cap. XI) e a decisão de Maren acompanhar (Cap. XII). |
 | PE-03 | **As Cartas de Loric** | II–III | Estação de Velária | Godric acha as cartas do pai, Loric Hawkins, e não consegue lê-las sozinho. | Só Rota A. Exige Godric ≥ 20 (o limiar de Loric). Perdida se Godric nunca contou de Loric. | Pequeno: Saber +1; planta o destino de Loric, hoje em aberto. |
 | PE-04 | **Casas de Passarinho** | III | Trigalva | Edran constrói casas de passarinho no terreno que quer comprar, e nenhum pássaro vem. | Exige `edran_land_invite` e Edran vivo. | Eco: ganha uma fala na cena do terreno vazio (Cap. IX) e pesa na Fuga. |
-| PE-05 | **A Irmã Sem Túmulo** | III | Eldraven | Vesemir procura nos registros onde a irmã foi enterrada, ou se foi. | Vesemir ≥ 20. Perdida se Vesemir sair do grupo antes. | Pequeno: muda o que ele diz diante do Devorador (Cap. XIV). |
-| PE-06 | **A Erva da Febre Negra** | II–III | Charcos de Namar | Nerys precisa de uma erva rara para a cura de Edran, e só Namar a conhece. | Só Rota A. Nerys ≥ 10. Perdida se Edran morrer ou a cura for dada antes. | Pequeno: favorece a cura de mais hospedeiros (ligação exata com `cure_for_all` a definir). |
+| PE-05 | **A Irmã Sem Túmulo** | III | Eldraven | Vesemir procura nos registros onde a irmã foi enterrada, ou se foi. | Vesemir ≥ 20. Perdida se Vesemir sair do grupo antes. | Pequeno: reduz o custo da cena da irmã (Cap. XIII). |
+| PE-06 | **Quem Conhece o Doente** | III | Salgueira / Estação | Nerys avisa que a voz da cura só ancora quem realmente conhece o doente; o Guardião precisa descobrir quem Edran é. | Só Rota A. Nerys ≥ 10. Perdida se o ritual (Cap. VIII, dia 3) acontecer antes. | Pequeno: muda a resposta de Edran no ritual (`edran_known`). |
 | PE-07 | **O Nome que Quero Ter** | II–IV | Estação / campo | Rhys quer fazer nome sozinho e aceita um contrato maior do que pode. | Rhys ≥ 8. Perdida se Rhys morrer ou partir. | Eco: o que Rhys diz na fogueira (Cap. XII) e no Anel (Cap. XIV). |
 | PE-08 | **O Santuário de Dunstan** | III | Estação de Velária | Dunstan reforma o santuário do Sol; um inquisidor aparece pedindo para 'rever os fiéis'. | Dunstan ≥ 10. Perdida no Cap. X, quando a Estação é atacada. | Pequeno: atrito com Cassian; Laço +1. |
 | PE-09 | **As Cartas Devolvidas** | II–III | Eldervar / estrada | Lysenne devolve as cartas de Evelyne sem abrir. Caelith pede que o Guardião decida o que fazer com a próxima. | A: no Conselho. B: encontro na estrada. Lysenne ≥ 10. | Pequeno: define como as duas irmãs chegam ao Cap. XI; Laço ou Fuga +1. |

@@ -707,4 +707,10 @@ Detalhes em `CAP_XV.md`. A árvore traz o capítulo, o Ato V e **toda a primeira
 - **[APROVADO — DIREÇÃO]** Todas as propostas de `SISTEMAS.md` (pesos retroativos dos Caps. IV–VIII, regra demon_weaker/stronger, faixas e recuperação de relacionamento, direção da interface, valores iniciais de Teodor 10, As Morvárias 5 e Ilse 10) passam a **[ESTABELECIDO]**.
 - **[APROVADO — DIREÇÃO]** **Evelyne e Lysenne** (decidido pelo diretor por delegação do autor em 29/11/2026; o autor pode vetar): Evelyne assumiu o ducado jovem demais, quando o pai morreu, e ninguém lhe perguntou se queria. Criou Lysenne depois disso, e a preparou para a sucessão por medo de que Nocthera ficasse sem ninguém treinado para a cadeira. O erro dela é nunca ter perguntado à irmã o que ela quer: faz a pergunta que lhe fizeram, *quem vai governar?*, e não *quem você é?*. Lysenne devolve as cartas sem abrir porque sabe que cada uma traz outra instrução sobre sucessão. As cartas, na verdade, falam de outra coisa: são pedidos de desculpas que Evelyne não consegue terminar, e a maioria nunca chega a mencionar a sucessão. Evelyne não é fria; é incapaz de dizer *não* ao dever, e por isso o repassa. No final (Cap. XV): Laço, Lysenne lê uma carta; Poder, Lysenne sucede sob a coleira de Evelyne ou dela mesma; Fuga, Lysenne parte livre e Evelyne recebe a última carta devolvida, aberta.
 - **[EM ABERTO]** Nomes definitivos de Alaric e Severan; voto do Sul no Conselho.
-- **[PROPOSTA]** Plano das **60 missões secundárias** (personagem, contratos, investigações, exploração, narrativas) em `SECUNDARIAS_PLANO.md`, aguardando aprovação do autor.
+
+## 28. Missões secundárias (29/11/2026)
+
+- **[APROVADO — DIREÇÃO]** **60 missões secundárias** (15 personagem, 7 contratos de caça, 11 investigações, 11 exploração, 16 narrativas independentes), com reserva de 5 vagas até 65. Plano, lista, regras e ordem de escrita em `SECUNDARIAS_PLANO.md`.
+- **[APROVADO — DIREÇÃO]** **Regras:** começam no Cap. IV; nunca alteram os pontos fixos nem são condição única de um final; cada missão soma no máximo +1 a um contador de tendência, e as secundárias somam no máximo +3 por contador; o diário avisa "a situação mudou" quando uma janela fecha. Nocthera e os Picos ficam fora das secundárias.
+- **[PROPOSTA]** Cada lote de missões escrito fica como proposta até a aprovação do autor.
+
