@@ -149,5 +149,5 @@ Verificado: **nenhum jogador fica sem final** (rede de segurança: Poder por omi
 
 ## 10. Decisões do autor (29/11/2026)
 
-Nomes trocados e sistemas aprovados conforme a seção 27 de `CANONE.md`. Resta decidir: nomes de Alaric e Severan, Evelyne–Lysenne e o voto do Sul.
+Nomes trocados e sistemas aprovados conforme a seção 27 de `CANONE.md`. A relação Evelyne–Lysenne foi decidida (seção 27 do `CANONE.md`). Resta decidir: nomes de Alaric e Severan e o voto do Sul.
 
