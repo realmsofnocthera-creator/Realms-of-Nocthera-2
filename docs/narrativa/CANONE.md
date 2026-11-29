@@ -678,3 +678,15 @@ Detalhes em `CAP_XII.md`. A árvore traz o capítulo e o Ato IV como **Concluíd
 - **[ESTABELECIDO]** **Nome público** (`public_name`): *o Que Chamou Wren*, *o Que Poupou*, *o Carrasco de Brasa*, *o Procurado* ou *o Sem-Nome*.
 - **[ESTABELECIDO]** Fim do Ato IV: o **Portão de Neve**; Vesemir ouve o próprio nome na voz da irmã; o Guardião o chama de volta.
 - **[ESTABELECIDO]** Em P4, o demônio escapa na noite da partida e Kaldrun o segue ao norte.
+
+## 24. Capítulo XIII — decisões aprovadas (29/11/2026)
+
+Detalhes em `CAP_XIII.md`. A árvore traz o capítulo como **Concluído**. Abre o Ato V.
+
+- **[ESTABELECIDO]** Título: **"Os Que Chegaram Antes"**.
+- **[ESTABELECIDO]** **O lamento dos vigias:** à noite, os dragões ancestrais cantam o nome **Kaldrun**; a verdade (que ele era a barreira) vem pelo som. Em P4, Kaldrun responde, vivo.
+- **[ESTABELECIDO]** **A congregação de neve:** centenas de chamados, de pé, na bacia de gelo. As vozes reunidas decidem quantos se libertam; escolha entre libertar todos (Laço +2, `demon_weaker`), só os conhecidos (Saber +1/Laço +1) ou subir sem parar (Fuga +1, `demon_stronger`).
+- **[ESTABELECIDO]** **Ansel Pryce** é o hospedeiro mais antigo, com o **diário**. Só quem o conhece pode libertá-lo; senão, morre dizendo "Obrigado". O diário prova que o ancião era inocente e que a Chamada, perto do fim, chama pelo nome, na voz de quem o doente ama.
+- **[ESTABELECIDO]** **Ilka**, a irmã morta de Vesemir, chama-o de **"Vesi"**. A criatura é um fragmento da amalgamação de consciências do Caos: *"Sou muitos que morreram. Empresto rostos."* Escolhas: segurá-lo, deixá-lo ouvir ou perguntar quem ela é (`ilka_truth`).
+- **[ESTABELECIDO]** Fim do capítulo: **Cassian ordena queimar os chamados** antes que o que está dentro deles chegue ao dragão. A primeira chama é acesa.
+- **[ESTABELECIDO]** Variáveis: `dragons_trust`, `demon_weaker`, `demon_stronger`, `ilka_truth`.
