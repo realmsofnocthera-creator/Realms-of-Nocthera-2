@@ -252,3 +252,12 @@ Fonte: `SEC_PERSONAGEM_1.md` (aprovado) e `SEC_PERSONAGEM_2.md` (proposta). Mesm
 | NA-06 *(proposta)* | `dog_cleared`, `dog_quiet`, `dog_condemned` → Caps. X, XI |
 | NA-07 *(proposta)* | `farmer_grain`, `farmer_left` → Caps. XI, XII |
 | NA-08 *(proposta)* | `legend_true`, `legend_heroic`, `legend_soft` → Caps. VIII, XII |
+| NA-09 *(proposta)* | `dice_exposed`, `dice_won`, `dice_paid` → nenhum |
+| NA-10 *(proposta)* | `soldier_sheltered`, `soldier_witness`, `soldier_returned`, `soldier_hanged` → Cap. XI, IN-09 |
+| NA-11 *(proposta)* | `siege_morale`, `siege_requisition` → Cap. XI |
+| NA-12 *(proposta)* | `funeral_voice`, `funeral_namar`, `funeral_church` → Cap. XII (`voices` +1) |
+| NA-13 *(proposta)* | `bellboy_anchored`, `bellboy_nerys`, `bellboy_calmed` → Caps. XII, XIV (`voices` +1) |
+| NA-14 *(proposta)* | `sacristan_stays`, `sacristan_testimony`, `sacristan_left` → epílogo da Igreja |
+| NA-15 *(proposta)* | `inn_name`, `inn_blank`, `inn_chosen` → epílogo do mundo |
+| NA-16 *(proposta)* | `lantern_wren`, `lantern_kaldrun`, `lantern_edran`, `lantern_none` → Cap. XIV, epílogo de Namar (`voices` +1) |
+| PE-09 *(aprovada)* | `evelyne_mill` → epílogo de Lysenne (Laço) |

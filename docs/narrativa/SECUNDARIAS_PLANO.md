@@ -63,8 +63,8 @@ Uma missão soma no máximo **+1** a um contador (Laço, Saber, Fuga ou Poder), 
 ### 3.5 Recompensas
 No roteiro, cada missão dá uma **recompensa narrativa**: relacionamento, pista, nome, conhecimento ou uma flag de eco. Itens, emblemas e colecionáveis ficam para a implementação, que pode se ligar aos catálogos já existentes no código.
 
-### 3.6 NPCs secundários
-Cerca de **22 NPCs secundários** novos (a faixa que você definiu era de 20 a 25) nascem destas missões. Seguem a convenção do `ELENCO.md`: **códigos de vaga** (SEC-1, SEC-2…) agora, nomes por cultura na fase das fichas.
+### 3.6 NPCs secundários e figurantes **[APROVADO]**
+Contam nos **25 secundários** só os NPCs com arco ou que **reaparecem** (códigos **SEC-n**). Os de **uma cena só** são **figurantes nomeados** (códigos **FIG-n**), sem limite. Nomes por cultura na fase das fichas. Os lotes 1 a 3 usaram SEC-n para todos; na revisão final eu reclassifico o que for figurante.
 
 ### 3.7 Ordem de escrita
 Em lotes de 7 a 8 missões, cada lote com aprovação e depois nós na árvore:
@@ -163,11 +163,11 @@ Pequenas histórias com começo, desenvolvimento e conclusão, sem ligação com
 | NA-09 | **O Jogo de Dados com a Morte** | III | Cap. VII | Caps. VII–IX | Bacia de Elaris | Um primo de Odo aposta a vida contra uma lenda. | Odo ≥ 14. | Nenhum. |
 | NA-10 | **A Pedra de Remendos** | IV | Cap. X | Caps. X–XII | Planícies de Arvend | Um soldado imperial ferido se esconde num celeiro. | Após o Cap. X. | Pequeno: relação com Konrad. |
 | NA-11 | **O Pão de Eldervar** | IV | Cap. X | Caps. X–XII | Eldervar | Durante o cerco, uma padeira esconde o último saco de farinha. | Só Rota A. | Eco: moral do cerco. |
-| NA-12 | **O Funeral Sem Corpo** | IV | Cap. X | Caps. X–XII | Salgueira | Aldeões enterram caixões vazios e dizem os nomes dos mortos. | Após o Cap. X. | Eco: a caravana de vozes (`voices`). |
-| NA-13 | **O Menino do Sino** | IV | Cap. X | Caps. X–XII | Estrada do Norte | Um menino diz ouvir um sino que ninguém ouve. | Após o Cap. X. | Pequeno: pode virar uma voz da caravana. |
+| NA-12 | **O Funeral Sem Corpo** | IV | Cap. XI | Caps. XI–XII | Povoado vizinho a Salgueira | Aldeões enterram caixões vazios e dizem os nomes dos mortos. | Após o Cap. X. | Eco: a caravana de vozes (`voices`). |
+| NA-13 | **O Menino do Sino** | IV | Cap. XI | Caps. XI–XII | Estrada de refugiados | Um menino diz ouvir um sino que ninguém ouve. | Após o Cap. X. | Pequeno: pode virar uma voz da caravana. |
 | NA-14 | **O Sacristão Que Parou de Acreditar** | IV | Cap. X | Caps. X–XII | Trigalva | Um sacristão perde a fé depois de ver uma casa queimar. | Após o Cap. X. | Pequeno: apoia a dissidência de Aurelian. |
-| NA-15 | **A Estalagem dos Nomes Trocados** | V | Cap. XIII | Cap. XIII | Estrada do Norte | Numa estalagem, todos trocam de nome ao entrar. | Só nas estradas do norte. | Eco: o tema do nome. |
-| NA-16 | **Lanternas para os Mortos** | V | Cap. XIII | Caps. XIII–XIV | Último vilarejo | Bram ensina os viajantes a acender lanternas pelos que não chegaram. | Perdida após o Cap. XIV. | Eco: epílogo de Namar. |
+| NA-15 | **A Estalagem dos Nomes Trocados** | V | Cap. XII | Caps. XII–XIII | Estrada do norte | Numa estalagem, todos trocam de nome ao entrar. | Só nas estradas do norte. | Eco: o tema do nome. |
+| NA-16 | **Lanternas para os Mortos** | V | Cap. XIII | Cap. XIII | Último vilarejo antes da subida | Bram ensina os viajantes a acender lanternas pelos que não chegaram. | Perdida após o Cap. XIV. | Eco: epílogo de Namar. |
 
 **Janelas:** II = Caps. IV–VI · III = Caps. VII–IX · IV = Caps. X–XII · V = Caps. XIII–XV. "Perdida no Cap. X" significa que a missão some quando a invasão começa.
 
@@ -185,14 +185,14 @@ Em que capítulo cada missão **abre** (e, entre parênteses, até onde fica dis
 | **Cap. VII** | EX-02 (VII–IX), EX-03 (VII–IX), EX-04 (VII–IX), EX-05 (VII–IX), HC-02 (VII–IX), HC-03 (VII–IX), IN-02 (VII–IX), IN-05 (VII–IX), IN-08 (VII–VIII), NA-06 (VII–IX), NA-07 (VII–IX), NA-09 (VII–IX), PE-02 (VII–IX), PE-03 (VII–IX), PE-05 (VII–IX), PE-06 (VII–VIII), PE-08 (VII–IX), PE-14 (VII–IX) |
 | **Cap. VIII** | IN-06 (VIII–IX), NA-05 (VIII–IX), NA-08 (VIII), PE-01 (VIII–IX), PE-04 (VIII–IX), PE-10 (VIII–IX) |
 | **Cap. IX** | IN-11 (IX–XI), PE-15 (IX–XI) |
-| **Cap. X** | EX-06 (X–XII), EX-07 (X–XII), EX-08 (X–XII), HC-04 (X–XII), HC-05 (X–XII), IN-07 (X–XII), IN-09 (X–XI), NA-10 (X–XII), NA-11 (X–XII), NA-12 (X–XII), NA-13 (X–XII), NA-14 (X–XII), PE-12 (X–XI) |
-| **Cap. XI** | — |
-| **Cap. XII** | HC-06 (XII), IN-10 (XII–XIII) |
-| **Cap. XIII** | EX-09 (XIII), EX-10 (XIII), EX-11 (XIII–XIV), HC-07 (XIII), NA-15 (XIII), NA-16 (XIII–XIV) |
+| **Cap. X** | EX-06 (X–XII), EX-07 (X–XII), EX-08 (X–XII), HC-04 (X–XII), HC-05 (X–XII), IN-07 (X–XII), IN-09 (X–XI), NA-10 (X–XII), NA-11 (X–XII), NA-14 (X–XII), PE-12 (X–XI) |
+| **Cap. XI** | NA-12 (XI–XII), NA-13 (XI–XII) |
+| **Cap. XII** | HC-06 (XII), IN-10 (XII–XIII), NA-15 (XII–XIII) |
+| **Cap. XIII** | EX-09 (XIII), EX-10 (XIII), EX-11 (XIII–XIV), HC-07 (XIII), NA-16 (XIII) |
 | **Cap. XIV** | — |
 | **Cap. XV** | Nenhuma abre; a campanha fecha as pendentes. |
 
-**Contagem por capítulo de abertura:** IV: 8 · V: 4 · VI: 1 · VII: 18 · VIII: 6 · IX: 2 · X: 13 · XI: 0 · XII: 2 · XIII: 6 · XIV: 0.
+**Contagem por capítulo de abertura:** IV: 8 · V: 4 · VI: 1 · VII: 18 · VIII: 6 · IX: 2 · X: 11 · XI: 2 · XII: 3 · XIII: 5 · XIV: 0.
 
 **Regra de prazo:** a janela fecha **ao começar** o capítulo seguinte ao último disponível. As exceções de dia (PE-06 e PE-13) fecham no dia 3 do Cap. VIII, antes do ritual da cura; NA-08 só existe no dia da festa.
 ---
@@ -205,6 +205,9 @@ Em que capítulo cada missão **abre** (e, entre parênteses, até onde fica dis
 | PE-09 · NA-04 | Duas irmãs, espelho da relação de Evelyne e Lysenne |
 | PE-01 · NA-02 | Wren e Salgueira antes de arder |
 | NA-12 · NA-13 · NA-16 | Alimentam as `voices` (caravana de vozes) e o epílogo de Namar |
+| NA-02 · NA-13 | O toque *três e uma* acalma o menino do sino |
+| NA-04 · PE-09 | A história do moinho vira opção na conversa com Evelyne |
+| NA-10 · IN-09 · PE-12 | O soldado como testemunha, os papéis como prova |
 | PE-14 · IN-02 · NA-14 | A dúvida dentro da Igreja, em três escalas |
 | IN-03 · IN-06 · HC-04 | O Império se preparando antes de Reth |
 | IN-11 · HC-04 | Os dragões e o que o Norte vigia |

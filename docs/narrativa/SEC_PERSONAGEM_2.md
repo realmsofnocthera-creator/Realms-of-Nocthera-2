@@ -33,11 +33,12 @@
  - **A verdade** (que leu, ou que não leu). Evelyne +1; ela fica um instante em silêncio. *"Obrigada. É raro."*
  - **Mentir para protegê-la.** Evelyne +0 por ora; −3 se descobrir.
  - **Não responder.** Evelyne +0; ela anota algo e muda de assunto.
+ - **Contar a história do moinho** *(só se NA-04 foi feita)*. O Guardião fala de dois irmãos, um que quer ficar e outra que quer partir, e de como ninguém perguntou à mais nova. Evelyne +1; ela fica um tempo calada e anota algo. Flag `evelyne_mill`.
 3. **Caelith.** Na saída, a Guarda-Sombra o para sem se aproximar: *"Se Evelyne me ordenar trazê-la de volta, eu vou. Quero que alguém saiba que eu sabia."* **Escolha:** prometer ajudar Lysenne se isso acontecer (Caelith +2; `caelith_promise`); dizer que ela decide por si (Caelith +1); ficar calado (Caelith +0).
 
 **Desfechos.** Carta lida (Lysenne e Evelyne a um passo uma da outra) · carta recusada (tudo como estava) · carta mentida (a ferida cresce).
 
-**Flags.** `lysenne_letter` (read, refused, lied), `caelith_promise` (B), `evelyne_told_truth` (B).
+**Flags.** `lysenne_letter` (read, refused, lied), `caelith_promise` (B), `evelyne_told_truth` (B), `evelyne_mill` (B, só com NA-04).
 
 **Perda.** Perdida no Cap. VI, com o fim do Conselho. Perdida se Lysenne < 10 ao fim do Cap. V.
 
@@ -47,6 +48,7 @@
 - **Cap. XI (a fuga de Lysenne):** com `lysenne_letter` = read, avisar Evelyne custa mais (Lysenne −4 em vez de −3); com `lied`, ela já não acredita no Guardião. Com `caelith_promise`, Caelith pode abrir a saída para a fuga.
 - **Cap. XV, epílogo de Lysenne:** no final Laço, a carta que ela lê é a mesma, e a resposta é uma só linha. Com `lied`, ela lê tarde demais.
 - **Cap. XII (a fogueira):** o tom de *"Quieto"* muda com `lysenne_letter`.
+- **Cap. XV, epílogo de Lysenne (Laço):** com `evelyne_mill`, a última carta de Evelyne traz, pela primeira vez, uma pergunta: *"O que você quer?"*
 
 **NPCs secundários.** Nenhum novo.
 

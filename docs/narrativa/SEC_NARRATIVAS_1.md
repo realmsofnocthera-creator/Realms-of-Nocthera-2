@@ -1,6 +1,6 @@
 # MISSÕES SECUNDÁRIAS — LOTE 3: NARRATIVAS INDEPENDENTES (PARTE 1)
 
-**NA-01 a NA-08.** **Status:** **[PROPOSTA]** aguardando aprovação. Na árvore de secundárias entram como **Em desenvolvimento** até a aprovação. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
+**NA-01 a NA-08.** **Status:** **[APROVADO]** pelo autor em 29/11/2026. Na árvore de secundárias, nós **Confirmados**. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
 
 **O que são.** Pequenas histórias com começo, desenvolvimento e conclusão, sem ligação com os NPCs principais. Os personagens nascem e morrem na própria história, mas **um deles pode reaparecer** em um eco. O tema é o mundo vivendo por baixo da trama.
 
