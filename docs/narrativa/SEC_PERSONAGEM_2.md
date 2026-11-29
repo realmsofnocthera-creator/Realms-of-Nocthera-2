@@ -1,6 +1,6 @@
 # MISSÕES SECUNDÁRIAS — LOTE 2: PERSONAGEM (PARTE 2)
 
-**PE-09 a PE-15.** **Status:** **[PROPOSTA]** aguardando aprovação. Na árvore entram como **Planejado** até a aprovação. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md` (seção 3). Convenções do lote 1 se mantêm (códigos SEC-n; janelas II, III, IV).
+**PE-09 a PE-15.** **Status:** **[APROVADO]** pelo autor em 29/11/2026. Na árvore de secundárias, nós **Confirmados**, com ecos na árvore principal. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md` (seção 3). Convenções do lote 1 se mantêm (códigos SEC-n; janelas II, III, IV).
 
 **Ajuste ao plano:** PE-09 e PE-10 são **só Rota A**, porque na Rota B Lysenne e Ilaria só aparecem a partir do Cap. XI. PE-12 abre no Cap. X.
 
