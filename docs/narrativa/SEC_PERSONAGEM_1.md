@@ -23,6 +23,8 @@
 
 **Acesso.** Caps. VIII–IX, em Salgueira. Exige `promise_wren_teach` ou `promise_wren_north`. Wren procura o Guardião: *"Seu Guarda, preciso de uma testemunha. Meu caderno diz que os vaga-lumes sumiram antes dos pássaros."* Ela não quer permissão, quer alguém que **também veja**, porque o pai só aceita o que outros viram.
 
+**Desbloqueio.** Abre no Cap. VIII; fecha ao começar o Cap. X.
+
 **Desenvolvimento.**
 1. **O telhado da escola.** Wren mostra uma página em três colunas (luz, hora, lugar). Maren aparece com um xale. **Escolha:** pedir a Maren, com honestidade, que a deixe ir (Maren +1, Wren +1); sair às escondidas com Wren (Wren +2, Maren −1: ela vai saber); recusar (Wren −2, missão encerrada).
 2. **O morro do moinho.** **SEC-1**, viúva do moleiro, acende todas as noites um lampião "para quem volta". Explica o costume da região: lampião que balança é **aldeão**; luz fixa e alta é **caçador**; luz coberta e sem balanço é **quem não quer ser visto**. Wren anota. **Escolha:** perguntar por quem ela acende o lampião (Laço; a história do marido) ou perguntar o que fazer diante de uma luz coberta (a viúva: *"Não olhe de novo. Chame alguém."*). A segunda resposta é a que Wren repete no Cap. IX.
@@ -53,6 +55,8 @@
 **Resumo.** Maren põe a mesa para Godric toda noite. Pede uma coisa ao Guardião: que o marido venha jantar ou que ela possa parar de esperar.
 
 **Acesso.** Em Salgueira, quando Godric estiver na Estação (Rota A: a partir do Cap. VII; Rota B: depois do reencontro, a confirmar na revisão final). Exige Maren ≥ 8. Perdida se o Guardião a magoou antes.
+
+**Desbloqueio.** Abre no Cap. VII; fecha ao começar o Cap. X (Rota B: abre quando Godric volta à Estação).
 
 **Desenvolvimento.**
 1. **A mesa.** Três pratos, um intocado. Maren mostra, sem drama, as cartas dos primeiros anos. *"Diga a ele que a ceia está na mesa. Não diga mais nada."*
@@ -85,6 +89,8 @@
 **Resumo.** Godric guarda há décadas uma caixa fechada do pai. Pede ao Guardião que esteja presente quando ele a abrir.
 
 **Acesso.** Rota A, a partir do Cap. VII (quando Godric volta à Estação). Exige Godric ≥ 20, o limiar de Loric no `SISTEMAS.md`. Perdida se Godric nunca contou de Loric. **Esta missão propõe o destino de Loric: aguarda sua decisão.**
+
+**Desbloqueio.** Abre no Cap. VII; fecha ao começar o Cap. X (só Rota A).
 
 **Desenvolvimento.**
 1. **A caixa.** Fica na sala de Godric desde a adolescência: *"Eu a encontrei junto dele. Nunca abri."* Ele pede a presença do Guardião, e não ajuda: *"Preciso de uma testemunha, não de um conselho."*
@@ -122,6 +128,8 @@
 
 **Acesso.** Caps. VIII–IX, em Trigalva. Exige `edran_land_invite` e Edran vivo. Ele pede discretamente: *"Preciso de braços para carregar tábuas. Não conta a ninguém."*
 
+**Desbloqueio.** Abre no Cap. VIII; fecha ao começar o Cap. X.
+
 **Desenvolvimento.**
 1. **O terreno.** Um campo com um poço e uma cerca caída. **SEC-2**, a dona, uma viúva idosa, vende com medo: *"Os campos ficaram quietos."* **Escolha:** ajudar Edran a negociar com honestidade (SEC-2 aceita, Edran +1); pressioná-la (preço baixo, Edran +1, SEC-2 se fecha); ou pagar a diferença do próprio bolso (Edran +2: *"Isso não é para fazer"*).
 2. **As casas.** Quatro caixas de pinho pendem em varas. Edran diz, sem olhar: *"É a promessa mais barata que conheço."* Fala do medo de enterrar quem ama e de por que prefere plantar coisas que não morrem em guerra.
@@ -150,6 +158,8 @@
 **Resumo.** Vesemir nunca soube onde a irmã está. O Guardião o acompanha a Eldraven para descobrir.
 
 **Acesso.** Caps. VII–IX. Exige Vesemir ≥ 20 e Vesemir no grupo. Ele pede com rara franqueza: *"Quero saber onde ela está. Não preciso que você fale. Preciso de alguém que veja."*
+
+**Desbloqueio.** Abre no Cap. VII; fecha ao começar o Cap. X.
 
 **Desenvolvimento.**
 1. **A viagem.** Vesemir fala da irmã, Danka, de oito anos, e do que sobrou dela: um pássaro de madeira. **Escolha:** perguntar como ela era (Vesemir +2); ficar calado (Vesemir +1); perguntar o que aconteceu (Vesemir +0 e um silêncio longo).
@@ -182,6 +192,8 @@
 
 **Acesso.** **Só Rota A.** Caps. VII–VIII, antes do ritual (dia 3). Exige Nerys ≥ 10. Perdida se o ritual acontecer antes.
 
+**Desbloqueio.** Abre no Cap. VII; fecha no dia 3 do Cap. VIII, antes do ritual da cura (só Rota A).
+
 **Desenvolvimento.** Nerys pergunta: *"O que Edran faz quando acha que ninguém está olhando?"* O Guardião não sabe. Ela pede **três memórias**.
 1. **A viúva.** **SEC-4**, viúva de um antigo companheiro de Edran, vive no povoado. Ele manda metade da paga para ela. Ela guarda **todo o dinheiro numa jarra**, sem gastar: *"É para o terreno dele. Quando comprar, devolvo."* **Escolha:** contar a Edran (ele fica bravo e depois chora; Edran +2), guardar o segredo (a jarra é dela), ou pedir que ela mesma conte.
 2. **Wren.** Ela conta o que aprendeu com Edran: *"Ele disse que, se eu achar um rastro, tenho que seguir de volta ao começo, para nunca me perder."* O Guardião só ouve.
@@ -213,6 +225,8 @@
 
 **Acesso.** Caps. IV–XI (janela II–IV), na Estação ou no campo. Exige Rhys ≥ 8. Perdida se Rhys morrer ou partir.
 
+**Desbloqueio.** Abre no Cap. IV; fecha ao começar o Cap. XII (Rota B: antes do Cap. VII).
+
 **Desenvolvimento.**
 1. **A taverna.** **SEC-5**, um menestrel, canta a balada do **Velho Cobre**, o urso do Vau de Salgueira, e pergunta quem fará o próximo verso. Rhys se levanta. Dunstan franze a testa; em Rota B, Edran manda Rhys sentar.
 2. **O rastro.** Rhys erra os sinais. **Escolha:** corrigi-lo (Rhys +1; ele aprende); deixar errar (Rhys +0; ele se perde um dia e perde orgulho); avisar Edran ou Dunstan (Rhys −2: *"Você não confia em mim"*).
@@ -243,6 +257,8 @@
 **Resumo.** Dunstan reforma o santuário do Sol da Estação. Um visitante da Igreja pede os nomes de quem "ouviu o som".
 
 **Acesso.** Caps. VII–IX, na Estação. Exige Dunstan ≥ 10. Perdida se a Estação for atacada (Cap. X) antes do fim.
+
+**Desbloqueio.** Abre no Cap. VII; fecha ao começar o Cap. X.
 
 **Desenvolvimento.**
 1. **O santuário.** Dunstan reza todas as manhãs diante de um disco de sol de cobre, esculpido por ele. Pede ajuda para reerguer o telhado. Em Rota B, Edran aparece e brinca com carinho: *"Ainda reza para o que não responde?"* Dunstan: *"Responde. Só não do jeito que você quer."*

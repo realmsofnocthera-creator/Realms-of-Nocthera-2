@@ -22,6 +22,8 @@
 
 **Acesso.** **Só Rota A.** Caps. V–VI, em Eldervar, durante o Conselho. Exige `lysenne_bond` ou Lysenne ≥ 10. Evelyne procura o Guardião no fim de uma sessão: *"O Sem-Nome. Uma coisa que não é uma ordem. Entregue isto a minha irmã. Não leia."*
 
+**Desbloqueio.** Abre no Cap. V; fecha ao começar o Cap. VII (só Rota A).
+
 **Desenvolvimento.**
 1. **O jardim.** Lysenne está no muro, e Caelith na árvore. Ela olha o selo de Nocthera e sorri sem humor: *"Mais uma. Quieto, eu devolvo cartas desde os dezesseis anos."* Ela não toma o envelope e faz uma pergunta: *"Só me diga se tem ordem. Eu não sei abrir sem saber."* **Escolha importante:**
  - **Abrir a carta e ler antes.** Lysenne +1; Evelyne −2 se descobrir. A carta traz um pedido de desculpa que não termina: *"Lysenne, eu devia ter perguntado. Eu nunca perguntei. Desculpa por—"* A frase corta. O Guardião diz a Lysenne: *"Não tem ordem."* `lysenne_letter` = read.
@@ -58,6 +60,8 @@
 
 **Acesso.** **Só Rota A.** Caps. VIII–IX, em Eldervar e na fronteira. Exige Ilaria ≥ 10. Perdida se o Guardião contou a Brenna. Ilaria o aborda de capuz: *"Senhor Guardião, preciso de um primo. Alguém que ninguém olhe."*
 
+**Desbloqueio.** Abre no Cap. VIII; fecha ao começar o Cap. X (só Rota A).
+
 **Desenvolvimento.**
 1. **O primo.** Ela se chama de "Illa", filha de um moleiro. **Escolha:** fingir ser primo dela (Ilaria +2); contar a Brenna (Ilaria −3: *"Você me trairia?"* e a missão se encerra); recusar (Ilaria +0 e a missão se encerra).
 2. **A aldeia.** **SEC-7**, o chefe da aldeia, vende o grão da colheita para o depósito imperial na fronteira, em troca de sal. Os aldeões o defendem: *"Ele nos dá sal."* Ilaria percebe que o grão alimentaria o inimigo. **Escolha importante:**
@@ -89,6 +93,8 @@
 **Resumo.** Orlan leva o Guardião ao campo onde viu os demônios recuarem, e quer que alguém ouça.
 
 **Acesso.** **Só Rota A.** Caps. V–IX (janela II–III), saindo de Eldervar. Exige Orlan ≥ 8. Perdida se Orlan morrer. Ele pede depois de uma sessão do Conselho: *"Ninguém quer ouvir um velho. Você já ouviu a todos. Posso lhe mostrar uma coisa?"*
+
+**Desbloqueio.** Abre no Cap. V; fecha ao começar o Cap. X (só Rota A).
 
 **Desenvolvimento.**
 1. **A viagem.** Um dia a cavalo até uma colina rala, a **Colina das Três Estacas**. Orlan fala do que viu há cerca de sessenta anos, aos vinte: *"Eles não morreram. Entraram na terra, como quem tem endereço."* **Escolha:** perguntar o que ele viu (Orlan +2); perguntar o que ele acha (Orlan +1); ficar calado (Orlan +1).
@@ -124,6 +130,8 @@
 
 **Acesso.** Caps. X–XI, antes da cena do Marechal. Exige Zofia no Ato IV. **Par excludente com IN-09 (Quem Acendeu Salgueira)**: os mesmos documentos. Ela o procura num celeiro de Arvend: *"Civil, eu não posso ficar com isto."*
 
+**Desbloqueio.** Abre no Cap. X; fecha ao começar o Cap. XII (antes da cena do Marechal).
+
 **Desenvolvimento.**
 1. **O celeiro.** Zofia dorme sobre os papéis. Está pálida, e tem a mão queimada de arrancar uma ordem do fogo. *"Eu os copiei antes de desertar."*
 2. **Os papéis.** Quatorze povoados, um selo de Severan e uma nota de rodapé: *"Clérigos acompanham; tochas fornecidas pela Igreja."* O Guardião vê Salgueira na lista. Zofia: *"Eu escrevi os números. Eu escrevi."*
@@ -158,6 +166,8 @@
 
 **Acesso.** Caps. VI–VIII, antes de Cassian chegar a Salgueira (Cap. VIII, dia 4). Exige Tobias ≥ 10. Perdida se ele foi entregue à Igreja.
 
+**Desbloqueio.** Abre no Cap. VI; fecha no dia 3 do Cap. VIII, antes do ritual da cura.
+
 **Desenvolvimento.**
 1. **O pedido.** Tobias, escondido em Salgueira, confessa: *"Meu mestre morreu quando a Igreja chegou ao colégio. O livro dele está num poço seco, em Brejo-Alto. Sozinho eu não consigo."* **Escolha:** aceitar de imediato (Tobias +2); perguntar o que há no livro (Tobias +1; ele fala de teoria de proteção, não de armas); aceitar com condição (Tobias +0: *"Nada de magia comigo"*).
 2. **A aldeia.** Brejo-Alto tem um posto da Igreja e **SEC-8**, o sacristão, que vigia o poço de dia. **Escolha:**
@@ -189,6 +199,8 @@
 **Resumo.** Aurelian pede ajuda para identificar onze mortos sem nome do seu hospital. Todos morreram com os mesmos sinais.
 
 **Acesso.** Caps. VII–IX, na Bacia de Elaris. Exige Aurelian ≥ 15. Perdida se o Guardião o desafiou abertamente. O hospital **nunca fecha** e Aurelian **nunca dorme**: parecem só dois traços do homem. Ele o recebe de pé: *"Meu filho, tenho onze mortos sem nome. Nunca enterrei um que não tivesse."*
+
+**Desbloqueio.** Abre no Cap. VII; fecha ao começar o Cap. X.
 
 **Desenvolvimento.**
 1. **A ala do fundo.** Onze leitos, onze lençóis. Os mortos chegaram caminhando para o norte, sem fala e sem comer, e caíram na estrada. Uma irmã, **SEC-10**, mostra o que tinham nos bolsos. **Escolha:** examinar os pertences com cuidado (Aurelian +1); perguntar como morreram (Aurelian +0; ele responde *"Sem causa"*); ficar com os lençóis (Aurelian +1).
@@ -223,6 +235,8 @@
 **Resumo.** Sölva contrabandeia famílias de magos para fora das Ilhas do Sol Negro. Pede que o Guardião vigie a doca enquanto ela desembarca uma noite.
 
 **Acesso.** Caps. IX–XI, em **Dornavel**, um porto na costa sul **[PROPOSTA]**. Exige Sölva ≥ 10. Ela o chama de **"o Calado"**.
+
+**Desbloqueio.** Abre no Cap. IX; fecha ao começar o Cap. XII.
 
 **Desenvolvimento.**
 1. **A doca.** Ela diz o que precisa: *"Três famílias. Um mestre-de-porto que não gosta de magos. Você só precisa ficar parado onde ele olha."* **Escolha:** aceitar (Sölva +2); perguntar por quê (Sölva +1: *"Porque o povo das ilhas não é um bloco, e eu sou a prova"*); recusar (missão encerrada).
