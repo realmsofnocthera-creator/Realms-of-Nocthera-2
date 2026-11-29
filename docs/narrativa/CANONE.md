@@ -638,3 +638,16 @@ Detalhes em `CAP_IX.md`. A árvore traz o capítulo e o Ato III como **Concluíd
 - **[ESTABELECIDO]** **A escolha de aliados** soma a uma **tendência oculta** (Laço, Saber, Fuga, Poder): Alaric (Laço +2), Evelyne (Poder +2, com favor cobrado em Althor), Orruveth e os Picos (Saber +2, Fuga +1; o Guardião estará longe de Salgueira no ataque), Aurelian (Laço +1, Saber +1), ou ninguém, preparando Salgueira (Laço +1; mais aldeões vivos, mas não Wren).
 - **[ESTABELECIDO]** Fim do Ato III: o **Posto de Vigia de Reth** deixa de responder; "O Império cruzou a fronteira." As luzes na orla que Wren viu eram escoteiros.
 - **[ESTABELECIDO]** Variáveis: `dragons_spared`, `dragon_shot`, `intel_depots`, `south_ready`, `nocthera_ally`, `evelyne_favor`, `draconian_ally`, `aurelian_ally`, `salgueira_prepared`.
+
+## 21. Capítulo X — decisões aprovadas (29/11/2026)
+
+Detalhes em `CAP_X.md`. A árvore traz o capítulo como **Concluído**. Abre o Ato IV.
+
+- **[ESTABELECIDO]** Título: **"O Dia da Brasa"**. **Nota de tom:** o ato nunca é mostrado; o jogo mostra o antes e o depois. Não há como impedir o ponto fixo, só como carregá-lo.
+- **[ESTABELECIDO]** **Wren morre voltando à escola para tirar as crianças menores do sótão.** Se o Guardião a ensinou (`wren_lessons` = 3), ela salva **três** crianças; senão, **uma**.
+- **[ESTABELECIDO]** O **caderno de Wren** sobrevive. Se há `promise_wren_north`, o mapa do norte está dentro com a anotação *"Para quando formos."*; se há `promise_wren_teach`, uma página de rastros e *"Aprendi."*
+- **[ESTABELECIDO]** **Zofia Karst** traz a **ordem escrita de Severan**, com o selo do Marechal e a bênção de Cassian. O comandante da vanguarda é o **Capitão Osmund Kray**.
+- **[ESTABELECIDO]** Onde o Guardião está depende da escolha de aliados do Cap. IX: em Salgueira, perto (chega depois do fogo) ou longe.
+- **[ESTABELECIDO]** **Teodor** fica entre as cinzas. Escolhas: matá-lo (`teodor_killed`), poupá-lo (`teodor_spared`) ou levá-lo como testemunha (`teodor_witness`).
+- **[ESTABELECIDO]** **Maren abandona Godric**; o Guardião escolhe com quem ficar, ou segue a vanguarda por vingança. Quem mata pela primeira vez recebe `first_blood`.
+- **[ESTABELECIDO]** Variáveis: `salgueira_evacuated`, `first_blood`, `teodor_*`, `wren_lessons`.
