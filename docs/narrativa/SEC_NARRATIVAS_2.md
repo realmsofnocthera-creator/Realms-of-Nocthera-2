@@ -266,9 +266,9 @@
 
 **Resumo.** Antes da subida, os viajantes acendem lanternas por quem não chegou.
 
-**Acesso.** Cap. XIII, no último vilarejo antes da subida. Exige **Bram na caravana** (Caminho das Aldeias) **ou** a lanterna das Morvárias (`morvaria_debt`). Bram a oferece, ou o Guardião a acende sozinho.
+**Acesso.** Cap. XIII, no último vilarejo antes da subida. Exige **Bram na caravana** (Caminho das Aldeias), **ou** a lanterna das Morvárias (`morvaria_debt`), **ou** a lanterna da gruta (`gruta_lantern`, de EX-02). Bram a oferece, ou o Guardião a acende sozinho.
 
-**Desbloqueio.** Abre no Cap. XIII; fecha ao começar o Cap. XIV (exige Bram na caravana ou a lanterna das Morvárias).
+**Desbloqueio.** Abre no Cap. XIII; fecha ao começar o Cap. XIV (exige Bram na caravana, a lanterna das Morvárias ou a lanterna da gruta (EX-02)).
 
 **Desenvolvimento.**
 1. **A tradição.** Em Namar, quando alguém parte e não volta, acende-se uma lanterna na água. Aqui, no último vilarejo, a lanterna sobe a trilha e é pendurada num pinheiro. **FIG-7**, uma velha do vilarejo, entrega as lanternas aos viajantes.

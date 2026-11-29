@@ -1,6 +1,6 @@
 # MISSÕES SECUNDÁRIAS — LOTE 6: EXPLORAÇÃO
 
-**EX-01 a EX-11.** **Status:** **[PROPOSTA]** aguardando aprovação. Na árvore de secundárias entram como **Em desenvolvimento** até a aprovação. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
+**EX-01 a EX-11.** **Status:** **[APROVADO]** pelo autor em 29/11/2026. Na árvore de secundárias, nós **Confirmados**. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
 
 **Mecânica comum das missões de exploração [PROPOSTA]:**
 - O foco é **descobrir**, não vencer. Não há combate obrigatório.
@@ -8,7 +8,7 @@
 - A **recompensa é narrativa**: um **verbete do diário** (lore do mundo, com texto próprio), uma flag de eco e, às vezes, um pequeno ganho de relacionamento. Itens e equipamento ficam para a implementação.
 - **Nenhum lugar revela** a localização das cavernas do subsolo, o segredo da Igreja ou o que é "o dia certo". As cavernas continuam em aberto. A Caverna Muda segue como único acesso estabelecido.
 
-**Ajustes ao plano:** a lore das eras segue o cânone: **Era de Ouro** (do aprisionamento de Lautrec até a Era de Prata), **Era de Prata**, **Era de Bronze** (hoje, 1252 D.E.P.). EX-06 a EX-08 são **pós-invasão** e usam o chão queimado do Sul. Quando EX-02 oferece uma lanterna, ela pode servir como alternativa em NA-16 (aguarda sua decisão, no fim do documento).
+**Ajustes ao plano:** a lore das eras segue o cânone: **Era de Ouro** (do aprisionamento de Lautrec até a Era de Prata), **Era de Prata**, **Era de Bronze** (hoje, 1252 D.E.P.). EX-06 a EX-08 são **pós-invasão** e usam o chão queimado do Sul. A lanterna de EX-02 passou a ser alternativa de acesso a NA-16 (aprovado).
 
 | ID | Título | Onde | Abre e fecha |
 |---|---|---|---|
@@ -87,7 +87,7 @@
 **Tendência.** Laço +1 (nomeada). Nenhuma nos outros.
 
 **Ecos.**
-- **NA-16 (aguarda sua decisão):** `gruta_lantern` pode substituir a lanterna das Morvárias e Bram como condição de acesso a NA-16.
+- **NA-16 (aprovado):** `gruta_lantern` substitui a lanterna das Morvárias e Bram como condição de acesso a NA-16.
 
 **Verbete do diário.** *A Gruta das Lanternas.*
 
