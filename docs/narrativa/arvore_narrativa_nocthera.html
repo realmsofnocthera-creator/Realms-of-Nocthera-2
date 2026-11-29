@@ -473,7 +473,7 @@ xev(conf,"x_apos","A falsa calma","Quando Kaldrun cai (P1, P2, P3), a Chamada ce
 xnpc(c7,"thalvar","THALVAR KESS","Draconiano exilado; ferreiro","Cerca de quarenta e cinco anos. Mal visto no Sul. Sabe quem Kaldrun é e lê as runas dos vigias.","Ser aceito.","Perder o que resta da sua gente.","Não responde à hostilidade com violência.",["Orruveth — a anciã dos Picos.","Kaldrun — o protetor da linhagem dele."],"A reação dele à morte (ou à vida) de Kaldrun define a relação com o Guardião. Pode morrer.");
 
 // ===== CAPÍTULO VIII — DIAS DE FALSA PAZ (PROPOSTA; detalhes em docs/narrativa/CAP_VIII.md). Valores são propostas. =====
-const YP="Planejado";
+const YP="Confirmado";
 const yopt=(p,id,l,d)=>add(p,make(id,l,"detail",d,YP));
 const ypick=(p,id,l,d,t="choice")=>add(p,make(id,l,t,d,YP));
 const yfate=(p,id,l,d,s="Condicional")=>add(p,make(id,l,"fate",d,s));
@@ -482,7 +482,7 @@ const ynpc=(...a)=>{const n=npc(...a);n.status=YP;n.children.forEach(c=>{c.statu
 const c8=acts[2].children.find(c=>c.id==="c8");
 c8.label="CAPÍTULO VIII — DIAS DE FALSA PAZ";
 c8.desc="Seis dias de relativa paz. O sul respira: a Chamada cessou ou enfraqueceu, a febre baixou. O Guardião cura quem pode ser curado, cumpre o que prometeu e conhece melhor as pessoas que vai perder. Cassian chega; Severan marca Salgueira no mapa; a última festa reúne todos na mesma mesa.";
-c8.status="Em desenvolvimento";
+c8.status="Concluído";
 
 const yReg=yev(c8,"y_regresso","O regresso (dia 1)","O acampamento se desfaz. O tom depende do desfecho da dobradiça 3. O Guardião volta a Salgueira, onde Maren e Wren o esperam.");
 yfate(yReg,"y_reg_p1","P1 — Vitória","Corvin recebe seu pagamento; Thalvar se afasta, hostil; Nerys, séria: ‘Não acabou.’");
@@ -517,6 +517,52 @@ yev(yFesta,"y_vw","Vesemir e Wren","Wren oferece um desenho. Vesemir, que evita 
 yev(yFesta,"y_fim","Fim: o último dia de paz","Wren, no telhado, conta lanternas. Se wren_tracks, ela conta também, no escuro, luzes pequenas na orla da floresta, e não entende. Corte.");
 ynpc(c8,"cassian","CASSIAN TORVELL","Arcebispo Imortal, o Inquisidor","Aparenta cerca de cinquenta e cinco anos. Persegue a magia. Viveu o Dia em que Vhaldoria Sangrou e viu as atrocidades dos demônios.","Purgar o Caos da magia.","Outra ocupação demoníaca.","Protege os fracos e queima gente. Exige confissão antes da pira.",["Aurelian Vael — velho amigo.","Teodor Wick — clérigo sob suas ordens.","Nerys, Tobias — perseguidos."],"Imortal; não morre na campanha. Empurra a caça ao ancião. No caminho Poder, patrono do Guardião.");
 ynpc(c8,"tobias","TOBIAS QUILLON","Mago refugiado","Cerca de trinta e cinco anos; ex-professor que fugiu da perseguição da Igreja. Perdeu a família num processo da Inquisição.","Um lugar seguro.","Ser capturado.","Esconde a magia, mas não resiste a ajudar. Não mata.",["Nerys Aldermere — conhecida.","Cassian Torvell — perseguidor.","Sölva Brand — contrabandista de refugiados."],"Pode morrer se Cassian o encontra. Carrega a pista pequena: os corpos dos condenados somem antes da pira.");
+
+// ===== CAPÍTULO IX — O NORTE NÃO RESPONDE (PROPOSTA; detalhes em docs/narrativa/CAP_IX.md). Valores são propostas. =====
+const ZP="Planejado";
+const zopt=(p,id,l,d)=>add(p,make(id,l,"detail",d,ZP));
+const zpick=(p,id,l,d,t="choice")=>add(p,make(id,l,t,d,ZP));
+const zfate=(p,id,l,d,s="Condicional")=>add(p,make(id,l,"fate",d,s));
+const zev=(p,id,l,d)=>event(p,id,l,d,ZP);
+const znpc=(...a)=>{const n=npc(...a);n.status=ZP;n.children.forEach(c=>{c.status=ZP;c.children.forEach(g=>{g.status=ZP})});return n};
+const c9=acts[2].children.find(c=>c.id==="c9");
+c9.label="CAPÍTULO IX — O NORTE NÃO RESPONDE";
+c9.desc="Fecha o Ato III. A falsa paz se rompe: as migrações recomeçam, outros dragões ancestrais cruzam o céu rumo ao norte e as cartas do Sul ao Império ficam sem resposta. ‘O Norte não responde’ tem dois sentidos: as montanhas geladas e o Império que cala antes de atacar. O capítulo termina quando o último posto de vigia da fronteira deixa de responder.";
+c9.status="Em desenvolvimento";
+
+const zCor=zev(c9,"z_cor","Os corredores de migração","Dez dias depois da festa. Na Ponte de Avelorn, o rio está cheio de animais atravessando para o norte, em silêncio. Odo Wickham conduz a balsa. A sombra de três dragões ancestrais passa alta, rumo ao norte. Pânico. Na ponte, os arqueiros da autoridade (R1, os remanescentes de Corvin; R2, a guarda da comissão; R3, o esquadrão do tenente) erguem os arcos.");
+const zPonte=zpick(zCor,"z_ponte_choice","ESCOLHA IMPORTANTE — OS ARQUEIROS NA PONTE","Efeitos propostos.","importantChoice");
+zopt(zPonte,"z_ponte_a","Impedir os arqueiros","dragons_spared +1. Thalvar +2 mais tarde. Atrito com a autoridade: Severan nota que o Sem-Nome atrapalha caçadas.");
+zopt(zPonte,"z_ponte_b","Ajudar o povo a atravessar, ignorando os dragões","Odo +2. Um dragão é atingido e cai nas colinas (flag dragon_shot).");
+zopt(zPonte,"z_ponte_c","Deixar a autoridade decidir","Os arqueiros atiram e um dragão cai. A omissão de novo (Thalvar −1).");
+const zTer=zev(zCor,"z_terreno","O terreno vazio","Condicional: edran_land_invite. Em Trigalva, Edran mostra o terreno que quer comprar: um campo sem um único pássaro. ‘Eu tinha pensado que ia ouvir os pássaros daqui.’ Silêncio. Sem escolha.");
+const zMerc=zev(zTer,"z_mercador","O mercador de Eldraven","Piers Tallowmere, cansado: as caravanas do norte pararam, e há depósitos imperiais sendo erguidos na fronteira.");
+const zMercChoice=zpick(zMerc,"z_merc_choice","ESCOLHA — A INFORMAÇÃO DE PIERS","Efeitos propostos.");
+zopt(zMercChoice,"z_merc_a","Pagar","Piers +2. Flag intel_depots.");
+zopt(zMercChoice,"z_merc_b","Ameaçar","Piers −2. Informação parcial.");
+zopt(zMercChoice,"z_merc_c","Recusar","Sem informação.");
+const zCarta=zev(zMerc,"z_carta","A cartomante (opcional)","Ilse Corrow, no mercado, não pergunta o nome: ‘Você não tem nome. As cartas riram.’ Responde uma pergunta.");
+const zCartaChoice=zpick(zCarta,"z_carta_choice","ESCOLHA — A PERGUNTA A ILSE","Efeitos propostos.");
+zopt(zCartaChoice,"z_carta_a","‘O que Vesemir vai encontrar?’","‘Ao norte, alguém vai chamá-lo pelo nome. Ele vai responder.’ A profecia em duas leituras: o que todo homem busca, e a arma da criatura.");
+zopt(zCartaChoice,"z_carta_b","‘O que sou eu?’","‘Um que ainda não foi chamado.’");
+zopt(zCartaChoice,"z_carta_c","‘O que viu atrás do véu?’","‘Não pergunte. Se eu disser, ele me ouve.’");
+const zTh=zev(zCarta,"z_thalvar","O que Thalvar tem a dizer","O ferreiro traz notícias: os dragões não fogem, vão vigiar. É a tradição dos Picos: o primeiro dragão, o das Raízes Eternas, segurou o selo, e seus descendentes herdam o dever.");
+zfate(zTh,"z_th_p34","P3 ou P4","Thalvar fala diretamente e convida o Guardião aos Picos, onde Orruveth sabe ‘como se mata o que sobe das raízes’.");
+const zThChoice=zpick(zTh,"z_th_choice","ESCOLHA — THALVAR HOSTIL (P1 OU P2)","Efeitos propostos.");
+zopt(zThChoice,"z_th_a","Pedir perdão sem pedir nada","Thalvar +3. Ele conta a verdade como um presente.");
+zopt(zThChoice,"z_th_b","Pedir a informação direto","Thalvar −1. Ele recusa.");
+zopt(zThChoice,"z_th_c","Deixá-lo","Sem revelação.");
+const zEq=zev(zTh,"z_equipe","O conselho da equipe","Godric traz o mapa: as linhas de migração convergem em Althor; os parasitas expelidos rastejam para lá. Vesemir quer ir já. Nerys quer ficar com os doentes. Edran (ou Rhys) quer defender Salgueira. Em P1 ou P2, Godric: ‘O dragão morreu e o fenômeno continua. A hipótese estava errada.’ O peso volta ao Guardião. Em P3 ou P4, a equipe sabe: Godric: ‘Preciso de fatos, não de visões.’ Alaric ouve; Osric descarta; Evelyne quer ver.");
+const zAj=zpick(zEq,"z_ajuda","ESCOLHA IMPORTANTE — A QUEM PEDIR AJUDA","Cada opção soma a uma tendência (Laço, Saber, Fuga, Poder). Valores propostos e ocultos.","importantChoice");
+zopt(zAj,"z_aj_a","Alaric e o Sul","Laço +2. Brenna mobiliza; Ilaria vira aliada (south_ready +1).");
+zopt(zAj,"z_aj_b","Evelyne e Nocthera","Poder +2. Orlan e magos como conselheiros (nocthera_ally). Custo: Evelyne cobra um favor em Althor (flag evelyne_favor).");
+zopt(zAj,"z_aj_c","Orruveth e os Picos","Saber +2, Fuga +1. Viagem de cerca de seis dias ao extremo noroeste (draconian_ally). O Guardião estará longe de Salgueira quando o ataque vier.");
+zopt(zAj,"z_aj_d","Aurelian e a dissidência da Igreja","Laço +1, Saber +1. A dúvida cresce dentro da Igreja (aurelian_ally).");
+zopt(zAj,"z_aj_e","Ninguém: preparar Salgueira","Laço +1. Evacuação planejada com Halric (salgueira_prepared): mais aldeões vivos, mas não Wren.");
+zev(zEq,"z_reth","O Posto de Reth não responde","Alaric escreveu três cartas a Severan, sem resposta. O Posto de Vigia de Reth, nas Planícies de Arvend, deixa de sinalizar. À noite, fumaça no horizonte. Brenna: ‘O Império cruzou a fronteira.’ Wren, no telhado, lia luzes pequenas na orla da floresta: eram os escoteiros. Fim do Ato III.");
+znpc(c9,"odo","ODO WICKHAM","Barqueiro de Elaris","Cerca de cinquenta anos; perdeu a roça com a migração. Conduz a balsa na Ponte de Avelorn.","Recomeçar.","A ruína.","Brinca para esconder a amargura. Não cobra de quem não tem.",["Piers Tallowmere — fornecedor.","O Guardião — passageiro."],"Pode morrer na guerra. Na Fuga, ajuda a partir.");
+znpc(c9,"piers","PIERS TALLOWMERE","Mercador de Eldraven","Cerca de quarenta anos; chefe da guilda do centro comercial. Vê a crise como risco de ruína e oportunidade.","Crescer.","Perder tudo.","Vende para os dois lados, mas sente carinho pela terra. Cumpre contratos.",["Odo Wickham — fornecedor.","Osric Delaval — cliente.","Zofia Karst — contrabando."],"Pode morrer quando a guerra o arruína. Na Fuga, pode contrabandear Edran e o Guardião para fora. No Poder, vende informação ao Império.");
+znpc(c9,"ilse","ILSE CORROW","A Cartomante","Cerca de sessenta anos. Foi vidente de Nythara; quebrou o tabu ao ver o rosto das Morvárias, fugiu e vive no Sul vendendo previsões. A profecia a Vesemir foi uma visão verdadeira, ambígua de propósito.","Ficar longe do véu.","Que ele a ouça.","Nunca esclarece o que ‘aquilo que todo homem busca’ significa.",["Vesemir — a quem deu a profecia.","As Morvárias — o que viu atrás do véu."],"Origem enigmática. Pós-campanha: pista.");
 
 // Act II placeholders and open future acts are intentionally empty but present.
 
@@ -626,6 +672,15 @@ byId.y_cassian.kids=[byId.y_cassian_choice,byId.y_licoes];byId.y_cassian_choice.
 byId.y_licoes.kids=[byId.y_festa];
 byId.y_festa.kids=[byId.y_festa_godric,byId.y_festa_edran,byId.y_vw,byId.y_fim];
 byId.y_festa_godric.kids=[...byId.y_festa_godric.children];byId.y_festa_edran.kids=[...byId.y_festa_edran.children];
+// Capítulo IX
+const g9=make('c9_np','Personagens','group','Personagens apresentados neste capítulo.','');g9.kids=[byId.odo,byId.piers,byId.ilse];byId.c9_np=g9;
+byId.c9.kids=[byId.z_cor,byId.c9_np];
+byId.z_cor.kids=[byId.z_ponte_choice,byId.z_terreno];byId.z_ponte_choice.kids=[...byId.z_ponte_choice.children];
+byId.z_terreno.kids=[byId.z_mercador];
+byId.z_mercador.kids=[byId.z_merc_choice,byId.z_carta];byId.z_merc_choice.kids=[...byId.z_merc_choice.children];
+byId.z_carta.kids=[byId.z_carta_choice,byId.z_thalvar];byId.z_carta_choice.kids=[...byId.z_carta_choice.children];
+byId.z_thalvar.kids=[byId.z_th_p34,byId.z_th_choice,byId.z_equipe];byId.z_th_choice.kids=[...byId.z_th_choice.children];
+byId.z_equipe.kids=[byId.z_ajuda,byId.z_reth];byId.z_ajuda.kids=[...byId.z_ajuda.children];
 const TL={root:'Campanha',act:'Ato',chapter:'Capítulo',event:'Acontecimento',npc:'Personagem',detail:'Contexto narrativo',choice:'Escolha',importantChoice:'Escolha importante',fate:'Destino',routeA:'Rota A',routeB:'Rota B',system:'Sistema',group:'Grupo'};
 const COL={root:'#c7a66c',act:'#e0bd7e',chapter:'#5aa0d6',event:'#6fb88a',npc:'#a58ee0',detail:'#9aabba',choice:'#f0c050',importantChoice:'#ff7b9c',fate:'#e0707f',routeA:'#56b4ff',routeB:'#b08cff',system:'#e0a66b',group:'#8798ad'};
 const PATH={
@@ -669,7 +724,7 @@ const PATH={
  close:'M18 6 6 18|M6 6l12 12',legend:'M8 6h13|M8 12h13|M8 18h13|M3 6h.01|M3 12h.01|M3 18h.01',collapse:'M4 14h6v6|M20 10h-6V4|M14 10l7-7|M3 21l7-7',expand:'M15 3h6v6|M9 21H3v-6|M21 3l-7 7|M3 21l7-7',moon:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'};
 const ico=(k,sz=18)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(PATH[k]||PATH.detail).split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 const ST={'Confirmado':['ok','#6fb88a'],'Concluído':['ok','#6fb88a'],'Em desenvolvimento':['pen','#e0bd7e'],'Planejado':['clock','#56b4ff'],'Em aberto':['help','#ff7b9c'],'Não desenvolvido':['dash','#7d8ea6'],'Condicional':['choice','#b08cff'],'Destino condicional':['choice','#b08cff']};
-const BYID={alaric:'crown',y_regresso:'route',y_mesa:'landmark',y_lago:'sparkle',y_voz:'chat',y_cassian:'skull',y_licoes:'bookmark',y_festa:'heart',y_vw:'chat',y_fim:'history',x_manha:'crown',x_ferreiro:'chat',x_descida:'route',x_runas:'sparkle',x_guarda:'skull',x_confronto:'warn',x_apos:'history',w_comum:'route',w_a_viagem:'route',w_a_godric:'chat',w_b_namar:'landmark',w_b_volta:'route',w_b_reencontro:'chat',w_acamp:'landmark',w_clerigo:'chat',w_menina:'sparkle',w_noite:'pulse',w_kaldrun:'crown',w_fim:'history',v_a_open:'route',v_a_estacao:'landmark',v_a_rastro:'pulse',v_a_aurelian:'heart',v_a_decisao:'warn',v_a_namar:'landmark',v_a_end:'chat',v_b_open:'route',v_b_rhys:'chat',v_b_cave:'skull',v_b_kaldrun:'crown',v_b_decisao:'warn',v_b_chamada2:'pulse',v_b_end:'chat',e4_wren:'chat',e4_hosts:'landmark',e4_garden:'sparkle',e4_orlan:'chat',e4_alaric_private:'crown',e4_resolution:'crown',e4_closing:'history',b_salgueira:'landmark',b_namar:'landmark',b_chamada:'pulse',severan:'crown',evelyne:'crown',e4_arrival:'route',e4_city:'landmark',e4_evelyne_meeting:'chat',e4_evelyne_impression:'sparkle',e4_preparation:'list',e4_council_session:'crown',e4_departure:'route',e1prophecy:'sparkle',a_dies:'skull',a_survives:'heart',a_disease:'pulse',a_edran_hurt:'chat',a_edran_memory:'bookmark',a_edran_dialogue:'chat',a_edran_promise:'bookmark',rel_range:'system',rel_hidden:'lock',rel_choices:'choice',rel_fates:'hourglass',rel_trust:'heart',rel_distrust:'eyeoff',rel_rules:'check',rel_feedback:'eye',rel_memory:'bookmark',rel_data:'db',rel_open:'help',rel_implementation:'code',e4_road_conversation:'chat',e4_vesemir_private:'chat',nocthera_society:'sparkle',sun_church:'landmark'};
+const BYID={alaric:'crown',z_cor:'route',z_terreno:'landmark',z_mercador:'chat',z_carta:'sparkle',z_thalvar:'chat',z_equipe:'list',z_reth:'warn',y_regresso:'route',y_mesa:'landmark',y_lago:'sparkle',y_voz:'chat',y_cassian:'skull',y_licoes:'bookmark',y_festa:'heart',y_vw:'chat',y_fim:'history',x_manha:'crown',x_ferreiro:'chat',x_descida:'route',x_runas:'sparkle',x_guarda:'skull',x_confronto:'warn',x_apos:'history',w_comum:'route',w_a_viagem:'route',w_a_godric:'chat',w_b_namar:'landmark',w_b_volta:'route',w_b_reencontro:'chat',w_acamp:'landmark',w_clerigo:'chat',w_menina:'sparkle',w_noite:'pulse',w_kaldrun:'crown',w_fim:'history',v_a_open:'route',v_a_estacao:'landmark',v_a_rastro:'pulse',v_a_aurelian:'heart',v_a_decisao:'warn',v_a_namar:'landmark',v_a_end:'chat',v_b_open:'route',v_b_rhys:'chat',v_b_cave:'skull',v_b_kaldrun:'crown',v_b_decisao:'warn',v_b_chamada2:'pulse',v_b_end:'chat',e4_wren:'chat',e4_hosts:'landmark',e4_garden:'sparkle',e4_orlan:'chat',e4_alaric_private:'crown',e4_resolution:'crown',e4_closing:'history',b_salgueira:'landmark',b_namar:'landmark',b_chamada:'pulse',severan:'crown',evelyne:'crown',e4_arrival:'route',e4_city:'landmark',e4_evelyne_meeting:'chat',e4_evelyne_impression:'sparkle',e4_preparation:'list',e4_council_session:'crown',e4_departure:'route',e1prophecy:'sparkle',a_dies:'skull',a_survives:'heart',a_disease:'pulse',a_edran_hurt:'chat',a_edran_memory:'bookmark',a_edran_dialogue:'chat',a_edran_promise:'bookmark',rel_range:'system',rel_hidden:'lock',rel_choices:'choice',rel_fates:'hourglass',rel_trust:'heart',rel_distrust:'eyeoff',rel_rules:'check',rel_feedback:'eye',rel_memory:'bookmark',rel_data:'db',rel_open:'help',rel_implementation:'code',e4_road_conversation:'chat',e4_vesemir_private:'chat',nocthera_society:'sparkle',sun_church:'landmark'};
 const FICO={identity:'user',history:'history',dream:'sparkle',fear:'warn',contradiction:'shuffle',relations:'link',destiny:'hourglass'};
 function iconFor(n){if(BYID[n.id])return BYID[n.id];
  const m=n.id.match(/_(identity|history|dream|fear|contradiction|relations|destiny)$/);if(m)return FICO[m[1]];
@@ -682,7 +737,7 @@ const SPLIT=new Set(['act','chapter','importantChoice','routeA','routeB']);
 function parts(n){const p=pretty(n.label),i=p.indexOf(' — ');
  if(i>0&&SPLIT.has(n.type)){const r=p.slice(i+3);return [p.slice(0,i),r.charAt(0).toUpperCase()+r.slice(1)]}
  return [n.seq?`${TL[n.type]} ${n.seq}`:(TL[n.type]||''),p]}
-const DEF=['act3','act4','act5','c8_np','y_regresso','y_lago_choice','y_voz_choice','y_cassian_choice','y_festa_godric','y_festa_edran','c7_np','x_exp_choice','x_ferreiro_choice','x_dobradica','c6_np','w_a_viagem','w_b_reencontro','w_acamp','w_clerigo_choice','w_menina_choice','w_noite_choice','w_kaldrun_choice','c5_np','v_a_open','v_b_open','v_wren_choice','v_aurelian_choice','v_a_dobradica','v_b_reading_choice','v_b_kaldrun_choice','v_b_dobradica','relationship_system','a_nocthera_context','e4_arrival_choice','e4_evelyne_first_choice','e4_preparation_choice','c4_np','e4_wren_choice','e4_report_choice','e4_testimony_choice','e4_garden_choice','e4_alaric_choice','e4_resolution','b_family_choice','b_salgueira_choice','b_chamada_choice','b_council_news','c1_ev','c1_np','c2_ev','c2_np','c3_ev','c3_np'];
+const DEF=['act3','act4','act5','c9_np','z_ponte_choice','z_merc_choice','z_carta_choice','z_th_choice','z_ajuda','c8_np','y_regresso','y_lago_choice','y_voz_choice','y_cassian_choice','y_festa_godric','y_festa_edran','c7_np','x_exp_choice','x_ferreiro_choice','x_dobradica','c6_np','w_a_viagem','w_b_reencontro','w_acamp','w_clerigo_choice','w_menina_choice','w_noite_choice','w_kaldrun_choice','c5_np','v_a_open','v_b_open','v_wren_choice','v_aurelian_choice','v_a_dobradica','v_b_reading_choice','v_b_kaldrun_choice','v_b_dobradica','relationship_system','a_nocthera_context','e4_arrival_choice','e4_evelyne_first_choice','e4_preparation_choice','c4_np','e4_wren_choice','e4_report_choice','e4_testimony_choice','e4_garden_choice','e4_alaric_choice','e4_resolution','b_family_choice','b_salgueira_choice','b_chamada_choice','b_council_news','c1_ev','c1_np','c2_ev','c2_np','c3_ev','c3_np'];
 const collapsed=new Set(DEF);
 const vis=n=>collapsed.has(n.id)?[]:n.kids;
 const reach=new Set(),par={};

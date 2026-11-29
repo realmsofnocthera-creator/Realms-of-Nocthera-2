@@ -615,3 +615,15 @@ Detalhes em `CAP_VII.md`. A árvore traz o capítulo como **Concluído**.
 - **[ESTABELECIDO]** Regra de hostilidade: R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expedição "força toda" +1; subtraem `cocoon_prevented`, `camp_trust` ≥ 1 e expedição "poucos". Com 4 ou mais, a autoridade não recua (P3); com 3 ou menos, recua (P4).
 - **[ESTABELECIDO]** **P4:** Kaldrun segue o demônio ao norte e pode lutar ao lado do Guardião no Ato V.
 - **[ESTABELECIDO]** **A falsa calma:** quando Kaldrun cai, a Chamada cessa no sul. Os parasitas continuam dentro, e sem a cura levarão os hospedeiros.
+
+## 19. Capítulo VIII — decisões aprovadas (29/11/2026)
+
+Detalhes em `CAP_VIII.md`. A árvore traz o capítulo como **Concluído**.
+
+- **[ESTABELECIDO]** Título: **"Dias de Falsa Paz"**. Seis dias entre a dobradiça 3 e o Ato IV.
+- **[ESTABELECIDO]** Interlúdio não jogável: **a mesa de mapas** de Severan, Lucan e Aldric, com **Salgueira** marcada. Aldric olha o mapa mais tempo que os outros.
+- **[ESTABELECIDO]** **A cura:** a flor do fundo do lago, a resina do casulo e a voz. O ritual é mútuo: o doente responde ao nome de quem o chama com o nome de quem o chamou.
+- **[ESTABELECIDO]** A criatura expelida pode ser **queimada** (cada uma enfraquece o dragão demoníaco, `demon_weaker`) ou **entregue a Godric** (`parasite_kept`, abre o Saber, com risco).
+- **[ESTABELECIDO]** **Cassian** chega a Salgueira com clérigos e turíbulo. **Tobias** carrega a pista pequena: *os corpos dos condenados somem antes da pira*. Dilema de Tobias: esconder, mandar a Namar ou não se envolver (omissão: ele é queimado).
+- **[ESTABELECIDO]** **Lições de Wren** (se `promise_wren_teach`); ela lê rastros de cavalos ferrados de Valdren (`wren_tracks`). **Mapa do norte** (se `promise_wren_north`): objeto que reaparece no Ato IV.
+- **[ESTABELECIDO]** **A festa de Salgueira** é o último jantar com todos. Edran convida o Guardião a ver o terreno perto de Trigalva (`edran_land_invite`, semente do final Fuga na Rota B).
