@@ -1,6 +1,6 @@
 # MISSÕES SECUNDÁRIAS — LOTE 5: INVESTIGAÇÕES
 
-**IN-01 a IN-11.** **Status:** **[PROPOSTA]** aguardando aprovação. Na árvore de secundárias entram como **Em desenvolvimento** até a aprovação. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
+**IN-01 a IN-11.** **Status:** **[APROVADO]** pelo autor em 29/11/2026. Na árvore de secundárias, nós **Confirmados**. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`.
 
 **Mecânica comum das investigações [PROPOSTA]:**
 - Cada investigação tem **3 a 4 pistas** espalhadas em cenas. O jogador **não precisa achar todas**; o contador `inNN_clues` guarda quantas.

@@ -272,3 +272,4 @@ Fonte: `SEC_PERSONAGEM_1.md` (aprovado) e `SEC_PERSONAGEM_2.md` (proposta). Mesm
 | IN-09 *(proposta)* | `in09_clues`, `named_burners`, `burners_*` → Cap. XI; par excludente com PE-12 |
 | IN-10 *(proposta)* | `in10_clues`, `caravan_names`, `caravan_supplies`, `caravan_followed`, `caravan_burned`, `caravan_left` → Cap. XIII |
 | IN-11 *(proposta)* | `in11_clues`, `dragon_healed`, `dragon_mercy`, `dragon_left` → Caps. XII, XIII |
+| EX-01 a EX-11 *(proposta)* | `exNN_found` (0 a 3) e: `observatory_diary`, `gruta_lantern`, `gruta_named`, `ships_letters`, `ships_diary`, `marks_godric`, `marks_thalvar`, `chapel_copied`, `chapel_buried`, `kharven_shelter`, `kharven_led`, `kharven_bone`, `ex07_wren_name`, `salt_caches`, `salt_shared`, `salt_caravan`, `salt_taken`, `roots_rest`, `roots_sample`, `tower_kept`, `tower_north`, `tower_south`, `fount_rested`, `fount_drunk` → Caps. IX, XII, XIII, XIV |
