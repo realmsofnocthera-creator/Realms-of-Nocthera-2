@@ -17,7 +17,7 @@ describe('Torre Celestial (tela)', () => {
     expect(torreDoPersonagem({ nivel: 4 }).bloqueio).toBe('Requer nível 5');
     const t = torreDoPersonagem({ nivel: 5 });
     expect(t).toMatchObject({ andar: 1, vencidos: 0, completa: false, bloqueio: null, chefe: false });
-    expect(t.recompensas).toEqual([{ rotulo: 'XP', valor: 27 }, { rotulo: 'Essência de habilidade', valor: 3 }]);
+    expect(t.recompensas).toEqual([{ rotulo: 'XP', valor: 6 }, { rotulo: 'Essência de habilidade', valor: 3 }]);
     expect(t.proximoChefe).toMatchObject({ andar: 10, nome: 'Rikk, o Rato Carniceiro', faltam: 9 });
   });
 
@@ -53,5 +53,16 @@ describe('Torre Celestial (tela)', () => {
     expect(html).toContain('Rikk, o Rato Carniceiro');
     expect(html).toContain('Subir');
     expect(html).toContain('9 / 300');
+  });
+});
+
+describe('subida da torre', () => {
+  it('as fases da subida vêm em ordem', async () => {
+    const { TEMPOS_DA_SUBIDA } = await import('@/components/torreCelestial/TorreCelestialScreen');
+    const t = TEMPOS_DA_SUBIDA;
+    expect(t.selo).toBeLessThan(t.treme);
+    expect(t.treme).toBeLessThan(t.quebra);
+    expect(t.quebra).toBeLessThan(t.desliza);
+    expect(t.desliza).toBeLessThan(t.fim);
   });
 });

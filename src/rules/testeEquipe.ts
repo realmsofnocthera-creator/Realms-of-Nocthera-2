@@ -1,9 +1,11 @@
+import { escalarAtaque, escalarVida } from './escalaMonstros';
 import type { Attributes } from './attributes';
 import { CATEGORIAS_DE_CARTA, NOME_DA_CATEGORIA, type CategoriaDeCarta } from './almas';
 import { MULT_CHAVE, PERFIS, pontosDeReferencia } from './cacada';
 import type { CategoriaCorporal } from './corposMonstros';
 import type { Elemento } from './elements';
 import type { EmblemaRaridade } from './emblemas';
+import type { TurnoDoAliadoNoGrupo } from '@/game/combat';
 import type { MonsterDefinition } from './monsters';
 
 /**
@@ -150,7 +152,8 @@ export function montarChefeDoTeste(categoria: CategoriaDoTeste, dificuldade: num
   const ref = 25 + (d - 1);
   const p = pontosDeReferencia(Math.min(30, ref)) * MULT_DA_DIFICULDADE[d - 1];
   const perfil = PERFIS.normal;
-  const dano = Math.max(1, Math.round(p * perfil.forca * MULT_CHAVE.forca));
+  // Balanceamento 2.3: o chefe sobe pela escala boss do nível de referência (a mesma dos outros modos); as dificuldades, a vida pelo tamanho da party e o 1,5× seguem por cima
+  const dano = escalarAtaque(Math.max(1, Math.round(p * perfil.forca * MULT_CHAVE.forca)), Math.min(30, ref), 'boss');
   const atributos: Attributes = {
     vigor: Math.round(p * 0.2),
     sorte: 0,
@@ -160,7 +163,7 @@ export function montarChefeDoTeste(categoria: CategoriaDoTeste, dificuldade: num
     inteligencia: chefe.tipoDano === 'magico' ? dano : 0,
     agilidade: Math.max(1, Math.round(p * perfil.agilidade)),
   };
-  const vidaDeUm = Math.round(p * perfil.hp * MULT_CHAVE.hp * 1.5);
+  const vidaDeUm = escalarVida(Math.round(p * perfil.hp * MULT_CHAVE.hp * 1.5), Math.min(30, ref), 'boss');
   return {
     id: chefe.id,
     nome: chefe.nome,
@@ -198,6 +201,38 @@ export interface ResultadoDaParty {
   rodadas: number;
   em: string;
   aliados: { nome: string; dano: number; caiuNaRodada: number | null }[];
+}
+
+/** Um aliado no replay da luta (o que a tela precisa para desenhar o herói e as barras). */
+export interface AliadoDoReplay {
+  /** O nome na luta (nomes repetidos viram "Nome (2)"). */
+  nome: string;
+  nivel: number;
+  classeId: string;
+  subclasseAtualId?: string;
+  avatarId?: string;
+  hpMax: number;
+  sobreescudoMax: number;
+}
+
+/**
+ * Tudo para reproduzir a luta em grupo na tela: o chefe, os aliados e os turnos de cada um (na ordem de `aliados`). Vai só na resposta
+ * de "iniciar"; não é gravado em lugar nenhum.
+ */
+export interface ReplayDoTeste {
+  categoria: CategoriaDoTeste;
+  chefe: { id: string; nome: string; nivel: number; hp: number };
+  aliados: AliadoDoReplay[];
+  turnos: TurnoDoAliadoNoGrupo[][];
+  venceu: boolean;
+}
+
+/** Uma carta que o jogador ganhou na vitória. */
+export interface CartaGanha {
+  tipo: string;
+  nome: string;
+  raridade: EmblemaRaridade;
+  nova: boolean;
 }
 
 /** Convites que uma party pode ter esperando resposta ao mesmo tempo. */

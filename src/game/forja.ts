@@ -18,6 +18,7 @@ import { MATERIAIS_MAP } from '@/rules/materiais';
 import { ORBES_ARMADURA_MAP } from '@/rules/armaduras';
 import { MATERIAIS_MUNDO, MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { RaridadeMaterial } from '@/rules/raridades';
+import { temId, buscarNoMapa } from '@/lib/mapaSeguro';
 
 /**
  * Forja (servidor): fabricar, evoluir, reforjar e customizar armas. Funções puras: recebem o estado do
@@ -25,7 +26,7 @@ import { RaridadeMaterial } from '@/rules/raridades';
  * tudo numa transação. Regras aprovadas pelo Yuri em 12/10/2026.
  */
 
-/** Arma que o personagem tem. O tipo do atributo sorteado fica fixo ao evoluir; os pontos são sorteados de novo. */
+/** Arma que o personagem tem. O atributo é sorteado ao fabricar, passa para a evolução e é sorteado de novo (com os pontos) a cada reforja. */
 export interface ArmaPersonagem {
   id: string;
   baseId: string;
@@ -159,10 +160,10 @@ export function planejarFabricacao(
   pedido: PedidoFabricacao,
   amb: Ambiente
 ): ResultadoForja<{ inventario: Record<string, number>; ouroGasto: number; armas: ArmaPersonagem[]; arma: ArmaPersonagem; base: ArmaBase }> {
-  const base = typeof pedido.baseId === 'string' ? ARMAS_BASE_MAP[pedido.baseId] : undefined;
+  const base = buscarNoMapa(ARMAS_BASE_MAP, pedido.baseId);
   if (!base) return { ok: false, motivo: 'armaInvalida' };
   if (armaDesativada(base.id)) return { ok: false, motivo: 'armaDesativada' };
-  if (typeof pedido.categoria !== 'string' || !(pedido.categoria in CATEGORIAS_ARMA_MAP)) {
+  if (!temId(CATEGORIAS_ARMA_MAP, pedido.categoria)) {
     return { ok: false, motivo: 'categoriaInvalida' };
   }
   const categoria = pedido.categoria as CategoriaArma;
@@ -199,7 +200,7 @@ export function planejarFabricacao(
   return { ok: true, inventario, ouroGasto: custo.ouro, armas, arma, base };
 }
 
-/** Reforjar: sorteia de novo os pontos do atributo (mantém o tipo), pagando parte da receita. */
+/** Reforjar: sorteia de novo o atributo e os pontos dele, pagando parte da receita. */
 export function planejarReforja(
   estado: EstadoForja,
   armaId: unknown,
@@ -215,7 +216,9 @@ export function planejarReforja(
   if (!inventario) return { ok: false, motivo: 'materiaisInsuficientes' };
   if (estado.ouro < custo.ouro) return { ok: false, motivo: 'ouroInsuficiente' };
 
-  const arma: ArmaPersonagem = { ...atual, pontos: sortearPontosDaArma(base.raridade, amb.aleatorio), reforjas: atual.reforjas + 1 };
+  // O atributo também é sorteado de novo (24/11/2026): é assim que a mesma arma consegue outro atributo, sem fabricar outra
+  const atributo = sortearAtributoDaArma(atual.categoria, amb.aleatorio);
+  const arma: ArmaPersonagem = { ...atual, atributo, pontos: sortearPontosDaArma(base.raridade, amb.aleatorio), reforjas: atual.reforjas + 1 };
   const armas = estado.armas.map((a) => (a.id === arma.id ? arma : a));
   return { ok: true, inventario, ouroGasto: custo.ouro, armas, arma, percentual };
 }

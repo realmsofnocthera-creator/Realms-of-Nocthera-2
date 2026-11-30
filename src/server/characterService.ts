@@ -1,3 +1,4 @@
+import { poderDasHabilidadesDeArmadura } from '@/rules/poderTotal';
 import type { AceiteLegal } from '@/rules/termos';
 import { bonusDasCartas, bonusVazio, type BonusDeAlma } from '@/game/almas';
 import { atributosDosColecionaveis } from '@/game/colecionaveis';
@@ -22,7 +23,7 @@ import { ATTRIBUTES, AttributeName, Attributes } from '@/rules/attributes';
 import { GAME_CONFIG } from '@/rules/config';
 import { bonusSortePassivaRacial, getRaceById } from '@/rules/races';
 import { getClassById } from '@/rules/classes';
-import { getAvatarById } from '@/rules/avatars';
+import { avatarLiberado, getAvatarById } from '@/rules/avatars';
 import { HabilidadesEquipadas } from '@/rules/habilidadesEquipadas';
 import { SUBCLASSES } from '@/rules/subclasses';
 import { custoDoTier } from '@/rules/subclasseTiers';
@@ -108,6 +109,7 @@ import {
   gastarTentativa,
   MENSAGEM_BLOQUEIO_BATALHA,
   montarOndas,
+  monstroDaBatalhaSangrenta,
   recompensaDaBatalha,
   sementeDaOnda,
   tentativasRestantes,
@@ -120,6 +122,7 @@ import {
   sortearEmblemas,
 } from '@/game/guerreiro';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
+import { MENSAGEM_BLOQUEIO_RECICLAGEM, planejarReciclagemArma, planejarReciclagemArmadura } from '@/game/reciclagem';
 import { emblemasNoCombate } from '@/game/emblemasEfeitos';
 import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
 import { TIPO_EMBLEMA_MAP } from '@/rules/emblemasCatalogo';
@@ -161,7 +164,10 @@ import { cadastrarNaRede } from '@/server/integridade';
 import { semanaDe } from '@/rules/chefeSemanal';
 import { conquistasEmDestaque, somarEstatisticas, type ConquistasDoJogador, type Contador, type EstatisticasDoJogador } from '@/rules/conquistas';
 import { detalheDaVitoria, type DetalheDaVitoria } from '@/game/resumoDaLuta';
+import { molduraEscolhida } from '@/rules/molduras';
+import type { ChaveGuardada } from '@/rules/idempotencia';
 import { TITULO_MAP } from '@/rules/titulos';
+import { somarVitoriasNoBestiario } from '@/rules/bestiario';
 import { ELEMENTOS, type Elemento } from '@/rules/elements';
 import { ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { equipamentosDoPerfil, validarEscolhaDoPerfil, type EquipamentoPerfil } from '@/lib/perfilEquipamentos';
@@ -175,6 +181,7 @@ import {
   ResumoTorreRegistro,
   repositorio,
 } from './persistencia';
+import { buscarNoMapa } from '@/lib/mapaSeguro';
 
 /**
  * Regras de personagem no servidor.
@@ -201,6 +208,8 @@ export interface CharacterDocument {
   fragmentosAlma?: number;
   subclasseAtualId?: string | null;
   subclasseTiers?: Record<string, number>;
+  /** As subclasses que o personagem já desbloqueou (mesmo depois de resetar): liberam o retrato e o personagem de cada uma. */
+  subclassesDesbloqueadas?: string[];
   /** Fragmentos de cada subclasse (dropam na batalha sangrenta, Etapa 5); o tier 4 gasta 5 da própria subclasse. */
   fragmentosSubclasse?: Record<string, number>;
   bonusSubclasseAplicado?: Attributes;
@@ -327,6 +336,8 @@ export interface CharacterDocument {
   estatisticas?: EstatisticasDoJogador;
   /** Os monstros (por id) que o jogador já derrotou, sem repetir: o Bestiário, as Subespécies e os Chefes especiais das Conquistas. */
   monstrosDerrotados?: string[];
+  /** O XP de Bestiário de cada criatura (por id): 1 por vitória, até o teto do nível 4. */
+  bestiario?: Record<string, number>;
   /** Quando o jogador entrou na guilda em que está (ISO): as Conquistas contam os dias. */
   guildaDesde?: string;
   /** As vocações (classeId) de quem o jogador já venceu no PvP, sem repetir: o "todas as vocações" das Conquistas. */
@@ -334,6 +345,14 @@ export interface CharacterDocument {
   conquistas?: ConquistasDoJogador;
   titulos?: string[];
   tituloId?: string;
+  /** As recompensas do VIP já resgatadas no baú da tela VIP (ids de `RECOMPENSAS_DO_VIP`). */
+  vipResgatados?: string[];
+  /** A introdução (o lobo e a criatura de 9★) já foi jogada: vale uma vez só e leva o personagem ao nível 2. */
+  introConcluida?: boolean;
+  /** As últimas chaves de repetição das compras (idempotência: repetir a mesma chave devolve o resultado de antes). */
+  idempotencia?: ChaveGuardada[];
+  /** A moldura do avatar escolhida (vale só se o personagem ainda tem a moldura; senão, a Padrão). */
+  molduraId?: string;
   /** Teste de Equipe (7.4): as dificuldades concluídas de cada teste ("alma:3"), as chaves da provação e os selos do abismo. */
   testeEquipeConcluidas?: string[];
   chavesDaProvacao?: ChavesDaProvacao;
@@ -347,6 +366,11 @@ export interface CharacterDocument {
   mitigacaoEquipamento?: number;
   /** Quanto o Reforço soma em cada atributo. Derivado, não é gravado. */
   bonusReforco?: Attributes;
+  /**
+   * Poder Total (atributos efetivos mais as habilidades de armadura). Recalculado a cada gravação e guardado junto dela,
+   * só para o Ranking poder ordenar: não custa nenhuma gravação a mais.
+   */
+  poderTotal?: number;
   atributos: Attributes;
   ouro: number;
   diamantes?: number;
@@ -378,8 +402,11 @@ export interface PublicCharacterProfile {
   equipamentosPrincipais: EquipamentoPerfil[];
   /** O nome da guilda do personagem, se ele estiver numa (7.3). */
   guilda?: string;
-  /** O título que o jogador escolheu mostrar (o nome). */
+  /** O título que o jogador escolheu mostrar (o nome) e o id dele (para a faixa de arte). */
   titulo?: string;
+  tituloId?: string;
+  /** A moldura do avatar que o jogador escolheu (se não houver, a Padrão). */
+  molduraId?: string;
   /** As 4 conquistas mais avançadas (degraus resgatados), para a vitrine do perfil. */
   conquistasEmDestaque?: { nome: string; degraus: number }[];
 }
@@ -567,6 +594,7 @@ function mesclarPersonagem(
     ...((updates.cartasDescobertas ?? current.cartasDescobertas) ? { cartasDescobertas: updates.cartasDescobertas ?? current.cartasDescobertas } : {}),
     ...((updates.poeiraDeAlma ?? current.poeiraDeAlma) ? { poeiraDeAlma: updates.poeiraDeAlma ?? current.poeiraDeAlma } : {}),
     ...((updates.cacosDeAlma ?? current.cacosDeAlma) ? { cacosDeAlma: updates.cacosDeAlma ?? current.cacosDeAlma } : {}),
+    ...((updates.subclassesDesbloqueadas ?? current.subclassesDesbloqueadas)?.length ? { subclassesDesbloqueadas: updates.subclassesDesbloqueadas ?? current.subclassesDesbloqueadas } : {}),
     ...((updates.perfilEquipamentos ?? current.perfilEquipamentos) ? { perfilEquipamentos: updates.perfilEquipamentos ?? current.perfilEquipamentos } : {}),
     armas: updates.armas ?? current.armas ?? [],
     armaduras: updates.armaduras ?? current.armaduras ?? [],
@@ -630,28 +658,33 @@ export function progressoDoDia(char: Pick<CharacterDocument, 'diario'>, ganhos: 
  * de Chefes (com o teto do dia), os totais das conquistas e as missões do dia. Devolve o patch para salvar junto.
  */
 export function progressoDasVitorias(
-  char: Pick<CharacterDocument, 'maestrias' | 'equipamento' | 'armas' | 'estatisticas' | 'diario' | 'monstrosDerrotados'>,
+  char: Pick<CharacterDocument, 'maestrias' | 'equipamento' | 'armas' | 'estatisticas' | 'diario' | 'monstrosDerrotados' | 'bestiario'>,
   vitorias: readonly boolean[],
   agora: Date,
   /** O que cada vitória contou (na mesma ordem de `vitorias`); sem o detalhe, só os totais simples contam. */
   detalhes?: readonly (DetalheDaVitoria | undefined)[]
-): { maestrias?: MaestriasDoJogador; estatisticas?: EstatisticasDoJogador; diario?: DiarioDoJogador; monstrosDerrotados?: string[] } {
+): { maestrias?: MaestriasDoJogador; estatisticas?: EstatisticasDoJogador; diario?: DiarioDoJogador; monstrosDerrotados?: string[]; bestiario?: Record<string, number> } {
   if (!vitorias.length) return {};
   const arma = char.equipamento?.armaId ? char.armas?.find((a) => a.id === char.equipamento!.armaId) : undefined;
   const novas = ganharXpDeMaestria(char.maestrias, xpDasVitorias(arma?.categoria, vitorias), diaDeBrasilia(agora));
   const chefes = vitorias.filter(Boolean).length;
   const ganhos: Partial<Record<Contador, number>> = { vitorias: vitorias.length, vitoriasContraChefes: chefes };
   const ids = new Set(char.monstrosDerrotados ?? []);
+  const vencidos: string[] = [];
   for (const d of detalhes ?? []) {
     if (!d) continue;
     for (const [k, v] of Object.entries(d.contadores) as [Contador, number][]) ganhos[k] = (ganhos[k] ?? 0) + v;
-    if (d.monstroId) ids.add(d.monstroId);
+    if (d.monstroId) {
+      ids.add(d.monstroId);
+      vencidos.push(d.monstroId);
+    }
   }
   const mudouOsIds = ids.size !== (char.monstrosDerrotados?.length ?? 0);
   return {
     ...(novas ? { maestrias: novas } : {}),
     estatisticas: somarEstatisticas(char.estatisticas, ganhos),
     ...(mudouOsIds ? { monstrosDerrotados: [...ids].sort() } : {}),
+    ...(vencidos.length ? { bestiario: somarVitoriasNoBestiario(char.bestiario, vencidos) as Record<string, number> } : {}),
     ...progressoDoDia(char, { vitorias: vitorias.length, chefes }, agora),
   };
 }
@@ -680,6 +713,12 @@ export function atributosEfetivos(
   return aplicarEquipamentoAosAtributos(comReforco, calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemas, alma));
 }
 
+/** O Poder Total do personagem (o mesmo número que fica guardado para o Ranking e que a ficha mostra). */
+export function poderTotalDe(char: CharacterDocument): number {
+  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char));
+  return calcularPoderTotal(atributosEfetivos(char)) + poderDasHabilidadesDeArmadura(ficha.habilidades);
+}
+
 /** Derivados calculados com o Reforço e o equipamento (atributos, HP e defesa) e a Ascensão (nível das passivas). */
 function derivadosComReforco(char: CharacterDocument) {
   const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char));
@@ -692,6 +731,7 @@ function derivadosComReforco(char: CharacterDocument) {
     bonusReforco: bonusReforcoEmAtributos(char.atributos, char.reforcoHabilidade),
     bonusEquipamento,
     mitigacaoEquipamento: mitigacaoDoEquipamento(ficha),
+    poderTotal: calcularPoderTotal(efetivos) + poderDasHabilidadesDeArmadura(ficha.habilidades),
     ...derivados,
     // HP: o Vigor e a Vida das peças; o Reforço de Vida (habilidade de armadura) soma % sobre o total
     hpMax: Math.floor(((derivados.hpMax + ficha.hpExtra) * (100 + ficha.hpPercentual)) / 100),
@@ -815,11 +855,12 @@ function toPublicCharacterProfile(char: CharacterDocument): PublicCharacterProfi
     nivel: char.nivel,
     avatarId: char.avatarId,
     atributosFinais,
-    poderTotal: calcularPoderTotal(atributosFinais),
+    poderTotal: poderTotalDe(char),
     sobre: typeof char.sobre === 'string' ? char.sobre : '',
     equipamentosPrincipais: equipamentosDoPerfil(char),
     ...(char.guildaId && char.guildaNome ? { guilda: char.guildaNome } : {}),
-    ...(char.tituloId && TITULO_MAP[char.tituloId] && char.titulos?.includes(char.tituloId) ? { titulo: TITULO_MAP[char.tituloId].nome } : {}),
+    ...(char.tituloId && TITULO_MAP[char.tituloId] && char.titulos?.includes(char.tituloId) ? { titulo: TITULO_MAP[char.tituloId].nome, tituloId: char.tituloId } : {}),
+    ...(molduraEscolhida(char) ? { molduraId: char.molduraId } : {}),
     conquistasEmDestaque: conquistasEmDestaque(char.conquistas),
   };
 }
@@ -878,7 +919,8 @@ export async function createCharacter(
   const avatarIdInformado =
     input.avatarId !== undefined ? input.avatarId : classe.id;
   const avatarValido = getAvatarById(avatarIdInformado);
-  if (!avatarValido) {
+  if (!avatarValido || avatarValido.subclasseId) {
+    // quem acabou de criar o personagem ainda não desbloqueou nenhuma subclasse
     throw new Error(`Avatar inválido: "${String(input.avatarId)}".`);
   }
 
@@ -993,6 +1035,7 @@ export async function createCharacter(
     subclasseTiers: {},
     fragmentosSubclasse: {},
     atributos: atributosFinais,
+    poderTotal: calcularPoderTotal(atributosFinais),
     ouro: 0,
     diamantes: 0,
     ...derivados,
@@ -1052,6 +1095,9 @@ export async function updateCharacterAvatar(
 
   return repositorio.executarTransacao('atualizarAvatar', async (ctx) => {
     const current = await carregarPersonagem(ctx, uid);
+    if (!avatarLiberado(avatarValido, current)) {
+      throw new Error('Esse avatar abre quando você desbloqueia a subclasse dele.');
+    }
     return salvarPersonagem(ctx, current, { avatarId: avatarValido.id });
   });
 }
@@ -1411,6 +1457,7 @@ export async function escolherSubclasse(
       bonusSubclasseAplicado: novaSubclasse.bonusAtributos,
       subclasseAtualId: novaSubclasse.id,
       subclasseTiers: { [novaSubclasse.id]: 0 },
+      subclassesDesbloqueadas: [...new Set([...(character.subclassesDesbloqueadas ?? []), novaSubclasse.id])],
     });
   });
 }
@@ -1843,7 +1890,7 @@ export async function executarCombate(
   opcoes: OpcoesCombate
 ): Promise<RespostaCombate> {
   await exigirSistemaLigado(uid, 'combate');
-  const monstro = await monstroEfetivo(monsterId, MONSTERS_MAP[monsterId]);
+  const monstro = await monstroEfetivo(monsterId, buscarNoMapa(MONSTERS_MAP, monsterId));
   if (!monstro) {
     throw new Error(`Monstro "${monsterId}" não encontrado.`);
   }
@@ -2275,7 +2322,8 @@ export async function executarBatalhaSangrenta(
     let ondasVencidas = 0;
     for (const [indice, onda] of plano.entries()) {
       const baseDoCodigo = MONSTROS_CACADA_MAP[onda.monstroId] ?? CHEFES_ESPECIAIS_MAP[onda.monstroId];
-      const monstro = (await monstroEfetivo(onda.monstroId, baseDoCodigo)) ?? baseDoCodigo;
+      // Nerf do modo: são 5 lutas seguidas com a vida passando de uma para a outra
+      const monstro = monstroDaBatalhaSangrenta((await monstroEfetivo(onda.monstroId, baseDoCodigo)) ?? baseDoCodigo);
       const combatente = combatenteDoPersonagem(current);
       combatente.hp = hpAtual;
       const resultado = resolverCombate(combatente, monstro, sementeDaOnda(opcoes.seed, indice));
@@ -2788,6 +2836,38 @@ export async function customizarArma(uid: string, armaId: unknown, opcao: unknow
     const plano = planejarCustomizacao(estadoForja(current), armaId, opcao);
     if (!plano.ok) throw new Error(MENSAGEM_BLOQUEIO_FORJA[plano.motivo]);
     return gravarForja(ctx, current, plano, `Forja: Customização (${String(opcao)})`, 0, false);
+  });
+}
+
+/** O que a reciclagem devolve, para a tela contar o que voltou. */
+export interface RespostaReciclagem {
+  character: CharacterDocument;
+  /** id do item → quantidade que voltou para o inventário. */
+  devolvido: Record<string, number>;
+  nome: string;
+}
+
+/** Reciclar uma arma (não equipada): ela some e 30% dos materiais da receita voltam para o inventário. Tudo numa transação; sem ouro, sem leitura nova. */
+export async function reciclarArma(uid: string, armaId: unknown): Promise<RespostaReciclagem> {
+  await exigirSistemaLigado(uid, 'forja');
+  return repositorio.executarTransacao('forjaReciclar', async (ctx) => {
+    const current = await carregarPersonagem(ctx, uid);
+    const plano = planejarReciclagemArma({ inventario: current.inventario ?? {}, armas: current.armas ?? [], equipamento: current.equipamento }, armaId);
+    if (!plano.ok) throw new Error(MENSAGEM_BLOQUEIO_RECICLAGEM[plano.motivo]);
+    const character = salvarPersonagem(ctx, current, { inventario: plano.inventario, armas: plano.armas });
+    return { character, devolvido: plano.devolucao, nome: plano.base.nomes[plano.arma.categoria] };
+  });
+}
+
+/** Reciclar uma peça de armadura (não equipada): ela some e 30% dos materiais da receita voltam para o inventário. */
+export async function reciclarArmadura(uid: string, armaduraId: unknown): Promise<RespostaReciclagem> {
+  await exigirSistemaLigado(uid, 'forja');
+  return repositorio.executarTransacao('armaduraReciclar', async (ctx) => {
+    const current = await carregarPersonagem(ctx, uid);
+    const plano = planejarReciclagemArmadura({ inventario: current.inventario ?? {}, armaduras: current.armaduras ?? [], equipamento: current.equipamento }, armaduraId);
+    if (!plano.ok) throw new Error(MENSAGEM_BLOQUEIO_RECICLAGEM[plano.motivo]);
+    const character = salvarPersonagem(ctx, current, { inventario: plano.inventario, armaduras: plano.armaduras });
+    return { character, devolvido: plano.devolucao, nome: plano.peca.nome };
   });
 }
 

@@ -2,329 +2,185 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Home, Lock } from 'lucide-react';
 import { CharacterDocument } from '@/server/characterService';
 import { PROVACOES, ProvacaoDefinition, ProvacaoId } from '@/rules/provacoes';
-import { PROVACOES_IMAGES } from '@/assets/provacoes';
-import { CENAS_DAS_PROVACOES } from '@/assets/landing';
-import { NOCTHERA_THEME } from '@/theme/theme';
+import { CARTAS_DAS_PROVACOES, LIVRO_DAS_PROVACOES } from '@/assets/provacoesLivroUi';
+import { FICHA_UI } from '@/assets/personagemUi';
+import { KIT_DA_FORJA } from '@/assets/forjaUi';
+import { textoDaFicha } from '@/rules/textosDaFicha';
+import { TEXTOS_DAS_PROVACOES as T } from '@/rules/textosDasProvacoes';
+import { AberturaDoLivro, LivroAnimado } from './LivroAnimado';
 
 export interface ProvacoesScreenProps {
   personagem: CharacterDocument;
 }
 
-function obterProvacao(id: ProvacaoId): ProvacaoDefinition {
-  const encontrada = PROVACOES.find((p) => p.id === id);
-  if (!encontrada) {
-    throw new Error(`Provação não encontrada: ${id}`);
-  }
-  return encontrada;
+const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
+const TINTA = '#582914';
+
+/** A tela de cada provação (todas já têm a sua). */
+const DESTINOS: Readonly<Record<ProvacaoId, string>> = {
+  cacada: '/cacada',
+  'batalha-sangrenta': '/batalha-sangrenta',
+  'torre-celestial': '/torre-celestial',
+  guerreiro: '/guerreiro',
+  'teste-equipe': '/teste-equipe',
+  expedicao: '/expedicao',
+  'chefe-mundial': '/chefe-mundial',
+};
+
+/** Quantas provações cabem em cada página do livro. */
+export const PROVACOES_POR_PAGINA = 2;
+
+/** As provações em ordem de nível (do menor para o maior; no empate, a ordem em que foram definidas). */
+export function provacoesPorNivel(): ProvacaoDefinition[] {
+  return PROVACOES.map((p, i) => ({ p, i })).sort((a, b) => a.p.nivelRequerido - b.p.nivelRequerido || a.i - b.i).map(({ p }) => p);
 }
 
-interface ProvacaoCardProps {
-  provacao: ProvacaoDefinition;
-  nivelPersonagem: number;
-  variant?: 'horizontal' | 'vertical' | 'stacked';
+/**
+ * Reparte as provações (já em ordem de nível) nas aberturas do livro: cada página leva 2 provações, então cada abertura
+ * (esquerda e direita) leva até 4. Devolve, para cada abertura, as provações da página da esquerda e da direita.
+ */
+export function aberturasDoLivro(lista: readonly ProvacaoDefinition[]): { esquerda: ProvacaoDefinition[]; direita: ProvacaoDefinition[] }[] {
+  const porAbertura = PROVACOES_POR_PAGINA * 2;
+  const resultado: { esquerda: ProvacaoDefinition[]; direita: ProvacaoDefinition[] }[] = [];
+  for (let i = 0; i < lista.length; i += porAbertura) {
+    const grupo = lista.slice(i, i + porAbertura);
+    resultado.push({ esquerda: grupo.slice(0, PROVACOES_POR_PAGINA), direita: grupo.slice(PROVACOES_POR_PAGINA) });
+  }
+  return resultado;
 }
 
-function OrnateCorners({ locked }: { locked: boolean }) {
-  const borderColor = locked ? 'rgba(178, 166, 108, 0.45)' : '#D4AF37';
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1 left-1 w-2.5 h-2.5 border-t-2 border-l-2 z-20"
-        style={{ borderColor }}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1 right-1 w-2.5 h-2.5 border-t-2 border-r-2 z-20"
-        style={{ borderColor }}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-1 left-1 w-2.5 h-2.5 border-b-2 border-l-2 z-20"
-        style={{ borderColor }}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-1 right-1 w-2.5 h-2.5 border-b-2 border-r-2 z-20"
-        style={{ borderColor }}
-      />
-    </>
-  );
-}
-
-/** A cena da provação com o nome escrito por cima; sem cena nova, a arte antiga (que já traz o título) ou o nome sobre um fundo escuro. */
-function ArteDaProvacao({ provacao, bloqueada = false }: { provacao: ProvacaoDefinition; bloqueada?: boolean }) {
-  const cena = CENAS_DAS_PROVACOES[provacao.id];
-  if (cena) {
-    return (
-      <>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={cena}
-          alt={provacao.nome}
-          className={`absolute inset-0 w-full h-full object-cover object-[50%_35%] select-none pointer-events-none${bloqueada ? ' grayscale-[45%]' : ''}`}
-        />
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 to-transparent pointer-events-none" />
-        <span
-          className="absolute bottom-2 left-3 right-3 z-10 font-cinzel font-extrabold uppercase tracking-widest text-sm sm:text-base drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] pointer-events-none"
-          style={{ color: '#F5E3B3' }}
-        >
-          {provacao.nome}
-        </span>
-      </>
-    );
-  }
-  if (!provacao.assetKey) {
-    return (
-      <div
-        className="absolute inset-0 flex items-center justify-center px-3 text-center select-none pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse at center, rgba(70, 52, 28, 0.95) 0%, rgba(18, 14, 10, 1) 80%)', filter: bloqueada ? 'grayscale(45%)' : undefined }}
-      >
-        <span className="font-cinzel font-extrabold italic uppercase tracking-widest text-lg sm:text-xl drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)]" style={{ color: '#F5E3B3' }}>
-          {provacao.nome}
-        </span>
-      </div>
-    );
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={PROVACOES_IMAGES[provacao.assetKey]}
-      alt={provacao.nome}
-      className={`absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none${bloqueada ? ' grayscale-[45%]' : ''}`}
-    />
-  );
-}
-
-function ProvacaoCard({
-  provacao,
-  nivelPersonagem,
-  variant = 'horizontal',
-}: ProvacaoCardProps) {
-  const { colors } = NOCTHERA_THEME;
-  const desbloqueada = nivelPersonagem >= provacao.nivelRequerido;
-
-  const heightClasses =
-    variant === 'vertical'
-      ? 'h-full min-h-[220px] sm:min-h-[268px]'
-      : variant === 'stacked'
-        ? 'h-[105px] sm:h-[128px]'
-        : 'h-[112px] sm:h-[136px]';
-
-  if (!desbloqueada) {
-    return (
-      <article
-        aria-label={`${provacao.nome} - Requer Nível ${provacao.nivelRequerido}`}
-        className={`relative w-full ${heightClasses} rounded-sm border-2 overflow-hidden flex flex-col justify-end opacity-60 cursor-not-allowed shadow-lg select-none`}
-        style={{
-          backgroundColor: colors.background.secondary,
-          borderColor: `${colors.border.default}75`,
-        }}
-      >
-        <OrnateCorners locked />
-
-        <ArteDaProvacao provacao={provacao} bloqueada />
-
-        {/* Topo direito: Cadeado + Requisito "Nível X" em destaque */}
-        <div className="absolute top-2 right-2 z-20 flex items-center gap-1">
-          <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] sm:text-xs font-cinzel font-bold tracking-wider uppercase shadow-md"
-            style={{
-              backgroundColor: 'rgba(18, 12, 14, 0.92)',
-              borderColor: colors.status.danger,
-              color: '#FF8A80',
-            }}
-          >
-            <Lock className="w-3 h-3 shrink-0" aria-label="Provação bloqueada" />
-            Nível {provacao.nivelRequerido}
-          </span>
-        </div>
-      </article>
-    );
-  }
-
-  // Todas as provações têm tela própria e viram link
-  const destino = provacao.id === 'cacada' ? '/cacada' : provacao.id === 'batalha-sangrenta' ? '/batalha-sangrenta' : provacao.id === 'torre-celestial' ? '/torre-celestial' : provacao.id === 'guerreiro' ? '/guerreiro' : provacao.id === 'teste-equipe' ? '/teste-equipe' : provacao.id === 'expedicao' ? '/expedicao' : provacao.id === 'chefe-mundial' ? '/chefe-mundial' : null;
-  const card = (
+/** Uma provação colada na página: a carta com fita, o selo do nível e o nome à mão, embaixo. */
+function ProvacaoNaPagina({ provacao, nivelDoPersonagem, proxima, inclinacao }: { provacao: ProvacaoDefinition; nivelDoPersonagem: number; proxima: boolean; inclinacao: number }) {
+  const aberta = nivelDoPersonagem >= provacao.nivelRequerido;
+  const carta = CARTAS_DAS_PROVACOES[provacao.id];
+  const vertical = carta.altura > carta.largura; // a arte da Expedição é vertical: corta para caber e refaz a moldura dourada
+  const faltam = provacao.nivelRequerido - nivelDoPersonagem;
+  const conteudo = (
     <article
-      aria-label={`${provacao.nome} - Nível ${provacao.nivelRequerido}`}
-      className={`group relative w-full ${heightClasses} rounded-sm border-2 overflow-hidden flex flex-col justify-end shadow-xl select-none`}
-      style={{
-        backgroundColor: colors.background.secondary,
-        borderColor: '#C8A656',
-      }}
+      data-tutorial={`provacao-${provacao.id}`}
+      aria-label={textoDaFicha(aberta ? T.abertaAria : T.bloqueadaAria, { nome: provacao.nome, n: provacao.nivelRequerido })}
+      className={`relative w-full h-full flex flex-col items-center justify-center ${aberta ? '' : 'cursor-not-allowed'}`}
+      style={{ transform: `rotate(${inclinacao}deg)` }}
     >
-      <OrnateCorners locked={false} />
-
-      <ArteDaProvacao provacao={provacao} />
-
-      {/* Topo direito: Badge discreto de Nível da provação */}
-      <div className="absolute top-2 right-2 z-20 flex items-center">
+      <div className="relative w-[78%]" style={{ aspectRatio: '16 / 9' }}>
+        {/* a carta, com uma sombra dura de papel colado */}
+        <div className="absolute inset-0 overflow-hidden" style={{ outline: '0.35cqw solid #3A1E10', boxShadow: '0.7cqw 0.8cqw 0 rgba(58,30,16,0.35)' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={carta.src}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+            style={{ objectPosition: vertical ? '50% 40%' : 'center', filter: aberta ? undefined : 'grayscale(0.75) brightness(0.55)' }}
+          />
+          {vertical && <span aria-hidden="true" className="absolute inset-0 pointer-events-none border-y-[0.8cqw] border-x-0 border-[#C8962E]" />}
+        </div>
+        {/* a fita que prende a carta */}
+        <span aria-hidden="true" className="absolute -top-[1.3cqw] left-1/2 -translate-x-1/2 w-[9cqw] h-[2.6cqw] border border-[#B89860] bg-[#EBDDB0]/85" style={{ transform: 'translateX(-50%) rotate(-3deg)' }} />
+        {/* o selo do nível */}
         <span
-          className="inline-flex items-center px-2 py-0.5 rounded border text-[10px] sm:text-xs font-cinzel font-bold tracking-wider uppercase shadow-md"
-          style={{
-            backgroundColor: 'rgba(18, 15, 12, 0.88)',
-            borderColor: `${colors.border.default}AA`,
-            color: colors.text.primary,
-          }}
+          role="img"
+          aria-label={textoDaFicha(T.nivelAria, { n: provacao.nivelRequerido })}
+          className="absolute -left-[1.8cqw] -top-[1.8cqw] z-10 flex flex-col items-center justify-center w-[6.4cqw] h-[6.4cqw] border-[0.3cqw] border-[#340E23] bg-[#AA1F2C] font-cinzel font-black leading-none text-[#FBECC8]"
+          style={{ clipPath: 'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)' }}
         >
-          Nível {provacao.nivelRequerido}
+          <span className="text-[1.5cqw] uppercase">Nv</span>
+          <span className="text-[2.7cqw]">{provacao.nivelRequerido}</span>
         </span>
+        {/* o cadeado e o nível que falta, quando ainda não abriu */}
+        {!aberta && (
+          <span className="absolute inset-x-[6%] bottom-[5%] z-10 flex items-center justify-center gap-[0.8cqw] border border-[#E5484D] bg-[#1E0B1B]/90 px-[1cqw] py-[0.3cqw] font-cinzel font-extrabold uppercase text-[1.5cqw] leading-[1.35] text-[#FFB4B4]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={KIT_DA_FORJA.proibido} alt="" aria-hidden="true" draggable={false} className="w-[2.4cqw] h-[2.4cqw] shrink-0" style={pixel} />
+            {textoDaFicha(T.abreNoNivel, { n: provacao.nivelRequerido })}
+          </span>
+        )}
+        {!aberta && proxima && (
+          <span className="absolute -right-[1.2cqw] -top-[1.6cqw] z-10 border border-[#A65610] bg-[#F2C245] px-[1cqw] py-[0.2cqw] font-cinzel font-extrabold uppercase text-[1.35cqw] leading-[1.35] text-[#340E23]" style={{ transform: 'rotate(3deg)' }}>
+            {T.proxima} · {faltam === 1 ? T.falta : textoDaFicha(T.faltam, { n: faltam })}
+          </span>
+        )}
       </div>
+      {/* o nome, escrito à tinta na página */}
+      <span className="mt-[1.2cqw] w-[96%] text-center font-cinzel font-extrabold uppercase leading-[1.2] text-[2.05cqw]" style={{ color: aberta ? TINTA : '#8A6A58' }}>
+        {provacao.nome}
+      </span>
     </article>
   );
-  return destino ? (
-    <Link href={destino} className="block w-full h-full cursor-pointer" aria-label={`Entrar na ${provacao.nome}`}>
-      {card}
+  return aberta ? (
+    <Link href={DESTINOS[provacao.id]} aria-label={textoDaFicha(T.entrar, { nome: provacao.nome })} className="block w-full h-full cursor-pointer active:translate-y-px">
+      {conteudo}
     </Link>
   ) : (
-    card
+    conteudo
   );
 }
 
-export function ProvacoesScreen({ personagem }: ProvacoesScreenProps) {
-  const { colors } = NOCTHERA_THEME;
+/** Uma página: as provações empilhadas (até 2), cada uma com uma pequena inclinação, como colagem. */
+function Pagina({ provacoes, nivel, proximaId, lado }: { provacoes: readonly ProvacaoDefinition[]; nivel: number; proximaId?: ProvacaoId; lado: 'esq' | 'dir' }) {
+  const inclinacoes = lado === 'esq' ? [-1.1, 0.9] : [0.8, -1];
+  return (
+    <div className="h-full flex flex-col">
+      {Array.from({ length: PROVACOES_POR_PAGINA }, (_, i) => {
+        const p = provacoes[i];
+        return (
+          <div key={p?.id ?? `vazio-${i}`} className="flex-1 min-h-0">
+            {p && <ProvacaoNaPagina provacao={p} nivelDoPersonagem={nivel} proxima={p.id === proximaId} inclinacao={inclinacoes[i]} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
-  // Disposição exata conforme o layout de referência:
-  // Linha 1 (Topo - 2 colunas): Batalha Sangrenta (esq) | Guerreiro (dir)
-  // Linha 2 (Meio - Assimétrica): Expedição vertical (esq, no lugar da Dungeon) | Chefe Mundial + Caçada empilhados (dir)
-  // Linha 3 (Base - 2 colunas): Torre Celestial (esq) | Teste de Equipe (dir)
-  const cardTopoEsq = obterProvacao('batalha-sangrenta');
-  const cardTopoDir = obterProvacao('guerreiro');
-  const cardMeioVerticalEsq = obterProvacao('expedicao');
-  const cardMeioDirTopo = obterProvacao('chefe-mundial');
-  const cardMeioDirBase = obterProvacao('cacada');
-  const cardBaseEsq = obterProvacao('torre-celestial');
-  const cardBaseDir = obterProvacao('teste-equipe');
+/**
+ * As Provações em forma de livro (arte do Yuri): a mesa de madeira ao fundo e o livro aberto no centro. Cada página leva 2
+ * provações, em ordem de nível; os botões de página (e as setas do teclado, e o arrastar) viram a página. Cada provação
+ * aberta é um link para a tela dela; as que ainda não abriram ficam apagadas, com o cadeado e o nível que pedem, e a
+ * próxima a abrir ganha a fita "Próxima".
+ */
+export function ProvacoesScreen({ personagem }: ProvacoesScreenProps) {
+  const lista = provacoesPorNivel();
+  const proximaId = lista.find((p) => personagem.nivel < p.nivelRequerido)?.id;
+  const aberturas: AberturaDoLivro[] = aberturasDoLivro(lista).map((a) => ({
+    esquerda: <Pagina provacoes={a.esquerda} nivel={personagem.nivel} proximaId={proximaId} lado="esq" />,
+    direita: <Pagina provacoes={a.direita} nivel={personagem.nivel} proximaId={proximaId} lado="dir" />,
+  }));
 
   return (
-    <main
-      className="min-h-dvh w-full flex flex-col items-center px-2.5 sm:px-5 py-3 sm:py-6 select-none"
-      style={{
-        backgroundColor: colors.background.primary,
-        backgroundImage:
-          'radial-gradient(ellipse at top, rgba(32, 24, 18, 0.92) 0%, rgba(13, 13, 13, 1) 75%)',
-        color: colors.text.primary,
-      }}
-    >
-      <div className="w-full max-w-[480px] flex flex-col gap-2.5 sm:gap-3.5">
-        {/* Barra Superior de Navegação (Voltar + Ícone Home/Hub) */}
-        <header className="w-full flex flex-col gap-1.5">
-          <div className="w-full flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Link
-                href="/hub"
-                aria-label="Voltar ao Hub"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-cinzel font-bold uppercase tracking-wider transition-colors"
-                style={{
-                  backgroundColor: colors.background.secondary,
-                  borderColor: '#C8A656',
-                  color: '#E6C775',
-                }}
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Voltar</span>
-              </Link>
+    <main className="relative h-[100dvh] max-h-[100dvh] w-full overflow-hidden select-none bg-[#1A0F0A] text-[#F5F3E0]">
+      {/* a mesa de madeira (arte do Yuri), cobrindo a tela inteira */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={LIVRO_DAS_PROVACOES.mesa} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
 
-              <Link
-                href="/hub"
-                aria-label="Ir para o Hub"
-                title="Hub Principal"
-                className="w-7 h-7 rotate-45 rounded-xs border flex items-center justify-center transition-colors"
-                style={{
-                  backgroundColor: colors.background.card,
-                  borderColor: `${colors.border.default}99`,
-                  color: colors.text.secondary,
-                }}
-              >
-                <Home className="w-3.5 h-3.5 -rotate-45" />
-              </Link>
-            </div>
-
-            <span
-              className="text-[11px] sm:text-xs font-cinzel tracking-wider"
-              style={{ color: colors.text.secondary }}
-            >
-              {personagem.nome} · Nv. {personagem.nivel}
-            </span>
+      <div className="forja-palco !justify-start gap-[1.6cqw] pt-[max(1.4cqw,env(safe-area-inset-top))] pb-[max(1.6cqw,env(safe-area-inset-bottom))]">
+        <header className="flex items-center gap-[2cqw] px-[2.4cqw] shrink-0">
+          <Link href="/hub" aria-label={T.voltar} className="relative block w-[8cqw] shrink-0 cursor-pointer active:translate-y-px">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={FICHA_UI.voltar} alt="" aria-hidden="true" draggable={false} className="block w-full h-auto pointer-events-none" style={pixel} />
+          </Link>
+          {/* o título, num pergaminho enrolado */}
+          <div className="relative w-[50cqw] shrink-0" style={{ aspectRatio: '132 / 30' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LIVRO_DAS_PROVACOES.pergaminho} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 w-full h-full pointer-events-none" style={pixel} />
+            <h1 className="absolute inset-0 flex items-center justify-center pt-[0.6cqw] font-cinzel font-black uppercase tracking-widest text-[4cqw] leading-none" style={{ color: TINTA }}>{T.titulo}</h1>
           </div>
-
-          {/* Banner Central "PROVAÇÕES" com faixa rubro-escura ao fundo */}
-          <div className="relative w-full flex items-center justify-center py-1.5 sm:py-2">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-8 h-7 sm:h-9 rounded-full blur-xs pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent 0%, rgba(122, 18, 28, 0.78) 25%, rgba(148, 22, 34, 0.88) 50%, rgba(122, 18, 28, 0.78) 75%, transparent 100%)',
-              }}
-            />
-            <h1
-              className="relative z-10 text-2xl sm:text-3xl font-cinzel font-extrabold italic tracking-widest uppercase drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)]"
-              style={{ color: '#F5E3B3' }}
-            >
-              PROVAÇÕES
-            </h1>
+          {/* o jogador, numa etiqueta de pergaminho */}
+          <div className="relative ml-auto w-[27cqw] shrink-0" style={{ aspectRatio: '64 / 22' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LIVRO_DAS_PROVACOES.etiqueta} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 w-full h-full pointer-events-none" style={pixel} />
+            <span className="absolute inset-y-0 left-[12%] right-[12%] flex items-center justify-center pt-[0.4cqw] font-cinzel font-extrabold text-[2cqw] leading-none whitespace-nowrap" style={{ color: TINTA }}>
+              <span className="truncate">{textoDaFicha(T.jogador, { nome: personagem.nome, nivel: personagem.nivel })}</span>
+            </span>
           </div>
         </header>
 
-        {/* MOSAICO DAS 7 PROVAÇÕES (Disposição idêntica à imagem de referência) */}
-        <section aria-label="Lista de Provações" className="w-full flex flex-col gap-2.5 sm:gap-3">
-          {/* LINHA 1: 2 Cards Horizontais Lado a Lado */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-            <ProvacaoCard
-              provacao={cardTopoEsq}
-              nivelPersonagem={personagem.nivel}
-              variant="horizontal"
-            />
-            <ProvacaoCard
-              provacao={cardTopoDir}
-              nivelPersonagem={personagem.nivel}
-              variant="horizontal"
-            />
-          </div>
-
-          {/* LINHA 2: Card Vertical Alto à Esquerda + 2 Cards Horizontais Empilhados à Direita */}
-          <div className="grid grid-cols-12 gap-2.5 sm:gap-3 items-stretch">
-            <div className="col-span-5 flex">
-              <ProvacaoCard
-                provacao={cardMeioVerticalEsq}
-                nivelPersonagem={personagem.nivel}
-                variant="vertical"
-              />
-            </div>
-
-            <div className="col-span-7 flex flex-col justify-between gap-2.5 sm:gap-3">
-              <ProvacaoCard
-                provacao={cardMeioDirTopo}
-                nivelPersonagem={personagem.nivel}
-                variant="stacked"
-              />
-              <ProvacaoCard
-                provacao={cardMeioDirBase}
-                nivelPersonagem={personagem.nivel}
-                variant="stacked"
-              />
-            </div>
-          </div>
-
-          {/* LINHA 3: 2 Cards Horizontais Lado a Lado na Base */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-            <ProvacaoCard
-              provacao={cardBaseEsq}
-              nivelPersonagem={personagem.nivel}
-              variant="horizontal"
-            />
-            <ProvacaoCard
-              provacao={cardBaseDir}
-              nivelPersonagem={personagem.nivel}
-              variant="horizontal"
-            />
-          </div>
-        </section>
+        <div className="flex-1 min-h-0 flex items-center px-[2cqw]">
+          <LivroAnimado aberturas={aberturas} rotulo={T.livro} className="mb-[8cqw]" />
+        </div>
       </div>
     </main>
   );

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Combatente, turnoDeCombate } from '@/game/combat';
 import { resolverDanoHabilidade } from '@/game/combate/habilidades/resolver';
 import {
@@ -8,6 +8,10 @@ import {
   limparRegistroParaTestes,
   registrarHabilidade,
 } from '@/game/combate/habilidades';
+
+// Estes testes conferem a mecânica com números exatos: o ajuste de dano por classe (Balanceamento 2.4) fica desligado aqui e tem testes próprios.
+vi.mock('@/rules/ajusteDeClasses', async (original) => ({ ...(await original<typeof import('@/rules/ajusteDeClasses')>()), fatorDeDanoDaClasse: () => 100 }));
+
 
 /** 1.2.4 — Catálogo, categoria Dano ofensivo. */
 
@@ -172,7 +176,7 @@ describe('1.2.4 — Dano ofensivo no turno de combate', () => {
   });
 
   it('Ímpeto Imprudente: enquanto dura, quem o usa sofre com a defesa reduzida', () => {
-    const portador = barbaro('teste_impeto', { mitigacao: 20, impeto: { ataquesRestantes: 2, bonusDanoPercentual: 50, reducaoDefesaPercentual: 50 } });
+    const portador = barbaro('teste_impeto', { mitigacao: 20, atributos: { vigor: 40, sorte: 0, forca: 20, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 1 }, impeto: { ataquesRestantes: 2, bonusDanoPercentual: 50, reducaoDefesaPercentual: 50 } });
     const atacante: Combatente = alvo(0, { atributos: { vigor: 1, sorte: 0, forca: 50, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 1 } });
     expect(turnoDeCombate(atacante, portador, 1).turnoLog.ataques[0].danoEfetivo).toBe(40); // 50 − (20 × 50%)
     portador.impeto = undefined;

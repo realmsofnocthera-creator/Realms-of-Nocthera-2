@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { GET as conquistasGet, POST as conquistasPost } from '@/app/api/conquistas/route';
 import { limparCacheRevogacao } from '@/server/auth';
@@ -15,6 +15,10 @@ import { definirSistema } from '@/server/sistemasPainel';
 import { HORA_MS } from '@/rules/expedicao';
 import { getTransactionsByUid, resetCharacterStore } from '@/test/repositorioMemoria';
 import { tokenDeTeste } from '@/test/firebaseAdminMock';
+
+// Estes testes conferem a mecânica com números exatos: o ajuste de dano por classe (Balanceamento 2.4) fica desligado aqui e tem testes próprios.
+vi.mock('@/rules/ajusteDeClasses', async (original) => ({ ...(await original<typeof import('@/rules/ajusteDeClasses')>()), fatorDeDanoDaClasse: () => 100 }));
+
 
 const PONTOS = { vigor: 5, sorte: 0, forca: 5, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 0 };
 const FORTE = { vigor: 300, sorte: 0, forca: 300, vitalidade: 100, arcano: 0, inteligencia: 0, agilidade: 50 };
@@ -86,6 +90,30 @@ describe('Conquistas: servidor', () => {
     expect(c.diamantes).toBe(4 + 1 + 1 + 1);
     expect(tudo.estado.prontos).toBe(0);
     expect((await erro(agirNasConquistas('u1', 'resgatarTudo', {})))?.message).toMatch(/Não há conquistas/);
+  });
+
+  it('a moldura de categoria vem do 5º degrau; o jogador a escolhe, ela aparece no perfil público e some se ele deixar de tê-la', async () => {
+    expect((await erro(agirNasConquistas('u1', 'moldura', { moldura: 'categoria-provacoes' })))?.message).toMatch(/ainda não tem/);
+    expect((await erro(agirNasConquistas('u1', 'moldura', { moldura: 'nao-existe' })))?.message).toMatch(/desconhecida/);
+    expect((await estadoDasConquistas('u1')).molduras).toEqual([]);
+    await updateCharacter('u1', { torreAndar: 300 });
+    await agirNasConquistas('u1', 'resgatar', { id: 'torre' });
+    expect((await estadoDasConquistas('u1')).molduras).toEqual(['categoria-provacoes']);
+    const r = await agirNasConquistas('u1', 'moldura', { moldura: 'categoria-provacoes' });
+    expect(r.estado.molduraId).toBe('categoria-provacoes');
+    expect((await getPublicCharacterByName('Aragorn'))?.molduraId).toBe('categoria-provacoes');
+    // as molduras de título só com o título (uma da Arena, não ganha só por ter a conquista)
+    expect((await erro(agirNasConquistas('u1', 'moldura', { moldura: 'ranque-eterno' })))?.message).toMatch(/ainda não tem/);
+    await agirNasConquistas('u1', 'moldura', { moldura: '' });
+    expect((await getPublicCharacterByName('Aragorn'))?.molduraId).toBeUndefined();
+  });
+
+  it('a moldura do ranque e a do Campeonato vêm dos títulos que chegam pelo Correio', async () => {
+    await enviarMensagemDoMestre(dono, { destino: 'u1', titulo: 'Arena', texto: 'Ranque', titulos: ['eterno-da-arena', 'lenda-de-nocthera'] }, undefined, T0);
+    await agirNoCorreio('u1', 'resgatarTudo', {}, T0);
+    expect((await estadoDasConquistas('u1')).molduras).toEqual(['ranque-eterno', 'campeonato-4']);
+    const r = await agirNasConquistas('u1', 'moldura', { moldura: 'campeonato-4' });
+    expect(r.estado.molduraId).toBe('campeonato-4');
   });
 
   it('o 5º degrau dá o título; o jogador escolhe o título e ele aparece no perfil público', async () => {

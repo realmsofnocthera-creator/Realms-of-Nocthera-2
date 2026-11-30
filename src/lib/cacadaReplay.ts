@@ -4,6 +4,8 @@ import type { AtaqueLog, ResultadoCombate } from '@/game/combat';
 import type { EventoEfeito } from '@/game/statusEffects';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { EfeitoStatus, EFEITOS_STATUS } from '@/rules/statusEffects';
+import type { Elemento } from '@/rules/elements';
+import type { TipoGolpe } from '@/rules/corposMonstros';
 import { getClassById } from '@/rules/classes';
 import { getClassSkillIcon } from '@/rules/skillIcons';
 import { TEXTOS_SUBCLASSE } from '@/rules/subclasseTextos';
@@ -44,6 +46,30 @@ export interface HabilidadeTela {
   progresso: number;
   texto: string;
   ativandoAgora: boolean;
+  /** Quantos ataques (ticks) faltam para a habilidade ativar; null quando ela não conta ataques. */
+  ticks: number | null;
+}
+
+/** O que uma ação (um golpe, uma habilidade) fez, para a tela mostrar o impacto. */
+export interface AcaoDaLuta {
+  /** quem agiu */
+  de: 'jogador' | 'monstro';
+  /** o dano efetivo (já descontados escudo e defesa; 0 = bloqueado ou sem dano) */
+  dano: number;
+  /** o dano de cada golpe da ação (habilidades de vários golpes); um só golpe = lista de um */
+  golpes: number[];
+  /** quantos dos golpes foram críticos */
+  criticos: number;
+  /** o nome da habilidade usada (só quando foi uma habilidade, não o ataque básico) */
+  habilidade?: string;
+  elemento?: Elemento;
+  tipoGolpe?: TipoGolpe;
+  /** o alvo era fraco ou resistente ao golpe (tipo de dano ou elemento) */
+  reacao?: 'fraqueza' | 'resistencia' | 'imune';
+  /** vida recuperada por quem agiu */
+  cura: number;
+  /** o golpe não causou dano */
+  bloqueado: boolean;
 }
 
 export interface QuadroLuta {
@@ -52,6 +78,10 @@ export interface QuadroLuta {
   jogador: PainelLuta;
   monstro: PainelLuta;
   habilidades: HabilidadeTela[];
+  /** Quem agiu neste quadro (atacou ou usou uma habilidade): o herói, o monstro ou ninguém. */
+  agiu: 'jogador' | 'monstro' | null;
+  /** O que a ação fez (null nos quadros sem ação: o primeiro e os de efeitos no fim da rodada). */
+  acao: AcaoDaLuta | null;
 }
 
 /** Ciclo das habilidades de classe: a especial a cada 3 ataques e o ultimate a cada 7 (todas as classes). */
@@ -99,7 +129,26 @@ export function espacosDoPersonagem(c: Pick<CharacterDocument, 'classeId' | 'sub
   });
 }
 
-function textoDoAtaque(a: AtaqueLog): LinhaLog[] {
+/** Transforma o registro de um ataque no que a tela precisa para mostrar o impacto. */
+export function acaoDoAtaque(a: AtaqueLog, de: 'jogador' | 'monstro'): AcaoDaLuta {
+  const golpes = (a.golpes && a.golpes.length > 1 ? a.golpes : [a.danoEfetivo]).map((g) => Math.max(0, Math.round(g)));
+  const dano = Math.max(0, Math.round(a.danoEfetivo));
+  const reacao = a.reacaoElemental ?? (a.reacaoTipoDano === 'fraqueza' ? 'fraqueza' : a.reacaoTipoDano === 'resistência' ? 'resistência' : undefined);
+  return {
+    de,
+    dano,
+    golpes,
+    criticos: a.golpesCriticos ?? 0,
+    ...(a.habilidadeAcionada ? { habilidade: a.habilidadeAcionada } : {}),
+    ...(a.elemento ? { elemento: a.elemento } : {}),
+    ...(a.tipoGolpe ? { tipoGolpe: a.tipoGolpe } : {}),
+    ...(reacao ? { reacao: reacao === 'resistência' ? ('resistencia' as const) : reacao } : {}),
+    cura: Math.max(0, Math.round((a.curaHp ?? 0) + (a.curaHabilidade ?? 0))),
+    bloqueado: dano === 0 || !!a.imortalidadeBreve,
+  };
+}
+
+export function textoDoAtaque(a: AtaqueLog): LinhaLog[] {
   if (a.incapacitado || a.distraido) {
     return [{ texto: `${a.atacante} perdeu a ação (${a.incapacitado ?? 'distração'}).`, tipo: 'info' }];
   }
@@ -121,7 +170,7 @@ function textoDoAtaque(a: AtaqueLog): LinhaLog[] {
   return linhas;
 }
 
-function textoDoEvento(e: EventoEfeito, nomeJogador: string): LinhaLog | null {
+export function textoDoEvento(e: EventoEfeito, nomeJogador: string): LinhaLog | null {
   const alvo = e.alvo ?? nomeJogador;
   const n = nomeStatus(e.efeito);
   switch (e.tipo) {
@@ -189,6 +238,7 @@ export function montarQuadros(
       const ativandoAgora = !!acionada && e.nomes.includes(acionada);
       let progresso = 1;
       let texto = 'Pronta';
+      let ticks: number | null = null;
       if (bloqueada) {
         progresso = 0;
         texto = `Nv ${e.nivel}`;
@@ -197,6 +247,7 @@ export function montarQuadros(
         const feitos = ataquesDoJogador % ciclo;
         progresso = ativandoAgora ? 1 : feitos / ciclo;
         texto = ativandoAgora ? 'Ativou!' : `Faltam ${ciclo - feitos}`;
+        ticks = ativandoAgora ? 0 : ciclo - feitos;
       } else if (e.espaco === 'passivaII' && CARGAS_MAXIMAS[personagem.classeId]) {
         const max = CARGAS_MAXIMAS[personagem.classeId];
         progresso = cargas / max;
@@ -207,16 +258,18 @@ export function montarQuadros(
       } else if (e.espaco === 'passivaI' || e.espaco === 'passivaII') {
         texto = 'Ativa';
       }
-      return { espaco: e.espaco, nome: e.nome, icone: e.icone, bloqueada, progresso, texto, ativandoAgora };
+      return { espaco: e.espaco, nome: e.nome, icone: e.icone, bloqueada, progresso, texto, ativandoAgora, ticks };
     });
 
-  const empurrar = (turno: number, acionada?: string) => {
+  const empurrar = (turno: number, acionada?: string, agiu: 'jogador' | 'monstro' | null = null, acao: AcaoDaLuta | null = null) => {
     quadros.push({
       turno,
       linhas: linhas.slice(-maxLinhas),
       jogador: { ...jogador, status: [...jogador.status] },
       monstro: { ...inimigo, status: [...inimigo.status] },
       habilidades: habilidades(acionada),
+      agiu,
+      acao,
     });
   };
 
@@ -241,7 +294,8 @@ export function montarQuadros(
         if (a.instintoSobrevivenciaAtivo !== undefined) passivaIAtiva = a.instintoSobrevivenciaAtivo;
       }
       linhas.push(...textoDoAtaque(a));
-      empurrar(turno.numeroTurno, a.atacante === personagem.nome ? a.habilidadeAcionada : undefined);
+      const agente = a.incapacitado || a.distraido ? null : a.atacante === personagem.nome ? 'jogador' : 'monstro';
+      empurrar(turno.numeroTurno, a.atacante === personagem.nome ? a.habilidadeAcionada : undefined, agente, agente ? acaoDoAtaque(a, agente) : null);
     }
     for (const texto of turno.eventosMecanica ?? []) linhas.push({ texto, tipo: 'info' });
     const eventos = turno.eventosEfeitos ?? [];
@@ -282,6 +336,14 @@ export function montarQuadros(
 }
 
 /** Barra única de vida e escudo: largura da vida (vermelha) e do escudo azul por cima, em %. */
+/**
+ * O dano que o chefe mundial já levou na partida: o que a vida e o Sobreescudo dele perderam desde o começo da luta (a vida dele
+ * é "sem fim", então o que importa é quanto dano foi causado, não quanto falta).
+ */
+export function danoCausadoAoChefe(p: Pick<PainelLuta, 'hp' | 'hpMax' | 'escudo' | 'escudoMax'>): number {
+  return Math.max(0, Math.round(p.hpMax + p.escudoMax - (p.hp + p.escudo)));
+}
+
 export function larguraDasBarras(p: Pick<PainelLuta, 'hp' | 'hpMax' | 'escudo' | 'escudoMax'>): { vida: number; escudo: number } {
   const vida = p.hpMax > 0 ? Math.max(0, Math.min(100, (p.hp / p.hpMax) * 100)) : 0;
   const escudo = p.escudoMax > 0 ? Math.max(0, Math.min(100, (p.escudo / p.escudoMax) * 100)) : 0;

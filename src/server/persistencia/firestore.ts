@@ -31,7 +31,11 @@ import { chavesDoDocumento, partyDoDocumento, type PartyDocumento } from '@/rule
 import { colecionaveisDoDocumento, contadorPorSeloDoDocumento } from '@/rules/colecionaveis';
 import { expedicoesDoDocumento } from '@/rules/expedicao';
 import { maestriasDoDocumento } from '@/rules/maestrias';
+import { bestiarioDoDocumento } from '@/rules/bestiario';
 import { conquistasDoDocumento, estatisticasDoDocumento, MAXIMO_DE_MONSTROS_DERROTADOS, monstrosDerrotadosDoDocumento, vocacoesDerrotadasDoDocumento } from '@/rules/conquistas';
+import { ehMoldura } from '@/rules/molduras';
+import { idempotenciaDoDocumento } from '@/rules/idempotencia';
+import { resgatadosDoDocumento } from '@/rules/vipRecompensas';
 import { ehTitulo, titulosDoDocumento } from '@/rules/titulos';
 import { checkinDoDocumento, diarioDoDocumento } from '@/rules/diario';
 import { revisaoDoDocumento, ritmoDoDocumento, type EntradaDeRevisao } from '@/rules/integridade';
@@ -404,6 +408,7 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...emblemasDoDocumento(data),
     ...almaDoDocumento(data),
     ...(typeof data.torreAndar === 'number' && data.torreAndar > 0 ? { torreAndar: Math.floor(data.torreAndar) } : {}),
+    ...(typeof data.poderTotal === 'number' && data.poderTotal > 0 ? { poderTotal: Math.floor(data.poderTotal) } : {}),
     ...campanhaDoDocumento(data.campanha),
     ...(Array.isArray(data.batalhaSangrentaVencidas)
       ? { batalhaSangrentaVencidas: (data.batalhaSangrentaVencidas as unknown[]).filter((v): v is string => typeof v === 'string') }
@@ -460,9 +465,14 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(vocacoesDerrotadasDoDocumento(data.vocacoesDerrotadasPvp) ? { vocacoesDerrotadasPvp: vocacoesDerrotadasDoDocumento(data.vocacoesDerrotadasPvp) } : {}),
     ...(typeof data.guildaDesde === 'string' && Number.isFinite(Date.parse(data.guildaDesde)) ? { guildaDesde: data.guildaDesde } : {}),
     ...(monstrosDerrotadosDoDocumento(data.monstrosDerrotados) ? { monstrosDerrotados: monstrosDerrotadosDoDocumento(data.monstrosDerrotados) } : {}),
+    ...(bestiarioDoDocumento(data.bestiario) ? { bestiario: bestiarioDoDocumento(data.bestiario) } : {}),
     ...(conquistasDoDocumento(data.conquistas) ? { conquistas: conquistasDoDocumento(data.conquistas) } : {}),
     ...(titulosDoDocumento(data.titulos) ? { titulos: titulosDoDocumento(data.titulos) } : {}),
     ...(ehTitulo(data.tituloId) && titulosDoDocumento(data.titulos)?.includes(data.tituloId) ? { tituloId: data.tituloId } : {}),
+    ...(ehMoldura(data.molduraId) ? { molduraId: data.molduraId } : {}),
+    ...(idempotenciaDoDocumento(data.idempotencia) ? { idempotencia: idempotenciaDoDocumento(data.idempotencia) } : {}),
+    ...(data.introConcluida === true ? { introConcluida: true } : {}),
+    ...(resgatadosDoDocumento(data.vipResgatados) ? { vipResgatados: resgatadosDoDocumento(data.vipResgatados) } : {}),
     ...(quantidadePositiva(data.essenciaDeSoberano) ? { essenciaDeSoberano: quantidadePositiva(data.essenciaDeSoberano) } : {}),
     ...(mensagensDoDocumento(data.correio) ? { correio: mensagensDoDocumento(data.correio) } : {}),
     ...(correioGeralDoDocumento(data.correioGeral) ? { correioGeral: correioGeralDoDocumento(data.correioGeral) } : {}),
@@ -475,6 +485,9 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(typeof data.campeonatosVencidos === 'number' && data.campeonatosVencidos > 0 ? { campeonatosVencidos: Math.floor(data.campeonatosVencidos) } : {}),
     ...(typeof data.partyId === 'string' && data.partyId ? { partyId: data.partyId } : {}),
     ...(idsDeParty(data.convitesDeParty).length ? { convitesDeParty: idsDeParty(data.convitesDeParty) } : {}),
+    ...(Array.isArray(data.subclassesDesbloqueadas) && data.subclassesDesbloqueadas.some((v: unknown) => typeof v === 'string')
+      ? { subclassesDesbloqueadas: (data.subclassesDesbloqueadas as unknown[]).filter((v): v is string => typeof v === 'string').slice(0, 20) }
+      : {}),
     ...(data.bonusSubclasseAplicado && typeof data.bonusSubclasseAplicado === 'object'
       ? { bonusSubclasseAplicado: lerAtributos(data.bonusSubclasseAplicado, ZEROS_ATRIBUTOS) }
       : {}),
@@ -505,6 +518,7 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     subclasseAtualId: char.subclasseAtualId ?? null,
     subclasseTiers: char.subclasseTiers ?? {},
     fragmentosSubclasse: char.fragmentosSubclasse ?? {},
+    ...(char.subclassesDesbloqueadas?.length ? { subclassesDesbloqueadas: char.subclassesDesbloqueadas } : {}),
     ...(char.bonusSubclasseAplicado ? { bonusSubclasseAplicado: char.bonusSubclasseAplicado } : {}),
     reforcoHabilidade: char.reforcoHabilidade ?? 0,
     ascensaoHabilidade: char.ascensaoHabilidade ?? 0,
@@ -515,6 +529,8 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),
     ...(char.batalhaSangrentaVencidas ? { batalhaSangrentaVencidas: char.batalhaSangrentaVencidas } : {}),
     ...(char.torreAndar ? { torreAndar: char.torreAndar } : {}),
+    // Poder Total: campo derivado a cada gravação, só para o banco poder ordenar o Ranking
+    ...(char.poderTotal && char.poderTotal > 0 ? { poderTotal: Math.floor(char.poderTotal) } : {}),
     ...(char.campanha ? { campanha: char.campanha } : {}),
     ...(char.guerreiroTentativas ? { guerreiroTentativas: char.guerreiroTentativas } : {}),
     ...(char.guerreiroExtras ? { guerreiroExtras: char.guerreiroExtras } : {}),
@@ -572,9 +588,14 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ...(char.guildaDesde ? { guildaDesde: char.guildaDesde } : {}),
     ...(char.vocacoesDerrotadasPvp?.length ? { vocacoesDerrotadasPvp: char.vocacoesDerrotadasPvp.slice(0, 12) } : {}),
     ...(char.monstrosDerrotados?.length ? { monstrosDerrotados: char.monstrosDerrotados.slice(0, MAXIMO_DE_MONSTROS_DERROTADOS) } : {}),
+    ...(char.bestiario && Object.keys(char.bestiario).length ? { bestiario: char.bestiario } : {}),
     ...(char.conquistas && Object.keys(char.conquistas).length ? { conquistas: char.conquistas } : {}),
     ...(char.titulos?.length ? { titulos: char.titulos } : {}),
     ...(char.tituloId ? { tituloId: char.tituloId } : {}),
+    ...(char.molduraId ? { molduraId: char.molduraId } : {}),
+    ...(char.idempotencia?.length ? { idempotencia: char.idempotencia } : {}),
+    ...(char.introConcluida ? { introConcluida: true } : {}),
+    ...(char.vipResgatados?.length ? { vipResgatados: char.vipResgatados } : {}),
     ...(char.essenciaDeSoberano ? { essenciaDeSoberano: char.essenciaDeSoberano } : {}),
     ...(char.correio?.length ? { correio: semUndefined(char.correio) } : {}),
     ...(char.correioGeral && Object.keys(char.correioGeral).length ? { correioGeral: char.correioGeral } : {}),

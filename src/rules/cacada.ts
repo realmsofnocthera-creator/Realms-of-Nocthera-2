@@ -8,7 +8,9 @@ import { EfeitoStatus } from './statusEffects';
 import { CategoriaCorporal, TipoGolpe } from './corposMonstros';
 import { HabilidadeMonstro, MonsterDefinition } from './monsters';
 import { SUBESPECIES_CACADA, SubespecieCacada } from './cacadaSubespecies';
-import { XP_TABLE } from './xpTable';
+import { XP_BASE_DA_CACADA } from './xpTable';
+import { ajusteDaEstrela, categoriaDeEscala, escalarAtaque, escalarVida } from './escalaMonstros';
+import { mapaDeEntradas } from '@/lib/mapaSeguro';
 
 /**
  * Provação da Caçada (estilo Monster Hunter), decidida pelo Yuri em 12/10/2026.
@@ -1394,10 +1396,13 @@ export function montarMonstroCacada(d: MonstroCacadaDados): MonsterDefinition {
   const perfil = PERFIS[d.perfil ?? 'normal'];
   const multHp = d.chave ? MULT_CHAVE.hp : 1;
   const multForca = d.chave ? MULT_CHAVE.forca : 1;
+  const categoria = categoriaDeEscala(d.perfil, d.chave === true);
+  const porEstrela = ajusteDaEstrela(d.estrela, categoria);
   const atributos: Attributes = {
     vigor: Math.round(p * 0.2),
     sorte: 0,
-    forca: Math.max(1, Math.round(p * perfil.forca * multForca * (1 + (d.forcaPercentual ?? 0) / 100))),
+    // Balanceamento 2.3: o ataque sobe pela escala do nível e da categoria (normal, difícil, boss)
+    forca: Math.max(1, Math.round(escalarAtaque(Math.max(1, Math.round(p * perfil.forca * multForca * (1 + (d.forcaPercentual ?? 0) / 100))), nivel, categoria) * porEstrela.kf)),
     vitalidade: Math.round(p * perfil.vitalidade * (1 + (d.vitalidadePercentual ?? 0) / 100)),
     arcano: 0,
     inteligencia: 0,
@@ -1412,7 +1417,7 @@ export function montarMonstroCacada(d: MonstroCacadaDados): MonsterDefinition {
     id: d.id,
     nome: d.nome,
     nivel,
-    hp: Math.round(p * perfil.hp * multHp),
+    hp: Math.max(1, Math.round(escalarVida(Math.round(p * perfil.hp * multHp), nivel, categoria) * porEstrela.kh)),
     chefe: d.chave === true,
     ...(d.perfil === 'blindado' ? { blindado: true } : {}),
     categoriaCorporal: d.categoriaCorporal,
@@ -1421,10 +1426,10 @@ export function montarMonstroCacada(d: MonstroCacadaDados): MonsterDefinition {
       ? { resistenciasProprias: d.resistenciasProprias }
       : {}),
     atributos,
-    // XP curto: 5% do XP do próximo nível no nível mínimo da estrela (a trava contra farm entra ao premiar)
+    // XP curto: 5% da base de XP da Caçada (tabela antiga, separada da XP_TABLE) no nível mínimo da estrela (a trava contra farm entra ao premiar)
     xpConcedido: Math.max(
       1,
-      Math.round((XP_TABLE[estrela.nivelMinimo] ?? 0) * 0.05),
+      Math.round((XP_BASE_DA_CACADA[estrela.nivelMinimo] ?? 0) * 0.05),
     ),
     ouroConcedido: { min: 8 * nivel, max: 15 * nivel },
     modificadoresElementais,
@@ -1444,7 +1449,7 @@ export const MONSTROS_CACADA: readonly MonsterDefinition[] =
   MONSTROS_CACADA_DADOS.map(montarMonstroCacada);
 
 export const MONSTROS_CACADA_MAP: Readonly<Record<string, MonsterDefinition>> =
-  Object.fromEntries(MONSTROS_CACADA.map((m) => [m.id, m]));
+  mapaDeEntradas(MONSTROS_CACADA.map((m) => [m.id, m]));
 
 export const DADOS_CACADA_MAP: Readonly<Record<string, MonstroCacadaDados>> =
-  Object.fromEntries(MONSTROS_CACADA_DADOS.map((m) => [m.id, m]));
+  mapaDeEntradas(MONSTROS_CACADA_DADOS.map((m) => [m.id, m]));

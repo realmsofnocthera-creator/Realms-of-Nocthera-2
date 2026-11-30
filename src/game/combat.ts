@@ -51,6 +51,8 @@ import {
   reduzirDanoPercentual,
 } from './combate/efeitos';
 import { calcularInstintoSobrevivencia } from './combate/passivasClasse';
+import { chanceDeAtaqueExtraPorAgilidade } from './combate/ataqueExtra';
+import { fatorDeDanoDaClasse } from '@/rules/ajusteDeClasses';
 import { LadoCombate, multiplicadorCritico, sorteioCritico } from './combate/critico';
 import { sobreescudoInicialDoMonstro } from './combate/sobreescudoMonstro';
 import { elementoDaArmaNaRodada, EquipamentoCombate } from './combate/equipamentoCombate';
@@ -148,6 +150,7 @@ import {
   avancarBuffs,
   bonusDanoDosBuffs,
   bonusDefesaDosBuffs,
+  MULTIPLICADOR_AGILIDADE_DUPLO_PADRAO,
   multiplicadorAgilidadeParaDuplo,
 } from './combate/efeitosBuffs';
 import {
@@ -360,6 +363,8 @@ export interface Combatente {
   nome: string;
   hp: number;
   hpMax: number;
+  /** Só chefes de ranking: a vida que vale para os danos em % da vida máxima (a vida deles é uma reserva sem fim). */
+  hpReferenciaDePercentuais?: number;
   sobreescudo: number;
   atributos: Attributes;
   racaId?: string;
@@ -2532,6 +2537,8 @@ export interface OpcoesTurno {
     sorteioMecanica?: (indice: number) => number;
     /** Sorteio em [0, 100) do ataque adicional dos emblemas (Ritmo da Tempestade). */
     sorteioAtaqueExtra?: () => number;
+    /** Sorteio em [0, 100) do ataque extra por Agilidade (determinístico pela semente). Sem ele, não há ataque extra por Agilidade. */
+    sorteioAgilidade?: () => number;
     /** Este é o primeiro golpe que o defensor sofre na luta (Pouso Seguro). */
     primeiroGolpeRecebido?: boolean;
     aoFinalizarAtaque?: (
@@ -2565,10 +2572,14 @@ function turnoDeCombateInterno(
     nivel: nivelDefensor,
   });
 
-  // Sincronismo: com o buff ativo, o ataque duplo exige 1,5x a Agilidade do inimigo em vez de 2x
-  const temDobroAgilidade =
-    agilAtacante > 0 &&
-    agilAtacante >= agilDefensor * multiplicadorAgilidadeParaDuplo(atacante.buffs);
+  // Ataque extra por Agilidade: uma chance (e não mais um corte seco), sorteada pela semente da luta. O Sincronismo soma 10 pontos percentuais.
+  // Sem o sorteio (quem chama o turno sozinho, sem semente), não há ataque extra.
+  const chanceAgilidade = chanceDeAtaqueExtraPorAgilidade(
+    agilAtacante,
+    agilDefensor,
+    multiplicadorAgilidadeParaDuplo(atacante.buffs) < MULTIPLICADOR_AGILIDADE_DUPLO_PADRAO
+  );
+  const temDobroAgilidade = chanceAgilidade > 0 && !!opcoesTurno?.sorteioAgilidade && opcoesTurno.sorteioAgilidade() < chanceAgilidade * 100;
   let maxAtaques = temDobroAgilidade ? GAME_CONFIG.MAXIMO_ATAQUES_POR_TURNO : 1;
   // Ritmo da Tempestade (emblema): chance de um ataque adicional para quem ainda não ataca duas vezes
   const chanceAtaqueAdicional = atacante.equipamento?.emblemas?.chanceAtaqueAdicional ?? 0;
@@ -2622,7 +2633,10 @@ function turnoDeCombateInterno(
   const temSedeDeSangue =
     racaAtacante?.passivaRacial.efeito === 'roubarVidaDanoFisico';
 
-  const mitigacao = defensor.mitigacao ?? 0;
+  // A Vitalidade reduz o dano de TODA classe (1 ponto = 1 de Defesa Física): o Cavaleiro soma a dele dentro de aplicarDefesaCavaleiro (com Muralha de
+  // Ferro e os bônus de postura); os outros personagens somam aqui. Monstros não têm classe e já trazem a DEF deles em `mitigacao`.
+  const defesaPorVitalidade = defensor.classeId && !ehCavaleiroDefensor ? calcularDefesaFisica(defensor.atributos.vitalidade) : 0;
+  const mitigacao = (defensor.mitigacao ?? 0) + defesaPorVitalidade;
   const ataques: AtaqueLog[] = [];
 
   let hpAtual = defensor.hp;
@@ -3317,6 +3331,21 @@ function turnoDeCombateInterno(
       golpes = golpes.map((g, indice) => (indice === 0 ? g : Math.floor((g * (100 + bonusGolpesSeguidos)) / 100)));
       danoPorGolpe = golpes[0];
       danoBruto = golpes.reduce((acc, val) => acc + val, 0);
+    }
+
+    // Balanceamento 2.4: o ajuste de dano total da classe do atacante (antes da defesa e do crítico)
+    const fatorDaClasse = acaoCausaDano ? fatorDeDanoDaClasse(atacante.classeId) : 100;
+    if (fatorDaClasse !== 100) {
+      const ajustar = (v: number): number => Math.max(GAME_CONFIG.DANO_MINIMO, Math.floor((v * fatorDaClasse) / 100));
+      danoBruto = ajustar(danoBruto);
+      if (golpes && golpes.length > 0) {
+        golpes = golpes.map(ajustar);
+        danoPorGolpe = golpes[0];
+        danoBruto = golpes.reduce((acc, val) => acc + val, 0);
+      }
+      if (danoGolpeExtraSamuraiPotencial > 0) {
+        danoGolpeExtraSamuraiPotencial = ajustar(danoGolpeExtraSamuraiPotencial);
+      }
     }
 
     // Roadmap 1.3: tipo do golpe (Contusão/Corte/Perfuração da arma, ou mágico) contra o corpo do alvo.
@@ -4037,6 +4066,7 @@ export function montarCombatenteDoMonstro(monstro: MonsterDefinition): Combatent
     nome: monstro.nome,
     hp: monstro.hp,
     hpMax: monstro.hp,
+    ...(monstro.hpReferenciaDePercentuais !== undefined ? { hpReferenciaDePercentuais: monstro.hpReferenciaDePercentuais } : {}),
     sobreescudo: monstro.sobreescudoInicial ?? sobreescudoInicialDoMonstro(monstro.hp),
     atributos: { ...monstro.atributos },
     ouro: 0,
@@ -4378,6 +4408,7 @@ function criarLadoDoPersonagem(
     const tPersonagem = turnoDeCombate(p, m, rodada, {
       sorteioCritico: (idxAtk, idxGolpe) => luta.sorteioCritico(rodada, idxAtk, idxGolpe),
       sorteioAtaqueExtra: () => sorteio(rodada, 3900),
+      sorteioAgilidade: () => luta.sorteioCritico(rodada, 77, 0),
       ...opcoesDoDefensor,
     });
     passarRodadaEfeitosDefensivos(m);
@@ -4609,7 +4640,7 @@ export function* motorDeCombate(
   seed: number = 42,
   opcoes?: OpcoesResolverCombate,
   compartilhado?: AlvoCompartilhado
-): Generator<void, ResultadoCombate, void> {
+): Generator<TurnoLog, ResultadoCombate, void> {
   // Clona instâncias para manter função 100% pura
   const p = clonarPersonagemParaLuta(personagem);
 
@@ -4703,7 +4734,7 @@ export function* motorDeCombate(
     if (tentativa.resultado === 'controle') {
       // Bloco C: dano imediato (se houver) e debuffs de controle no monstro
       const def = EFEITOS_STATUS[efeitoId];
-      const danoImediato = def.percentualHpMax > 0 ? calcularDanoEfeito(m.hpMax, def.percentualHpMax) : 0;
+      const danoImediato = def.percentualHpMax > 0 ? calcularDanoEfeito(m.hpReferenciaDePercentuais ?? m.hpMax, def.percentualHpMax) : 0;
       m.hp = Math.max(0, m.hp - danoImediato);
       aplicarEfeitoControle(m, efeitoId, p.equipamento?.emblemas?.duracaoStatus.controle ?? 0);
       lado.dispararEmblemas({ evento: 'controleAplicado' }, eventosEfeitosDoTurno);
@@ -4724,7 +4755,7 @@ export function* motorDeCombate(
       // Sangramento e Maldição: dano de uma vez, em % do HP máximo do monstro
       const bonusDanoInstantaneo = efeitoId === 'sangramento' ? p.equipamento?.emblemas?.danoStatus.sangramento ?? 0 : 0;
       const danoInstantaneo = Math.floor(
-        (calcularDanoEfeito(m.hpMax, EFEITOS_STATUS[efeitoId].percentualHpMax) * (100 + bonusDanoInstantaneo)) / 100
+        (calcularDanoEfeito(m.hpReferenciaDePercentuais ?? m.hpMax, EFEITOS_STATUS[efeitoId].percentualHpMax) * (100 + bonusDanoInstantaneo)) / 100
       );
       m.hp = Math.max(0, m.hp - danoInstantaneo);
       registrarEstadoDeLuta(m, efeitoId);
@@ -4748,6 +4779,8 @@ export function* motorDeCombate(
     const efeitosMonstro = monstro.efeitosAplicados ?? [];
     const tMonstro = turnoDeCombate(m, p, rodada, {
       sorteioCritico: (idxAtk, idxGolpe) => obterSorteioCritico(rodada, idxAtk, idxGolpe, 'monstro'),
+      // pela semente da luta (não pelo sorteio dos status, que os testes e o Mestre podem forçar)
+      sorteioAgilidade: () => obterSorteioCritico(rodada, 77, 0, 'monstro'),
       sorteioDefesa: (idxAtk, idxGolpe) => obterSorteioStatus(rodada, 900 + idxAtk * 16 + idxGolpe),
       sorteioMecanica: (indice) => obterSorteioStatus(rodada, 1200 + indice),
       primeiroGolpeRecebido: !lado.jaFoiAtingido,
@@ -4891,7 +4924,7 @@ export function* motorDeCombate(
 
     // Dano contínuo no monstro (Sangramento Forçado do jogador)
     if (m.hp > 0 && efeitosMonstroStatus.size > 0) {
-      const tickMonstro = processarTickEfeitos(efeitosMonstroStatus, m.hpMax, lado.bonusDoDanoContinuo());
+      const tickMonstro = processarTickEfeitos(efeitosMonstroStatus, m.hpReferenciaDePercentuais ?? m.hpMax, lado.bonusDoDanoContinuo());
       efeitosMonstroStatus = tickMonstro.efeitos;
       for (const e of tickMonstro.eventos) {
         eventosEfeitosDoTurno.push({ ...e, alvo: m.nome });
@@ -4943,7 +4976,7 @@ export function* motorDeCombate(
 
     turno++;
     if (compartilhado) compartilhado.efeitosMonstroStatus = efeitosMonstroStatus;
-    yield;
+    yield logTurnos[logTurnos.length - 1];
   }
 
   // 1.11.1: empate e limite de rodadas (PvE: o jogador perde no empate; ganha quem tiver mais HP no limite)
@@ -5030,6 +5063,13 @@ export interface AliadoNoResultado {
   caiuNaRodada: number | null;
 }
 
+/** O registro de um aliado na luta em grupo: a rodada de cada turno dele, para a tela reproduzir. */
+export interface TurnoDoAliadoNoGrupo {
+  /** A rodada do grupo (todos os aliados de pé jogam uma vez por rodada). */
+  rodada: number;
+  turno: TurnoLog;
+}
+
 export interface ResultadoCombateEmGrupo {
   vencedor: 'grupo' | 'monstro';
   motivoFim: 'derrota' | 'limite_rodadas';
@@ -5037,6 +5077,8 @@ export interface ResultadoCombateEmGrupo {
   aliados: AliadoNoResultado[];
   chefeFinal: { hp: number; hpMax: number };
   mensagens: string[];
+  /** Para o replay: os turnos de cada aliado (na ordem de `aliados`), com o chefe compartilhado. Não é gravado em lugar nenhum. */
+  replay: TurnoDoAliadoNoGrupo[][];
 }
 
 /**
@@ -5046,12 +5088,20 @@ export interface ResultadoCombateEmGrupo {
  * Termina quando o chefe cai (vitória), quando todos caem ou no limite de 100 rodadas (derrota).
  * O chefe da luta em grupo não deve ter mecânica única (ela iniciaria uma vez por aliado).
  */
-export function resolverCombateEmGrupo(aliados: readonly Combatente[], monstro: MonsterDefinition, seed: number): ResultadoCombateEmGrupo {
+export function resolverCombateEmGrupo(aliadosPedidos: readonly Combatente[], monstro: MonsterDefinition, seed: number): ResultadoCombateEmGrupo {
+  // dois aliados com o mesmo nome viram "Nome (2)": o registro da luta (e o replay) distingue quem agiu pelo nome
+  const vistos = new Map<string, number>();
+  const aliados = aliadosPedidos.map((a) => {
+    const n = (vistos.get(a.nome) ?? 0) + 1;
+    vistos.set(a.nome, n);
+    return n === 1 ? a : { ...a, nome: `${a.nome} (${n})` };
+  });
   const compartilhado: AlvoCompartilhado = { m: montarCombatenteDoMonstro(monstro), efeitosMonstroStatus: new Map() };
   const m = compartilhado.m;
   const motores = aliados.map((a, i) => motorDeCombate(a, monstro, seed + i * 7919, undefined, compartilhado));
   const estado = aliados.map((a) => ({ nome: a.nome, dano: 0, caiuNaRodada: null as number | null, ativo: true }));
   const mensagens: string[] = [];
+  const replay: TurnoDoAliadoNoGrupo[][] = aliados.map(() => []);
   let rodada = 0;
   while (m.hp > 0 && estado.some((e) => e.ativo) && rodada < 100) {
     rodada++;
@@ -5061,6 +5111,7 @@ export function resolverCombateEmGrupo(aliados: readonly Combatente[], monstro: 
       const antes = m.hp + m.sobreescudo;
       const passo = motor.next();
       e.dano += Math.max(0, antes - (m.hp + m.sobreescudo));
+      if (!passo.done) replay[i].push({ rodada, turno: passo.value });
       if (passo.done) {
         e.ativo = false;
         if (passo.value.vencedor === 'monstro' && m.hp > 0) {
@@ -5079,6 +5130,7 @@ export function resolverCombateEmGrupo(aliados: readonly Combatente[], monstro: 
     aliados: estado.map(({ nome, dano, caiuNaRodada }) => ({ nome, dano, caiuNaRodada })),
     chefeFinal: { hp: Math.max(0, m.hp), hpMax: m.hpMax },
     mensagens,
+    replay,
   };
 }
 
