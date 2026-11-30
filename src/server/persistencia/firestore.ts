@@ -373,6 +373,7 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ascensaoHabilidade: Number(data.ascensaoHabilidade || 0),
     essenciaHabilidade: Number(data.essenciaHabilidade || 0),
     fragmentosAscensao: Number(data.fragmentosAscensao || 0),
+    ...(data.grau === 2 ? { grau: 2 as const } : {}),
     inventario:
       data.inventario && typeof data.inventario === 'object'
         ? (data.inventario as Record<string, number>)
@@ -524,6 +525,7 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ascensaoHabilidade: char.ascensaoHabilidade ?? 0,
     essenciaHabilidade: char.essenciaHabilidade ?? 0,
     fragmentosAscensao: char.fragmentosAscensao ?? 0,
+    ...(char.grau === 2 ? { grau: 2 } : {}),
     inventario: char.inventario ?? {},
     cacadaChavesVencidas: char.cacadaChavesVencidas ?? [],
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),

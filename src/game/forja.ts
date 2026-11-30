@@ -17,6 +17,7 @@ import { armaDesativada } from '@/rules/catalogoAoVivo';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { ORBES_ARMADURA_MAP } from '@/rules/armaduras';
 import { MATERIAIS_MUNDO, MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
+import { GRAU_2 } from '@/rules/grau';
 import { RaridadeMaterial } from '@/rules/raridades';
 import { temId, buscarNoMapa } from '@/lib/mapaSeguro';
 
@@ -57,6 +58,7 @@ export const BILHETE_DE_MELHORIA = { id: 'bilhete-de-melhoria', nome: 'Bilhete d
 /** Nome de qualquer item do inventário: material de monstro ou de mundo, Bilhete de melhoria ou orbe de armadura. */
 export function nomeDoItem(id: string): string {
   if (id === BILHETE_DE_MELHORIA.id) return BILHETE_DE_MELHORIA.nome;
+  if (id === GRAU_2.SELO_ID) return GRAU_2.SELO_NOME;
   return MATERIAIS_MAP[id]?.nome ?? MATERIAIS_MUNDO_MAP[id]?.nome ?? ORBES_ARMADURA_MAP[id]?.nome ?? id;
 }
 

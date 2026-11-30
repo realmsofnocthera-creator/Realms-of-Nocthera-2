@@ -11,6 +11,7 @@ import { MATERIAIS_MAP } from '@/rules/materiais';
 import { RARIDADE_MAP, RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
 import { BILHETE_DE_MELHORIA, diversosDaRaridade } from './forja';
+import { GRAU_2, grauDoPersonagem } from '@/rules/grau';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { temId } from '@/lib/mapaSeguro';
 
@@ -117,6 +118,18 @@ export function sortearDropsExtras(
     resultado.push({ materialId: BILHETE_DE_MELHORIA.id, quantidade: 1 });
   }
   return resultado;
+}
+
+/** O sorteio do Selo da Travessia usa um índice só dele, para não mexer nos sorteios dos outros drops. */
+const INDICE_SORTEIO_SELO_DO_GRAU_2 = 120;
+
+/**
+ * Selo da Travessia (Grau II): os monstros 9★ dropam 1 com 10% de chance por vitória (sem bônus de Sorte, para a conta
+ * de "cerca de 100 vitórias para os 10 selos" valer para todos). Quem já liberou o Grau II não recebe mais.
+ */
+export function sortearSeloDoGrau2(estrela: number, sorteio: (indice: number) => number, personagem: { grau?: number }): DropSorteado[] {
+  if (grauDoPersonagem(personagem) === 2 || estrela !== GRAU_2.ESTRELA_DO_DROP) return [];
+  return sorteio(INDICE_SORTEIO_SELO_DO_GRAU_2) < GRAU_2.CHANCE_DO_DROP_PERCENTUAL ? [{ materialId: GRAU_2.SELO_ID, quantidade: 1 }] : [];
 }
 
 /** Gerador determinístico dos drops a partir da semente do combate (o drop é reproduzível e não vem do cliente). */

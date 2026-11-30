@@ -22,6 +22,7 @@ import { contarVitorias, type ContratosDoDia } from '@/game/contratos';
 import { ATTRIBUTES, AttributeName, Attributes } from '@/rules/attributes';
 import { GAME_CONFIG } from '@/rules/config';
 import { bonusSortePassivaRacial, getRaceById } from '@/rules/races';
+import { GRAU_2, MENSAGEM_BLOQUEIO_GRAU_2, estadoDoGrau2, nivelMaximoDoPersonagem, type Grau } from '@/rules/grau';
 import { getClassById } from '@/rules/classes';
 import { avatarLiberado, getAvatarById } from '@/rules/avatars';
 import { HabilidadesEquipadas } from '@/rules/habilidadesEquipadas';
@@ -40,6 +41,7 @@ import {
   MENSAGEM_BLOQUEIO_CACADA,
   sortearDrops,
   sortearDropsExtras,
+  sortearSeloDoGrau2,
   sorteioDeDrops,
   validarEntradaCacada,
   xpDaCacada,
@@ -201,6 +203,8 @@ export interface CharacterDocument {
   classeId: string;
   linhagem?: string;
   nivel: number;
+  /** Grau do personagem (Grau II = níveis 31 a 60, liberado com Selos da Travessia e ouro). Sem o campo, é o Grau I. */
+  grau?: Grau;
   xpAtual: number;
   pontosDisponiveis: number;
   pontosAlocadosPorNivel?: Attributes;
@@ -1167,7 +1171,8 @@ export function ganharXp(char: CharacterDocument, xp: number): { xpAtual: number
   let nivel = char.nivel;
   let pontosDisponiveis = char.pontosDisponiveis;
   let levelUps = 0;
-  while (nivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1 && xpAtual >= xpParaProximoNivel(nivel)) {
+  const nivelMaximo = nivelMaximoDoPersonagem(char);
+  while (nivel < nivelMaximo && xpAtual >= xpParaProximoNivel(nivel)) {
     xpAtual -= xpParaProximoNivel(nivel);
     nivel += 1;
     pontosDisponiveis += GAME_CONFIG.PONTOS_POR_NIVEL;
@@ -1204,12 +1209,13 @@ export async function ajustarPersonagemPorMestre(uid: string, ajuste: AjusteDoMe
       let xp = atual.xpAtual + ajuste.xp;
       let nivel = atual.nivel;
       let pontos = atual.pontosDisponiveis;
-      while (nivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1 && xp >= xpParaProximoNivel(nivel)) {
+      const nivelMaximo = nivelMaximoDoPersonagem(atual);
+      while (nivel < nivelMaximo && xp >= xpParaProximoNivel(nivel)) {
         xp -= xpParaProximoNivel(nivel);
         nivel += 1;
         pontos += GAME_CONFIG.PONTOS_POR_NIVEL;
       }
-      if (nivel >= GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) nivel = GAME_CONFIG.NIVEL_MAXIMO_GRAU_1;
+      if (nivel >= nivelMaximo) nivel = nivelMaximo;
       Object.assign(patch, { xpAtual: xp, nivel, pontosDisponiveis: pontos });
     }
     if (ajuste.materiais) {
@@ -1715,7 +1721,8 @@ function aplicarResultadoCombateEm(
     let pontosDisponiveis = current.pontosDisponiveis;
     let levelUps = 0;
 
-    while (novoNivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) {
+    const nivelMaximo = nivelMaximoDoPersonagem(current);
+    while (novoNivel < nivelMaximo) {
       const xpNecessario = xpParaProximoNivel(novoNivel);
       if (novoXp >= xpNecessario) {
         novoXp -= xpNecessario;
@@ -1730,8 +1737,8 @@ function aplicarResultadoCombateEm(
       }
     }
 
-    if (novoNivel >= GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) {
-      novoNivel = GAME_CONFIG.NIVEL_MAXIMO_GRAU_1;
+    if (novoNivel >= nivelMaximo) {
+      novoNivel = nivelMaximo;
     }
 
     // 2. Soma ouro e registra a transação de ganho
@@ -2039,6 +2046,7 @@ export async function executarCacada(
           bonusDiversoDeArmadura(combatentePersonagem.equipamento?.habilidadesArmadura)
         ),
         ...sortearOrbesDaCacada(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0)),
+        ...sortearSeloDoGrau2(dados.estrela, sorteio, current),
       ];
       if (dados.chave && !(current.cacadaChavesVencidas ?? []).includes(dados.estrela)) {
         chaveVencida = dados.estrela;
@@ -3074,13 +3082,14 @@ function aplicarRecompensasDeMissoesEm(ctx: ContextoTransacao, char: CharacterDo
       let xp = atual.xpAtual + r.xp;
       let nivel = atual.nivel;
       let pontos = atual.pontosDisponiveis;
-      while (nivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1 && xp >= xpParaProximoNivel(nivel)) {
+      const nivelMaximo = nivelMaximoDoPersonagem(atual);
+      while (nivel < nivelMaximo && xp >= xpParaProximoNivel(nivel)) {
         xp -= xpParaProximoNivel(nivel);
         nivel += 1;
         pontos += GAME_CONFIG.PONTOS_POR_NIVEL;
         mensagens.push(`★ SUBIU DE NÍVEL! ${atual.nome} alcançou o Nível ${nivel}! (+${GAME_CONFIG.PONTOS_POR_NIVEL} pontos disponíveis)`);
       }
-      if (nivel >= GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) nivel = GAME_CONFIG.NIVEL_MAXIMO_GRAU_1;
+      if (nivel >= nivelMaximo) nivel = nivelMaximo;
       Object.assign(patch, { xpAtual: xp, nivel, pontosDisponiveis: pontos });
       atual = { ...atual, xpAtual: xp, nivel, pontosDisponiveis: pontos };
       mensagens.unshift(`+${r.xp} XP`);

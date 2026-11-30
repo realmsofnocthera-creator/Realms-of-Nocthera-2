@@ -8,6 +8,7 @@ import { MONSTROS_CACADA_DADOS } from '@/rules/cacada';
 import { RARIDADE_MAP, type RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
 import { BILHETE_DE_MELHORIA } from '@/game/forja';
+import { GRAU_2 } from '@/rules/grau';
 import { COR_RARIDADE } from '@/lib/cacadaTela';
 
 /** Lógica da tela da Mochila (abas, saldos e detalhe de cada item), sem React. */
@@ -70,6 +71,9 @@ function paraItem(id: string, quantidade: number): ItemMochila | null {
   }
   if (id === BILHETE_DE_MELHORIA.id) {
     return { id, quantidade, categoria: 'especiais', nome: BILHETE_DE_MELHORIA.nome, cor: COR_ESPECIAL, subtitulo: 'Customização de armas Míticas' };
+  }
+  if (id === GRAU_2.SELO_ID) {
+    return { id, quantidade, categoria: 'especiais', nome: GRAU_2.SELO_NOME, cor: COR_ESPECIAL, subtitulo: `Libera o Grau II (${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro)` };
   }
   return null;
 }

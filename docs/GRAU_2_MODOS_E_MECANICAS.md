@@ -7,6 +7,28 @@ Selvagem, Hidra e Sombras) e **6 mecânicas de personagem** (sem Familiares). De
 Nomes: a "Árvore de Ascensão" passa a se chamar **Árvore dos Caminhos**, porque "Ascensão" já é a Ascensão de
 Habilidade (A1 a A10, `progressaoHabilidade.ts`). Pelo mesmo motivo o "Rito da Ascensão" vira **Rito da Travessia**.
 
+## 0. Como o Grau II abre (decidido pelo Yuri em 30/11/2026, já implementado)
+
+O nível 30 é o teto do Grau I. O Grau II **não abre sozinho**:
+
+| Requisito | Valor |
+| --- | --- |
+| Nível | 30 |
+| **Selo da Travessia** (nome provisório) | 10 |
+| Ouro | 40.000 |
+
+- **Os selos** caem dos monstros **9★** da Caçada, **10% por vitória** (sem bônus de Sorte), então são cerca de 100
+  vitórias para os 10. Quem já liberou o Grau II não recebe mais. O selo não aparece no Mercado (só materiais do
+  catálogo são vendáveis), então ninguém compra a liberação.
+- **A liberação** é uma única transação no servidor: cobra o ouro (com extrato), tira os 10 selos e vira Grau II. O
+  XP que o personagem guardou no nível 30 vira níveis na hora.
+- **A curva de XP** do 31 ao 60 é **+6,5% por nível**, arredondada para a dezena: o nível 31 pede 4.470 e o 60 pede
+  27.730. **Subir do 30 ao 60 soma 362.130 XP, 10,5 vezes o Grau I inteiro (34.600).**
+- No código: `src/rules/grau.ts`, `src/server/grau.ts`, `POST` e `GET /api/character/grau-2`, e o campo `grau` no
+  personagem (sem ele, é Grau I). Os 4 pontos que subiam nível (combate, missões, ajuste do Mestre e `ganharXp`) leem o
+  teto por personagem (30 ou 60).
+- **Falta:** a tela para o jogador liberar (um painel em Desenvolvimento, por exemplo) e a arte do selo.
+
 ## 1. Visão geral: cada modo alimenta uma mecânica
 
 | Modo | Mecânica única do modo | Mecânica de personagem que ele dá |
@@ -349,8 +371,8 @@ Cada mecânica entra junto com a sua fonte, nunca antes.
   script de balanço roda o "melhor caso" antes de cada PR.
 - **Texto e nome são do Yuri.** 30 gemas, 24 runas, 486 nós, 12 Despertares e 27 cartas. Cada mecânica só abre
   quando o texto dela estiver aprovado.
-- **O XP 31–60 precisa existir antes da Caçada Mestre.** O XP de cada vitória na Caçada é 5% de `XP_TABLE[nível mínimo
-  da estrela]`; com a tabela parando no 30, o 10★ pagaria **1 XP** por luta. Estender a tabela é o primeiro passo
-  do modo 3. A proposta de partida (+5,5% por nível) soma **320.740 XP, 9,3 vezes o Grau 1** (34.600): confirme com
-  o Yuri se o Grau 2 deve ser tão mais longo (`node scripts/balanco-xp.mjs --xpm=120`).
+- **A Caçada tem uma tabela de XP própria.** O XP dos monstros vem de `XP_BASE_DA_CACADA` (a tabela antiga, separada
+  da `XP_TABLE`), que **para no nível 30**. Antes do modo 3, estender essa tabela para os níveis 31, 40 e 50 (os
+  níveis mínimos de 10★, 11★ e 12★); sem isso, a conta cai em `?? 0` e o monstro paga 1 XP. A `XP_TABLE` do Grau II já
+  existe (seção 0).
 - **Telas pesadas.** O `/hub` e a ficha já carregam 441 e 432 kB. Cada tela nova carrega sob demanda.
