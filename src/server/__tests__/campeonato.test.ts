@@ -108,7 +108,9 @@ describe('Campeonato (7.5): servidor', () => {
     await abrirBauDeEscolha(campeao.uid, e.baus[0].id, emblema.id, fim);
     expect((await getCharacterByUid(campeao.uid))!.emblemasItens?.some((x) => x.tipo === emblema.id)).toBe(true);
     // quem caiu na primeira rodada ganha a última faixa; não recebe duas vezes
-    const caiu = c.jogadores[c.rodadas[0].find((l) => l.b !== null && l.vencedor === l.a)!.b!];
+    // o perdedor de uma luta da primeira rodada (o vencedor de cada luta sai do sorteio do combate)
+    const luta = c.rodadas[0].find((l) => l.b !== null)!;
+    const caiu = c.jogadores[luta.vencedor === luta.a ? luta.b! : luta.a];
     await estadoDoCorreio(caiu.uid, fim);
     const deles = (await estadoDoCorreio(caiu.uid, fim)).mensagens.filter((m) => m.de === 'Campeonato');
     expect(deles).toHaveLength(1);
