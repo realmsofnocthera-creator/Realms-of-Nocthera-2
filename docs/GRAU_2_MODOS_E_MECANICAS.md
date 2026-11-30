@@ -36,9 +36,20 @@ O que muda no código (o que já existe e o que falta):
 | Materiais, armas, armaduras | 164 armas base × 6 categorias e os conjuntos | cada espécie Mestre nova traz material e peças; ver "custo" abaixo |
 
 **Os afixos.** Cada monstro Mestre tem 1 afixo por semana (sorteio pela semana, igual para todos), **visível no
-card antes da luta**, para o jogador se preparar (gemas, runas, cartas). Afixos: Enfurecido e Blindado (já
-existem), Venenoso e Glacial (usam `efeitosAplicados`, que já existe), Espelhado e Vampírico (precisam de gancho
-novo no motor). É uma função pura `aplicarAfixo(monstro, afixo)` que devolve um monstro modificado.
+card antes da luta**, para o jogador se preparar (gemas, runas, cartas). Os 6 de lançamento usam campos que o
+monstro já tem, então **o motor não muda** (já está em `src/rules/afixos.ts`, com testes):
+
+| Afixo | O que o card promete |
+| --- | --- |
+| Enfurecido | abaixo de 50% de vida, +20% de dano |
+| Blindado | defesa automática, como os chefes |
+| Venenoso | os golpes podem envenenar |
+| Glacial | golpes de Gelo (+25% de dano elemental) que podem congelar |
+| Implacável | +4% de dano por rodada, até +32% |
+| Rochoso | −20% de dano físico recebido |
+
+**Espelhado** (devolve parte do dano) e **Vampírico** (cura com o dano) precisam de gancho novo no motor e ficam
+para depois.
 
 **O Ápice.** Uma vez por semana, um chefe com 2 fases (reaproveita `mecanicasChefe`), no topo da aba Mestre.
 
@@ -207,7 +218,7 @@ primeira vitória, dá mais Essência, e as vitórias seguintes dão menos.
 | Gelo | a Agilidade dos dois cai 30% |
 | Relâmpago | o dano de todos sobe 30% (lutas curtas e perigosas) |
 | Terra | só dano físico vale (o mágico cai 50%) |
-| Vento | o elemento do monstro muda a cada rodada |
+| Vento | o monstro alterna entre dois elementos a cada rodada |
 | Sagrado | sem críticos |
 | Sombrio | só dano mágico vale (o físico cai 50%) |
 
@@ -312,11 +323,19 @@ conjunto inteiro leva cerca de 3 ciclos (6 semanas), um bom motivo para voltar. 
 
 ## 11. Ordem de construção (revista)
 
-0. **Fundação, sem dividir o `combat.ts`** (ver a análise): um teste "golden master" do combate (milhares de
-   lutas com semente, comparando o registro completo antes e depois de qualquer mudança) e a camada de
-   **Modificadores de Luta** (restrições, regra do portal, afixo, Barreira, limite de rodadas), que entra como um
-   parâmetro novo de `resolverCombate` em poucos pontos. Também: script de balanço de XP 31–60 e a troca dos
-   chefes provisórios do Grau 1.
+0. **Fundação, sem dividir o `combat.ts`** (**feita** em 30/11/2026):
+   - `src/game/__tests__/goldenMaster.test.ts`: 1.442 lutas com semente (todas as classes e raças, as 12 subclasses
+     nos 4 tiers, equipamento com habilidades de armadura, chefes do Guerreiro e Especiais, grupo e PvP), cada uma
+     comparada com o registro rodada a rodada gravado em `__golden__/combate.json`. Foi validado de propósito: mudar
+     o multiplicador de crítico quebra 329 lutas e mudar o escudo do monstro de 10% para 11% também quebra.
+   - `src/game/modificadoresDeLuta.ts`: modificadores como **transformação pura** da ficha, do monstro e das opções
+     antes da luta (afixos, Agilidade dos dois lados, dano físico e mágico por lado, sem críticos e elementos do
+     monstro). Sem modificadores devolve os mesmos objetos. **Não toca o motor.**
+   - `scripts/balanco-xp.mjs`: a proposta de XP 31–60 (só leitura).
+   - **Ainda pedem gancho no motor** (entram junto com o modo que os usa, cada um com o golden master verde):
+     sem cura (Portal de Fogo e Salão), Ultimate proibida (Salão), Barreira (Sombra do Apocalipse), Espelhado e
+     Vampírico.
+   - Falta, e depende do Yuri: a troca dos chefes provisórios do Grau 1.
 1. **Gemas e Engastes + Monstros Abissais (modo 3) + Lapidação.**
 2. **Árvore dos Caminhos + Labirinto (modo 1).**
 3. **Runas + Poço (modo 2)** e **Despertar + Sombra do Apocalipse (modo 5).**
@@ -330,4 +349,8 @@ Cada mecânica entra junto com a sua fonte, nunca antes.
   script de balanço roda o "melhor caso" antes de cada PR.
 - **Texto e nome são do Yuri.** 30 gemas, 24 runas, 486 nós, 12 Despertares e 27 cartas. Cada mecânica só abre
   quando o texto dela estiver aprovado.
+- **O XP 31–60 precisa existir antes da Caçada Mestre.** O XP de cada vitória na Caçada é 5% de `XP_TABLE[nível mínimo
+  da estrela]`; com a tabela parando no 30, o 10★ pagaria **1 XP** por luta. Estender a tabela é o primeiro passo
+  do modo 3. A proposta de partida (+5,5% por nível) soma **320.740 XP, 9,3 vezes o Grau 1** (34.600): confirme com
+  o Yuri se o Grau 2 deve ser tão mais longo (`node scripts/balanco-xp.mjs --xpm=120`).
 - **Telas pesadas.** O `/hub` e a ficha já carregam 441 e 432 kB. Cada tela nova carrega sob demanda.
