@@ -49,4 +49,6 @@ skills de engine ficaram de fora. Use primeiro o `router`; as mais usadas aqui:
   qualidade de vida.
 - `docs/CATALOGO_DE_MODOS_E_GRAU_3.md` — 40 modos pesquisados nos jogos mais bem avaliados do gênero, em ondas, e a
   recomendação e o esboço do Grau 3 (61–90).
+- `docs/GRAU_2_MODOS_E_MECANICAS.md` — o plano refinado do Grau 2: 9 modos com mecânica única, as 7 mecânicas
+  novas do personagem (gemas, árvore, runas…) e a ordem de construção.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.
