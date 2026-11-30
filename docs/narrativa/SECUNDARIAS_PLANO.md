@@ -27,7 +27,7 @@
 | Missões narrativas independentes | 16 |
 | **Total** | **60** |
 
-**Por janela (onde cada uma começa):** Ato II (Caps. IV–VI): 15 · Ato III (VII–IX): 24 · Ato IV (X–XII): 14 · Ato V (XIII–XV): 7. O Ato III concentra mais missões porque é a falsa paz: o jogador tem tempo, e é onde o mundo mais respira. O Ato V é curto de propósito, porque a viagem ao norte é tensa.
+**Por janela (onde cada uma começa):** Ato II (Caps. IV–VI): 13 · Ato III (VII–IX): 26 · Ato IV (X–XII): 16 · Ato V (XIII–XV): 5. O Ato III concentra mais missões porque é a falsa paz: o jogador tem tempo, e é onde o mundo mais respira. O Ato V é curto de propósito, porque a viagem ao norte é tensa.
 
 **Ato I** está concluído e não muda. As missões começam no **Cap. IV**.
 
@@ -58,17 +58,23 @@ Três níveis, nunca mais que isso:
 **Nunca altera** os pontos fixos: a invasão, a morte de Wren, a fissura, e o Guardião não morrer. **Nunca é condição única** para abrir ou fechar um final.
 
 ### 3.4 Tendência
-Uma missão soma no máximo **+1** a um contador (Laço, Saber, Fuga ou Poder), e o total que as secundárias podem somar a qualquer contador é limitado a **+3**. Assim o jogador não "fabrica" um final só com secundárias, e as escolhas da campanha continuam decidindo.
+Uma missão soma no máximo **+1** a um contador (Laço, Saber, Fuga ou Poder). O total que as secundárias podem somar a **qualquer contador** é limitado a **+3**: a partir do terceiro ganho de um contador, os seguintes valem 0 na tendência (a missão continua entregando flags, ecos e cenas). **Saber só conta na Rota A e Fuga só na Rota B**, como na campanha; um ganho de Saber numa missão da Rota B é ignorado. Nenhuma secundária soma Fuga (as de Rota B não pedem). Assim o jogador não "fabrica" um final só com secundárias, e as escolhas da campanha continuam decidindo.
 
 ### 3.5 Recompensas
 No roteiro, cada missão dá uma **recompensa narrativa**: relacionamento, pista, nome, conhecimento ou uma flag de eco. Itens, emblemas e colecionáveis ficam para a implementação, que pode se ligar aos catálogos já existentes no código.
 
 ### 3.6 NPCs secundários e figurantes **[APROVADO]**
-Contam nos **25 secundários** só os NPCs com arco ou que **reaparecem** (códigos **SEC-n**). Os de **uma cena só** são **figurantes nomeados** (códigos **FIG-n**), sem limite. Nomes por cultura na fase das fichas. Os lotes 1 a 3 usaram SEC-n para todos; na revisão final eu reclassifico o que for figurante.
+Contam nos **25 secundários** só os NPCs com arco ou que **reaparecem** (códigos **SEC-n**). Os de **uma cena só** são **figurantes nomeados** (códigos **FIG-n**), sem limite. Nomes por cultura na fase das fichas. **Resultado da revisão final:** 16 recorrentes (SEC-1 a SEC-16) e 37 figurantes (FIG-1 a FIG-37). A reclassificação dos lotes 1 a 3 está feita.
 
 ### 3.7 Ordem de escrita
 Em lotes de 7 a 8 missões, cada lote com aprovação e depois nós na árvore:
 1. Personagem (parte 1) · 2. Personagem (parte 2) · 3. Narrativas (parte 1) · 4. Narrativas (parte 2) · 5. Investigações · 6. Exploração · 7. Contratos de caça · 8. Revisão final (ligações, perdas e ecos).
+
+### 3.8 Quando uma missão pode ser feita **[APROVADO NA REVISÃO]**
+Uma missão que abre no Cap. N fica disponível **a partir do fim da cena fixa desse capítulo**, nos intervalos entre capítulos, e nunca no meio de uma cena fixa. Vale sobretudo para o Cap. VII (a vigília), o Cap. X (a invasão) e o Cap. XI (o luto), em que o jogador está preso ao fio principal.
+
+### 3.9 Portões de relação **[APROVADO NA REVISÃO]**
+Um portão do tipo "exige X ≥ N" usa o **valor inicial** de X na primeira vez em que ele aparece. Uma missão pode ser o **primeiro encontro** com o NPC (é o caso de Odo em NA-09, EX-03 e HC-03, e de Piers em IN-03); IN-06 exige já tê-lo conhecido.
 
 ---
 

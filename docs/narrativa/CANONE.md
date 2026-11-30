@@ -722,4 +722,12 @@ Detalhes em `CAP_XV.md`. A árvore traz o capítulo, o Ato V e **toda a primeira
 - **[APROVADO — DIREÇÃO]** **NPCs secundários:** contam nos 25 os que têm arco ou reaparecem (SEC-n); os de uma cena são figurantes nomeados (FIG-n), sem limite. **PE-09** ganha a opção de contar a Evelyne a história do moinho (NA-04), com a flag `evelyne_mill`.
 - **[APROVADO — DIREÇÃO]** **Lote 5 (IN-01 a IN-11, investigações)**, em `SEC_INVESTIGACOES.md`. Mecânica comum: 3 a 4 pistas por caso, dedução no fim, verdade que pode ser parcial, palpite errado custa algo.
 - **[APROVADO — DIREÇÃO]** **Lote 6 (EX-01 a EX-11, exploração)**, em `SEC_EXPLORACAO.md`. A lanterna da gruta (EX-02) também abre NA-16. Mecânica comum: um obstáculo de caminho, 3 descobertas, verbete do diário, nada revelado sobre o subsolo.
-- **[PROPOSTA]** **Lote 7 (HC-01 a HC-07, contratos de caça)**, em `SEC_CONTRATOS.md`, aguardando aprovação. Último lote: com ele, as 60 missões estão escritas. Contador `eco_spared` (criaturas poupadas) aparece só no epílogo do mundo.
+- **[APROVADO — DIREÇÃO]** **Lote 7 (HC-01 a HC-07, contratos de caça)**, em `SEC_CONTRATOS.md`. Último lote: com ele, as 60 missões estão escritas. Contador `eco_spared` (criaturas poupadas) aparece só no epílogo do mundo.
+
+## 29. Revisão final das missões secundárias (30/11/2026)
+
+- **[ESTABELECIDO]** As 60 missões estão escritas e aprovadas (lotes 1 a 7). Relatório em `REVISAO_SECUNDARIAS.md`.
+- **[APROVADO — DIREÇÃO]** Regras que a revisão acrescentou ao plano: **Saber só conta na Rota A** e nenhuma secundária soma Fuga; uma missão que abre no Cap. N fica disponível a partir do fim da cena fixa desse capítulo; um portão de relação usa o valor inicial na primeira aparição, e a missão pode ser o primeiro encontro com o NPC.
+- **[ESTABELECIDO]** NPCs das secundárias: 16 recorrentes (SEC-1 a SEC-16) e 37 figurantes (FIG-1 a FIG-37).
+- **[EM ABERTO]** Teto de +3 na tendência (manter, +5 ou por ato); carga do Cap. VII; missões só da Rota B (até três, nas 5 vagas de reserva); Namar acessível nas duas rotas; Dornavel como porto da costa sul.
+

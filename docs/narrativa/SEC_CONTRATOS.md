@@ -1,6 +1,6 @@
 # MISSÕES SECUNDÁRIAS — LOTE 7: CONTRATOS DE CAÇA
 
-**HC-01 a HC-07.** **Status:** **[PROPOSTA]** aguardando aprovação. Na árvore de secundárias entram como **Em desenvolvimento** até a aprovação. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`. Este é o **último lote**: com ele, as 60 missões estão escritas.
+**HC-01 a HC-07.** **Status:** **[APROVADO]** pelo autor em 30/11/2026. Na árvore de secundárias, nós **Confirmados**. Valores são ocultos e são propostas. Regras gerais em `SECUNDARIAS_PLANO.md`. Este é o **último lote**: com ele, as 60 missões estão escritas.
 
 **Mecânica comum dos contratos [PROPOSTA]:**
 - Cada contrato nasce de um **quadro de contratos** (uma entrada curta: o que pede, quanto paga).
@@ -82,7 +82,7 @@
 
 **Perda.** Fecha ao começar o Cap. X.
 
-**Tendência.** Saber +1 (seguida). Nenhuma nos outros.
+**Tendência.** Saber +1 (seguida; só conta na Rota A). Nenhuma nos outros.
 
 **Ecos.**
 - **Cap. IX (o conselho da equipe):** com `wolves_followed`, Godric acrescenta ao mapa que **os animais também ouvem**, o que reforça a hipótese de que a Chamada não age só em gente.

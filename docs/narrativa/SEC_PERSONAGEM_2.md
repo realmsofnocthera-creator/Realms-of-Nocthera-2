@@ -42,7 +42,7 @@
 
 **Perda.** Perdida no Cap. VI, com o fim do Conselho. Perdida se Lysenne < 10 ao fim do Cap. V.
 
-**Tendência.** Laço +1 (a carta lida e a verdade a Evelyne) **ou** Fuga +1 (`caelith_promise`), no máximo um deles.
+**Tendência.** Laço +1 (a carta lida ou a verdade a Evelyne, ou `caelith_promise`), no máximo um. Fuga não se aplica: a missão é só da Rota A.
 
 **Ecos.**
 - **Cap. XI (a fuga de Lysenne):** com `lysenne_letter` = read, avisar Evelyne custa mais (Lysenne −4 em vez de −3); com `lied`, ela já não acredita no Guardião. Com `caelith_promise`, Caelith pode abrir a saída para a fuga.
@@ -66,7 +66,7 @@
 
 **Desenvolvimento.**
 1. **O primo.** Ela se chama de "Illa", filha de um moleiro. **Escolha:** fingir ser primo dela (Ilaria +2); contar a Brenna (Ilaria −3: *"Você me trairia?"* e a missão se encerra); recusar (Ilaria +0 e a missão se encerra).
-2. **A aldeia.** **SEC-7**, o chefe da aldeia, vende o grão da colheita para o depósito imperial na fronteira, em troca de sal. Os aldeões o defendem: *"Ele nos dá sal."* Ilaria percebe que o grão alimentaria o inimigo. **Escolha importante:**
+2. **A aldeia.** **FIG-30**, o chefe da aldeia, vende o grão da colheita para o depósito imperial na fronteira, em troca de sal. Os aldeões o defendem: *"Ele nos dá sal."* Ilaria percebe que o grão alimentaria o inimigo. **Escolha importante:**
  - **Expor o chefe, com o título dela.** Ilaria revela quem é e manda parar. Os aldeões ficam sem sal, e Brenna e Hugh descobrem a visita. Ilaria +1; o chefe obedece.
  - **Pedir que o Guardião ameace o chefe.** O chefe para; os aldeões o odeiam. Ilaria +0; ela fica incomodada com o método.
  - **Deixar passar e anotar tudo.** O grão continua saindo, mas Ilaria tem uma lista de nomes e preços. Ilaria +1; `south_ready` fica mais barato.
@@ -84,7 +84,7 @@
 - **Cap. XI (o cerco):** com `ilaria_list`, Ilaria entrega a Brenna os nomes de quem vendeu suprimentos, e o cerco tem um espião a menos. Com `exposed`, o Sul já a conhece como "Illa".
 - **Cap. XIV (Laço):** Ilaria sustenta a escolha do Guardião com uma frase própria.
 
-**NPCs secundários.** SEC-7, o chefe da aldeia; reaparece como nome na lista de Ilaria.
+**NPCs secundários.** FIG-30, o chefe da aldeia; reaparece como nome na lista de Ilaria.
 
 **Avaliação crítica.** *Ponto forte:* a idealista é testada pela primeira vez. *Risco:* um dilema muito claro. *Mitigação:* o chefe não é vilão, e a lista é a resposta menos heroica e mais útil.
 
@@ -172,7 +172,7 @@
 
 **Desenvolvimento.**
 1. **O pedido.** Tobias, escondido em Salgueira, confessa: *"Meu mestre morreu quando a Igreja chegou ao colégio. O livro dele está num poço seco, em Brejo-Alto. Sozinho eu não consigo."* **Escolha:** aceitar de imediato (Tobias +2); perguntar o que há no livro (Tobias +1; ele fala de teoria de proteção, não de armas); aceitar com condição (Tobias +0: *"Nada de magia comigo"*).
-2. **A aldeia.** Brejo-Alto tem um posto da Igreja e **SEC-8**, o sacristão, que vigia o poço de dia. **Escolha:**
+2. **A aldeia.** Brejo-Alto tem um posto da Igreja e **FIG-31**, o sacristão, que vigia o poço de dia. **Escolha:**
  - **Distrair o sacristão.** Tobias +1; ele desce ao poço. Um aldeão vê (`seen_by_church` com probabilidade média).
  - **Pagar ao sacristão.** Tobias +1; o sacristão se cala, mas guarda o rosto do Guardião.
  - **Entrar à noite.** Tobias +2; mais arriscado, mas ninguém vê (sem `seen_by_church`).
@@ -190,7 +190,7 @@
 - **Cap. VIII (Cassian chega):** com `tobias_ward`, Tobias passa despercebido na primeira visita de Cassian, e a escolha ganha uma saída (esconder Tobias). Com `seen_by_church`, Cassian chega com o relato do sacristão: *"Um homem de rosto coberto levou um livro."* A pressão sobe.
 - **Cap. XI:** Tobias aparece mais seguro, se vivo.
 
-**NPCs secundários.** SEC-8, o sacristão de Brejo-Alto; **SEC-9**, um aldeão que vê o Guardião no poço (só se `seen_by_church`).
+**NPCs secundários.** FIG-31, o sacristão de Brejo-Alto; **FIG-32**, um aldeão que vê o Guardião no poço (só se `seen_by_church`).
 
 **Avaliação crítica.** *Ponto forte:* devolve um mago ao tema de **esconder-se**. *Risco:* a missão ser um roubo simples. *Mitigação:* o dilema é o que fazer com o livro, e todas as saídas têm um preço para Tobias.
 
@@ -205,7 +205,7 @@
 **Desbloqueio.** Abre no Cap. VII; fecha ao começar o Cap. X.
 
 **Desenvolvimento.**
-1. **A ala do fundo.** Onze leitos, onze lençóis. Os mortos chegaram caminhando para o norte, sem fala e sem comer, e caíram na estrada. Uma irmã, **SEC-10**, mostra o que tinham nos bolsos. **Escolha:** examinar os pertences com cuidado (Aurelian +1); perguntar como morreram (Aurelian +0; ele responde *"Sem causa"*); ficar com os lençóis (Aurelian +1).
+1. **A ala do fundo.** Onze leitos, onze lençóis. Os mortos chegaram caminhando para o norte, sem fala e sem comer, e caíram na estrada. Uma irmã, **SEC-7**, mostra o que tinham nos bolsos. **Escolha:** examinar os pertences com cuidado (Aurelian +1); perguntar como morreram (Aurelian +0; ele responde *"Sem causa"*); ficar com os lençóis (Aurelian +1).
 2. **Os nomes.** Uma marca de ferrador, um fecho de selaria, um dente de ouro. O Guardião e Odo (se vivo) perguntam nos cais e mercados. Cada nome achado vira uma notícia. **Escolha importante:** o que dizer às famílias.
  - **A verdade:** *"Ele ouviu um som e partiu."* Laço +1; as famílias entendem menos, e o hospital fica sob suspeita.
  - **A versão do hospital:** *"Morreu de febre."* Aurelian +2; ninguém entra em pânico, e a verdade continua longe.
@@ -226,7 +226,7 @@
 - **Cap. XII/XIV:** a dissidência de Aurelian cita os onze nomes.
 - **Cap. VIII:** com `aurelian_told_cure`, `church_knows_nerys` sobe em risco.
 
-**NPCs secundários.** SEC-10, a irmã de enfermaria; reaparece no Cap. XII como uma das vozes da caravana.
+**NPCs secundários.** SEC-7, a irmã de enfermaria; reaparece no Cap. XII como uma das vozes da caravana.
 
 **Avaliação crítica.** *Ponto forte:* a Igreja aparece como cuidado real, com um homem que cuida e não entende. *Risco:* ligar a Igreja ao segredo. *Mitigação:* o único traço estranho (nunca dorme, o hospital nunca fecha) é só um detalhe de Aurelian e não carrega pista. Nada aqui aponta para outro Arcebispo.
 
@@ -242,7 +242,7 @@
 
 **Desenvolvimento.**
 1. **A doca.** Ela diz o que precisa: *"Três famílias. Um mestre-de-porto que não gosta de magos. Você só precisa ficar parado onde ele olha."* **Escolha:** aceitar (Sölva +2); perguntar por quê (Sölva +1: *"Porque o povo das ilhas não é um bloco, e eu sou a prova"*); recusar (missão encerrada).
-2. **O mestre-de-porto.** **SEC-11** inspeciona todo barco. Uma criança, **SEC-12**, tem a mão marcada pelo uso de magia. **Escolha importante:**
+2. **O mestre-de-porto.** **FIG-33** inspeciona todo barco. Uma criança, **SEC-8**, tem a mão marcada pelo uso de magia. **Escolha importante:**
  - **Distrair o inspetor com conversa.** Sölva +1; o barco passa, mas o inspetor lembra do Guardião.
  - **Subornar.** Sölva +1; custa as economias do grupo (Piers ajuda se Piers ≥ 10).
  - **Intervir de frente**, dizendo ao inspetor quem é o Guardião. Sölva −1: *"Não era para ser visto."* O inspetor deixa passar, mas há testemunhas.
@@ -261,7 +261,7 @@
 - **Cap. XII (o Caminho das Aldeias):** com `mage_families_namar`, as famílias reaparecem em Namar entre as vozes da caravana.
 - **Epílogo (Poder, o mundo):** com `ingvar_notes`, as Ilhas exigem de volta as famílias, e o Guardião é nomeado em um relatório de Ingvar.
 
-**NPCs secundários.** SEC-11, o mestre-de-porto de Dornavel; **SEC-12**, a criança com a mão marcada (reaparece em Namar).
+**NPCs secundários.** FIG-33, o mestre-de-porto de Dornavel; **SEC-8**, a criança com a mão marcada (reaparece em Namar).
 
 **Avaliação crítica.** *Ponto forte:* mostra que as Ilhas têm dissidência. *Risco:* o Guardião virar herói de contrabando. *Mitigação:* o crédito vai para Sölva, e o Guardião é só o "Calado".
 
@@ -273,7 +273,7 @@
 
 **Tendência:** cada missão soma no máximo +1 a um contador. Nenhuma passa do teto de +3 por contador (lotes 1 e 2 juntos: Laço no máximo +4 teórico entre PE-02, PE-03, PE-08, PE-09, PE-13, PE-14, PE-15, mas os desfechos se excluem entre si, e o limite de +3 do plano vale).
 
-**NPCs secundários:** SEC-7 a SEC-12 (o chefe da aldeia, o sacristão, o aldeão testemunha, a irmã de enfermaria, o mestre-de-porto, a criança). Total até aqui: SEC-1 a SEC-12, faltando dez até o limite de 22.
+**NPCs secundários:** recorrentes SEC-7 (a irmã de enfermaria) e SEC-8 (a criança com a mão marcada); figurantes FIG-30 a FIG-33 (o chefe da aldeia, o sacristão de Brejo-Alto, o aldeão testemunha, o mestre-de-porto).
 
 **Alterações em capítulos já aprovados (a confirmar):** nenhuma cena fixa. Duas ganham uma opção (Cap. VIII: esconder Tobias; Cap. IX: o custo de Aurelian), e três um ajuste de custo ou fala (Caps. XI, XIV, XV).
 

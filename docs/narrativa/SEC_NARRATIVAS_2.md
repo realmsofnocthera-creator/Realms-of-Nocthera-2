@@ -23,7 +23,7 @@
 
 **Resumo.** O primo de Odo apostou a própria vida num jogo de dados contra uma figura mascarada, no cais, na noite sem lua. Agora definha.
 
-**Acesso.** Caps. VII–IX, na Bacia de Elaris. Exige Odo ≥ 14 (o valor inicial de Odo). Odo o procura com a vergonha de quem pede: *"É meu primo. Não sei se é lenda ou febre, mas ele acredita."*
+**Acesso.** Caps. VII–IX, na Bacia de Elaris. Exige Odo ≥ 14 (o valor inicial de Odo; se este for o primeiro encontro, Odo é apresentado aqui). Odo o procura com a vergonha de quem pede: *"É meu primo. Não sei se é lenda ou febre, mas ele acredita."*
 
 **Desbloqueio.** Abre no Cap. VII; fecha ao começar o Cap. X.
 
@@ -61,8 +61,8 @@
 **Desbloqueio.** Abre no Cap. X; fecha ao começar o Cap. XIII.
 
 **Desenvolvimento.**
-1. **O celeiro.** Dentro, um rapaz de uns dezenove anos, com a perna aberta e o uniforme escondido sob o feno. **SEC-23**: *"Eu não matei ninguém. Só levei a tocha."* A família o acolheu porque ele chorava. Não sabem que ele estava na vanguarda que queimou Salgueira.
-2. **A confissão.** Ele conta em que casa acendeu o fogo e o que viu. **Escolha:** ouvir sem comentar (SEC-23 +1; ele se abre); perguntar o nome dele (SEC-23 +2: *"Ninguém me chama de nada desde que saí"*); acusar (SEC-23 −2; ele se fecha).
+1. **O celeiro.** Dentro, um rapaz de uns dezenove anos, com a perna aberta e o uniforme escondido sob o feno. **SEC-15**: *"Eu não matei ninguém. Só levei a tocha."* A família o acolheu porque ele chorava. Não sabem que ele estava na vanguarda que queimou Salgueira.
+2. **A confissão.** Ele conta em que casa acendeu o fogo e o que viu. **Escolha:** ouvir sem comentar (SEC-15 +1; ele se abre); perguntar o nome dele (SEC-15 +2: *"Ninguém me chama de nada desde que saí"*); acusar (SEC-15 −2; ele se fecha).
 3. **A decisão.** A família descobre. O pai quer matar o rapaz; a mãe quer que ele fique. **Escolha importante:**
  - **Abrigá-lo até poder andar**, arriscando a família. `soldier_sheltered`. O Guardião fica até a perna fechar.
  - **Levá-lo como testemunha.** Se IN-09 está aberta, o depoimento serve de prova (`soldier_witness`); senão, ele só entrega o que viu.
@@ -82,7 +82,7 @@
 - **Cap. XI (Konrad e a ordem):** com `soldier_returned`, Konrad recebe o rapaz vivo e sob bandeira (Konrad +2), e a escolha de se voltar contra Severan pesa mais. Com `soldier_hanged`, ele sabe e endurece.
 - **IN-09:** com `soldier_witness`, a investigação de Salgueira ganha um depoimento vivo.
 
-**NPCs secundários.** SEC-23, o soldado (reaparece como testemunha ou na estrada); a família (figurantes sem código).
+**NPCs secundários.** SEC-15, o soldado (reaparece como testemunha ou na estrada); a família (figurantes sem código).
 
 **Avaliação crítica.** *Ponto forte:* é o inimigo visto de perto, sem absolvê-lo. *Risco:* absolver o Império. *Mitigação:* ele *obedeceu*, e a missão não dá a ele a opção de fazer mais do que obedecer.
 
@@ -162,7 +162,7 @@
 
 **Resumo.** Entre os refugiados, um menino diz ouvir um sino que ninguém ouve.
 
-**Acesso.** Caps. XI–XII, numa estrada de refugiados. Abre depois da chamada dos nomes. Se P4 (o demônio escapou no Cap. XII), o som é mais forte. **SEC-24**, um menino de uns nove anos, fica parado, olhando o norte.
+**Acesso.** Caps. XI–XII, numa estrada de refugiados. Abre depois da chamada dos nomes. Se P4 (o demônio escapou no Cap. XII), o som é mais forte. **SEC-16**, um menino de uns nove anos, fica parado, olhando o norte.
 
 **Desbloqueio.** Abre no Cap. XI; fecha ao começar o Cap. XIII (abre depois da chamada dos nomes).
 
@@ -188,7 +188,7 @@
 - **Cap. XII (o Caminho das Aldeias):** com `bellboy_anchored`, o menino é uma voz da caravana e fala na fogueira.
 - **Cap. XIV (os nomes que o chamam):** no Anel, a criatura chama também o nome do menino, e o Guardião pode responder por ele.
 
-**NPCs secundários.** SEC-24, o menino (reaparece no Cap. XII e no XIV).
+**NPCs secundários.** SEC-16, o menino (reaparece no Cap. XII e no XIV).
 
 **Avaliação crítica.** *Ponto forte:* é a Chamada vista em um menino, e o toque de NA-02 fecha o círculo. *Risco:* parecer cena de terror infantil. *Mitigação:* o menino não está em perigo imediato; o risco é a solidão.
 
@@ -306,7 +306,7 @@
 
 **`voices`:** NA-12, NA-13 e NA-16 somam até +3 ao contador de vozes; a campanha principal já oferece vozes no Cap. XII, e **nenhuma secundária é condição única** do final Laço.
 
-**NPCs:** recorrentes **SEC-23** (o soldado) e **SEC-24** (o menino), totalizando 24 dos 25 secundários; figurantes **FIG-1 a FIG-7** (o primo, o mascarado, a padeira, o carpinteiro, o sacristão, a estalajadeira, a velha).
+**NPCs:** recorrentes **SEC-15** (o soldado) e **SEC-16** (o menino); figurantes **FIG-1 a FIG-7** (o primo, o mascarado, a padeira, o carpinteiro, o sacristão, a estalajadeira, a velha).
 
 **Alterações em capítulos já aprovados (a confirmar):** nenhuma cena fixa. Ecos em Caps. XI (duas vezes), XII, XIV e nos epílogos da Igreja, do mundo e de Namar.
 

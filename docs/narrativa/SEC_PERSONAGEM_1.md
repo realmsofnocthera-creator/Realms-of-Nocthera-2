@@ -39,6 +39,8 @@
 
 **Perda.** Fecha no Cap. X, quando Wren morre. Perdida sem a promessa a Wren, ou se o Guardião a ofendeu antes.
 
+**Tendência.** Nenhuma.
+
 **Ecos.**
 - **Cap. IX (Pequeno):** com `light_code`, Wren reconhece a **luz coberta** dos escoteiros e acorda Maren e o Guardião. *"Não olhe de novo. Chame alguém."*
 - **Cap. X:** a página *Os três mirantes* aparece no caderno que sobrevive, ao lado do *"Para quando formos."* Com `wren_hope`, a anotação traz: *"Ele disse que não me deixava."*
@@ -72,6 +74,8 @@
 **Flags.** `godric_came` (B), `maren_chair` (kept ou ended), `maren_lied_to` (B).
 
 **Perda.** Perdida se o Guardião magoou Maren antes (relação < 10 ao fim do Cap. VII) ou se o Ato IV começar.
+
+**Tendência.** Nenhuma.
 
 **Ecos.**
 - **Cap. XI (o luto de Godric):** se `godric_came`, a frase dele é *"Eu jantei. Uma vez."* Se não, é silêncio. Os dois são duros.
@@ -111,6 +115,8 @@
 
 **Perda.** Perdida na Rota B, se Godric < 20 ou se o Ato IV começar.
 
+**Tendência.** Saber +1 (cartas compartilhadas, só Rota A) **ou** Laço +1 (cartas queimadas), no máximo um.
+
 **Ecos.**
 - **Cap. XI:** com `loric_letters_shared`, o luto de Godric tem um apoio; sem, é mais solitário.
 - **Cap. XIV (Saber, Rota A):** Godric cita *"procure acompanhado"* ao escolher se o Guardião deve fazer a captura sozinho.
@@ -141,6 +147,8 @@
 **Flags.** `edran_deed`, `edran_deed_shared` (B).
 
 **Perda.** Perdida se Edran morrer ou sair do grupo; ou se `edran_land_invite` não foi aceito.
+
+**Tendência.** Nenhuma.
 
 **Ecos.**
 - **Cap. IX (terreno vazio):** a cena ganha uma fala: *"Quatro casas. Nenhuma ocupada."*
@@ -176,6 +184,8 @@
 
 **Perda.** Perdida se Vesemir sair do grupo, ou se o Cap. X começar.
 
+**Tendência.** Nenhuma.
+
 **Ecos.**
 - **Cap. XIII (a irmã):** a frase *"Eu caí. Você disse que ia me segurar."* atinge com força maior, porque o jogador já sabe a origem. Com `danka_named`, a resposta de Vesemir é *"Você não é ela. Ela está em Eldraven, com nome e pedra"*; reduz o custo da cena (a ligação exata com `danka_truth` será definida na revisão final).
 - **Cap. XI:** Vesemir enterra o pássaro de madeira com Wren, e quem fez PE-05 sabe o quanto isso custa.
@@ -209,6 +219,8 @@
 
 **Perda.** Perdida se o ritual acontecer antes, ou na Rota B (onde Rhys faz o papel de doente; ver PE-07).
 
+**Tendência.** Nenhuma.
+
 **Ecos.**
 - **Cap. VIII:** a chamada com memórias.
 - **PE-04 e Cap. XIV:** com `widow_jar`, a viúva é quem devolve o dinheiro a Edran quando ele compra o terreno (epílogo).
@@ -240,6 +252,8 @@
 **Flags.** `rhys_name` (killed, spared, borrowed), `rhys_known` (B).
 
 **Perda.** Perdida se Rhys morrer ou partir. Rota B: Rhys é o doente da cura, então a missão deve ser feita antes do Cap. VII.
+
+**Tendência.** Nenhuma.
 
 **Ecos.**
 - **Cap. X:** com `rhys_known`, Rhys pode virar herói local (e, no caminho Poder, o herói oficial da Igreja ou do Império, sem querer).
@@ -274,6 +288,8 @@
 
 **Perda.** Perdida no Cap. X.
 
+**Tendência.** Laço +1 (ficar com Dunstan na noite). Nenhuma nos outros.
+
 **Ecos.**
 - **Cap. X (a fé se parte):** com `dunstan_lied`, Dunstan já tem a rachadura e **vira aliado** quando vê os clérigos acenderem o fogo. Com `dunstan_obeyed`, ele **abandona tudo**, destruído: foi quem entregou os nomes.
 - **Cap. XI:** a reação de Dunstan à morte de Wren reflete a escolha.
@@ -291,7 +307,7 @@
 
 **Tendência:** PE-03 Saber +1 (compartilhadas); PE-08 Laço +1; PE-03 Laço +1 (queimadas). Nenhuma passa do teto.
 
-**NPCs secundários:** SEC-1 a SEC-6 (a viúva do moleiro, a viúva dona do terreno, o escrivão de Eldraven, a viúva do companheiro de Edran, o menestrel, o clérigo itinerante). Faltam 16 até o limite de 22.
+**NPCs secundários:** recorrentes SEC-1 a SEC-6 (a viúva do moleiro, a viúva dona do terreno, o escrivão de Eldraven, a viúva do companheiro de Edran, o menestrel, o clérigo itinerante).
 
 **Alterações em capítulos já aprovados (a confirmar):** nenhuma muda cena fixa. Três pedem uma fala extra (Cap. IX, Cap. XIII, Cap. XIV) e duas, um ajuste de limiar (Cap. VIII: o limiar de "Parceiro" no ritual; Cap. XIII: o custo da irmã).
 

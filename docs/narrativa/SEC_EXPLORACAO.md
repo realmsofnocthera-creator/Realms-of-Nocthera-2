@@ -49,7 +49,7 @@
 
 **Perda.** Fecha ao começar o Cap. X (a Estação é atacada).
 
-**Tendência.** Saber +1 (se levou ou copiou). Nenhuma no outro.
+**Tendência.** Saber +1 (se levou ou copiou; só conta na Rota A). Nenhuma no outro.
 
 **Ecos.** Nenhum. É lore.
 
@@ -155,7 +155,7 @@
 
 **Perda.** Fecha ao começar o Cap. X.
 
-**Tendência.** Saber +1 (Godric). Nenhuma nos outros.
+**Tendência.** Saber +1 (Godric; só conta na Rota A). Nenhuma nos outros.
 
 **Ecos.**
 - **Cap. IX (o conselho da equipe):** com `marks_godric`, Godric ganha a data das rotas e diz que **os corredores são antigos**, o que reforça a ideia de que a migração tem um propósito.
@@ -191,7 +191,7 @@
 
 **Perda.** Fecha ao começar o Cap. X.
 
-**Tendência.** Saber +1 (copiado). Nenhuma nos outros.
+**Tendência.** Saber +1 (copiado; só conta na Rota A). Nenhuma nos outros.
 
 **Ecos.** Nenhum.
 
@@ -427,7 +427,7 @@
 
 **Verbetes do diário:** 11 verbetes de lore, um por lugar.
 
-**NPCs:** figurantes **FIG-27 a FIG-29**. Nenhum SEC novo (os recorrentes ficam em 24 de 25).
+**NPCs:** figurantes **FIG-27 a FIG-29**. Nenhum SEC novo (os recorrentes ficam em 16 de 25).
 
 **Alterações em capítulos já aprovados (a confirmar):** nenhuma cena fixa. Ecos nos Caps. IX, XII, XIII e XIV. A fogueira dos nomes do Cap. XII ganha o nome *"Seu Guarda"* (EX-07).
 

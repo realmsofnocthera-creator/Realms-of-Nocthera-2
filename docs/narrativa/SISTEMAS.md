@@ -91,6 +91,7 @@ Tipos: **B** booleano; **N** numérico; **E** enumerado.
 | `wren_tracks` | B | VIII | IX (aviso dos escoteiros) |
 | `godric_stayed` | B | VIII | XI |
 | `edran_land_invite` | B | VIII | IX, XIV (Fuga) |
+| `lysenne_bond` | B | IV (o jardim) | PE-09, XI (a fuga), XII |
 | `named_wren` | B | XI | XII (Maren acompanha), nome público |
 
 ### 2.5 Aliados, guerra e vozes

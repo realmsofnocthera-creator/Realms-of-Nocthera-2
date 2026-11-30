@@ -203,7 +203,7 @@
 
 **Resumo.** Um livro de contas comprado de um contrabandista mostra o que o Império estocava antes da invasão.
 
-**Acesso.** Caps. VIII–IX, na fronteira norte. Exige Piers ≥ 10. **FIG-21**, um contrabandista, vende o livro por um preço que o Guardião não pode pagar.
+**Acesso.** Caps. VIII–IX, na fronteira norte. Exige Piers ≥ 10 e tê-lo conhecido (por IN-03 ou pela cena do mercador, Cap. IX). **FIG-21**, um contrabandista, vende o livro por um preço que o Guardião não pode pagar.
 
 **Desbloqueio.** Abre no Cap. VIII; fecha ao começar o Cap. X.
 
@@ -292,7 +292,7 @@
 
 **Perda.** Fecha ao começar o Cap. IX.
 
-**Tendência.** Saber +1 (privado). Nenhuma nos outros.
+**Tendência.** Saber +1 (privado; só conta na Rota A). Nenhuma nos outros.
 
 **Ecos.**
 - **Cap. IX (o conselho da equipe):** com `map_restored` ou `map_private`, o mapa de Godric traz o corredor leste completo; sem, ele falta, e Godric apenas desconfia.
@@ -417,7 +417,7 @@
 
 **Pistas do plano de pistas:** IN-02 traz a pista do selo do escritório dos arquivos, e IN-08, a da data com um ano de diferença, ambas explicáveis como burocracia e erro de cópia. Nenhuma aponta para ninguém.
 
-**NPCs:** figurantes **FIG-8 a FIG-26** (dezenove). Nenhum SEC novo. Os 25 secundários continuam em 24.
+**NPCs:** figurantes **FIG-8 a FIG-26** (dezenove). Nenhum SEC novo. Os recorrentes ficam em 16 de 25.
 
 **Alterações em capítulos já aprovados (a confirmar):** nenhuma cena fixa. Ecos nos Caps. IV, VIII, IX, XI, XII e XIII. A congregação (Cap. XIII) ganha uma opção a mais para quem copiou os nomes de IN-10.
 
