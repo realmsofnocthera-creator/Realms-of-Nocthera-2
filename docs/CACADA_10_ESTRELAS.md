@@ -74,6 +74,25 @@ pode dropar uma gema aleatória (o sistema de gemas vem depois, não entra agora
 
 ---
 
+## Decisões do Yuri (30/11/2026)
+- **Armaduras:** 1 conjunto **Mítico** por monstro (5 peças), do 10★ ao 12★. A força vem da base da estrela.
+- **Armas:** 2 armas-base por monstro. No **10★ e no 11★**, só **Míticas** (uma única raridade por monstro). No **12★**, uma
+  **Mítica** e uma **Divina**.
+- **Nova raridade "Divino"**, a partir dos monstros 12★. Hoje `RaridadeArma` é `RaridadeMaterial | 'mitico'`, e a raridade
+  aparece em 24 arquivos (regras, forja, loja, leilão, mercado, telas). O TypeScript acusa cada tabela que precisar de
+  um valor para `divino` (níveis de habilidade do conjunto, faixa do atributo sorteado, cores, custos). Entra só quando
+  chegarmos no 12★. Falta decidir se as **armaduras do 12★** também têm um conjunto Divino.
+- **Sem afixos semanais** e **sem sistema de gemas por enquanto**: a partir do 10★ cada monstro poderá dropar 1 gema
+  aleatória, e o sistema entra depois.
+
+## Referências de arte recebidas (4 imagens) e proposta de encaixe
+| Imagem | O que mostra | Encaixe proposto |
+| --- | --- | --- |
+| Titã de musgo e floresta, com máscara branca e uma ilhota na mão | colosso de terra e natureza | **Gravoskar** (terra) |
+| Verme gigante de espinhos de pedra, boca enorme de presas | devorador | **Morthalak** (monstro-chave), sem elemento fixo |
+| Serpe roxo-escura, boca e língua de brasa | serpe de brasas | **Nythralis**, trocada de gelo para fogo e sombrio alternados |
+| Massa de sombras com caveiras e muitos braços | colosso de trevas | **substitui o Solvaran**: sombrio |
+
 ## O que cada monstro pede de arte (referência do 9★)
 - **Folhas de animação:** parada (idle) e ataque, 144 px de altura, com muitos quadros em fila.
 - **Retrato** da tela de caçada (188 × 134) e **ícone da criatura** (64 × 64).
