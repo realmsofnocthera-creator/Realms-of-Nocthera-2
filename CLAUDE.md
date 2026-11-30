@@ -49,9 +49,16 @@ skills de engine ficaram de fora. Use primeiro o `router`; as mais usadas aqui:
 | Comportamento de chefes e monstros | `game-ai`, `ai-behavior-trees-utility-ai` |
 | Forja, materiais, receitas | `survival-crafting` |
 | Campanha, cenas e diálogos | `dialogue-systems`, `visual-novel`, `level-design` |
-| Arte e assets em família | `create-game-assets` |
+| Arte e assets em família (planejar, validar) | `create-game-assets` |
+| Desenhar pixel art (ícones, itens, sprites) | `pxl-pixel-art` (o jogo renderiza com `node .claude/skills/pxl-pixel-art/bin/pxl.js build arquivo.px.js`); a skill `codixel` vale quando há imagem de referência para pixelar e animar |
 | GDD, documentos de sistema | `game-docs` |
 | Desempenho (bundle, imagens, leituras no Firestore) | `performance-optimization` |
+
+### Arte provisória
+
+As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau2.px.js`, com o Selo da Travessia e o
+ícone do menu do Grau II). Toda arte feita assim é **provisória** até o Yuri mandar a final: o `pxl-pixel-art` e o
+`codixel` vêm dos repositórios `pxl` e `codixel` da organização (MIT).
 
 ## Documentos
 

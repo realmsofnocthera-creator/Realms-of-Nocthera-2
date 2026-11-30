@@ -5,7 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import type { AvisosDoJogo } from '@/server/diario';
 
-const SEM_AVISOS: AvisosDoJogo = { missoes: 0, checkin: false, expedicao: false, guilda: false };
+const SEM_AVISOS: AvisosDoJogo = { missoes: 0, checkin: false, expedicao: false, guilda: false, grau2: false };
 
 /** Os pontos de aviso do jogo (baú de missões, check-in, expedição pronta e recompensa de guilda). Sem rede, sem pontos. */
 export function useAvisos(): AvisosDoJogo {

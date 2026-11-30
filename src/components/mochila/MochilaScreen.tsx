@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { FUNDO_DA_MOCHILA, ICONES_DE_ABA, ICONES_DE_SALDO } from '@/assets/mochilaUi';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { ICONE_BILHETE } from '@/assets/forjaItens';
+import { ICONE_SELO_DA_TRAVESSIA } from '@/assets/grau2Ui';
+import { GRAU_2 } from '@/rules/grau';
 import { HUD_ICONS } from '@/assets/hud';
 import type { CharacterDocument } from '@/server/characterService';
 import {
@@ -48,7 +50,7 @@ function IconeDoItem({ item, className }: { item: ItemMochila; className: string
   if (item.categoria === 'orbes') return <IconeDoOrbe cor={item.cor} className={className} />;
   if (item.categoria === 'especiais') {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={ICONE_BILHETE} alt="" aria-hidden="true" draggable={false} className={`${className} object-contain`} style={pixel} />;
+    return <img src={item.id === GRAU_2.SELO_ID ? ICONE_SELO_DA_TRAVESSIA : ICONE_BILHETE} alt="" aria-hidden="true" draggable={false} className={`${className} object-contain`} style={pixel} />;
   }
   return <IconeDoMaterial id={item.id} nome={item.nome} cor={item.cor} className={className} tamanhoDaInicial="3.6cqw" />;
 }

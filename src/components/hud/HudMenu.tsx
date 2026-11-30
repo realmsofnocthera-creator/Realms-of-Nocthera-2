@@ -25,9 +25,9 @@ export function HudMenu({
 }: HudMenuProps) {
   const router = useRouter();
   const { colors } = NOCTHERA_THEME;
-  // Pontos de aviso: baú de missões, expedição pronta (Provações) e recompensa do Chefe de guildas (Guilda)
+  // Pontos de aviso: baú de missões, expedição pronta (Provações), recompensa do Chefe de guildas (Guilda) e Grau II pronto (Personagem)
   const avisos = useAvisos();
-  const pontoDe = (id: string) => (id === 'provacoes' ? avisos.expedicao : id === 'guilda' ? avisos.guilda : id === 'menu' ? avisos.checkin : false);
+  const pontoDe = (id: string) => (id === 'provacoes' ? avisos.expedicao : id === 'guilda' ? avisos.guilda : id === 'menu' ? avisos.checkin : id === 'personagem' ? avisos.grau2 : false);
 
   const handleProvacoesClick = () => {
     if (onNavigateProvacoes) {

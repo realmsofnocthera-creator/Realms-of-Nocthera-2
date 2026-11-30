@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import {
   DESENVOLVIMENTO_MENU,
   DESENVOLVIMENTO_SECAO_PADRAO,
+  secoesVisiveis,
 } from '@/rules/desenvolvimentoMenu';
 
 describe('DESENVOLVIMENTO_MENU', () => {
-  it('contém exatamente 5 itens na ordem esperada', () => {
-    expect(DESENVOLVIMENTO_MENU).toHaveLength(5);
+  it('contém exatamente 6 itens na ordem esperada', () => {
+    expect(DESENVOLVIMENTO_MENU).toHaveLength(6);
     const ids = DESENVOLVIMENTO_MENU.map((item) => item.id);
     expect(ids).toEqual([
       'atributos',
@@ -14,7 +15,16 @@ describe('DESENVOLVIMENTO_MENU', () => {
       'melhorarHabilidade',
       'avancoHabilidade',
       'maestrias',
+      'grau2',
     ]);
+  });
+
+  it('o Grau II só aparece no menu a partir do nível 20', () => {
+    expect(secoesVisiveis(1).map((i) => i.id)).not.toContain('grau2');
+    expect(secoesVisiveis(19).map((i) => i.id)).not.toContain('grau2');
+    expect(secoesVisiveis(20).map((i) => i.id)).toContain('grau2');
+    expect(secoesVisiveis(60).map((i) => i.id)).toContain('grau2');
+    expect(secoesVisiveis(1)).toHaveLength(5);
   });
 
   it('todos os itens estão liberados (Maestrias liberadas em 23/10/2026)', () => {

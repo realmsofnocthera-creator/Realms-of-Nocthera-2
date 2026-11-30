@@ -1,5 +1,6 @@
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import { fimDaSemana, semanaDe } from '@/rules/chefeSemanal';
+import { estadoDoGrau2 } from '@/rules/grau';
 import { textoDoPresente } from '@/rules/correio';
 import {
   BAU_DIARIO,
@@ -69,6 +70,8 @@ export interface AvisosDoJogo {
   expedicao: boolean;
   /** Há recompensa do Chefe de guildas de uma semana que acabou, esperando resgate. */
   guilda: boolean;
+  /** O Grau II está pronto para liberar (nível 30, 10 Selos da Travessia e o ouro). */
+  grau2: boolean;
 }
 
 export interface EstadoDoDiario {
@@ -102,6 +105,7 @@ export function avisosDe(char: CharacterDocument, agora: Date): AvisosDoJogo {
     checkin: !checkinFeitoHoje(char.checkin, dia),
     expedicao: (char.expedicoes ?? []).some((e) => expedicaoPronta(e, agora)),
     guilda: (char.chefeSemanal ?? []).some((p) => p.semana < semana && !p.resgatada),
+    grau2: estadoDoGrau2(char).podeLiberar,
   };
 }
 

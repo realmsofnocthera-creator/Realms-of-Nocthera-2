@@ -5,13 +5,16 @@ export type DesenvolvimentoSecaoId =
   | 'subclasse'
   | 'melhorarHabilidade'
   | 'avancoHabilidade'
-  | 'maestrias';
+  | 'maestrias'
+  | 'grau2';
 
 export interface DesenvolvimentoMenuItem {
   id: DesenvolvimentoSecaoId;
   label: string;
   icone: string;
   disponivel: boolean;
+  /** A seção só aparece no menu a partir deste nível (sem o campo, aparece sempre). */
+  nivelMinimo?: number;
 }
 
 export const DESENVOLVIMENTO_MENU: readonly DesenvolvimentoMenuItem[] = [
@@ -45,6 +48,19 @@ export const DESENVOLVIMENTO_MENU: readonly DesenvolvimentoMenuItem[] = [
     icone: DESENVOLVIMENTO_ASSETS.iconeMaestrias,
     disponivel: true,
   },
+  {
+    // Grau II (30/11/2026): aparece no nível 20, quando o jogador já caça nos 9★ e precisa saber para onde vai
+    id: 'grau2',
+    label: 'Grau II',
+    icone: DESENVOLVIMENTO_ASSETS.iconeGrau2,
+    disponivel: true,
+    nivelMinimo: 20,
+  },
 ] as const;
+
+/** As seções que o personagem enxerga no menu, pelo nível. */
+export function secoesVisiveis(nivel: number): readonly DesenvolvimentoMenuItem[] {
+  return DESENVOLVIMENTO_MENU.filter((item) => nivel >= (item.nivelMinimo ?? 0));
+}
 
 export const DESENVOLVIMENTO_SECAO_PADRAO = 'atributos';

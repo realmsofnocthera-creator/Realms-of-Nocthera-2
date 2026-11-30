@@ -133,11 +133,20 @@ describe('Missões diárias, semanais e Check-in: servidor', () => {
 
   it('avisos: baú pronto, check-in, expedição pronta e Chefe de guildas de semana passada', async () => {
     const a0 = await avisosDoJogador('u1', T0);
-    expect(a0).toEqual({ missoes: 0, checkin: true, expedicao: false, guilda: false });
+    expect(a0).toEqual({ missoes: 0, checkin: true, expedicao: false, guilda: false, grau2: false });
     await agirNaExpedicao('u1', 'enviar', { horas: 2 }, T0);
     expect((await avisosDoJogador('u1', new Date(T0.getTime() + 3 * HORA_MS))).expedicao).toBe(true);
     await updateCharacter('u1', { chefeSemanal: [{ semana: '2026-10-12', resgatada: false } as never] });
     expect((await avisosDoJogador('u1', T0)).guilda).toBe(true);
+  });
+
+  it('aviso do Grau II: acende só com nível 30, 10 selos e 40.000 de ouro', async () => {
+    await updateCharacter('u1', { nivel: 30, ouro: 40_000, inventario: { 'selo-da-travessia': 9 } });
+    expect((await avisosDoJogador('u1', T0)).grau2).toBe(false);
+    await updateCharacter('u1', { inventario: { 'selo-da-travessia': 10 } });
+    expect((await avisosDoJogador('u1', T0)).grau2).toBe(true);
+    await updateCharacter('u1', { grau: 2 });
+    expect((await avisosDoJogador('u1', T0)).grau2).toBe(false); // já liberado: o ponto some
   });
 
   it('ações inválidas e sistema desligado', async () => {
