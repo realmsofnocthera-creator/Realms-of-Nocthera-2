@@ -158,6 +158,8 @@ conhecimento dos jogos citados.
 
 ## 3. Modos novos autênticos
 
+> O catálogo completo (40 modos, ondas de lançamento e o Grau 3) está em `docs/CATALOGO_DE_MODOS_E_GRAU_3.md`.
+
 ### 3.1 Propostas
 
 1. **Labirinto das Raízes** (roguelike, nível 31). Uma corrida por semana, com a mesma semente para todos: o

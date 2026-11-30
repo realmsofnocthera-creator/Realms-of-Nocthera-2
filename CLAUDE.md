@@ -47,4 +47,6 @@ skills de engine ficaram de fora. Use primeiro o `router`; as mais usadas aqui:
 
 - `docs/ANALISE_E_GRAU_2.md` — análise do projeto (30/11/2026) e o plano do Grau 2 (níveis 31–60), modos novos e
   qualidade de vida.
+- `docs/CATALOGO_DE_MODOS_E_GRAU_3.md` — 40 modos pesquisados nos jogos mais bem avaliados do gênero, em ondas, e a
+  recomendação e o esboço do Grau 3 (61–90).
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.
