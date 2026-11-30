@@ -5,6 +5,12 @@ Versão de 30/11/2026, feita sobre o `main` (commit `8170d12`, PR #184). Tudo o 
 
 ---
 
+> **Atualização de 30/11/2026, depois de conectar o GitLab.** A análise abaixo foi escrita sobre o `main` do GitHub, que estava
+> 18 dias atrás do GitLab (194 commits). Reconferido sobre o `main` do GitLab: **(5) Next.js** já está na 15.5.29 e o
+> `npm audit` dá 0 vulnerabilidades (resolvido por lá); **(3) a passiva do Orc continua sem efeito no combate**;
+> os dois testes corrigidos (Passes e Campeonato) **continuam precisando da correção** (o GitLab não mexeu neles); o
+> `combat.ts` tem 5.258 linhas. Os números do golden master e as 2.501 provas passam sobre o código do GitLab.
+
 ## 1. Estado do projeto
 
 ### 1.1 Saúde técnica (rodado nesta sessão)

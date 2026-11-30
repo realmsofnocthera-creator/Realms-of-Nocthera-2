@@ -21,6 +21,16 @@ são do Yuri (os comentários do código registram "decidido pelo Yuri em DD/MM/
   (é o que o CI roda em `.github/workflows/ci.yml`).
 - Dias e semanas seguem o horário de Brasília (as semanas começam na segunda-feira, 0h).
 
+## Repositórios
+
+- **GitLab** (`gitlab.com/realmsofnocthera/realms-of-nocthera`, remoto `gitlab`) é o repositório principal e o mais
+  atual. O **GitHub** (`origin`) recebe o mesmo branch de desenvolvimento. Antes de começar, traga o `main` do GitLab
+  (`git fetch gitlab main && git merge FETCH_HEAD`): o GitHub chegou a ficar 194 commits atrás.
+- O Claude só envia para o branch de desenvolvimento da sessão, nos dois remotos. O `main` é do Yuri.
+- O token do GitLab fica guardado no ambiente (o proxy injeta; ninguém vê o valor). Nunca colar token no chat.
+- Se o balanço do motor mudar (como no GitLab de 24/11), o golden master falha de propósito: confira que a causa é a
+  regra nova e regrave com `UPDATE_GOLDEN=1 npx vitest run src/game/__tests__/goldenMaster.test.ts`.
+
 ## Skills de game dev
 
 `.claude/skills/` traz as skills do repositório
