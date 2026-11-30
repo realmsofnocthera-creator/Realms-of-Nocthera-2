@@ -17,60 +17,45 @@ pode dropar uma gema aleatória (o sistema de gemas vem depois, não entra agora
 
 ---
 
-## 1. Gravoskar, Titã das Raízes Partidas
-- **Tipo:** Titã primordial · **Corpo:** rochoso · **Elemento:** terra · **Perfil:** blindado
-- **Fraco a:** vento · **Resiste a:** terra
-- **Descrição:** Um gigante de pedra viva, com raízes de Yggdrasil cravadas nos ombros e nas costas, que cresceu
-  lentamente à custa da Árvore. Cada passo racha o chão, e a casca de rocha se refaz durante a luta: quem não
-  quebra a casca rápido enfrenta um muro que não cai.
-- **Habilidades (a calibrar):**
-  - *Punho de Raiz* (a cada 3 ataques): 1 golpe de ~200% de dano que ignora ~40% da defesa.
-  - *Casca Primordial* (a cada 4 ataques): ganha Sobreescudo de ~10% da vida máxima.
-  - *Tremor Primordial* (a cada 6 ataques): 2 golpes de ~90%, de terra.
-- **Materiais (do Comum ao Lendário):** Lasca de Raiz Petrificada · Casca Primordial · Seiva Fossilizada · Punho de
-  Rocha Viva · Coração da Raiz Partida
-- **Para a arte:** colosso imenso, de pé, ombros largos, raízes grossas e luminosas saindo da pedra, rachaduras
-  alaranjadas. Paleta: cinza-azulado, marrom-terra, verde-musgo e o brilho âmbar da seiva.
+## Os quatro monstros (reescritos a partir das referências do Yuri, 30/11/2026)
+O encaixe das imagens foi **aprovado pelo Yuri**. Elementos e nomes ainda são proposta.
 
-## 2. Nythralis, Rainha das Geadas do Vazio
-- **Tipo:** Serpe do Vazio gélido · **Corpo:** cristalino · **Elemento:** gelo · **Perfil:** ágil
-- **Fraca a:** fogo · **Resiste a:** gelo · **Aplica:** Congelamento
-- **Descrição:** Uma serpe longa e elegante cuja pele é feita de cristais de gelo negro. Vive nas cavernas mais
-  fundas do Abismo, onde o frio nasce do próprio Vazio. Ela congela o que toca e depois quebra a presa em pedaços.
-- **Habilidades (a calibrar):**
-  - *Sopro do Vazio* (a cada 3 ataques): 2 golpes de ~80% de gelo, com Congelamento garantido.
-  - *Estilhaçar* (a cada 5 ataques): ~170% de dano, com bônus extra se o alvo estiver congelado.
-- **Materiais:** Escama Gélida do Vazio · Presa de Gelo Negro · Cristal de Geada Eterna · Olho Congelado do Vazio ·
-  Coração da Geada Primordial
-- **Para a arte:** serpe/dragão esguio enrolado, escamas como cristais facetados, crista de gelo, olhos azul-pálidos,
-  névoa fria na base. Paleta: azul-gelo, branco, índigo-escuro e um brilho ciano.
+### 1. Gravoskar, Titã das Raízes Partidas (terra)
+- **Tipo:** Titã primordial · **Corpo:** rochoso · **Elemento:** terra · **Perfil:** blindado · **Fraco a:** vento · **Resiste a:** terra
+- **Referência:** o gigante de musgo e floresta, com máscara branca e uma ilhota flutuando na mão.
+- **Descrição:** Uma floresta que se ergueu e aprendeu a andar. Cresceu sobre as raízes partidas de Yggdrasil, e a
+  casca de musgo e madeira se refaz durante a luta. Carrega uma ilhota na mão como quem segura um brinquedo.
+- **Habilidades (a calibrar):** *Punho de Raiz* (a cada 3: ~200%, ignora ~40% da defesa) · *Casca Primordial* (a cada 4:
+  Sobreescudo de ~10% da vida) · *Tremor Primordial* (a cada 6: 2 golpes de ~90%, terra).
+- **Materiais:** Lasca de Raiz Petrificada · Casca Primordial · Seiva Fossilizada · Punho de Rocha Viva · Coração da Raiz Partida
 
-## 3. Solvaran, Arauto da Luz Caída
-- **Tipo:** Arauto corrompido · **Corpo:** etéreo · **Elemento:** sagrado · **Perfil:** normal
-- **Fraco a:** sombrio · **Resiste a:** sagrado · **Aplica:** Maldição
-- **Descrição:** Um guardião que desceu das alturas da Árvore para conter o Caos e foi tomado por ele. Mantém a
-  armadura de luz e as asas, mas a luz agora queima o que devia proteger. Cura-se com a dor dos outros.
-- **Habilidades (a calibrar):**
-  - *Sentença Radiante* (a cada 2 ataques): ~120% de dano sagrado, recupera ~10% do dano causado.
-  - *Véu Celestial* (a cada 5 ataques): cura ~8% da vida máxima e ganha Sobreescudo.
-- **Materiais:** Pena Chamuscada · Fragmento de Auréola · Véu Radiante · Lança de Luz Caída · Coração do Arauto
-- **Para a arte:** figura alada e armada, de armadura dourada rachada, asas parcialmente queimadas, auréola partida,
-  olhos brancos sem pupila, fios de escuridão escorrendo pela luz. Paleta: ouro, branco-marfim, cinza-carvão e roxo-negro.
+### 2. Nythralis, Serpe das Brasas Negras (fogo e sombrio)
+- **Tipo:** Serpe de plumas negras · **Corpo:** escamoso · **Elementos:** fogo e sombrio (alternam a cada rodada) · **Perfil:** ágil
+- **Fraca a:** gelo · **Resiste a:** fogo · **Aplica:** Queimadura
+- **Referência:** a serpe roxo-escura de plumas e língua de brasa.
+- **Descrição:** Uma serpe longa que sobe das fendas quentes do Abismo, coberta de plumas negras como cinza. Move-se em
+  ondas, e a boca e a língua guardam brasa viva. Quem encara o olhar dela sente o ar queimar antes do bote.
+- **Habilidades:** *Bote de Brasa* (a cada 3: 2 golpes de ~80% com Queimadura garantida) · *Língua Ardente* (a cada 5: ~170%).
+- **Materiais:** Pluma de Cinza Negra · Presa Rubra · Escama de Obsidiana Viva · Olho de Brasa · Coração da Serpe das Brasas
 
-## 4. Morthalak, Devorador do Abismo (monstro-chave)
-- **Tipo:** Verme devorador · **Corpo:** aberrante · **Elemento:** sombrio · **Perfil:** normal
-- **Fraco a:** sagrado · **Resiste a:** sombrio · **Aplica:** Podridão Escarlate · **Enfurecido** (abaixo de 50% de vida)
-- **Descrição:** Roeu raízes de Yggdrasil por mil anos e engordou do que ela deixou escorrer. É o último monstro do
-  caminho dos Primordiais e o primeiro sinal do que vive ainda mais fundo. Quem o derrota prova que pode seguir
-  descendo.
-- **Habilidades (a calibrar):**
-  - *Fome do Abismo* (a cada 3 ataques): ~140% de dano que cura ~40% do dano causado.
-  - *Maré Sombria* (a cada 4 ataques): 3 golpes de ~70%, de sombrio.
+### 3. Umbrakhaan, Colosso das Mil Sombras (sombrio)
+- **Tipo:** Colosso de trevas · **Corpo:** sombrio · **Elemento:** sombrio · **Perfil:** normal
+- **Fraco a:** sagrado · **Resiste a:** sombrio · **Aplica:** Maldição
+- **Referência:** a massa de sombras com caveiras e muitos braços (substitui o Solvaran).
+- **Descrição:** Não é um corpo, é o que sobrou de mil corpos. Sombras enroladas em braços, mãos e caveiras de quem o
+  Abismo já levou. Cada golpe é uma mão nova que se estica para puxar mais um.
+- **Habilidades:** *Mil Mãos* (a cada 2: 2 golpes de ~70%, sombrio) · *Abraço do Vazio* (a cada 5: ~150%, cura ~12% do dano).
+- **Materiais:** Fiapo de Sombra · Caveira Rachada · Mão de Névoa Negra · Véu das Mil Almas · Coração das Sombras Devoradas
+
+### 4. Morthalak, Devorador do Abismo (monstro-chave, sem elemento)
+- **Tipo:** Verme devorador · **Corpo:** blindado pesado · **Elemento:** nenhum (força bruta) · **Perfil:** normal
+- **Fraco a:** sagrado · **Aplica:** Podridão Escarlate · **Enfurecido** abaixo de 50% de vida
+- **Referência:** o verme gigante de espinhos de pedra e boca de presas.
+- **Descrição:** Roeu raízes de Yggdrasil por mil anos e engordou do que ela deixou escorrer. A couraça de espinhos de
+  pedra nasceu do que ele engoliu. É o último dos Primordiais do caminho e o primeiro sinal do que vive mais fundo.
+- **Habilidades:** *Fome do Abismo* (a cada 3: ~140%, cura ~40% do dano) · *Mordida Esmagadora* (a cada 4: 3 golpes de ~70%).
 - **Materiais:** Mandíbula Roída · Baba do Abismo · Dente de Raiz Devorada · Vértebra do Vazio · Núcleo Devorador do Abismo
-- **Para a arte:** verme colossal saindo de um buraco, boca em círculos de presas, corpo coberto de raízes engolidas e
-  cristais, olhos pequenos e muitos. Paleta: roxo-escuro, carne pálida, vermelho-sangue na boca e brilho violeta.
-- **Chave:** vencê-lo abre a 11★ (como os monstros-chave das outras estrelas: HP e Força um pouco acima, imune a Sono,
-  Paralisia e Congelamento).
+- **Chave:** vencê-lo abre a 11★ (HP e Força um pouco acima, imune a Sono, Paralisia e Congelamento).
 
 ---
 
@@ -88,7 +73,7 @@ pode dropar uma gema aleatória (o sistema de gemas vem depois, não entra agora
 ## Referências de arte recebidas (4 imagens) e proposta de encaixe
 | Imagem | O que mostra | Encaixe proposto |
 | --- | --- | --- |
-| Titã de musgo e floresta, com máscara branca e uma ilhota na mão | colosso de terra e natureza | **Gravoskar** (terra) |
+| Titã de musgo e floresta, com máscara branca e uma ilhota na mão | colosso de terra e natureza | **Gravoskar** (terra) ✔ aprovado |
 | Verme gigante de espinhos de pedra, boca enorme de presas | devorador | **Morthalak** (monstro-chave), sem elemento fixo |
 | Serpe roxo-escura, boca e língua de brasa | serpe de brasas | **Nythralis**, trocada de gelo para fogo e sombrio alternados |
 | Massa de sombras com caveiras e muitos braços | colosso de trevas | **substitui o Solvaran**: sombrio |
