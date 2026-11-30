@@ -142,6 +142,13 @@ export const AJUSTE_DE_ESTRELA: Readonly<Record<number, Record<CategoriaDeEscala
     dificil: { kh: 1.3, kf: 1.15 },
     boss: { kh: 1.25, kf: 1.12 },
   },
+  // 11★: a escala segue parada no nível 30, mas os pontos de referência sobem com o nível (40 contra 31), que já dá cerca de +19%. Este ajuste leva a
+  // vida a cerca de +35% sobre a 10★ e mantém o ataque no mesmo ajuste. PROPOSTA, a calibrar por simulação (o Yuri confirma).
+  11: {
+    normal: { kh: 1.45, kf: 1.15 },
+    dificil: { kh: 1.45, kf: 1.15 },
+    boss: { kh: 1.4, kf: 1.12 },
+  },
 };
 
 export function ajusteDaEstrela(estrela: number, categoria: CategoriaDeEscala): { kh: number; kf: number } {

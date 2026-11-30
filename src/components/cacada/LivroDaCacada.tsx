@@ -7,7 +7,7 @@ import type { RanqueCacada } from '@/rules/cacada';
 import { LIVRO_DA_CACADA as L, caixaEmPorcento } from '@/assets/cacadaLivroUi';
 import { LIVRO_DAS_PROVACOES as P } from '@/assets/provacoesLivroUi';
 import { estrelasDoRanque, monstrosDaEstrela, ranquesDaCacada, type MonstroTela } from '@/lib/cacadaTela';
-import { fitaDaEstrela, ladoNaPagina, paginasDeMonstros } from '@/lib/cacadaLivro';
+import { estrelasDoGrupo, fitaDaEstrela, ladoNaPagina, paginasDeMonstros, primeiraEstrelaDoProximoGrupo } from '@/lib/cacadaLivro';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DA_CACADA as T } from '@/rules/textosDaCacada';
 import type { CharacterDocument } from '@/server/characterService';
@@ -102,7 +102,12 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
   );
 
   const escolherAba = (ranque: RanqueCacada) => {
-    if (ranque === lugar.ranque) return;
+    if (ranque === lugar.ranque) {
+      // clicar na aba aberta troca o grupo de 5 fitas (o Alto tem 6★ a 10★ e 11★ a 15★): placeholder até a arte de mais fitas
+      const proxima = primeiraEstrelaDoProximoGrupo(estrelas, lugar.estrela);
+      if (proxima !== lugar.estrela) ir({ ...lugar, estrela: proxima, monstroId: primeiroMonstro(proxima) }, proxima > lugar.estrela ? 1 : -1);
+      return;
+    }
     const primeira = ranque === 'baixo' ? 1 : 6;
     ir({ ranque, estrela: primeira, monstroId: primeiroMonstro(primeira) }, ranque === 'alto' ? 1 : -1);
   };
@@ -122,9 +127,15 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
     return () => window.removeEventListener('keydown', tecla);
   }, [irParaPagina, info]);
 
+  // com mais de um grupo de fitas, a aba aberta mostra qual grupo está na tela (clique para trocar)
+  const faixaDoGrupo = (() => {
+    const doGrupo = estrelasDoGrupo(estrelas, lugar.estrela);
+    const temOutroGrupo = estrelas.length > doGrupo.length;
+    return temOutroGrupo && doGrupo.length ? ` ${doGrupo[0].estrela}-${doGrupo[doGrupo.length - 1].estrela}` : '';
+  })();
   const abas = [
     { ranque: 'baixo' as const, rotulo: T.abaBaixo, arte: L.abas.baixo },
-    { ranque: 'alto' as const, rotulo: T.abaAlto, arte: L.abas.alto },
+    { ranque: 'alto' as const, rotulo: `${T.abaAlto}${lugar.ranque === 'alto' ? faixaDoGrupo : ''}`, arte: L.abas.alto },
   ];
   const fitaAtiva = L.fitas[fitaDaEstrela(lugar.estrela)];
   const conteudoOculto = !!virando;
@@ -177,7 +188,7 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
         })}
 
         {/* as fitas da borda (estrelas) */}
-        {estrelas.map((e) => {
+        {estrelasDoGrupo(estrelas, lugar.estrela).map((e) => {
           const fita = L.fitas[fitaDaEstrela(e.estrela)];
           const ativa = e.estrela === lugar.estrela;
           return (

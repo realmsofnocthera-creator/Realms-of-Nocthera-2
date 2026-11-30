@@ -26,7 +26,29 @@ export function ladoNaPagina(indice: number): 'esq' | 'dir' {
   return indice % 2 === 0 ? 'esq' : 'dir';
 }
 
-/** A posição (0 a 4) da fita de uma estrela: o ranque Baixo usa as fitas de 1★ a 5★ e o Alto, as de 6★ a 10★. */
+/** O livro tem 5 fitas de arte por ranque; o Ranque Alto passa de 5 estrelas (6★ a 15★), então mostra um grupo de 5 de cada vez. */
+export const FITAS_POR_GRUPO = 5;
+
+/** A posição (0 a 4) da fita de uma estrela: o ranque Baixo usa as fitas de 1★ a 5★; o Alto, as de 6★ a 10★, depois as de 11★ a 15★. */
 export function fitaDaEstrela(estrela: number): number {
-  return estrela <= 5 ? estrela - 1 : estrela - 6;
+  return estrela <= 5 ? estrela - 1 : (estrela - 6) % FITAS_POR_GRUPO;
+}
+
+/** O grupo de 5 fitas de uma estrela (0 no Baixo e em 6★ a 10★, 1 em 11★ a 15★...). */
+export function grupoDeFitas(estrela: number): number {
+  return estrela <= 5 ? 0 : Math.floor((estrela - 6) / FITAS_POR_GRUPO);
+}
+
+/** Só as estrelas do mesmo grupo de fitas da estrela escolhida. */
+export function estrelasDoGrupo<T extends { estrela: number }>(estrelas: readonly T[], estrelaEscolhida: number): T[] {
+  return estrelas.filter((e) => grupoDeFitas(e.estrela) === grupoDeFitas(estrelaEscolhida));
+}
+
+/** A primeira estrela do próximo grupo de fitas do ranque (volta ao primeiro grupo depois do último); a mesma, se só há um grupo. */
+export function primeiraEstrelaDoProximoGrupo(estrelas: readonly { estrela: number }[], estrelaEscolhida: number): number {
+  const grupos = [...new Set(estrelas.map((e) => grupoDeFitas(e.estrela)))].sort((a, b) => a - b);
+  if (grupos.length < 2) return estrelaEscolhida;
+  const atual = grupos.indexOf(grupoDeFitas(estrelaEscolhida));
+  const proximo = grupos[(atual + 1) % grupos.length];
+  return Math.min(...estrelas.filter((e) => grupoDeFitas(e.estrela) === proximo).map((e) => e.estrela));
 }

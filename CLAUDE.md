@@ -78,5 +78,6 @@ As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau
   mecânicas novas do personagem (gemas, Árvore dos Caminhos, runas, Despertar, Afinidades, Cartas Abissais) e a
   ordem de construção.
 - `docs/GEMAS_E_HABILIDADES_EXCLUSIVAS.md` — as 30 habilidades que só existem como gema.
-- `docs/CACADA_10_ESTRELAS.md` — a proposta dos 4 monstros 10★ (Primordiais do Abismo), ainda para aprovar.
+- `docs/CACADA_10_ESTRELAS.md` e `docs/CACADA_11_ESTRELAS.md` — os monstros 10★ (Primordiais do Abismo) e 11★ (Soberanos do Vazio): já no jogo, sem arte,
+  armas e armaduras; textos e números ainda para o Yuri aprovar.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.

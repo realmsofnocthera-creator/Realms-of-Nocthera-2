@@ -14,7 +14,7 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
 
 /**
  * Provação da Caçada (estilo Monster Hunter), decidida pelo Yuri em 12/10/2026.
- * Ranque baixo: 1★ a 5★ (abre no nível 2). Ranque alto: 6★ em diante (nível 20 e o monstro-chave da 5★); hoje vai até a 10★ (Grau II).
+ * Ranque baixo: 1★ a 5★ (abre no nível 2). Ranque alto: 6★ em diante (nível 20 e o monstro-chave da 5★); hoje vai até a 11★ (Grau II) e seguirá até a 15★.
  * Cada estrela abre ao vencer o monstro-chave da anterior, com o nível mínimo da tabela. A 9★ não tem chave; a 10★ abre pelo Grau II.
  */
 export type RanqueCacada = 'baixo' | 'alto';
@@ -45,6 +45,8 @@ export const ESTRELAS_CACADA: readonly EstrelaCacada[] = [
   // Grau II (decidido pelo Yuri em 30/11/2026): fica no Ranque Alto, que seguirá até a 15★. Paga 2,5% (40 vitórias por nível) e
   // mantém o XP cheio por 8 níveis acima do mínimo, para o XP não acabar antes de a estrela seguinte abrir.
   { estrela: 10, ranque: 'alto', nivelMinimo: 31, percentualXp: 2.5, niveisCheios: 8, semChaveAnterior: true },
+  // 11★ (30/11/2026): abre com o nível 40 e o monstro-chave da 10★ (Morthalak), como as estrelas do Grau I.
+  { estrela: 11, ranque: 'alto', nivelMinimo: 40, percentualXp: 2.5, niveisCheios: 8 },
 ];
 
 /** Perfil de luta do monstro: muda a distribuição dos atributos (ágil ataca duas vezes; blindado aguenta mais; lento bate mais forte). */
@@ -1422,6 +1424,104 @@ const MONSTROS_10_ESTRELAS: readonly MonstroCacadaDados[] = [
   },
 ];
 
+/**
+ * Os Soberanos do Vazio (11★, Grau II): proposta do Claude de 30/11/2026, a confirmar pelo Yuri (nomes, textos, habilidades e números). Ainda sem
+ * arte (a perspectiva do jogo é 3/4: a arte vem do ElevenLabs e de uma pixelagem leve, depois). Os percentuais das habilidades são a calibrar por simulação.
+ */
+const MONSTROS_11_ESTRELAS: readonly MonstroCacadaDados[] = [
+  {
+    id: 'aurelhion',
+    nome: 'Aurelhion, Cavaleiro do Trono Vazio',
+    estrela: 11,
+    tipo: 'Campeão espectral',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'Uma armadura de ouro rachada, sem ninguém dentro, que ainda guarda um trono que já não existe. A luz que o move esqueceu a quem servia e hoje julga todo vivo que passa: quem não aguenta a sentença cai sem entender o motivo.',
+    categoriaCorporal: 'eterio',
+    elementoAtaque: 'sagrado',
+    fracoA: ['sombrio'],
+    resisteA: ['sagrado'],
+    efeitosAplicados: ['loucura'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Sentença do Trono', efeito: { percentualDano: 180, ignorarDefesaPercentual: 30 } }] },
+      {
+        aCada: 5,
+        acoes: [
+          {
+            nome: 'Égide Vazia',
+            efeito: { percentualDano: 60, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 45, duracaoRodadas: 3 }] },
+          },
+        ],
+      },
+      { aCada: 4, acoes: [{ nome: 'Lâminas de Luz', efeito: { numeroGolpes: 3, percentualDano: 65 } }] },
+    ],
+    drops: ['placa-de-armadura-vazia', 'pena-de-aureola-partida', 'veu-de-luz-cinzenta', 'gema-do-trono-vazio', 'coracao-do-cavaleiro-vazio'],
+  },
+  {
+    id: 'nhyssara',
+    nome: 'Nhyssara, Rainha das Mil Teias Congeladas',
+    estrela: 11,
+    tipo: 'Aracnídea soberana',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'Tece nas câmaras mais frias do Vazio, onde a respiração vira geada antes de sair. Cada fio da teia é um pedaço de gelo vivo, e quem se prende a eles é devorado devagar, congelado até o último pensamento.',
+    categoriaCorporal: 'quitinoso',
+    elementoAtaque: 'gelo',
+    fracoA: ['fogo'],
+    resisteA: ['gelo'],
+    efeitosAplicados: ['congelamento'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Teia Gélida', efeito: { numeroGolpes: 2, percentualDano: 75, statusForcadosNoAlvo: ['congelamento'] } }] },
+      { aCada: 5, acoes: [{ nome: 'Banquete de Gelo', efeito: { percentualDano: 160, curaPercentualDanoCausado: 20 } }] },
+    ],
+    drops: ['fio-de-teia-gelida', 'presa-de-gelo-eterno', 'casulo-de-geada', 'olho-de-cristal-gelido', 'coracao-da-rainha-congelada'],
+  },
+  {
+    id: 'veyranthor',
+    nome: 'Veyranthor, Hidra das Tempestades Mortas',
+    estrela: 11,
+    tipo: 'Hidra',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'Cinco cabeças que pensam separadas e rugem juntas. Nasceu de uma tempestade que nunca terminou, presa no fundo do Vazio, e cada cabeça solta uma descarga própria. Quando uma cai, as outras ficam mais furiosas.',
+    categoriaCorporal: 'escamoso',
+    elementoAtaque: 'relampago',
+    fracoA: ['terra'],
+    resisteA: ['relampago'],
+    efeitosAplicados: ['paralisia'],
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Cinco Cabeças', efeito: { numeroGolpes: 3, percentualDano: 55 } }] },
+      { aCada: 5, acoes: [{ nome: 'Tempestade Morta', efeito: { numeroGolpes: 2, percentualDano: 100, ignorarDefesaPercentual: 25 } }] },
+    ],
+    enfurecido: true,
+    drops: ['escama-fulminada', 'dente-de-cabeca-cortada', 'membrana-eletrizada', 'olho-da-tempestade-morta', 'coracao-das-cinco-tempestades'],
+  },
+  {
+    id: 'valdrakhor',
+    nome: 'Valdrakhor, Rei Cego do Vazio',
+    estrela: 11,
+    chave: true,
+    tipo: 'Rei antigo',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'O soberano de tudo o que vive abaixo das raízes. Coroado, acorrentado e cego há mil anos, governa pelo som: um sussurro dele põe o mais forte para dormir, e um grito derruba as câmaras. É o último dos Soberanos do caminho e o primeiro sinal de que o Vazio tem fundo.',
+    categoriaCorporal: 'blindagemMedia',
+    elementoAtaque: 'vento',
+    fracoA: ['relampago'],
+    resisteA: ['vento'],
+    efeitosAplicados: ['sono'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Sussurro do Vazio', efeito: { percentualDano: 120, statusComChanceNoAlvo: [{ status: 'sono', chanceExtraPercentual: 10 }] } }] },
+      { aCada: 4, acoes: [{ nome: 'Trono de Ventos', efeito: { numeroGolpes: 3, percentualDano: 75 } }] },
+      { aCada: 6, acoes: [{ nome: 'Coroa de Tempestade', efeito: { percentualDano: 230, ignorarDefesaPercentual: 35 } }] },
+    ],
+    enfurecido: true,
+    drops: ['manto-de-farrapos-do-vazio', 'coroa-rachada-do-vazio', 'sopro-do-rei-cego', 'olho-cego-do-soberano', 'nucleo-do-soberano-do-vazio'],
+  },
+];
+
 /** Fraqueza que a subespécie ganha ao trocar de elemento (o oposto de cada elemento). */
 const ELEMENTO_OPOSTO: Readonly<Record<Elemento, Elemento>> = {
   fogo: 'gelo',
@@ -1480,10 +1580,11 @@ export function montarSubespecie(original: MonstroCacadaDados, s: SubespecieCaca
   };
 }
 
-/** Os 82 monstros da Caçada: os 35 originais, as 43 subespécies e os 4 da 10★ (Primordiais do Abismo). */
+/** Os 86 monstros da Caçada: os 35 originais, as 43 subespécies, os 4 da 10★ (Primordiais do Abismo) e os 4 da 11★ (Soberanos do Vazio). */
 export const MONSTROS_CACADA_DADOS: readonly MonstroCacadaDados[] = [
   ...MONSTROS_ORIGINAIS,
   ...MONSTROS_10_ESTRELAS,
+  ...MONSTROS_11_ESTRELAS,
   ...SUBESPECIES_CACADA.map((s) => {
     const original = MONSTROS_ORIGINAIS.find((m) => m.id === s.varianteDe);
     if (!original) throw new Error(`Subespécie sem original: ${s.id} (${s.varianteDe})`);

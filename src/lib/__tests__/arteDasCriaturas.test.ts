@@ -5,8 +5,8 @@ import { MONSTROS_CACADA_DADOS } from '@/rules/cacada';
 import { ICONE_MONSTRO, SPRITE_MONSTRO } from '../cacadaArte';
 
 describe('arte das criaturas', () => {
-  // Os 4 da 10★ (Grau II, 30/11/2026) esperam a arte (ElevenLabs e pixelagem). Quando entrar, esvazie esta lista (o teste de baixo avisa).
-  const SEM_ARTE_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak'];
+  // Os 4 da 10★ e os 4 da 11★ (Grau II, 30/11/2026) esperam a arte (ElevenLabs e pixelagem). Quando entrar, esvazie esta lista (o teste de baixo avisa).
+  const SEM_ARTE_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor'];
   const COM_ARTE = MONSTROS_CACADA_DADOS.filter((m) => !SEM_ARTE_AINDA.includes(m.id));
 
   it('a lista de criaturas sem arte só tem criaturas que realmente ainda não têm', () => {

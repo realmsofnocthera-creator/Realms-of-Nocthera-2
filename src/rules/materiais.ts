@@ -1823,6 +1823,127 @@ export const MATERIAIS: readonly MaterialDefinition[] = [
     raridade: 'lendario',
     estrelaOrigem: 10,
   },
+  // 11★ (Grau II), Soberanos do Vazio: proposta de 30/11/2026, a confirmar pelo Yuri
+  {
+    id: 'placa-de-armadura-vazia',
+    nome: 'Placa de Armadura Vazia',
+    raridade: 'comum',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'pena-de-aureola-partida',
+    nome: 'Pena de Auréola Partida',
+    raridade: 'raro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'veu-de-luz-cinzenta',
+    nome: 'Véu de Luz Cinzenta',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'gema-do-trono-vazio',
+    nome: 'Gema do Trono Vazio',
+    raridade: 'epico',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'coracao-do-cavaleiro-vazio',
+    nome: 'Coração do Cavaleiro Vazio',
+    raridade: 'lendario',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'fio-de-teia-gelida',
+    nome: 'Fio de Teia Gélida',
+    raridade: 'comum',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'presa-de-gelo-eterno',
+    nome: 'Presa de Gelo Eterno',
+    raridade: 'raro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'casulo-de-geada',
+    nome: 'Casulo de Geada',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'olho-de-cristal-gelido',
+    nome: 'Olho de Cristal Gélido',
+    raridade: 'epico',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'coracao-da-rainha-congelada',
+    nome: 'Coração da Rainha Congelada',
+    raridade: 'lendario',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'escama-fulminada',
+    nome: 'Escama Fulminada',
+    raridade: 'comum',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'dente-de-cabeca-cortada',
+    nome: 'Dente de Cabeça Cortada',
+    raridade: 'raro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'membrana-eletrizada',
+    nome: 'Membrana Eletrizada',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'olho-da-tempestade-morta',
+    nome: 'Olho da Tempestade Morta',
+    raridade: 'epico',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'coracao-das-cinco-tempestades',
+    nome: 'Coração das Cinco Tempestades',
+    raridade: 'lendario',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'manto-de-farrapos-do-vazio',
+    nome: 'Manto de Farrapos do Vazio',
+    raridade: 'comum',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'coroa-rachada-do-vazio',
+    nome: 'Coroa Rachada do Vazio',
+    raridade: 'raro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'sopro-do-rei-cego',
+    nome: 'Sopro do Rei Cego',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'olho-cego-do-soberano',
+    nome: 'Olho Cego do Soberano',
+    raridade: 'epico',
+    estrelaOrigem: 11,
+  },
+  {
+    id: 'nucleo-do-soberano-do-vazio',
+    nome: 'Núcleo do Soberano do Vazio',
+    raridade: 'lendario',
+    estrelaOrigem: 11,
+  },
 ];
 
 export const MATERIAIS_MAP: Readonly<Record<string, MaterialDefinition>> =

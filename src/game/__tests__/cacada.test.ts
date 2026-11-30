@@ -21,13 +21,21 @@ describe('Liberação das estrelas', () => {
     expect(estadoDaEstrela(2, 4, [1])).toEqual({ liberada: false, motivo: 'nivelInsuficiente' });
     expect(estadoDaEstrela(2, 5, [1])).toEqual({ liberada: true });
     expect(estrelasLiberadas(12, [1, 2, 3])).toEqual([1, 2, 3, 4]);
-    expect(estadoDaEstrela(11, 60, [])).toEqual({ liberada: false, motivo: 'estrelaInvalida' });
+    expect(estadoDaEstrela(12, 60, [])).toEqual({ liberada: false, motivo: 'estrelaInvalida' });
   });
 
   it('a 10★ (Grau II) abre no nível 31 sem exigir o monstro-chave da 9★ (a 9★ não tem chave)', () => {
     expect(estadoDaEstrela(10, 30, [1, 2, 3, 4, 5, 6, 7, 8])).toEqual({ liberada: false, motivo: 'nivelInsuficiente' });
     expect(estadoDaEstrela(10, 31, [])).toEqual({ liberada: true });
     expect(estrelasLiberadas(31, [1, 2, 3, 4, 5, 6, 7, 8])).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it('a 11★ pede o nível 40 e o monstro-chave da 10★ (Morthalak)', () => {
+    expect(estadoDaEstrela(11, 39, [10])).toEqual({ liberada: false, motivo: 'nivelInsuficiente' });
+    expect(estadoDaEstrela(11, 40, [])).toEqual({ liberada: false, motivo: 'chaveAnteriorPendente' });
+    expect(estadoDaEstrela(11, 40, [1, 2, 3, 4, 5, 6, 7, 8, 9])).toEqual({ liberada: false, motivo: 'chaveAnteriorPendente' });
+    expect(estadoDaEstrela(11, 40, [10])).toEqual({ liberada: true });
+    expect(estrelasLiberadas(40, [10])).toContain(11);
   });
 
   it('na 10★ o XP cheio dura 8 níveis acima do mínimo, e depois cai 25% por nível', () => {

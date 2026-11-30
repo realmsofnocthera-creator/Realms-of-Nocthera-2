@@ -4,7 +4,7 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
 /**
  * A classificação de cada criatura da Caçada nas 13 classificações do bestiário (as do Yuri, 23/10/2026; os ícones já existem
  * em `maestriasUi`). (proposta, a confirmar: o Yuri ainda não tinha dito quais criaturas ficam em cada uma.)
- * As subespécies seguem a criatura base. Amaldiçoados ainda não tem criatura na Caçada (os Espectros ganharam o Umbrakhaan, da 10★).
+ * As subespécies seguem a criatura base. Espectros ganhou o Umbrakhaan (10★) e Amaldiçoados, o Aurelhion (11★).
  */
 const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string[]>> = {
   necrofagos: ['esqueleto', 'esqueleto-flamejante', 'esqueleto-amaldicoado', 'pesthyr', 'pesthyr-carmesim', 'pesthyr-glacial'],
@@ -16,9 +16,9 @@ const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string
     'vargheist', 'vargheist-vulcanico', 'vargheist-albino',
     'grizzharn', 'grizzharn-glacial', 'grizzharn-ancestral',
   ],
-  amaldicoados: [],
+  amaldicoados: ['aurelhion'], // 11★ (Grau II): o campeão de luz corrompida
   hibridos: ['vargheist-alfa', 'vargheist-alfa-carmesim', 'vargheist-alfa-vulcanico'],
-  insectoides: ['rhazkida', 'rhazkida-escarlate', 'rhazkida-cristalina', 'nythrakka', 'nythrakka-venenosa', 'nythrakka-fantasma', 'nythrakka-matriarca-do-casulo', 'matriarca-putrefata'],
+  insectoides: ['rhazkida', 'rhazkida-escarlate', 'rhazkida-cristalina', 'nhyssara', 'nythrakka', 'nythrakka-venenosa', 'nythrakka-fantasma', 'nythrakka-matriarca-do-casulo', 'matriarca-putrefata'],
   elementais: ['drazhkar', 'drazhkar-de-obsidiana', 'drazhkar-sismico', 'kharvok', 'kharvok-de-obsidiana'],
   relictos: ['floragoth', 'floragoth-carmesim', 'floragoth-abissal', 'gravoskar'],
   ogroides: ['cryovarn', 'cryovarn-abissal', 'cryovarn-furioso'],
@@ -32,10 +32,11 @@ const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string
     'zyrak', 'zyrak-carmesim',
     'dromvark', 'dromvark-devastador',
     'nythralis',
+    'veyranthor',
   ],
   vampiros: ['noctyrr', 'noctyrr-tempestuoso', 'noctyrr-abissal'],
   leviatas: ['murdrax', 'murdrax-corrosivo', 'murdrax-de-basalto', 'abysskar', 'abysskar-abissal', 'thalassyr', 'thalassyr-abissal', 'urdumor', 'morthalak'],
-  primordiais: ['vaelgrun', 'nershaga', 'ghorvazul', 'tharvok', 'dravakhar', 'oryndrak', 'reydras'],
+  primordiais: ['vaelgrun', 'nershaga', 'ghorvazul', 'tharvok', 'dravakhar', 'oryndrak', 'reydras', 'valdrakhor'],
 };
 
 export const CLASSIFICACAO_DO_MONSTRO: Readonly<Record<string, ClassificacaoDeMonstro>> = mapaDeEntradas(

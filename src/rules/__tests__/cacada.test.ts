@@ -23,26 +23,27 @@ const tetoRaridade = (estrela: number, chave: boolean): RaridadeMaterial => {
 };
 
 describe('Estrelas e ranques', () => {
-  it('10 estrelas: ranque baixo 1★–5★ e alto 6★–10★, com os níveis mínimos aprovados', () => {
+  it('11 estrelas: ranque baixo 1★–5★ e alto 6★–11★, com os níveis mínimos aprovados', () => {
     expect(ESTRELAS_CACADA.map((e) => [e.estrela, e.ranque, e.nivelMinimo])).toEqual([
       [1, 'baixo', 2], [2, 'baixo', 5], [3, 'baixo', 8], [4, 'baixo', 12], [5, 'baixo', 16],
-      [6, 'alto', 20], [7, 'alto', 23], [8, 'alto', 26], [9, 'alto', 30], [10, 'alto', 31],
+      [6, 'alto', 20], [7, 'alto', 23], [8, 'alto', 26], [9, 'alto', 30], [10, 'alto', 31], [11, 'alto', 40],
     ]);
   });
 
-  it('cada estrela de 1 a 8 tem exatamente um monstro-chave; a 9★ não tem; a 10★ tem o Morthalak', () => {
-    for (let e = 1; e <= 10; e++) {
+  it('cada estrela de 1 a 8 tem exatamente um monstro-chave; a 9★ não tem; a 10★ e a 11★ têm um cada', () => {
+    for (let e = 1; e <= 11; e++) {
       const chaves = MONSTROS_CACADA_DADOS.filter((m) => m.estrela === e && m.chave);
       expect(chaves.length, `${e}★`).toBe(e === 9 ? 0 : 1);
     }
   });
 
-  it('82 monstros (35 originais, 43 subespécies e 4 da 10★), todos com nome e id únicos', () => {
-    expect(MONSTROS_CACADA_DADOS).toHaveLength(82);
+  it('86 monstros (35 originais, 43 subespécies, 4 da 10★ e 4 da 11★), todos com nome e id únicos', () => {
+    expect(MONSTROS_CACADA_DADOS).toHaveLength(86);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.subespecie)).toHaveLength(43);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 10)).toHaveLength(4);
-    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.id)).size).toBe(82);
-    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.nome)).size).toBe(82);
+    expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 11)).toHaveLength(4);
+    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.id)).size).toBe(86);
+    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.nome)).size).toBe(86);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 7 && !m.subespecie).map((m) => m.nome)).toEqual([
       'Rathmorn', 'Kharvok', 'Zyrak', 'Dromvark, Mandíbula de Ferro',
     ]);
@@ -123,9 +124,9 @@ describe('Drops e materiais', () => {
     }
   });
 
-  it('303 materiais (142 dos originais, 141 das subespécies e 20 da 10★); cada um cai de algum monstro e guarda a menor estrela de onde cai', () => {
-    expect(MATERIAIS).toHaveLength(303);
-    expect(new Set(MATERIAIS.map((m) => m.id)).size).toBe(303);
+  it('323 materiais (142 dos originais, 141 das subespécies, 20 da 10★ e 20 da 11★); cada um cai de algum monstro e guarda a menor estrela de onde cai', () => {
+    expect(MATERIAIS).toHaveLength(323);
+    expect(new Set(MATERIAIS.map((m) => m.id)).size).toBe(323);
     for (const mat of MATERIAIS) {
       const fontes = MONSTROS_CACADA_DADOS.filter((d) => d.drops.includes(mat.id));
       expect(fontes.length, mat.id).toBeGreaterThan(0);
@@ -230,6 +231,62 @@ describe('10★ (Grau II): os Primordiais do Abismo', () => {
       atributos: { vigor: 90, sorte: 0, forca: 120, vitalidade: 60, arcano: 0, inteligencia: 0, agilidade: 30 },
     };
     for (const m of dez) {
+      const r = resolverCombate(heroi, MONSTROS_CACADA_MAP[m.id], 11);
+      expect(['personagem', 'monstro']).toContain(r.vencedor);
+      expect(r.logTurnos.length, m.id).toBeGreaterThan(1);
+    }
+  });
+});
+
+describe('11★ (Grau II): os Soberanos do Vazio', () => {
+  const onze = MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 11);
+  const estrela11 = ESTRELAS_CACADA.find((e) => e.estrela === 11)!;
+
+  it('são 4: Aurelhion, Nhyssara, Veyranthor e o monstro-chave Valdrakhor', () => {
+    expect(onze.map((m) => m.id)).toEqual(['aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor']);
+    expect(onze.filter((m) => m.chave).map((m) => m.id)).toEqual(['valdrakhor']);
+  });
+
+  it('a estrela pede o nível 40 e a chave da 10★, paga 2,5% (40 vitórias por nível) e mantém o XP cheio por 8 níveis', () => {
+    expect(estrela11).toMatchObject({ ranque: 'alto', nivelMinimo: 40, percentualXp: 2.5, niveisCheios: 8 });
+    expect(estrela11.semChaveAnterior).toBeUndefined();
+    for (const m of onze) {
+      const monstro = MONSTROS_CACADA_MAP[m.id];
+      expect(monstro.nivel).toBe(m.chave ? 41 : 40);
+      expect(monstro.xpConcedido).toBe(197); // 2,5% de 7.870
+      expect(Math.ceil(7870 / monstro.xpConcedido)).toBe(40);
+    }
+  });
+
+  it('cada um tem 5 materiais, do Comum ao Lendário, que só caem dele e nascem na 11★', () => {
+    for (const m of onze) {
+      expect(m.drops, m.id).toHaveLength(5);
+      expect(m.drops.map((id) => MATERIAIS_MAP[id].raridade), m.id).toEqual(ORDEM);
+      for (const id of m.drops) {
+        expect(MATERIAIS_MAP[id].estrelaOrigem).toBe(11);
+        expect(MONSTROS_CACADA_DADOS.filter((d) => d.drops.includes(id)).map((d) => d.id)).toEqual([m.id]);
+      }
+    }
+  });
+
+  it('usam os quatro elementos que a 10★ não usou, e cada um tem o seu corpo', () => {
+    const por = Object.fromEntries(onze.map((m) => [m.id, m]));
+    expect(onze.map((m) => m.elementoAtaque)).toEqual(['sagrado', 'gelo', 'relampago', 'vento']);
+    expect(onze.map((m) => m.categoriaCorporal)).toEqual(['eterio', 'quitinoso', 'escamoso', 'blindagemMedia']);
+    expect(por.veyranthor.enfurecido).toBe(true);
+    expect(por.valdrakhor.enfurecido).toBe(true);
+    for (const m of onze) {
+      expect(m.descricao.length, m.id).toBeGreaterThan(80);
+      expect(m.habilidades?.length, m.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('a luta com cada um roda inteira e termina', () => {
+    const heroi = {
+      nome: 'Teste', hp: 30000, hpMax: 30000, sobreescudo: 0, nivel: 40, ouro: 0, classeId: 'cavaleiro', racaId: 'humano',
+      atributos: { vigor: 120, sorte: 0, forca: 160, vitalidade: 80, arcano: 0, inteligencia: 0, agilidade: 30 },
+    };
+    for (const m of onze) {
       const r = resolverCombate(heroi, MONSTROS_CACADA_MAP[m.id], 11);
       expect(['personagem', 'monstro']).toContain(r.vencedor);
       expect(r.logTurnos.length, m.id).toBeGreaterThan(1);

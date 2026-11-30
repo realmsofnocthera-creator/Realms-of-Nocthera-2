@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LivroDaCacada, lugarInicial } from '../LivroDaCacada';
+import { LivroDaCacada, lugarInicial, primeiroMonstro } from '../LivroDaCacada';
 import { LIVRO_DA_CACADA as L } from '@/assets/cacadaLivroUi';
 
 const pasta = join(process.cwd(), 'src/assets/images/cacada-livro');
@@ -21,10 +21,18 @@ describe('LivroDaCacada', () => {
     expect(h).toContain('Caçar');
     expect(h).not.toContain('Ficha');
   });
-  it('no ranque Alto, as fitas são de 6★ a 9★', () => {
+  it('no ranque Alto, as fitas são de 6★ a 10★ (5 por vez); a 11★ fica no grupo seguinte', () => {
     const h = html(personagem(25, [5]), { ranque: 'alto', estrela: 6, monstroId: lugarInicial().monstroId });
-    for (let n = 6; n <= 9; n++) expect(h).toContain(`Dificuldade ${n} estrelas`);
+    for (let n = 6; n <= 10; n++) expect(h).toContain(`Dificuldade ${n} estrelas`);
+    expect(h).not.toContain('Dificuldade 11 estrelas');
     expect(h).not.toContain('Dificuldade 1 estrelas');
+    expect(h).toContain('Rank Alto 6-10');
+  });
+  it('escolhida uma estrela do grupo 11★ a 15★, mostra só a 11★ e a aba mostra o grupo', () => {
+    const h = html(personagem(40, [1, 2, 3, 4, 5, 6, 7, 8, 10]), { ranque: 'alto', estrela: 11, monstroId: primeiroMonstro(11) });
+    expect(h).toContain('Dificuldade 11 estrelas');
+    expect(h).not.toContain('Dificuldade 6 estrelas');
+    expect(h).toContain('Rank Alto 11-11');
   });
   it('estrela bloqueada avisa o requisito e desliga o Caçar', () => {
     const h = html(personagem(2));
