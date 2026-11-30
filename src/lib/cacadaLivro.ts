@@ -26,7 +26,7 @@ export function ladoNaPagina(indice: number): 'esq' | 'dir' {
   return indice % 2 === 0 ? 'esq' : 'dir';
 }
 
-/** A posição (0 a 4) da fita de uma estrela: o ranque Baixo usa as fitas de 1★ a 5★ e o Alto, as de 6★ a 9★. */
+/** A posição (0 a 4) da fita de uma estrela: o ranque Baixo usa as fitas de 1★ a 5★ e o Alto, as de 6★ a 10★. */
 export function fitaDaEstrela(estrela: number): number {
   return estrela <= 5 ? estrela - 1 : estrela - 6;
 }

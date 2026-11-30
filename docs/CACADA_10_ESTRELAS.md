@@ -78,13 +78,32 @@ O encaixe das imagens foi **aprovado pelo Yuri**. Elementos e nomes ainda são p
 | Serpe roxo-escura, boca e língua de brasa | serpe de brasas | **Nythralis**, trocada de gelo para fogo e sombrio alternados |
 | Massa de sombras com caveiras e muitos braços | colosso de trevas | **substitui o Solvaran**: sombrio |
 
-## O que cada monstro pede de arte (referência do 9★)
-- **Folhas de animação:** parada (idle) e ataque, 144 px de altura, com muitos quadros em fila.
-- **Retrato** da tela de caçada (188 × 134) e **ícone da criatura** (64 × 64).
-- Depois, os ícones das **armas** (192 × 192, um por categoria) e das peças de armadura.
+## Estado no jogo (30/11/2026): os 4 monstros já existem, sem arte
+Em `src/rules/cacada.ts` (monstros), `src/rules/materiais.ts` (20 materiais) e `src/rules/escalaMonstros.ts` (ajuste da 10★).
+- **A estrela:** 10★, no Ranque Alto, nível mínimo **31**. Abre pelo Grau II (não exige o monstro-chave da 9★, que não existe).
+- **XP:** 2,5% da base da Caçada (112 por vitória, **40 vitórias por nível**) e XP cheio por **8 níveis** acima do mínimo.
+- **Força:** a escala de vida e ataque para no nível 30, então a 10★ tem um ajuste próprio (**proposta, a calibrar por simulação**):
+  vida ×1,3 e ataque ×1,15 nos comuns; ×1,25 e ×1,12 no monstro-chave.
+
+| Monstro | Nível | Vida | Força | Agilidade | XP/vitória | Comparação (9★ do mesmo perfil) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gravoskar | 31 | 3.964 | 451 | 12 | 112 | Dravakhar: 2.988 de vida, 381 de força |
+| Nythralis | 31 | 1.963 | 484 | 40 | 112 | Oryndrak: 1.480 de vida, 410 de força |
+| Umbrakhaan | 31 | 2.340 | 524 | 14 | 112 | Reydras: 1.765 de vida, 445 de força |
+| Morthalak (chave) | 32 | 7.111 | 390 | 15 | 112 | (a 9★ não tem chave) |
+
+- **Bestiário:** Gravoskar em Relictos, Nythralis em Draconídeos, Morthalak em Leviatãs e Umbrakhaan em **Espectros** (a classe que
+  estava vazia).
+- **Bilhete de melhoria** (customização das armas Míticas): agora cai dos monstros **9★ e 10★** (antes, só 9★), já que a 10★ tem armas Míticas.
+- **Pendências** (cada uma tem uma lista explícita nos testes, que avisa quando for hora de esvaziar): arte dos monstros, mapa da arena
+  da 10★, armas (2 Míticas por monstro), armaduras (1 conjunto Mítico) e a calibragem por simulação.
+
+## O que cada monstro pede de arte
+Perspectiva **3/4** (a do jogo). Imagem gerada no ElevenLabs e pixelagem leve. Para cada monstro: folha de parado e de ataque
+(144 px de altura), retrato (cerca de 190 × 134), ícone de 64 × 64, e depois os ícones das armas (192 × 192 por categoria) e das
+peças de armadura. A arena da 10★ também precisa de mapa.
 
 ## Falta decidir
 1. Nomes, lore e elementos: aprovar, trocar ou pedir variações.
-2. **Qual monstro do 9★ fecha o caminho** (a 9★ não tem monstro-chave hoje) para a 10★ abrir.
-3. As imagens de referência dos quatro, para eu pixelar com o `codixel` e o `pxl`.
-4. Só depois: as armas e armaduras (2 armas-base e 10 peças por monstro).
+2. Armas (2 Míticas por monstro) e armaduras (1 conjunto Mítico), o próximo passo.
+3. A arte (ElevenLabs em 3/4) e a calibragem por simulação.

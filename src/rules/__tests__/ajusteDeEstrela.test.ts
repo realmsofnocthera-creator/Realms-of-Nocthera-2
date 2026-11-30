@@ -3,8 +3,8 @@ import { AJUSTE_DE_ESTRELA, ajusteDaEstrela, categoriaDeEscala, escalarAtaque, e
 import { MONSTROS_CACADA_DADOS, montarMonstroCacada, pontosDeReferencia, PERFIS, MULT_CHAVE } from '@/rules/cacada';
 
 describe('Nerf dos monstros de 6★', () => {
-  it('só a 6★ tem ajuste; as outras estrelas valem a tabela', () => {
-    expect(Object.keys(AJUSTE_DE_ESTRELA)).toEqual(['6']);
+  it('só a 6★ e a 10★ têm ajuste; as outras estrelas valem a tabela', () => {
+    expect(Object.keys(AJUSTE_DE_ESTRELA)).toEqual(['6', '10']);
     for (const e of [1, 2, 3, 4, 5, 7, 8, 9]) expect(ajusteDaEstrela(e, 'boss')).toEqual({ kh: 1, kf: 1 });
     for (const cat of ['normal', 'dificil', 'boss'] as const) {
       const a = ajusteDaEstrela(6, cat);
@@ -14,6 +14,19 @@ describe('Nerf dos monstros de 6★', () => {
     // o monstro-chave (chefe) leva o maior corte de vida
     expect(ajusteDaEstrela(6, 'boss').kh).toBeLessThan(ajusteDaEstrela(6, 'normal').kh);
   });
+  it('a 10★ (Grau II) é mais dura que a tabela, porque a escala para no nível 30 e sem isso ela sairia igual à 9★', () => {
+    for (const cat of ['normal', 'dificil', 'boss'] as const) {
+      const a = ajusteDaEstrela(10, cat);
+      expect(a.kh).toBeGreaterThan(1);
+      expect(a.kf).toBeGreaterThan(1);
+    }
+    const hp = (id: string) => montarMonstroCacada(MONSTROS_CACADA_DADOS.find((x) => x.id === id)!).hp;
+    const forca = (id: string) => montarMonstroCacada(MONSTROS_CACADA_DADOS.find((x) => x.id === id)!).atributos.forca;
+    // sem chave e com o mesmo perfil: o Gravoskar (10★, blindado) é bem mais duro que o Dravakhar (9★, blindado)
+    expect(hp('gravoskar')).toBeGreaterThan(hp('dravakhar') * 1.2);
+    expect(forca('gravoskar')).toBeGreaterThan(forca('dravakhar'));
+  });
+
   it('cada monstro de 6★ tem a vida e o ataque da tabela vezes o ajuste, e os de 5★ e 7★ não mudam', () => {
     for (const d of MONSTROS_CACADA_DADOS.filter((x) => x.estrela === 6)) {
       const m = montarMonstroCacada(d);

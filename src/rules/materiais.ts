@@ -1702,6 +1702,127 @@ export const MATERIAIS: readonly MaterialDefinition[] = [
     raridade: 'lendario',
     estrelaOrigem: 8,
   },
+  // 10★ (Grau II), Primordiais do Abismo: proposta de 30/11/2026, a confirmar pelo Yuri
+  {
+    id: 'lasca-de-raiz-petrificada',
+    nome: 'Lasca de Raiz Petrificada',
+    raridade: 'comum',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'casca-primordial',
+    nome: 'Casca Primordial',
+    raridade: 'raro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'seiva-fossilizada',
+    nome: 'Seiva Fossilizada',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'punho-de-rocha-viva',
+    nome: 'Punho de Rocha Viva',
+    raridade: 'epico',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'coracao-da-raiz-partida',
+    nome: 'Coração da Raiz Partida',
+    raridade: 'lendario',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'pluma-de-cinza-negra',
+    nome: 'Pluma de Cinza Negra',
+    raridade: 'comum',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'presa-rubra',
+    nome: 'Presa Rubra',
+    raridade: 'raro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'escama-de-obsidiana-viva',
+    nome: 'Escama de Obsidiana Viva',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'olho-de-brasa',
+    nome: 'Olho de Brasa',
+    raridade: 'epico',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'coracao-da-serpe-das-brasas',
+    nome: 'Coração da Serpe das Brasas',
+    raridade: 'lendario',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'fiapo-de-sombra',
+    nome: 'Fiapo de Sombra',
+    raridade: 'comum',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'caveira-rachada',
+    nome: 'Caveira Rachada',
+    raridade: 'raro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'mao-de-nevoa-negra',
+    nome: 'Mão de Névoa Negra',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'veu-das-mil-almas',
+    nome: 'Véu das Mil Almas',
+    raridade: 'epico',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'coracao-das-sombras-devoradas',
+    nome: 'Coração das Sombras Devoradas',
+    raridade: 'lendario',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'mandibula-roida',
+    nome: 'Mandíbula Roída',
+    raridade: 'comum',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'baba-do-abismo',
+    nome: 'Baba do Abismo',
+    raridade: 'raro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'dente-de-raiz-devorada',
+    nome: 'Dente de Raiz Devorada',
+    raridade: 'muitoRaro',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'vertebra-do-vazio',
+    nome: 'Vértebra do Vazio',
+    raridade: 'epico',
+    estrelaOrigem: 10,
+  },
+  {
+    id: 'nucleo-devorador-do-abismo',
+    nome: 'Núcleo Devorador do Abismo',
+    raridade: 'lendario',
+    estrelaOrigem: 10,
+  },
 ];
 
 export const MATERIAIS_MAP: Readonly<Record<string, MaterialDefinition>> =

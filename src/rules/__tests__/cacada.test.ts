@@ -23,25 +23,26 @@ const tetoRaridade = (estrela: number, chave: boolean): RaridadeMaterial => {
 };
 
 describe('Estrelas e ranques', () => {
-  it('9 estrelas: ranque baixo 1★–5★ e alto 6★–9★, com os níveis mínimos aprovados', () => {
+  it('10 estrelas: ranque baixo 1★–5★ e alto 6★–10★, com os níveis mínimos aprovados', () => {
     expect(ESTRELAS_CACADA.map((e) => [e.estrela, e.ranque, e.nivelMinimo])).toEqual([
       [1, 'baixo', 2], [2, 'baixo', 5], [3, 'baixo', 8], [4, 'baixo', 12], [5, 'baixo', 16],
-      [6, 'alto', 20], [7, 'alto', 23], [8, 'alto', 26], [9, 'alto', 30],
+      [6, 'alto', 20], [7, 'alto', 23], [8, 'alto', 26], [9, 'alto', 30], [10, 'alto', 31],
     ]);
   });
 
-  it('cada estrela de 1 a 8 tem exatamente um monstro-chave; a 9★ não tem', () => {
-    for (let e = 1; e <= 9; e++) {
+  it('cada estrela de 1 a 8 tem exatamente um monstro-chave; a 9★ não tem; a 10★ tem o Morthalak', () => {
+    for (let e = 1; e <= 10; e++) {
       const chaves = MONSTROS_CACADA_DADOS.filter((m) => m.estrela === e && m.chave);
       expect(chaves.length, `${e}★`).toBe(e === 9 ? 0 : 1);
     }
   });
 
-  it('78 monstros (35 originais e 43 subespécies), todos com nome e id únicos', () => {
-    expect(MONSTROS_CACADA_DADOS).toHaveLength(78);
+  it('82 monstros (35 originais, 43 subespécies e 4 da 10★), todos com nome e id únicos', () => {
+    expect(MONSTROS_CACADA_DADOS).toHaveLength(82);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.subespecie)).toHaveLength(43);
-    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.id)).size).toBe(78);
-    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.nome)).size).toBe(78);
+    expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 10)).toHaveLength(4);
+    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.id)).size).toBe(82);
+    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.nome)).size).toBe(82);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 7 && !m.subespecie).map((m) => m.nome)).toEqual([
       'Rathmorn', 'Kharvok', 'Zyrak', 'Dromvark, Mandíbula de Ferro',
     ]);
@@ -53,7 +54,9 @@ describe('Monstros prontos para o combate', () => {
     for (const m of MONSTROS_CACADA) {
       const d = DADOS_CACADA_MAP[m.id];
       const min = ESTRELAS_CACADA.find((e) => e.estrela === d.estrela)!.nivelMinimo;
-      expect(m.nivel).toBe(Math.min(30, min + (d.chave ? 1 : 0)));
+      // o teto de 30 vale para as estrelas do Grau I; as do Grau II (mínimo acima de 30) passam dele
+      const bruto = min + (d.chave ? 1 : 0);
+      expect(m.nivel).toBe(min > 30 ? bruto : Math.min(30, bruto));
       expect(m.chefe).toBe(d.chave === true);
       expect(m.hp).toBeGreaterThan(0);
     }
@@ -120,9 +123,9 @@ describe('Drops e materiais', () => {
     }
   });
 
-  it('283 materiais (142 dos originais e 141 das subespécies); cada um cai de algum monstro e guarda a menor estrela de onde cai', () => {
-    expect(MATERIAIS).toHaveLength(283);
-    expect(new Set(MATERIAIS.map((m) => m.id)).size).toBe(283);
+  it('303 materiais (142 dos originais, 141 das subespécies e 20 da 10★); cada um cai de algum monstro e guarda a menor estrela de onde cai', () => {
+    expect(MATERIAIS).toHaveLength(303);
+    expect(new Set(MATERIAIS.map((m) => m.id)).size).toBe(303);
     for (const mat of MATERIAIS) {
       const fontes = MONSTROS_CACADA_DADOS.filter((d) => d.drops.includes(mat.id));
       expect(fontes.length, mat.id).toBeGreaterThan(0);
@@ -177,3 +180,59 @@ describe('Subespécies', () => {
   });
 });
 
+
+describe('10★ (Grau II): os Primordiais do Abismo', () => {
+  const dez = MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 10);
+  const estrela10 = ESTRELAS_CACADA.find((e) => e.estrela === 10)!;
+
+  it('são 4: Gravoskar, Nythralis, Umbrakhaan e o monstro-chave Morthalak', () => {
+    expect(dez.map((m) => m.id)).toEqual(['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak']);
+    expect(dez.filter((m) => m.chave).map((m) => m.id)).toEqual(['morthalak']);
+  });
+
+  it('a estrela pede o nível 31 (Grau II), paga 2,5% (40 vitórias por nível) e mantém o XP cheio por 8 níveis', () => {
+    expect(estrela10).toMatchObject({ ranque: 'alto', nivelMinimo: 31, percentualXp: 2.5, niveisCheios: 8, semChaveAnterior: true });
+    for (const m of dez) {
+      const monstro = MONSTROS_CACADA_MAP[m.id];
+      expect(monstro.nivel).toBe(m.chave ? 32 : 31);
+      expect(monstro.xpConcedido).toBe(112); // 2,5% de 4.470
+      expect(Math.ceil(4470 / monstro.xpConcedido)).toBe(40);
+    }
+  });
+
+  it('cada um tem 5 materiais, do Comum ao Lendário, que só caem dele e nascem na 10★', () => {
+    for (const m of dez) {
+      expect(m.drops, m.id).toHaveLength(5);
+      expect(m.drops.map((id) => MATERIAIS_MAP[id].raridade), m.id).toEqual(ORDEM);
+      for (const id of m.drops) {
+        expect(MATERIAIS_MAP[id].estrelaOrigem).toBe(10);
+        expect(MONSTROS_CACADA_DADOS.filter((d) => d.drops.includes(id)).map((d) => d.id)).toEqual([m.id]);
+      }
+    }
+  });
+
+  it('têm descrição e habilidades; o verme é Enfurecido e os elementos seguem o plano', () => {
+    for (const m of dez) {
+      expect(m.descricao.length, m.id).toBeGreaterThan(80);
+      expect(m.habilidades?.length, m.id).toBeGreaterThanOrEqual(2);
+    }
+    const por = Object.fromEntries(dez.map((m) => [m.id, m]));
+    expect(por.gravoskar.elementoAtaque).toBe('terra');
+    expect([por.nythralis.elementoAtaque, por.nythralis.elementoAlternado]).toEqual(['fogo', 'sombrio']);
+    expect(por.umbrakhaan.elementoAtaque).toBe('sombrio');
+    expect(por.morthalak.elementoAtaque).toBeUndefined();
+    expect(por.morthalak.enfurecido).toBe(true);
+  });
+
+  it('a luta com cada um roda inteira e termina (o combate aceita as habilidades novas)', () => {
+    const heroi = {
+      nome: 'Teste', hp: 20000, hpMax: 20000, sobreescudo: 0, nivel: 31, ouro: 0, classeId: 'cavaleiro', racaId: 'humano',
+      atributos: { vigor: 90, sorte: 0, forca: 120, vitalidade: 60, arcano: 0, inteligencia: 0, agilidade: 30 },
+    };
+    for (const m of dez) {
+      const r = resolverCombate(heroi, MONSTROS_CACADA_MAP[m.id], 11);
+      expect(['personagem', 'monstro']).toContain(r.vencedor);
+      expect(r.logTurnos.length, m.id).toBeGreaterThan(1);
+    }
+  });
+});

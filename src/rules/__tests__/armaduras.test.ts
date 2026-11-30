@@ -105,9 +105,13 @@ describe('Catálogo de armaduras', () => {
     for (const [id, pecas] of c) expect(pecas.map((p) => p.espaco).sort(), id).toEqual(['botas', 'elmo', 'luvas', 'peitoral', 'perneiras']);
   });
 
-  it('um conjunto por monstro e subespécie (78) e um Mítico para cada 9★', () => {
+  // As armaduras dos 4 da 10★ (Grau II, 30/11/2026) são o próximo passo, depois dos monstros. Quando entrarem, esvazie esta lista (o teste avisa).
+  const SEM_ARMADURA_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak'];
+
+  it('um conjunto por monstro e subespécie (78) e um Mítico para cada 9★; os 4 da 10★ esperam a armadura', () => {
     const c = conjuntos();
-    for (const m of MONSTROS_CACADA_DADOS) expect(c.has(m.id), m.id).toBe(true);
+    for (const id of SEM_ARMADURA_AINDA) expect(c.has(id), `${id} já tem armadura: tire da lista`).toBe(false);
+    for (const m of MONSTROS_CACADA_DADOS.filter((x) => !SEM_ARMADURA_AINDA.includes(x.id))) expect(c.has(m.id), m.id).toBe(true);
     const miticos = [...c.keys()].filter((k) => k.endsWith('-mitico'));
     expect(miticos.sort()).toEqual(['dravakhar-mitico', 'oryndrak-mitico', 'reydras-mitico', 'urdumor-mitico']);
   });

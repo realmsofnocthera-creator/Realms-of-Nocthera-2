@@ -135,6 +135,13 @@ export const AJUSTE_DE_ESTRELA: Readonly<Record<number, Record<CategoriaDeEscala
     dificil: { kh: 0.8, kf: 0.85 },
     boss: { kh: 0.55, kf: 0.8 },
   },
+  // 10★ (Grau II): a tabela para no nível 30, então um monstro de nível 31 sairia só ~2% mais forte que um 9★. Este ajuste faz os Primordiais
+  // serem mais duros que os 9★. PROPOSTA, a calibrar por simulação (o Yuri confirma).
+  10: {
+    normal: { kh: 1.3, kf: 1.15 },
+    dificil: { kh: 1.3, kf: 1.15 },
+    boss: { kh: 1.25, kf: 1.12 },
+  },
 };
 
 export function ajusteDaEstrela(estrela: number, categoria: CategoriaDeEscala): { kh: number; kf: number } {

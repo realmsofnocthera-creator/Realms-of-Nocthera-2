@@ -120,6 +120,7 @@ const GLIFO_POR_PALAVRA: Readonly<Record<string, GlifoDeMaterial>> = {
   ovo: 'ovo', casulo: 'ovo', abdomen: 'ovo',
   magma: 'chama', chama: 'chama', brasa: 'chama', cinza: 'chama', basalto: 'geodo',
   po: 'po',
+  lasca: 'raiz', seiva: 'gota', punho: 'geodo', pluma: 'asa', fiapo: 'fibra', caveira: 'cranio', mao: 'garra', baba: 'gota', vertebra: 'osso', // 10★ (30/11/2026)
   essencia: 'espectral', eco: 'espectral', alma: 'espectral', veu: 'espectral', nevoa: 'espectral', folego: 'espectral', sopro: 'espectral', furia: 'espectral',
 };
 

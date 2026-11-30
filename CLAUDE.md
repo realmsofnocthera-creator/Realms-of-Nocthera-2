@@ -54,6 +54,14 @@ skills de engine ficaram de fora. Use primeiro o `router`; as mais usadas aqui:
 | GDD, documentos de sistema | `game-docs` |
 | Desempenho (bundle, imagens, leituras no Firestore) | `performance-optimization` |
 
+### Perspectiva e fluxo da arte dos monstros
+
+O jogo usa a perspectiva **3/4 (quase de cima, de frente)** em monstros, heróis e arenas: veja os monstros e mapas que já existem
+antes de qualquer arte nova. Referências **laterais** (como as primeiras do 10★) não servem. Fluxo decidido pelo Yuri em
+30/11/2026: primeiro o monstro no jogo (texto, status, materiais), depois a imagem no ElevenLabs em 3/4, depois a pixelagem **leve**
+(sem reduzir demais, para a arte continuar legível). Monstro sem arte cai na silhueta, e os testes têm uma lista explícita do que
+ainda espera arte.
+
 ### Arte provisória
 
 As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau2.px.js`, com o Selo da Travessia e o

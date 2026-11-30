@@ -29,7 +29,7 @@ export interface RanqueTela {
 export function ranquesDaCacada(c: Personagem): RanqueTela[] {
   return [
     { ranque: 'baixo', nome: 'Ranque Baixo', faixa: '1★ a 5★', liberado: ranqueLiberado('baixo', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 2' },
-    { ranque: 'alto', nome: 'Ranque Alto', faixa: '6★ a 9★', liberado: ranqueLiberado('alto', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 20 e o monstro-chave da 5★' },
+    { ranque: 'alto', nome: 'Ranque Alto', faixa: '6★ a 10★', liberado: ranqueLiberado('alto', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 20 e o monstro-chave da 5★' },
   ];
 }
 
@@ -157,5 +157,5 @@ export function estrelaDoMonstro(id: string): number | null {
 
 /** Todas as criaturas do jogo, da 1★ à 9★ (a ordem em que aparecem na Caçada). */
 export function todosOsMonstros(): MonstroTela[] {
-  return Array.from({ length: 9 }, (_, i) => monstrosDaEstrela(i + 1)).flat();
+  return ESTRELAS_CACADA.flatMap((e) => monstrosDaEstrela(e.estrela));
 }

@@ -4,11 +4,11 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
 /**
  * A classificação de cada criatura da Caçada nas 13 classificações do bestiário (as do Yuri, 23/10/2026; os ícones já existem
  * em `maestriasUi`). (proposta, a confirmar: o Yuri ainda não tinha dito quais criaturas ficam em cada uma.)
- * As subespécies seguem a criatura base. Espectros e Amaldiçoados ainda não têm criatura na Caçada.
+ * As subespécies seguem a criatura base. Amaldiçoados ainda não tem criatura na Caçada (os Espectros ganharam o Umbrakhaan, da 10★).
  */
 const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string[]>> = {
   necrofagos: ['esqueleto', 'esqueleto-flamejante', 'esqueleto-amaldicoado', 'pesthyr', 'pesthyr-carmesim', 'pesthyr-glacial'],
-  espectros: [],
+  espectros: ['umbrakhaan'], // 10★ (Grau II): o colosso feito de almas e sombras
   feras: [
     'rato-da-floresta', 'rato-das-cinzas', 'rato-pestilento',
     'lobo-cinzento', 'lobo-gelido', 'lobo-carmesim',
@@ -20,7 +20,7 @@ const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string
   hibridos: ['vargheist-alfa', 'vargheist-alfa-carmesim', 'vargheist-alfa-vulcanico'],
   insectoides: ['rhazkida', 'rhazkida-escarlate', 'rhazkida-cristalina', 'nythrakka', 'nythrakka-venenosa', 'nythrakka-fantasma', 'nythrakka-matriarca-do-casulo', 'matriarca-putrefata'],
   elementais: ['drazhkar', 'drazhkar-de-obsidiana', 'drazhkar-sismico', 'kharvok', 'kharvok-de-obsidiana'],
-  relictos: ['floragoth', 'floragoth-carmesim', 'floragoth-abissal'],
+  relictos: ['floragoth', 'floragoth-carmesim', 'floragoth-abissal', 'gravoskar'],
   ogroides: ['cryovarn', 'cryovarn-abissal', 'cryovarn-furioso'],
   draconideos: [
     'zaryth', 'zaryth-vulcanico', 'zaryth-abissal',
@@ -31,9 +31,10 @@ const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string
     'rathmorn', 'rathmorn-abissal',
     'zyrak', 'zyrak-carmesim',
     'dromvark', 'dromvark-devastador',
+    'nythralis',
   ],
   vampiros: ['noctyrr', 'noctyrr-tempestuoso', 'noctyrr-abissal'],
-  leviatas: ['murdrax', 'murdrax-corrosivo', 'murdrax-de-basalto', 'abysskar', 'abysskar-abissal', 'thalassyr', 'thalassyr-abissal', 'urdumor'],
+  leviatas: ['murdrax', 'murdrax-corrosivo', 'murdrax-de-basalto', 'abysskar', 'abysskar-abissal', 'thalassyr', 'thalassyr-abissal', 'urdumor', 'morthalak'],
   primordiais: ['vaelgrun', 'nershaga', 'ghorvazul', 'tharvok', 'dravakhar', 'oryndrak', 'reydras'],
 };
 

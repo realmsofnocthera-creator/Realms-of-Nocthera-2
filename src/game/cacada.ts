@@ -34,7 +34,7 @@ export function estadoDaEstrela(
   const def = ESTRELAS_CACADA.find((e) => e.estrela === estrela);
   if (!def) return { liberada: false, motivo: 'estrelaInvalida' };
   if (nivel < def.nivelMinimo) return { liberada: false, motivo: 'nivelInsuficiente' };
-  if (estrela > 1 && !(chavesVencidas ?? []).includes(estrela - 1)) {
+  if (estrela > 1 && !def.semChaveAnterior && !(chavesVencidas ?? []).includes(estrela - 1)) {
     return { liberada: false, motivo: 'chaveAnteriorPendente' };
   }
   return { liberada: true };
@@ -51,11 +51,16 @@ export function ranqueLiberado(ranque: RanqueCacada, nivel: number, chavesVencid
 }
 
 /**
- * XP curto da Caçada com a trava contra farm: cheio até o nível mínimo da estrela + 3; depois cai 25% por nível.
+ * XP curto da Caçada com a trava contra farm: cheio até o nível mínimo da estrela + 3 (ou os `niveisCheios` da estrela); depois cai 25% por nível.
  * Ex.: 1★ (nível 2): cheio do 2 ao 5, 75% no 6, 50% no 7, 25% no 8 e zero do 9 em diante.
  */
-export function xpDaCacada(xpBase: number, nivelMinimoEstrela: number, nivelPersonagem: number): number {
-  const acima = nivelPersonagem - (nivelMinimoEstrela + GAME_CONFIG.CACADA_XP_NIVEIS_CHEIOS);
+export function xpDaCacada(
+  xpBase: number,
+  nivelMinimoEstrela: number,
+  nivelPersonagem: number,
+  niveisCheios: number = GAME_CONFIG.CACADA_XP_NIVEIS_CHEIOS
+): number {
+  const acima = nivelPersonagem - (nivelMinimoEstrela + niveisCheios);
   if (acima <= 0) return xpBase;
   const percentual = Math.max(0, 100 - acima * GAME_CONFIG.CACADA_XP_QUEDA_POR_NIVEL_PERCENTUAL);
   return Math.floor((xpBase * percentual) / 100);
@@ -114,7 +119,7 @@ export function sortearDropsExtras(
       resultado.push({ materialId: opcoes[Math.min(opcoes.length - 1, Math.floor((escolha / 100) * opcoes.length))], quantidade: 1 });
     }
   }
-  if (estrela === 9 && sorteio(i) < CUSTOMIZACAO.chanceBilhete9EstrelasPercentual) {
+  if (estrela >= 9 && sorteio(i) < CUSTOMIZACAO.chanceBilhete9EstrelasPercentual) {
     resultado.push({ materialId: BILHETE_DE_MELHORIA.id, quantidade: 1 });
   }
   return resultado;

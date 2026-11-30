@@ -129,9 +129,13 @@ describe('Catálogo de armas', () => {
     expect(new Set(nomes).size).toBe(984);
   });
 
-  it('cobre os 35 monstros originais da Caçada, na estrela de cada um', () => {
+  // As armas dos 4 da 10★ (Grau II, 30/11/2026) são o próximo passo (duas Míticas cada). Quando entrarem, esvazie esta lista (o teste avisa).
+  const SEM_ARMA_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak'];
+
+  it('cobre os 35 monstros originais da Caçada, na estrela de cada um (os 4 da 10★ esperam as armas)', () => {
     const porMonstro = new Set(ARMAS_BASE.map((a) => a.monstroId));
-    expect(porMonstro.size).toBe(MONSTROS_CACADA_DADOS.filter((d) => !d.subespecie).length);
+    for (const id of SEM_ARMA_AINDA) expect(porMonstro.has(id), `${id} já tem arma: tire da lista`).toBe(false);
+    expect(porMonstro.size).toBe(MONSTROS_CACADA_DADOS.filter((d) => !d.subespecie && !SEM_ARMA_AINDA.includes(d.id)).length);
     for (const a of ARMAS_BASE) {
       const m = MONSTROS_CACADA_DADOS.find((d) => d.id === a.monstroId);
       expect(m, a.id).toBeDefined();

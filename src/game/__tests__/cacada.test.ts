@@ -21,7 +21,21 @@ describe('Liberação das estrelas', () => {
     expect(estadoDaEstrela(2, 4, [1])).toEqual({ liberada: false, motivo: 'nivelInsuficiente' });
     expect(estadoDaEstrela(2, 5, [1])).toEqual({ liberada: true });
     expect(estrelasLiberadas(12, [1, 2, 3])).toEqual([1, 2, 3, 4]);
-    expect(estadoDaEstrela(10, 30, [])).toEqual({ liberada: false, motivo: 'estrelaInvalida' });
+    expect(estadoDaEstrela(11, 60, [])).toEqual({ liberada: false, motivo: 'estrelaInvalida' });
+  });
+
+  it('a 10★ (Grau II) abre no nível 31 sem exigir o monstro-chave da 9★ (a 9★ não tem chave)', () => {
+    expect(estadoDaEstrela(10, 30, [1, 2, 3, 4, 5, 6, 7, 8])).toEqual({ liberada: false, motivo: 'nivelInsuficiente' });
+    expect(estadoDaEstrela(10, 31, [])).toEqual({ liberada: true });
+    expect(estrelasLiberadas(31, [1, 2, 3, 4, 5, 6, 7, 8])).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it('na 10★ o XP cheio dura 8 níveis acima do mínimo, e depois cai 25% por nível', () => {
+    expect(xpDaCacada(112, 31, 39, 8)).toBe(112);
+    expect(xpDaCacada(112, 31, 40, 8)).toBe(84);
+    expect(xpDaCacada(112, 31, 42, 8)).toBe(28);
+    expect(xpDaCacada(112, 31, 43, 8)).toBe(0);
+    expect(xpDaCacada(112, 31, 35)).toBe(84); // o padrão (3 níveis) continua valendo para as outras
   });
 
   it('ranque alto: nível 20 e o monstro-chave da 5★', () => {

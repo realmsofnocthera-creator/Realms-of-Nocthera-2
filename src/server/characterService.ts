@@ -144,7 +144,7 @@ import {
   recompensaDoAndar,
   TORRE,
 } from '@/game/torreCelestial';
-import { MONSTROS_CACADA_MAP } from '@/rules/cacada';
+import { ESTRELAS_CACADA, MONSTROS_CACADA_MAP } from '@/rules/cacada';
 import { CHEFES_ESPECIAIS_MAP } from '@/rules/chefesEspeciais';
 import {
   bonusDaMaestriaDeArma,
@@ -2033,7 +2033,7 @@ export async function executarCacada(
     if (resultado.vencedor === 'personagem') {
       // XP curto com a trava contra farm; a passiva racial de XP entra por cima
       resultado.xpGanho = calcularXpComBonusRacial(
-        xpDaCacada(xpBase, estrela.nivelMinimo, current.nivel),
+        xpDaCacada(xpBase, estrela.nivelMinimo, current.nivel, estrela.niveisCheios),
         current.racaId
       );
       const sorteio = sorteioDeDrops(opcoes.seed);
@@ -2075,7 +2075,7 @@ export async function executarCacada(
       }
       if (chaveVencida) {
         mensagens.push(
-          chaveVencida < 9
+          ESTRELAS_CACADA.some((e) => e.estrela === chaveVencida + 1)
             ? `Monstro-chave vencido! A estrela ${chaveVencida + 1}★ da Caçada foi liberada (se você tiver o nível).`
             : 'Monstro-chave vencido!'
         );

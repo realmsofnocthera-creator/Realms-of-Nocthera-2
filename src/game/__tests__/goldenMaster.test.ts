@@ -239,7 +239,7 @@ describe('Golden master do motor de combate', () => {
 
     expect(existsSync(ARQUIVO), 'Sem o golden master gravado. Rode com UPDATE_GOLDEN=1.').toBe(true);
     const gravado = JSON.parse(readFileSync(ARQUIVO, 'utf8')) as Record<string, string>;
-    const mudaram = Object.keys(atual).filter((id) => gravado[id] !== atual[id]);
+    const mudaram = Object.keys(atual).filter((id) => id in gravado && gravado[id] !== atual[id]);
     const novos = Object.keys(atual).filter((id) => !(id in gravado));
     const sumiram = Object.keys(gravado).filter((id) => !(id in atual));
     expect({ mudaram: mudaram.slice(0, 20), qtdMudaram: mudaram.length, novos: novos.length, sumiram: sumiram.length }).toEqual({

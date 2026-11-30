@@ -14,8 +14,8 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
 
 /**
  * Provação da Caçada (estilo Monster Hunter), decidida pelo Yuri em 12/10/2026.
- * Ranque baixo: 1★ a 5★ (abre no nível 2). Ranque alto: 6★ a 9★ (nível 20 e o monstro-chave da 5★).
- * Cada estrela abre ao vencer o monstro-chave da anterior, com o nível mínimo da tabela. A 9★ não tem chave.
+ * Ranque baixo: 1★ a 5★ (abre no nível 2). Ranque alto: 6★ em diante (nível 20 e o monstro-chave da 5★); hoje vai até a 10★ (Grau II).
+ * Cada estrela abre ao vencer o monstro-chave da anterior, com o nível mínimo da tabela. A 9★ não tem chave; a 10★ abre pelo Grau II.
  */
 export type RanqueCacada = 'baixo' | 'alto';
 
@@ -24,6 +24,12 @@ export interface EstrelaCacada {
   ranque: RanqueCacada;
   /** Nível mínimo do caçador e nível dos monstros comuns da estrela (o chave tem +1). */
   nivelMinimo: number;
+  /** Quanto da base de XP a vitória paga, em % (padrão 5: 20 vitórias por nível). Grau II: 2,5 (40 vitórias por nível). */
+  percentualXp?: number;
+  /** Níveis acima do mínimo em que a vitória ainda paga XP cheio (padrão: GAME_CONFIG.CACADA_XP_NIVEIS_CHEIOS). */
+  niveisCheios?: number;
+  /** A estrela abre sem vencer o monstro-chave da anterior (padrão: precisa). A 10★ já exige o Grau II, que tem a própria chave (10 Selos). */
+  semChaveAnterior?: boolean;
 }
 
 export const ESTRELAS_CACADA: readonly EstrelaCacada[] = [
@@ -36,6 +42,9 @@ export const ESTRELAS_CACADA: readonly EstrelaCacada[] = [
   { estrela: 7, ranque: 'alto', nivelMinimo: 23 },
   { estrela: 8, ranque: 'alto', nivelMinimo: 26 },
   { estrela: 9, ranque: 'alto', nivelMinimo: 30 },
+  // Grau II (decidido pelo Yuri em 30/11/2026): fica no Ranque Alto, que seguirá até a 15★. Paga 2,5% (40 vitórias por nível) e
+  // mantém o XP cheio por 8 níveis acima do mínimo, para o XP não acabar antes de a estrela seguinte abrir.
+  { estrela: 10, ranque: 'alto', nivelMinimo: 31, percentualXp: 2.5, niveisCheios: 8, semChaveAnterior: true },
 ];
 
 /** Perfil de luta do monstro: muda a distribuição dos atributos (ágil ataca duas vezes; blindado aguenta mais; lento bate mais forte). */
@@ -1318,6 +1327,101 @@ const MONSTROS_ORIGINAIS: readonly MonstroCacadaDados[] = [
   },
 ];
 
+/**
+ * Os Primordiais do Abismo (10★, Grau II): proposta do Claude de 30/11/2026, a confirmar pelo Yuri (nomes, textos, habilidades e
+ * números). Ainda sem arte: o jogo cai na silhueta até a arte ficar pronta. Os números de combate saem da estrela, do perfil e do
+ * AJUSTE_DE_ESTRELA; os percentuais das habilidades são a calibrar por simulação.
+ */
+const MONSTROS_10_ESTRELAS: readonly MonstroCacadaDados[] = [
+  {
+    id: 'gravoskar',
+    nome: 'Gravoskar, Titã das Raízes Partidas',
+    estrela: 10,
+    tipo: 'Titã primordial',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Uma floresta que se ergueu e aprendeu a andar. Cresceu sobre as raízes partidas de Yggdrasil, e a casca de musgo e madeira se refaz durante a luta: quem não a quebra rápido enfrenta um muro que não cai.',
+    categoriaCorporal: 'rochoso',
+    elementoAtaque: 'terra',
+    fracoA: ['vento'],
+    resisteA: ['terra'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Punho de Raiz', efeito: { percentualDano: 200, ignorarDefesaPercentual: 40 } }] },
+      {
+        aCada: 4,
+        acoes: [
+          {
+            nome: 'Casca Primordial',
+            efeito: { percentualDano: 70, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 35, duracaoRodadas: 3 }] },
+          },
+        ],
+      },
+      { aCada: 6, acoes: [{ nome: 'Tremor Primordial', efeito: { numeroGolpes: 2, percentualDano: 90 } }] },
+    ],
+    drops: ['lasca-de-raiz-petrificada', 'casca-primordial', 'seiva-fossilizada', 'punho-de-rocha-viva', 'coracao-da-raiz-partida'],
+  },
+  {
+    id: 'nythralis',
+    nome: 'Nythralis, Serpe das Brasas Negras',
+    estrela: 10,
+    tipo: 'Serpe de plumas negras',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Uma serpe longa que sobe das fendas quentes do Abismo, coberta de plumas negras como cinza. Move-se em ondas, e a boca e a língua guardam brasa viva. Quem encara o olhar dela sente o ar queimar antes do bote.',
+    categoriaCorporal: 'escamoso',
+    elementoAtaque: 'fogo',
+    elementoAlternado: 'sombrio',
+    fracoA: ['gelo'],
+    resisteA: ['fogo'],
+    efeitosAplicados: ['queimadura'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Bote de Brasa', efeito: { numeroGolpes: 2, percentualDano: 80, statusForcadosNoAlvo: ['queimadura'] } }] },
+      { aCada: 5, acoes: [{ nome: 'Língua Ardente', efeito: { percentualDano: 170 } }] },
+    ],
+    drops: ['pluma-de-cinza-negra', 'presa-rubra', 'escama-de-obsidiana-viva', 'olho-de-brasa', 'coracao-da-serpe-das-brasas'],
+  },
+  {
+    id: 'umbrakhaan',
+    nome: 'Umbrakhaan, Colosso das Mil Sombras',
+    estrela: 10,
+    tipo: 'Colosso de trevas',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Não é um corpo, é o que sobrou de mil corpos. Sombras enroladas em braços, mãos e caveiras de quem o Abismo já levou. Cada golpe é uma mão nova que se estica para puxar mais um.',
+    categoriaCorporal: 'sombrio',
+    elementoAtaque: 'sombrio',
+    fracoA: ['sagrado'],
+    resisteA: ['sombrio'],
+    efeitosAplicados: ['maldicao'],
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Mil Mãos', efeito: { numeroGolpes: 2, percentualDano: 70 } }] },
+      { aCada: 5, acoes: [{ nome: 'Abraço do Vazio', efeito: { percentualDano: 150, curaPercentualDanoCausado: 25 } }] },
+    ],
+    drops: ['fiapo-de-sombra', 'caveira-rachada', 'mao-de-nevoa-negra', 'veu-das-mil-almas', 'coracao-das-sombras-devoradas'],
+  },
+  {
+    id: 'morthalak',
+    nome: 'Morthalak, Devorador do Abismo',
+    estrela: 10,
+    chave: true,
+    tipo: 'Verme devorador',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Roeu raízes de Yggdrasil por mil anos e engordou do que ela deixou escorrer. A couraça de espinhos de pedra nasceu do que ele engoliu. É o último dos Primordiais do caminho e o primeiro sinal do que vive ainda mais fundo.',
+    categoriaCorporal: 'blindadoPesado',
+    fracoA: ['sagrado'],
+    efeitosAplicados: ['podridaoEscarlate'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Fome do Abismo', efeito: { percentualDano: 140, curaPercentualDanoCausado: 40 } }] },
+      { aCada: 4, acoes: [{ nome: 'Mordida Esmagadora', efeito: { numeroGolpes: 3, percentualDano: 70 } }] },
+    ],
+    enfurecido: true,
+    drops: ['mandibula-roida', 'baba-do-abismo', 'dente-de-raiz-devorada', 'vertebra-do-vazio', 'nucleo-devorador-do-abismo'],
+  },
+];
+
 /** Fraqueza que a subespécie ganha ao trocar de elemento (o oposto de cada elemento). */
 const ELEMENTO_OPOSTO: Readonly<Record<Elemento, Elemento>> = {
   fogo: 'gelo',
@@ -1376,9 +1480,10 @@ export function montarSubespecie(original: MonstroCacadaDados, s: SubespecieCaca
   };
 }
 
-/** Os 78 monstros da Caçada: os 35 originais e as 43 subespécies. */
+/** Os 82 monstros da Caçada: os 35 originais, as 43 subespécies e os 4 da 10★ (Primordiais do Abismo). */
 export const MONSTROS_CACADA_DADOS: readonly MonstroCacadaDados[] = [
   ...MONSTROS_ORIGINAIS,
+  ...MONSTROS_10_ESTRELAS,
   ...SUBESPECIES_CACADA.map((s) => {
     const original = MONSTROS_ORIGINAIS.find((m) => m.id === s.varianteDe);
     if (!original) throw new Error(`Subespécie sem original: ${s.id} (${s.varianteDe})`);
@@ -1391,7 +1496,10 @@ export function montarMonstroCacada(d: MonstroCacadaDados): MonsterDefinition {
   const estrela = ESTRELAS_CACADA.find((e) => e.estrela === d.estrela);
   if (!estrela)
     throw new Error(`Estrela inválida no monstro ${d.id}: ${d.estrela}`);
-  const nivel = Math.min(30, estrela.nivelMinimo + (d.chave ? 1 : 0));
+  // O teto de 30 continua valendo para as estrelas do Grau I (o conteúdo que já existe não muda, como os chefes 9★ da Batalha Sangrenta);
+  // as estrelas do Grau II (mínimo acima de 30) passam dele.
+  const nivelBruto = estrela.nivelMinimo + (d.chave ? 1 : 0);
+  const nivel = estrela.nivelMinimo > 30 ? nivelBruto : Math.min(30, nivelBruto);
   const p = pontosDeReferencia(nivel);
   const perfil = PERFIS[d.perfil ?? 'normal'];
   const multHp = d.chave ? MULT_CHAVE.hp : 1;
@@ -1429,7 +1537,7 @@ export function montarMonstroCacada(d: MonstroCacadaDados): MonsterDefinition {
     // XP curto: 5% da base de XP da Caçada (tabela antiga, separada da XP_TABLE) no nível mínimo da estrela (a trava contra farm entra ao premiar)
     xpConcedido: Math.max(
       1,
-      Math.round((XP_BASE_DA_CACADA[estrela.nivelMinimo] ?? 0) * 0.05),
+      Math.round(((XP_BASE_DA_CACADA[estrela.nivelMinimo] ?? 0) * (estrela.percentualXp ?? 5)) / 100),
     ),
     ouroConcedido: { min: 8 * nivel, max: 15 * nivel },
     modificadoresElementais,
