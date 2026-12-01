@@ -131,13 +131,21 @@ export const DANO_FIXO_POR_ESTRELA: Readonly<Record<number, number>> = {
   7: 120,
   8: 129,
   9: 141,
+  // Grau II (proposta de 01/12/2026, a confirmar): os pontos de referência do caçador no nível mínimo da estrela (14 + 3 × (nível − 1) + 40),
+  // a mesma regra das estrelas 6★ a 9★. 10★ = nível 31, 11★ = nível 40, 12★ = nível 50.
+  10: 144,
+  11: 174,
+  12: 204,
 };
+
+/** A partir da 9★ a árvore de armas não sobe até a base da estrela seguinte: cada arma da árvore soma este % (a 9★ já era assim, e as de 10★ a 12★ seguem). */
+const PRIMEIRA_ESTRELA_COM_SUBIDA_PERCENTUAL = 9;
 
 /** Arma sem elemento e sem status ganha este % no dano fixo. */
 export const BONUS_SEM_ELEMENTO_NEM_STATUS_PERCENTUAL = 20;
 /** A arma com elemento soma este % no dano daquele elemento. */
 export const BONUS_ELEMENTO_ARMA_PERCENTUAL = 10;
-/** Na 9★ (sem estrela seguinte), cada arma da árvore sobe este %. */
+/** Da 9★ em diante, cada arma da árvore sobe este %. */
 export const SUBIDA_POR_ARMA_9_ESTRELAS_PERCENTUAL = 5;
 
 /**
@@ -148,7 +156,7 @@ export function danoFixoDaArma(estrela: number, posicao: number, semElementoNemS
   const base = DANO_FIXO_POR_ESTRELA[estrela];
   if (base === undefined) throw new Error(`Estrela inválida: ${estrela}`);
   if (!Number.isInteger(posicao) || posicao < 1) throw new Error(`Posição inválida: ${posicao}`);
-  const proxima = DANO_FIXO_POR_ESTRELA[estrela + 1];
+  const proxima = estrela >= PRIMEIRA_ESTRELA_COM_SUBIDA_PERCENTUAL ? undefined : DANO_FIXO_POR_ESTRELA[estrela + 1];
   const dano =
     proxima === undefined
       ? base * (1 + (SUBIDA_POR_ARMA_9_ESTRELAS_PERCENTUAL / 100) * (posicao - 1))

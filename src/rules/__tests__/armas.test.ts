@@ -6,6 +6,7 @@ import {
   RaridadeArma,
   atributoDoDanoFixo,
   atributosSorteaveis,
+  DANO_FIXO_POR_ESTRELA,
   danoFixoDaArma,
   percentualCustoReforja,
   podeCustomizar,
@@ -36,6 +37,14 @@ describe('Categorias e raridades', () => {
     }
   });
 
+  it('a base de dano das estrelas 10★ a 12★ segue os pontos de referência (144, 174 e 204) e a 9★ continua igual', () => {
+    expect([9, 10, 11, 12].map((e) => DANO_FIXO_POR_ESTRELA[e])).toEqual([141, 144, 174, 204]);
+    expect(danoFixoDaArma(9, 1)).toBe(141);
+    expect(danoFixoDaArma(9, 2)).toBe(148); // a 9★ não mudou: +5% por arma, sem interpolar para a 10★
+    expect(danoFixoDaArma(10, 2)).toBe(151); // 144 + 5%
+    expect(danoFixoDaArma(12, 1)).toBe(204);
+  });
+
   it('7 raridades com faixas de pontos seguidas e sem buraco (1 a 220, o Divino de 151 a 220)', () => {
     expect(RARIDADES_ARMA.map((r) => r.id)).toEqual(ORDEM_ARMA);
     expect(RARIDADES_ARMA[0].pontosMin).toBe(1);
@@ -63,7 +72,7 @@ describe('Dano fixo', () => {
   });
 
   it('recusa estrela e posição inválidas', () => {
-    expect(() => danoFixoDaArma(10, 1)).toThrow();
+    expect(() => danoFixoDaArma(13, 1)).toThrow();
     expect(() => danoFixoDaArma(1, 0)).toThrow();
   });
 });

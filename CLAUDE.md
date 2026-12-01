@@ -93,4 +93,5 @@ As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau
 - `docs/GEMAS_E_HABILIDADES_EXCLUSIVAS.md` — as 30 habilidades que só existem como gema.
 - `docs/CACADA_10_ESTRELAS.md`, `docs/CACADA_11_ESTRELAS.md` e `docs/CACADA_12_ESTRELAS.md` — os monstros 10★ (Primordiais do Abismo), 11★ (Soberanos do Vazio) e 12★ (Divinos Caídos, com a raridade Divino em branco-pérola): já no jogo, sem arte,
   armas e armaduras; textos e números ainda para o Yuri aprovar.
+- `docs/CONJUNTOS_DE_EQUIPAMENTO.md` — os conjuntos Míticos e Divinos do Grau II: decisões do Yuri (6 peças, bônus escalonados, passiva única, gema extra) e o que falta decidir.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.

@@ -41,7 +41,8 @@ describe('Regras da armadura', () => {
     expect([fixoDaPeca(9, 'peitoral'), fixoDaPeca(9, 'perneiras'), fixoDaPeca(9, 'elmo'), fixoDaPeca(9, 'luvas'), fixoDaPeca(9, 'botas')]).toEqual([42, 35, 141, 88, 18]);
     expect(fixoDaPeca(9, 'peitoral', 30)).toBe(55);
     expect(fixoDaPeca(9, 'peitoral', 99)).toBe(55);
-    expect(() => fixoDaPeca(10, 'elmo')).toThrow();
+    expect(() => fixoDaPeca(13, 'elmo')).toThrow();
+    expect(fixoDaPeca(12, 'elmo')).toBe(204); // 12★: 204 × 0,2 × 5 de Vida (proposta de 01/12/2026)
   });
 
   it('sorteio só entre Arcano, Vigor e Vitalidade, na faixa da raridade', () => {
