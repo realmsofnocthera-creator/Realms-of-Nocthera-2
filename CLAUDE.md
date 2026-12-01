@@ -72,7 +72,7 @@ npx next dev -p 3100 &                                   # deixe ligado; a 1ª v
 node scripts/previa/capturar.cjs <pasta> "livro?e=11" "grau2?estado=pronto" "mochila" "bestiario"
 ```
 
-Cenas: `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado`. Ao criar uma tela ou seção nova, acrescente a cena em
+Cenas: `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado`. Ao criar uma tela ou seção nova, acrescente a cena em
 `Previa.tsx`. Confira o print antes de enviar, e mande-o ao Yuri (ou diga que a mudança não tem parte visual).
 
 ### Arte provisória
@@ -101,4 +101,5 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 - `docs/CONJUNTOS_DE_EQUIPAMENTO.md` — os conjuntos Míticos e Divinos do Grau II: decisões do Yuri (6 peças, bônus escalonados, passiva única, gema extra) e o que falta decidir.
 - `docs/EXEMPLO_EQUIPAMENTOS_GRAVOSKAR.md` — o conjunto de equipamentos Míticos do Gravoskar (10★), o modelo aprovado para os outros monstros; os 4 da 10★ já estão no jogo (sem arte e sem efeito das exclusivas no combate).
 - `docs/EXEMPLO_EQUIPAMENTOS_SERAPHYEL.md` — o conjunto Divino do Seraphyel (12★), o modelo aprovado: a Mítica, a Divina, a armadura só Divina e os bônus de conjunto; os 12 da 12★ já estão no jogo (sem arte e sem efeito de combate das exclusivas e das passivas).
+- `docs/ARTE_DAS_ARMAS_GRAU_2.md` — a arte provisória das 40 armas do Grau II (ElevenLabs + pixelagem com o codixel + aura nas que evoluem): como foi feita, onde está e a proveniência.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.

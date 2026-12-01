@@ -75,7 +75,7 @@ export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, 
     if (cena === 'arma') {
       return (
         <Moldura>
-          <PainelDaArma d={detalheDaArma('seraphyel-divina', 'espadaGrande', meuPersonagem)} categoria="espadaGrande" />
+          <PainelDaArma d={detalheDaArma(opcoes.base ?? 'seraphyel-divina', (opcoes.cat as 'espadaGrande') ?? 'espadaGrande', meuPersonagem)} categoria={(opcoes.cat as 'espadaGrande') ?? 'espadaGrande'} />
         </Moldura>
       );
     }
