@@ -1,5 +1,6 @@
 'use client';
 
+import { BonusDeConjunto } from '@/components/conjunto/BonusDeConjunto';
 import React from 'react';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { ATTRIBUTE_ICONS } from '@/assets/icons';
@@ -151,6 +152,12 @@ export function PainelDaArma({ d, categoria }: { d: DetalheArmaTela; categoria: 
         <Info icone={iconeDoModificador(d.bonus)} rotulo="Bônus" cor="#9BF0B2" empilhar>{d.bonus}</Info>
         <Info icone={iconeDoModificador(d.penalidade)} rotulo="Penalidade" cor="#FFB4B4" empilhar>{d.penalidade}</Info>
       </PainelDaForja>
+
+      {d.conjuntoBonus && (
+        <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">
+          <BonusDeConjunto conjunto={d.conjuntoBonus} mostrarRegra />
+        </PainelDaForja>
+      )}
     </div>
   );
 }

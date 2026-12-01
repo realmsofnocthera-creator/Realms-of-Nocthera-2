@@ -1,4 +1,5 @@
 import type { CharacterDocument } from '@/server/characterService';
+import { conjuntoDaArmaDaTela, type ConjuntoDaTela } from '@/lib/bonusDeConjuntoTela';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
 import {
   AlvoModificadorArma,
@@ -213,6 +214,8 @@ export const textoModificador = (alvo: AlvoModificadorArma, percentual: number) 
   `${percentual > 0 ? '+' : '−'}${Math.abs(percentual)}% ${ROTULO_MODIFICADOR[alvo]}`;
 
 export interface DetalheArmaTela {
+  /** O conjunto Divino da arma (ela é a 6ª peça), com os bônus de conjunto (só as armas Divinas têm). */
+  conjuntoBonus?: ConjuntoDaTela | null;
   baseId: string;
   nome: string;
   raridade: RaridadeArma;
@@ -287,6 +290,7 @@ export function detalheDaArma(baseId: string, categoria: CategoriaArma, c: Perso
     acao: base.consome ? 'Evoluir' : 'Fabricar',
     armaAnteriorId: anterior?.id ?? null,
     minha: tenhoEsta ? { atributo: ATTRIBUTE_DISPLAY_NAMES[tenhoEsta.atributo], pontos: tenhoEsta.pontos, reforjas: tenhoEsta.reforjas } : null,
+    conjuntoBonus: conjuntoDaArmaDaTela(baseId, c),
   };
 }
 

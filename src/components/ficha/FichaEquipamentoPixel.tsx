@@ -9,6 +9,9 @@ import { ICONE_DA_CATEGORIA } from '@/assets/forjaItens';
 import { iconeDaHabilidade } from '@/assets/habilidadesArmadura';
 import { ESPACOS_ARMADURA } from '@/rules/armaduras';
 import { TEXTOS_DA_FICHA } from '@/rules/textosDaFicha';
+import { TEXTOS_DO_CONJUNTO } from '@/rules/textosDoConjunto';
+import { BonusDeConjunto } from '@/components/conjunto/BonusDeConjunto';
+import { conjuntosEquipadosDaTela } from '@/lib/bonusDeConjuntoTela';
 import {
   type ItemEquipamentoTela,
   type SlotEquipamento,
@@ -20,7 +23,7 @@ import {
   slotsDaTela,
   tabelaDeHabilidades,
 } from '@/lib/equipamentoTela';
-import { BotaoDoKit, BotaoRedondo } from '@/components/forja/KitDaForja';
+import { BotaoDoKit, BotaoRedondo, PainelDaForja } from '@/components/forja/KitDaForja';
 import { IconeDePeca } from '@/components/forja/IconeDoMaterial';
 import { IconeCategoria } from '@/components/forja/IconeDeCategoria';
 
@@ -286,6 +289,22 @@ function TabelaDeHabilidades({ character }: { character: CharacterDocument }) {
   );
 }
 
+/** Os bônus de conjunto Divino: um bloco por conjunto com peça equipada (contagem 3/6, as 6 marcas e os degraus ativos e bloqueados). */
+function BonusDeConjuntoDaFicha({ character }: { character: CharacterDocument }) {
+  const conjuntos = useMemo(() => conjuntosEquipadosDaTela(character), [character]);
+  // O painel cresce com o conteúdo (a moldura de altura fixa cortaria os 4 degraus de cada conjunto)
+  return (
+    <PainelDaForja as="section" aria-label={TEXTOS_DO_CONJUNTO.titulo} borda="3cqw" className="w-full shrink-0 flex flex-col gap-[2.4cqw]">
+      <h2 className="font-cinzel font-extrabold uppercase tracking-wider text-[3.4cqw] leading-none text-center text-[#DFF3FF] [text-shadow:1px_1px_0_#05070D]">{TEXTOS_DO_CONJUNTO.tituloVisivel}</h2>
+      {conjuntos.length === 0 ? (
+        <p role="status" className="font-cinzel font-bold text-[2.6cqw] text-center leading-snug text-[#9CC4E0] py-[3cqw]">{TEXTOS_DO_CONJUNTO.semConjunto}</p>
+      ) : (
+        conjuntos.map((c) => <BonusDeConjunto key={c.conjuntoId} conjunto={c} />)
+      )}
+    </PainelDaForja>
+  );
+}
+
 /**
  * A aba Equipamentos da ficha em pixel, na disposição do Monster Hunter: os 6 espaços (arma e 5 peças) ao redor do
  * personagem, o botão de menu (três linhas) com o status detalhado em pop-up e a tabela das habilidades de armadura por
@@ -319,6 +338,7 @@ export function FichaEquipamentoPixel({ character, onEquiparItem, onDesequiparIt
       </section>
 
       <TabelaDeHabilidades character={character} />
+      <BonusDeConjuntoDaFicha character={character} />
 
       {slotAberto && <EscolhaDeItem character={character} slot={slotAberto} aoFechar={() => setSlotAberto(null)} onEquiparItem={onEquiparItem} onDesequiparItem={onDesequiparItem} />}
       {statusAberto && <StatusDetalhado character={character} aoFechar={() => setStatusAberto(false)} />}

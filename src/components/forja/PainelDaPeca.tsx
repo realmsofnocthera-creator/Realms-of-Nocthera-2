@@ -1,5 +1,6 @@
 'use client';
 
+import { BonusDeConjunto } from '@/components/conjunto/BonusDeConjunto';
 import React, { useState } from 'react';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { iconeDaHabilidade } from '@/assets/habilidadesArmadura';
@@ -85,6 +86,12 @@ export function PainelDaPeca({ d }: { d: DetalhePecaTela }) {
           );
         })}
       </PainelDaForja>
+
+      {d.conjuntoBonus && (
+        <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">
+          <BonusDeConjunto conjunto={d.conjuntoBonus} mostrarRegra />
+        </PainelDaForja>
+      )}
     </div>
   );
 }

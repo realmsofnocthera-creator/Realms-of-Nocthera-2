@@ -8,6 +8,9 @@ import { DesenvolvimentoMenu } from '@/components/desenvolvimento/Desenvolviment
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
 import { MochilaScreen } from '@/components/mochila/MochilaScreen';
 import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
+import { PainelDaArma } from '@/components/forja/PainelDaArma';
+import { FichaEquipamentoPixel } from '@/components/ficha/FichaEquipamentoPixel';
+import { detalheDaArma } from '@/lib/forjaTela';
 import { GRAU_2 } from '@/rules/grau';
 import { estadoDoGrau2 } from '@/rules/grau';
 
@@ -44,6 +47,29 @@ export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, 
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
+  if (cena === 'ficha' || cena === 'arma') {
+    // um personagem com o conjunto Divino do Seraphyel: `pecas` peças de armadura equipadas e, com `arma=1`, a arma Divina como a 6ª
+    const quantas = n('pecas', 3);
+    const espacos = ['elmo', 'peitoral', 'luvas', 'perneiras', 'botas'] as const;
+    const meuPersonagem = heroi({
+      nivel: 60, grau: 2,
+      armas: [{ id: 'w1', baseId: 'seraphyel-divina', categoria: 'espadaGrande', atributo: 'sorte', pontos: 180, reforjas: 0, criadaEm: '2026-12-01T00:00:00.000Z' }],
+      armaduras: espacos.slice(0, quantas).map((e) => ({ id: `s-${e}`, pecaId: `seraphyel-divino-${e}`, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, criadaEm: '2026-12-01T00:00:00.000Z' })),
+      equipamento: { armaId: opcoes.arma === '1' ? 'w1' : null, armadura: Object.fromEntries(espacos.slice(0, quantas).map((e) => [e, `s-${e}`])) },
+    });
+    if (cena === 'arma') {
+      return (
+        <Moldura>
+          <PainelDaArma d={detalheDaArma('seraphyel-divina', 'espadaGrande', meuPersonagem)} categoria="espadaGrande" />
+        </Moldura>
+      );
+    }
+    return (
+      <div style={{ width: 'min(100vw, 640px)', margin: '0 auto', background: '#05070D', containerType: 'inline-size', display: 'flex', flexDirection: 'column' }}>
+        <FichaEquipamentoPixel character={meuPersonagem} onEquiparItem={async () => null} onDesequiparItem={async () => null} />
+      </div>
+    );
+  }
   if (cena === 'armaduras') {
     // o personagem derrotou o Seraphyel (12★) e tem materiais dele: o conjunto Divino aparece descoberto
     const inv = { 'gema-da-chama-celeste': 4, 'coracao-do-serafim-caido': 3, 'essencia-do-serafim-caido': 2, 'mundo-osso-de-deus-caido': 3, 'mundo-minerio-divino': 3, 'mundo-flor-do-ultimo-sol': 1 };
