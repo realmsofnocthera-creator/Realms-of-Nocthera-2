@@ -1,5 +1,6 @@
 import { MATERIAIS_MUNDO, MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import type { RaridadeMaterial } from '@/rules/raridades';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
 import { SELOS_DE_BUSCA, type SelosDoJogador } from '@/rules/colecionaveis';
 import {
   AVANCO_MS,
@@ -95,7 +96,7 @@ export interface RecompensaColetada {
   selos: SelosDoJogador;
   fragmentosDeMemoria: number;
   pedrasDaRecordacao: number;
-  materiais: { id: string; nome: string; raridade: RaridadeMaterial; quantidade: number }[];
+  materiais: { id: string; nome: string; raridade: RaridadeMundo; quantidade: number }[];
 }
 
 export interface RespostaDaExpedicao {

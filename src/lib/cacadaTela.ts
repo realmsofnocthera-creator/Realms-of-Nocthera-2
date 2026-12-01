@@ -2,6 +2,7 @@ import type { CharacterDocument } from '@/server/characterService';
 import { DADOS_CACADA_MAP, ESTRELAS_CACADA, MONSTROS_CACADA_DADOS, MONSTROS_CACADA_MAP, RanqueCacada } from '@/rules/cacada';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { RARIDADE_MAP, RaridadeMaterial } from '@/rules/raridades';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
 import { estadoDaEstrela, ranqueLiberado } from '@/game/cacada';
 import type { Elemento } from '@/rules/elements';
 import { CORPOS, NOMES_TIPO_GOLPE, type TipoGolpe } from '@/rules/corposMonstros';
@@ -19,6 +20,12 @@ export const COR_RARIDADE: Readonly<Record<RaridadeMaterial, string>> = {
   // Divino: branco-pérola, aprovado pelo Yuri em 01/12/2026 (vem com halo e selo "✦" nas telas, para a cor não ser o único sinal).
   divino: '#FFF4D6',
 };
+
+/** As cores também valem para os materiais de mundo Míticos (vermelho, o mesmo das armas Míticas). */
+export const COR_RARIDADE_MUNDO: Readonly<Record<RaridadeMundo, string>> = { ...COR_RARIDADE, mitico: '#E5484D' };
+
+/** O nome de uma raridade de material de mundo (a Mítica não tem entrada na tabela de drops dos monstros). */
+export const NOME_RARIDADE_MUNDO = (r: RaridadeMundo): string => (r === 'mitico' ? 'Mítico' : RARIDADE_MAP[r].nome);
 
 export interface RanqueTela {
   ranque: RanqueCacada;

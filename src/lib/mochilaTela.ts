@@ -9,7 +9,8 @@ import { RARIDADE_MAP, type RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
 import { BILHETE_DE_MELHORIA, BILHETE_DIVINO } from '@/game/forja';
 import { GRAU_2 } from '@/rules/grau';
-import { COR_RARIDADE } from '@/lib/cacadaTela';
+import { COR_RARIDADE, COR_RARIDADE_MUNDO, NOME_RARIDADE_MUNDO } from '@/lib/cacadaTela';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
 
 /** Lógica da tela da Mochila (abas, saldos e detalhe de cada item), sem React. */
 
@@ -33,7 +34,7 @@ export const ABAS_DA_MOCHILA: readonly { id: AbaMochila; nome: string; vazio: st
   { id: 'especiais', nome: 'Especiais', vazio: CATEGORIAS_MOCHILA[3].vazio },
 ];
 
-const ORDEM_RARIDADE: readonly RaridadeMaterial[] = ['lendario', 'epico', 'muitoRaro', 'raro', 'comum'];
+const ORDEM_RARIDADE: readonly RaridadeMundo[] = ['divino', 'mitico', 'lendario', 'epico', 'muitoRaro', 'raro', 'comum'];
 const COR_ESPECIAL = '#E6C775';
 
 export interface ItemMochila {
@@ -44,7 +45,7 @@ export interface ItemMochila {
   /** Linha pequena sob o nome (raridade e origem). */
   subtitulo: string;
   cor: string;
-  raridade?: RaridadeMaterial;
+  raridade?: RaridadeMundo;
 }
 
 function paraItem(id: string, quantidade: number): ItemMochila | null {
@@ -58,8 +59,8 @@ function paraItem(id: string, quantidade: number): ItemMochila | null {
   const mundo = MATERIAIS_MUNDO_MAP[id];
   if (mundo) {
     return {
-      id, quantidade, categoria: 'mundo', nome: mundo.nome, raridade: mundo.raridade, cor: COR_RARIDADE[mundo.raridade],
-      subtitulo: `${RARIDADE_MAP[mundo.raridade].nome} · ${NOME_TIPO_MUNDO[mundo.tipo]}`,
+      id, quantidade, categoria: 'mundo', nome: mundo.nome, raridade: mundo.raridade, cor: COR_RARIDADE_MUNDO[mundo.raridade],
+      subtitulo: `${NOME_RARIDADE_MUNDO(mundo.raridade)} · ${NOME_TIPO_MUNDO[mundo.tipo]}`,
     };
   }
   const orbe = ORBES_ARMADURA_MAP[id];
@@ -154,13 +155,13 @@ export interface DetalheItem {
   linhas: { rotulo: string; valor: string }[];
 }
 
-let usoCache: { receitasArma: Map<string, number>; receitasArmadura: Map<string, number>; diversosArma: Map<RaridadeMaterial, number>; diversosArmadura: Map<RaridadeMaterial, number> } | null = null;
+let usoCache: { receitasArma: Map<string, number>; receitasArmadura: Map<string, number>; diversosArma: Map<RaridadeMundo, number>; diversosArmadura: Map<RaridadeMundo, number> } | null = null;
 
 function usosNasReceitas() {
   if (usoCache) return usoCache;
   const conta = (m: Map<string, number>, id: string) => m.set(id, (m.get(id) ?? 0) + 1);
-  const contaR = (m: Map<RaridadeMaterial, number>, r: RaridadeMaterial) => m.set(r, (m.get(r) ?? 0) + 1);
-  const c = { receitasArma: new Map<string, number>(), receitasArmadura: new Map<string, number>(), diversosArma: new Map<RaridadeMaterial, number>(), diversosArmadura: new Map<RaridadeMaterial, number>() };
+  const contaR = (m: Map<RaridadeMundo, number>, r: RaridadeMundo) => m.set(r, (m.get(r) ?? 0) + 1);
+  const c = { receitasArma: new Map<string, number>(), receitasArmadura: new Map<string, number>(), diversosArma: new Map<RaridadeMundo, number>(), diversosArmadura: new Map<RaridadeMundo, number>() };
   for (const a of ARMAS_BASE) {
     for (const i of [...a.receita.materiaisMonstro, ...a.receita.materiaisMundo]) conta(c.receitasArma, i.id);
     if (a.receita.diversos) contaR(c.diversosArma, a.receita.diversos.raridade);
@@ -204,12 +205,12 @@ export function detalheDoItem(id: string): DetalheItem | null {
     linhas.push({ rotulo: 'Usado em', valor: textoDeUso(uso.receitasArma.get(id) ?? 0, uso.receitasArmadura.get(id) ?? 0) });
   } else if (item.categoria === 'mundo') {
     const material = MATERIAIS_MUNDO_MAP[id];
-    linhas.push({ rotulo: 'Raridade', valor: RARIDADE_MAP[material.raridade].nome });
+    linhas.push({ rotulo: 'Raridade', valor: NOME_RARIDADE_MUNDO(material.raridade) });
     linhas.push({ rotulo: 'Tipo', valor: NOME_TIPO_MUNDO[material.tipo] });
     linhas.push({
       rotulo: 'Onde conseguir',
       valor: material.tipo === 'diverso'
-        ? `Cai de qualquer monstro da Caçada com material ${RARIDADE_MAP[material.raridade].nome.toLowerCase()} (1% por vitória, um dos dois diversos)`
+        ? `Cai de qualquer monstro da Caçada com material ${NOME_RARIDADE_MUNDO(material.raridade).toLowerCase()} (1% por vitória, um dos dois diversos)`
         : 'Ainda sem fonte no jogo: será coletado no mapa quando o Modo História entrar',
     });
     const armas = (uso.receitasArma.get(id) ?? 0) + (material.tipo === 'diverso' ? uso.diversosArma.get(material.raridade) ?? 0 : 0);

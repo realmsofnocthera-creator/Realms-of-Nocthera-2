@@ -174,7 +174,8 @@ describe('Drops extras da Caçada', () => {
   it('Bilhete divino: só nos monstros 12★ (decidido pelo Yuri em 01/12/2026), 1% por vitória', () => {
     const ozrakhael = DADOS_CACADA_MAP['ozrakhael'];
     const so12 = sortearDropsExtras(ozrakhael.drops, 12, (i) => (i < 60 ? 99 : 0.5)).map((d) => d.materialId);
-    expect(so12).toEqual([BILHETE_DE_MELHORIA.id, BILHETE_DIVINO.id]);
+    // com todos os sorteios acertando: 1 diverso por raridade que o monstro dropa (os Divinos já existem) e os dois Bilhetes
+    expect(so12.slice(-2)).toEqual([BILHETE_DE_MELHORIA.id, BILHETE_DIVINO.id]);
     expect(sortearDropsExtras(ozrakhael.drops, 12, () => 99)).toEqual([]);
     const oryndrak = DADOS_CACADA_MAP['oryndrak'];
     expect(sortearDropsExtras(oryndrak.drops, 9, () => 0).map((d) => d.materialId)).not.toContain(BILHETE_DIVINO.id);

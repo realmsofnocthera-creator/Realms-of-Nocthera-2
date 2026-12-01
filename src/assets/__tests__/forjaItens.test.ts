@@ -16,11 +16,15 @@ describe('ícones da Forja', () => {
 });
 
 describe('arte das armas de criatura (1★ a 9★)', () => {
-  it('toda arma de criatura tem arte nas 6 categorias', async () => {
+  // As 8 armas Míticas da 10★ (Grau II, 01/12/2026) esperam a arte (no final). Quando entrar, esvazie esta lista (o teste avisa).
+  const SEM_ARTE_AINDA = ['raiz-partida', 'coracao-da-floresta', 'presa-de-brasa-negra', 'bote-da-serpe-ardente', 'mil-maos', 'veu-das-mil-almas-arma', 'mandibula-roida-arma', 'nucleo-do-devorador-arma'];
+
+  it('toda arma de criatura tem arte nas 6 categorias (as 8 da 10★ esperam a arte)', async () => {
     const { arteDaArma } = await import('@/assets/armasCriatura');
     const { ARMAS_BASE } = await import('@/rules/armasCatalogo');
     const cats = ['espadaGrande', 'katana', 'lanca', 'espadaEscudo', 'grimorio', 'cajado'] as const;
-    const sem = ARMAS_BASE.flatMap((a) => cats.filter((c) => !arteDaArma(a.id, c)).map((c) => `${a.id}:${c}`));
+    for (const id of SEM_ARTE_AINDA) expect(cats.some((c) => arteDaArma(id, c)), `${id} já tem arte: tire da lista`).toBe(false);
+    const sem = ARMAS_BASE.filter((a) => !SEM_ARTE_AINDA.includes(a.id)).flatMap((a) => cats.filter((c) => !arteDaArma(a.id, c)).map((c) => `${a.id}:${c}`));
     expect(sem).toEqual([]);
     expect(arteDaArma(undefined, 'katana')).toBeNull();
   });

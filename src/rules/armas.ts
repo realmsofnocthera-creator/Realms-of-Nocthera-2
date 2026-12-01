@@ -1,6 +1,7 @@
 import type { AttributeName } from './attributes';
 import type { Elemento } from './elements';
 import type { RaridadeMaterial } from './raridades';
+import type { RaridadeMundo } from './materiaisArmas';
 import type { EfeitoStatus } from './statusEffects';
 import { mapaDeEntradas } from '@/lib/mapaSeguro';
 
@@ -247,7 +248,7 @@ export interface ReceitaArma {
   /** Ossos, minérios e plantas de `MATERIAIS_MUNDO`. */
   materiaisMundo: readonly ItemReceita[];
   /** Diversos de mundo: qualquer um dos dois da raridade. */
-  diversos: { raridade: RaridadeMaterial; qtd: number } | null;
+  diversos: { raridade: RaridadeMundo; qtd: number } | null;
   ouro: number;
 }
 

@@ -18,7 +18,7 @@ import { ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { armaDesativada } from '@/rules/catalogoAoVivo';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { ORBES_ARMADURA_MAP } from '@/rules/armaduras';
-import { MATERIAIS_MUNDO, MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
+import { MATERIAIS_MUNDO, MATERIAIS_MUNDO_MAP, type RaridadeMundo } from '@/rules/materiaisArmas';
 import { GRAU_2 } from '@/rules/grau';
 import { RaridadeMaterial } from '@/rules/raridades';
 import { temId, buscarNoMapa } from '@/lib/mapaSeguro';
@@ -107,7 +107,7 @@ export type ResultadoForja<T> = ({ ok: true } & T) | { ok: false; motivo: Motivo
 /** Custo de uma receita (ou de uma fração dela, no Reforjar): itens do inventário, diversos e ouro. */
 export interface CustoForja {
   itens: Record<string, number>;
-  diversos: { raridade: RaridadeMaterial; qtd: number } | null;
+  diversos: { raridade: RaridadeMundo; qtd: number } | null;
   ouro: number;
 }
 
@@ -125,7 +125,7 @@ export function custoDaReceita(receita: ReceitaArma, percentual = 100): CustoFor
 }
 
 /** Ids dos dois diversos de uma raridade (a receita aceita qualquer um deles). */
-export function diversosDaRaridade(raridade: RaridadeMaterial): string[] {
+export function diversosDaRaridade(raridade: RaridadeMundo): string[] {
   return MATERIAIS_MUNDO.filter((m) => m.tipo === 'diverso' && m.raridade === raridade).map((m) => m.id);
 }
 

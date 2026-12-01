@@ -23,7 +23,7 @@ describe('Correio do Mestre: 400 de cada material de mundo para todos', () => {
     for (const uid of ['p1', 'p2']) await createCharacter(uid, { nome: `Jogador_${uid}`, racaId: 'humano', classeId: 'barbaro', pontos: PONTOS });
   });
 
-  it('o pacote tem os 35 materiais de mundo, todos com 400, e cabe no limite de um pedido', () => {
+  it('o pacote tem os 49 materiais de mundo, todos com 400, e cabe no limite de um pedido', () => {
     const pacote = materiaisDeMundoEm(400);
     expect(Object.keys(pacote)).toHaveLength(MATERIAIS_MUNDO.length);
     expect(MATERIAIS_MUNDO.length).toBeLessThanOrEqual(MAXIMO_DE_MATERIAIS_POR_PEDIDO);

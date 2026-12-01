@@ -2467,6 +2467,127 @@ export const PECAS_ARMADURA: readonly PecaArmadura[] = [
     habilidades: [{ id: 'resistencia-a-fogo', nivel: 2 }],
     receita: { materiaisMonstro: [{ id: 'nucleo-do-devorador', qtd: 2 }, { id: 'coracao-primordial', qtd: 2 }], materiaisMundo: [{ id: 'mundo-chifre-do-soberano', qtd: 2 }, { id: 'mundo-minerio-estelar', qtd: 2 }, { id: 'mundo-raiz-da-arvore-mundial', qtd: 1 }], diversos: null, ouro: 660 },
   },
+  // 10★ (Grau II, 01/12/2026): um conjunto Mítico por monstro, com a habilidade exclusiva do conjunto. Proposta, a confirmar.
+  {
+    id: 'gravoskar-mitico-elmo', conjuntoId: 'gravoskar-mitico', monstroId: 'gravoskar', estrela: 10, raridade: 'mitico', estilo: 'guardiao', espaco: 'elmo',
+    nome: 'Elmo da Casca Partida',
+    habilidades: [{ id: 'casca-de-gravoskar', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'punho-de-rocha-viva', qtd: 2 }, { id: 'coracao-da-raiz-partida', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1020 },
+  },
+  {
+    id: 'gravoskar-mitico-peitoral', conjuntoId: 'gravoskar-mitico', monstroId: 'gravoskar', estrela: 10, raridade: 'mitico', estilo: 'guardiao', espaco: 'peitoral',
+    nome: 'Peitoral do Titã de Musgo',
+    habilidades: [{ id: 'reforco-de-defesa', nivel: 2 }, { id: 'reforco-de-vida', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'punho-de-rocha-viva', qtd: 3 }, { id: 'coracao-da-raiz-partida', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1700 },
+  },
+  {
+    id: 'gravoskar-mitico-luvas', conjuntoId: 'gravoskar-mitico', monstroId: 'gravoskar', estrela: 10, raridade: 'mitico', estilo: 'guardiao', espaco: 'luvas',
+    nome: 'Luvas de Raiz Petrificada',
+    habilidades: [{ id: 'resistencia-a-tremor', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'punho-de-rocha-viva', qtd: 2 }, { id: 'coracao-da-raiz-partida', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
+  {
+    id: 'gravoskar-mitico-perneiras', conjuntoId: 'gravoskar-mitico', monstroId: 'gravoskar', estrela: 10, raridade: 'mitico', estilo: 'guardiao', espaco: 'perneiras',
+    nome: 'Perneiras do Tronco Caído',
+    habilidades: [{ id: 'sobrevivente', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'punho-de-rocha-viva', qtd: 3 }, { id: 'coracao-da-raiz-partida', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1360 },
+  },
+  {
+    id: 'gravoskar-mitico-botas', conjuntoId: 'gravoskar-mitico', monstroId: 'gravoskar', estrela: 10, raridade: 'mitico', estilo: 'guardiao', espaco: 'botas',
+    nome: 'Botas de Seiva Fossilizada',
+    habilidades: [{ id: 'bloqueio', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'punho-de-rocha-viva', qtd: 2 }, { id: 'coracao-da-raiz-partida', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
+  {
+    id: 'nythralis-mitico-elmo', conjuntoId: 'nythralis-mitico', monstroId: 'nythralis', estrela: 10, raridade: 'mitico', estilo: 'veloz', espaco: 'elmo',
+    nome: 'Elmo de Plumas Negras',
+    habilidades: [{ id: 'brasa-de-nythralis', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-brasa', qtd: 2 }, { id: 'coracao-da-serpe-das-brasas', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1020 },
+  },
+  {
+    id: 'nythralis-mitico-peitoral', conjuntoId: 'nythralis-mitico', monstroId: 'nythralis', estrela: 10, raridade: 'mitico', estilo: 'veloz', espaco: 'peitoral',
+    nome: 'Gibão da Serpe de Brasa',
+    habilidades: [{ id: 'olho-critico', nivel: 2 }, { id: 'ataque-de-fogo', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-brasa', qtd: 3 }, { id: 'coracao-da-serpe-das-brasas', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1700 },
+  },
+  {
+    id: 'nythralis-mitico-luvas', conjuntoId: 'nythralis-mitico', monstroId: 'nythralis', estrela: 10, raridade: 'mitico', estilo: 'veloz', espaco: 'luvas',
+    nome: 'Luvas de Escama Obsidiana',
+    habilidades: [{ id: 'extensor-de-agilidade', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-brasa', qtd: 2 }, { id: 'coracao-da-serpe-das-brasas', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
+  {
+    id: 'nythralis-mitico-perneiras', conjuntoId: 'nythralis-mitico', monstroId: 'nythralis', estrela: 10, raridade: 'mitico', estilo: 'veloz', espaco: 'perneiras',
+    nome: 'Calças da Língua Ardente',
+    habilidades: [{ id: 'resistencia-a-fogo', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-brasa', qtd: 3 }, { id: 'coracao-da-serpe-das-brasas', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1360 },
+  },
+  {
+    id: 'nythralis-mitico-botas', conjuntoId: 'nythralis-mitico', monstroId: 'nythralis', estrela: 10, raridade: 'mitico', estilo: 'veloz', espaco: 'botas',
+    nome: 'Botas de Cinza Viva',
+    habilidades: [{ id: 'resistencia-a-explosao', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-brasa', qtd: 2 }, { id: 'coracao-da-serpe-das-brasas', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
+  {
+    id: 'umbrakhaan-mitico-elmo', conjuntoId: 'umbrakhaan-mitico', monstroId: 'umbrakhaan', estrela: 10, raridade: 'mitico', estilo: 'arcano', espaco: 'elmo',
+    nome: 'Capuz das Mil Sombras',
+    habilidades: [{ id: 'veu-de-umbrakhaan', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'veu-das-mil-almas', qtd: 2 }, { id: 'coracao-das-sombras-devoradas', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1020 },
+  },
+  {
+    id: 'umbrakhaan-mitico-peitoral', conjuntoId: 'umbrakhaan-mitico', monstroId: 'umbrakhaan', estrela: 10, raridade: 'mitico', estilo: 'arcano', espaco: 'peitoral',
+    nome: 'Manto das Mil Caveiras',
+    habilidades: [{ id: 'reforco-de-ataque', nivel: 2 }, { id: 'reforco-critico', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'veu-das-mil-almas', qtd: 3 }, { id: 'coracao-das-sombras-devoradas', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1700 },
+  },
+  {
+    id: 'umbrakhaan-mitico-luvas', conjuntoId: 'umbrakhaan-mitico', monstroId: 'umbrakhaan', estrela: 10, raridade: 'mitico', estilo: 'arcano', espaco: 'luvas',
+    nome: 'Luvas de Mãos de Névoa',
+    habilidades: [{ id: 'coalescencia', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'veu-das-mil-almas', qtd: 2 }, { id: 'coracao-das-sombras-devoradas', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
+  {
+    id: 'umbrakhaan-mitico-perneiras', conjuntoId: 'umbrakhaan-mitico', monstroId: 'umbrakhaan', estrela: 10, raridade: 'mitico', estilo: 'arcano', espaco: 'perneiras',
+    nome: 'Calças do Véu Negro',
+    habilidades: [{ id: 'resistencia-a-atordoamento', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'veu-das-mil-almas', qtd: 3 }, { id: 'coracao-das-sombras-devoradas', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1360 },
+  },
+  {
+    id: 'umbrakhaan-mitico-botas', conjuntoId: 'umbrakhaan-mitico', monstroId: 'umbrakhaan', estrela: 10, raridade: 'mitico', estilo: 'arcano', espaco: 'botas',
+    nome: 'Botas do Abraço do Vazio',
+    habilidades: [{ id: 'heroismo', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'veu-das-mil-almas', qtd: 2 }, { id: 'coracao-das-sombras-devoradas', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
+  {
+    id: 'morthalak-mitico-elmo', conjuntoId: 'morthalak-mitico', monstroId: 'morthalak', estrela: 10, raridade: 'mitico', estilo: 'fisico', espaco: 'elmo',
+    nome: 'Elmo de Espinhos de Pedra',
+    habilidades: [{ id: 'fome-de-morthalak', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 2 }, { id: 'nucleo-devorador-do-abismo', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1020 },
+  },
+  {
+    id: 'morthalak-mitico-peitoral', conjuntoId: 'morthalak-mitico', monstroId: 'morthalak', estrela: 10, raridade: 'mitico', estilo: 'fisico', espaco: 'peitoral',
+    nome: 'Couraça do Devorador',
+    habilidades: [{ id: 'reforco-de-ataque', nivel: 2 }, { id: 'agitador', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 3 }, { id: 'nucleo-devorador-do-abismo', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1700 },
+  },
+  {
+    id: 'morthalak-mitico-luvas', conjuntoId: 'morthalak-mitico', monstroId: 'morthalak', estrela: 10, raridade: 'mitico', estilo: 'fisico', espaco: 'luvas',
+    nome: 'Manoplas da Mandíbula Roída',
+    habilidades: [{ id: 'resistencia-a-flagelo', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 2 }, { id: 'nucleo-devorador-do-abismo', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
+  {
+    id: 'morthalak-mitico-perneiras', conjuntoId: 'morthalak-mitico', monstroId: 'morthalak', estrela: 10, raridade: 'mitico', estilo: 'fisico', espaco: 'perneiras',
+    nome: 'Grevas de Vértebra do Vazio',
+    habilidades: [{ id: 'reforco-de-vida', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 3 }, { id: 'nucleo-devorador-do-abismo', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1360 },
+  },
+  {
+    id: 'morthalak-mitico-botas', conjuntoId: 'morthalak-mitico', monstroId: 'morthalak', estrela: 10, raridade: 'mitico', estilo: 'fisico', espaco: 'botas',
+    nome: 'Botas da Baba do Abismo',
+    habilidades: [{ id: 'resistencia-a-veneno', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 2 }, { id: 'nucleo-devorador-do-abismo', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
+  },
 ];
 
 export const PECAS_ARMADURA_MAP: Readonly<Record<string, PecaArmadura>> = mapaDeEntradas(

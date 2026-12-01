@@ -1,6 +1,6 @@
 # Exemplo de equipamentos 10★: o conjunto do Gravoskar
 
-Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: serve para aprovar o modelo antes de repetir nos outros 11 monstros. **Não está no jogo.**
+Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: serve para aprovar o modelo antes de repetir nos outros 11 monstros. **Aprovado pelo Yuri em 01/12/2026 e já no jogo para os 4 monstros 10★** (ver "Estado no jogo" no fim).
 Segue o conjunto Mítico do Dravakhar (9★) como padrão (`armasCatalogo.ts` e `armadurasCatalogo.ts`), com a base de dano da 10★ (144).
 Regras já decididas: duas armas **Míticas** por monstro na 10★, um conjunto de armadura **Mítico** de 5 peças, **sem bônus de conjunto** (só o Divino tem) e **sem evolução
 para Divino** (só os 12★ evoluem).
@@ -12,7 +12,7 @@ para Divino** (só os 12★ evoluem).
 | Dano fixo | **144** | **151** (+5% por arma da árvore) |
 | Elemento e status | terra | terra, mais status **Paralisia** (o tremor do Gravoskar) |
 | Como se obtém | forjada direto dos materiais, sem consumir outra arma | **evolui da Arma 1**, que é consumida |
-| Receita (proposta) | 3 Punhos de Rocha Viva, 3 Corações da Raiz Partida, 2 Ossos de Dragão Ancião, 2 Minérios Estelares, 1 Raiz da Árvore Mundial, 2 diversos Lendários, 2.400 de ouro | 3 Punhos, 4 Corações, 3 Chifres do Soberano, 3 Cristais do Vazio, 1 Raiz da Árvore Mundial, 3 diversos Lendários, 3.200 de ouro |
+| Receita (proposta) | 3 Punhos de Rocha Viva, 3 Corações da Raiz Partida, 2 Ossos do Primeiro Colosso, 2 Minérios de Adamante, 1 Seiva de Yggdrasil, 2 diversos Míticos, 850 de ouro | 3 Punhos, 4 Corações, 3 Presas do Abismo Profundo, 3 Cristais das Raízes Primordiais, 1 Seiva de Yggdrasil, 2 diversos Míticos, 1.690 de ouro |
 | Customização | até +20 pontos, 20.000 de ouro e 1 Bilhete de melhoria cada | igual |
 
 Nomes por categoria (proposta): Arma 1, *Raiz Partida* (espada grande), *Corte da Casca* (katana), *Lança do Tronco Caído* (lança), *Baluarte de Raízes* (espada e escudo),
@@ -44,3 +44,11 @@ Titã* (lança), *Muralha Primordial* (espada e escudo), *Tratado das Raízes Pa
 1. As duas armas Míticas do mesmo monstro formam uma árvore (a segunda consome a primeira) ou são duas armas independentes? Propus a árvore, como na 9★.
 2. Os nomes e a distribuição das habilidades de armadura acima estão bons como modelo?
 3. A Casca de Gravoskar com Sobreescudo no início da luta funciona como exclusiva do conjunto?
+
+## Estado no jogo (01/12/2026)
+- **Árvore aprovada:** a 2ª arma evolui da 1ª. Nomes, habilidades de armadura e a Casca de Gravoskar aprovados pelo Yuri; o mesmo padrão vale para Nythralis, Umbrakhaan e Morthalak.
+- **No código:** 8 armas Míticas (`armasCatalogo.ts`), 20 peças (`armadurasCatalogo.ts`) e 4 habilidades exclusivas (`habilidadesArmadura.ts`, "Parte 7").
+  O ouro das armas segue a regra do catálogo (850 e 1.690); o das peças é o da 9★ escalado pela base da 10★.
+- **Materiais de mundo novos (decididos pelo Yuri):** 7 **Míticos** e 7 **Divinos**, no mesmo molde dos outros (2 ossos, 2 minérios, 1 planta, 2 diversos). Os Míticos ainda
+  **não têm como ser obtidos** (como pedido); entre os Divinos, os 2 diversos já caem dos monstros 12★ (1% por vitória, como os outros diversos).
+- **Ainda sem efeito no combate:** as 4 exclusivas do conjunto são `ajusteNoMotor` (regra nova no motor, uma de cada vez, com o golden master regravado). Sem arte (armas e ícones).

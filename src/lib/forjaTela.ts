@@ -24,7 +24,8 @@ import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { EFEITOS_STATUS } from '@/rules/statusEffects';
 import { RaridadeMaterial } from '@/rules/raridades';
-import { COR_RARIDADE, NOME_ELEMENTO } from '@/lib/cacadaTela';
+import { COR_RARIDADE, COR_RARIDADE_MUNDO, NOME_ELEMENTO } from '@/lib/cacadaTela';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
 import { ArmaPersonagem, bilheteDaCustomizacao, custoDaReceita, diversosDaRaridade, nomeDoItem, pagarCusto, pontosDeCustomizacao } from '@/game/forja';
 
 /** Lógica da tela da Forja (árvore de armas por monstro, lista de forja e detalhe da arma), sem React. */
@@ -306,8 +307,8 @@ export function linhasDaReceita(
     const tem = ids.reduce((soma, id) => soma + (inv[id] ?? 0), 0);
     diversos = {
       id: `diverso-${custo.diversos.raridade}`,
-      nome: `Diverso ${raridadeNomeMaterial(custo.diversos.raridade)} (${ids.map(nomeDoItem).join(' ou ')})`,
-      cor: COR_RARIDADE[custo.diversos.raridade],
+      nome: `Diverso ${nomeDaRaridadeDeMundo(custo.diversos.raridade)} (${ids.map(nomeDoItem).join(' ou ')})`,
+      cor: COR_RARIDADE_MUNDO[custo.diversos.raridade],
       precisa: custo.diversos.qtd,
       tem,
       ok: tem >= custo.diversos.qtd,
@@ -316,7 +317,7 @@ export function linhasDaReceita(
   return { materiais, diversos, ouro: { precisa: custo.ouro, tem: c.ouro, ok: c.ouro >= custo.ouro } };
 }
 
-function raridadeNomeMaterial(r: RaridadeMaterial): string {
+function nomeDaRaridadeDeMundo(r: RaridadeMundo): string {
   return RARIDADES_ARMA_MAP[r].nome;
 }
 

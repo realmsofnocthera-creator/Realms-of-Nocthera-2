@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { NOME_DO_SELO, SELOS_DE_BUSCA, type SeloDeBusca } from '@/rules/colecionaveis';
-import { COR_RARIDADE } from '@/lib/cacadaTela';
+import { COR_RARIDADE_MUNDO } from '@/lib/cacadaTela';
 import { TURNOS_DE_EXPEDICAO, VAGAS_DE_EXPEDICAO, type ExpedicaoEmAndamento, type TurnoDeExpedicao } from '@/rules/expedicao';
 import type { RaridadeMaterial } from '@/rules/raridades';
 import type { EstadoDaExpedicao, RecompensaColetada } from '@/server/expedicao';
@@ -399,7 +399,7 @@ export function ExpedicaoScreen({ tokenFresco }: { tokenFresco: Token }) {
                           </div>
                           <span className="flex flex-wrap justify-center" style={{ gap: `0 ${u(8)}`, fontSize: u(8) }}>
                             {c.materiais.map((m) => (
-                              <span key={m.id} className="inline-flex items-center font-bold" style={{ color: COR_RARIDADE[m.raridade], filter: 'brightness(.6)' }}>{m.quantidade}× {m.nome}</span>
+                              <span key={m.id} className="inline-flex items-center font-bold" style={{ color: COR_RARIDADE_MUNDO[m.raridade], filter: 'brightness(.6)' }}>{m.quantidade}× {m.nome}</span>
                             ))}
                           </span>
                         </div>

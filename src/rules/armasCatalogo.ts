@@ -1975,6 +1975,103 @@ export const ARMAS_BASE: readonly ArmaBase[] = [
       ouro: 1660,
     },
   },
+  // 10★ (Grau II, 01/12/2026): duas armas Míticas por monstro, em árvore (a 2ª evolui da 1ª). Proposta, a confirmar.
+  {
+    id: 'raiz-partida', estrela: 10, monstroId: 'gravoskar', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Raiz Partida', katana: 'Corte da Casca', lanca: 'Lança do Tronco Caído', espadaEscudo: 'Baluarte de Raízes', grimorio: 'Códice da Floresta Viva', cajado: 'Cajado do Titã Verde' },
+    elementos: ['terra'], status: [],
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'punho-de-rocha-viva', qtd: 3 }, { id: 'coracao-da-raiz-partida', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 850,
+    },
+  },
+  {
+    id: 'coracao-da-floresta', estrela: 10, monstroId: 'gravoskar', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Coração da Floresta', katana: 'Lâmina do Musgo Eterno', lanca: 'Empaladora do Titã', espadaEscudo: 'Muralha Primordial', grimorio: 'Tratado das Raízes Partidas', cajado: 'Cetro da Ilhota Flutuante' },
+    elementos: ['terra'], status: ['paralisia'],
+    consome: 'raiz-partida',
+    receita: {
+      materiaisMonstro: [{ id: 'punho-de-rocha-viva', qtd: 3 }, { id: 'coracao-da-raiz-partida', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1690,
+    },
+  },
+  {
+    id: 'presa-de-brasa-negra', estrela: 10, monstroId: 'nythralis', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Presa de Brasa Negra', katana: 'Fio da Serpe Cinzenta', lanca: 'Lança da Língua Ardente', espadaEscudo: 'Escudo de Plumas Negras', grimorio: 'Grimório das Cinzas Vivas', cajado: 'Cajado da Serpe de Brasa' },
+    elementos: ['fogo'], status: [],
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'olho-de-brasa', qtd: 3 }, { id: 'coracao-da-serpe-das-brasas', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 850,
+    },
+  },
+  {
+    id: 'bote-da-serpe-ardente', estrela: 10, monstroId: 'nythralis', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Bote da Serpe Ardente', katana: 'Katana das Brasas Negras', lanca: 'Lança do Bote Final', espadaEscudo: 'Égide da Pluma Incandescente', grimorio: 'Códice da Língua de Fogo', cajado: 'Cetro da Serpe das Brasas' },
+    elementos: ['fogo', 'sombrio'], status: ['queimadura'],
+    consome: 'presa-de-brasa-negra',
+    receita: {
+      materiaisMonstro: [{ id: 'olho-de-brasa', qtd: 3 }, { id: 'coracao-da-serpe-das-brasas', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1690,
+    },
+  },
+  {
+    id: 'mil-maos', estrela: 10, monstroId: 'umbrakhaan', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Mil Mãos', katana: 'Katana das Sombras', lanca: 'Lança do Abraço Sombrio', espadaEscudo: 'Escudo das Mil Caveiras', grimorio: 'Grimório dos Braços Estendidos', cajado: 'Cajado do Colosso Sombrio' },
+    elementos: ['sombrio'], status: [],
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'veu-das-mil-almas', qtd: 3 }, { id: 'coracao-das-sombras-devoradas', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 850,
+    },
+  },
+  {
+    id: 'veu-das-mil-almas-arma', estrela: 10, monstroId: 'umbrakhaan', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Véu das Mil Almas', katana: 'Lâmina das Almas Devoradas', lanca: 'Lança do Vazio Faminto', espadaEscudo: 'Muralha de Almas', grimorio: 'Códice do Colosso das Sombras', cajado: 'Cetro das Mil Sombras' },
+    elementos: ['sombrio'], status: ['maldicao'],
+    consome: 'mil-maos',
+    receita: {
+      materiaisMonstro: [{ id: 'veu-das-mil-almas', qtd: 3 }, { id: 'coracao-das-sombras-devoradas', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1690,
+    },
+  },
+  {
+    id: 'mandibula-roida-arma', estrela: 10, monstroId: 'morthalak', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Mandíbula Roída', katana: 'Presa da Raiz Devorada', lanca: 'Lança de Vértebra', espadaEscudo: 'Escudo de Espinhos de Pedra', grimorio: 'Grimório do Devorador', cajado: 'Cajado da Raiz Roída' },
+    elementos: [], status: [], semElementoNemStatus: true,
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 3 }, { id: 'nucleo-devorador-do-abismo', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 850,
+    },
+  },
+  {
+    id: 'nucleo-do-devorador-arma', estrela: 10, monstroId: 'morthalak', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Núcleo do Devorador', katana: 'Lâmina do Abismo Faminto', lanca: 'Lança da Fome Eterna', espadaEscudo: 'Baluarte da Couraça Viva', grimorio: 'Códice da Podridão Escarlate', cajado: 'Cetro do Verme do Abismo' },
+    elementos: [], status: ['podridaoEscarlate'],
+    consome: 'mandibula-roida-arma',
+    receita: {
+      materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 3 }, { id: 'nucleo-devorador-do-abismo', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1690,
+    },
+  },
 ];
 
 export const ARMAS_BASE_MAP: Readonly<Record<string, ArmaBase>> = mapaDeEntradas(

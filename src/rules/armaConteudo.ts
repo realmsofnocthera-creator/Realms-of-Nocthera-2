@@ -2,7 +2,7 @@ import { CATEGORIAS_ARMA, RARIDADES_ARMA, type ArmaBase, type CategoriaArma, typ
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import type { ResultadoValidacao } from '@/rules/mapa';
-import { RARIDADES_MATERIAL, type RaridadeMaterial } from '@/rules/raridades';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
 import { temId } from '@/lib/mapaSeguro';
 
 /**
@@ -72,13 +72,13 @@ export function validarReceita(brutoReceita: unknown, erros: string[]): ReceitaA
     if (!inteiro(r.ouro, 0, OURO_MAXIMO_DA_RECEITA)) erros.push(`Ouro da receita: inteiro de 0 a ${OURO_MAXIMO_DA_RECEITA.toLocaleString('pt-BR')}.`);
     let diversos: ReceitaArma['diversos'] = null;
     if (r.diversos !== null && r.diversos !== undefined) {
-      if (!ehObjeto(r.diversos) || !RARIDADES_MATERIAL.some((x) => x.id === (r.diversos as Record<string, unknown>).raridade)) {
+      if (!ehObjeto(r.diversos) || !RARIDADES_ARMA.some((x) => x.id === (r.diversos as Record<string, unknown>).raridade)) {
         erros.push('Diversos: raridade inválida.');
       } else if (!inteiro((r.diversos as Record<string, unknown>).qtd, 1, QUANTIDADE_MAXIMA_NA_RECEITA)) {
         erros.push(`Diversos: quantidade de 1 a ${QUANTIDADE_MAXIMA_NA_RECEITA}.`);
       } else {
         const d = r.diversos as Record<string, unknown>;
-        diversos = { raridade: d.raridade as RaridadeMaterial, qtd: d.qtd as number };
+        diversos = { raridade: d.raridade as RaridadeMundo, qtd: d.qtd as number };
       }
     }
     receita = {
