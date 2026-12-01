@@ -52,6 +52,7 @@ export const PLACAS_DE_RARIDADE: Readonly<Record<RaridadeArma, string>> = {
   epico: srcDaImagem(imgPlacaEpico),
   lendario: srcDaImagem(imgPlacaLendario),
   mitico: srcDaImagem(imgPlacaMitico),
+  divino: srcDaImagem(imgPlacaLendario), // arte provisória (a do Divino vem no final)
 };
 
 export const MOLDURAS_DE_SLOT: Readonly<Record<RaridadeArma, string>> = {
@@ -61,6 +62,7 @@ export const MOLDURAS_DE_SLOT: Readonly<Record<RaridadeArma, string>> = {
   epico: srcDaImagem(imgNoEpico),
   lendario: srcDaImagem(imgNoLendario),
   mitico: srcDaImagem(imgNoMitico),
+  divino: srcDaImagem(imgNoLendario), // arte provisória (a do Divino vem no final)
 };
 
 /** A moldura ciano brilhante: a arma escolhida e a pronta para forjar. */

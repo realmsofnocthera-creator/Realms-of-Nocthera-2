@@ -16,6 +16,8 @@ export const NOME_ELEMENTO: Readonly<Record<Elemento, string>> = {
 
 export const COR_RARIDADE: Readonly<Record<RaridadeMaterial, string>> = {
   comum: '#B8B8B8', raro: '#5FCB6A', muitoRaro: '#5AA7F0', epico: '#C27BF0', lendario: '#F3B13C',
+  // Divino: branco-pérola, aprovado pelo Yuri em 01/12/2026 (vem com halo e selo "✦" nas telas, para a cor não ser o único sinal).
+  divino: '#FFF4D6',
 };
 
 export interface RanqueTela {
@@ -29,7 +31,7 @@ export interface RanqueTela {
 export function ranquesDaCacada(c: Personagem): RanqueTela[] {
   return [
     { ranque: 'baixo', nome: 'Ranque Baixo', faixa: '1★ a 5★', liberado: ranqueLiberado('baixo', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 2' },
-    { ranque: 'alto', nome: 'Ranque Alto', faixa: '6★ a 10★', liberado: ranqueLiberado('alto', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 20 e o monstro-chave da 5★' },
+    { ranque: 'alto', nome: 'Ranque Alto', faixa: '6★ a 12★', liberado: ranqueLiberado('alto', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 20 e o monstro-chave da 5★' },
   ];
 }
 

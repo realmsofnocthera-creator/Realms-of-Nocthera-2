@@ -21,7 +21,7 @@ describe('Liberação das estrelas', () => {
     expect(estadoDaEstrela(2, 4, [1])).toEqual({ liberada: false, motivo: 'nivelInsuficiente' });
     expect(estadoDaEstrela(2, 5, [1])).toEqual({ liberada: true });
     expect(estrelasLiberadas(12, [1, 2, 3])).toEqual([1, 2, 3, 4]);
-    expect(estadoDaEstrela(12, 60, [])).toEqual({ liberada: false, motivo: 'estrelaInvalida' });
+    expect(estadoDaEstrela(99, 60, [])).toEqual({ liberada: false, motivo: 'estrelaInvalida' });
   });
 
   it('a 10★ (Grau II) abre no nível 31 sem exigir o monstro-chave da 9★ (a 9★ não tem chave)', () => {
@@ -36,6 +36,12 @@ describe('Liberação das estrelas', () => {
     expect(estadoDaEstrela(11, 40, [1, 2, 3, 4, 5, 6, 7, 8, 9])).toEqual({ liberada: false, motivo: 'chaveAnteriorPendente' });
     expect(estadoDaEstrela(11, 40, [10])).toEqual({ liberada: true });
     expect(estrelasLiberadas(40, [10])).toContain(11);
+  });
+
+  it('a 12★ pede o nível 50 e o monstro-chave da 11★ (Valdrakhor)', () => {
+    expect(estadoDaEstrela(12, 49, [11])).toEqual({ liberada: false, motivo: 'nivelInsuficiente' });
+    expect(estadoDaEstrela(12, 50, [10])).toEqual({ liberada: false, motivo: 'chaveAnteriorPendente' });
+    expect(estadoDaEstrela(12, 50, [11])).toEqual({ liberada: true });
   });
 
   it('na 10★ o XP cheio dura 8 níveis acima do mínimo, e depois cai 25% por nível', () => {

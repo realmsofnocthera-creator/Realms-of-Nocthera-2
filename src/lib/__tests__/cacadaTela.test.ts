@@ -33,7 +33,7 @@ describe('Caçada (telas)', () => {
     expect(e[2].bloqueio).toBe('Requer nível 8');
     const semChave = estrelasDoRanque({ nivel: 30, cacadaChavesVencidas: [] }, 'baixo');
     expect(semChave[1].bloqueio).toBe('Vença o monstro-chave da 1★');
-    expect(estrelasDoRanque({ nivel: 30, cacadaChavesVencidas: [] }, 'alto').map((x) => x.estrela)).toEqual([6, 7, 8, 9, 10, 11]);
+    expect(estrelasDoRanque({ nivel: 30, cacadaChavesVencidas: [] }, 'alto').map((x) => x.estrela)).toEqual([6, 7, 8, 9, 10, 11, 12]);
   });
 
   it('catálogo traz os monstros da estrela com drops e chances', () => {

@@ -47,6 +47,8 @@ export const ESTRELAS_CACADA: readonly EstrelaCacada[] = [
   { estrela: 10, ranque: 'alto', nivelMinimo: 31, percentualXp: 2.5, niveisCheios: 8, semChaveAnterior: true },
   // 11★ (30/11/2026): abre com o nível 40 e o monstro-chave da 10★ (Morthalak), como as estrelas do Grau I.
   { estrela: 11, ranque: 'alto', nivelMinimo: 40, percentualXp: 2.5, niveisCheios: 8 },
+  // 12★ (01/12/2026): abre com o nível 50 e o monstro-chave da 11★ (Valdrakhor). Proposta, a confirmar.
+  { estrela: 12, ranque: 'alto', nivelMinimo: 50, percentualXp: 2.5, niveisCheios: 8 },
 ];
 
 /** Perfil de luta do monstro: muda a distribuição dos atributos (ágil ataca duas vezes; blindado aguenta mais; lento bate mais forte). */
@@ -1522,6 +1524,108 @@ const MONSTROS_11_ESTRELAS: readonly MonstroCacadaDados[] = [
   },
 ];
 
+/**
+ * Os Divinos Caídos (12★, Grau II): proposta do Claude de 01/12/2026, a confirmar pelo Yuri (nomes, textos, habilidades e números). Sem arte ainda
+ * (3/4 no ElevenLabs e pixelagem leve, no final). Cada um solta 6 materiais: do Comum ao Lendário e, só aqui, o **Divino** (raridade nova, branco-pérola).
+ * Os percentuais das habilidades são a calibrar por simulação.
+ */
+const MONSTROS_12_ESTRELAS: readonly MonstroCacadaDados[] = [
+  {
+    id: 'seraphyel',
+    nome: 'Seraphyel, Serafim das Seis Asas Queimadas',
+    estrela: 12,
+    tipo: 'Serafim caído',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Foi o primeiro a cair quando os céus racharam, e o fogo da queda nunca se apagou: as seis asas ardem sem se consumir. Ainda canta, mas o hino virou sentença, e cada nota ora queima, ora ilumina quem tem a infelicidade de ouvir.',
+    categoriaCorporal: 'eterio',
+    elementoAtaque: 'fogo',
+    elementoAlternado: 'sagrado',
+    fracoA: ['gelo', 'sombrio'],
+    resisteA: ['fogo', 'sagrado'],
+    efeitosAplicados: ['queimadura'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Seis Asas', efeito: { numeroGolpes: 3, percentualDano: 60 } }] },
+      { aCada: 4, acoes: [{ nome: 'Hino da Queda', efeito: { numeroGolpes: 2, percentualDano: 90, statusForcadosNoAlvo: ['queimadura'] } }] },
+      { aCada: 6, acoes: [{ nome: 'Queda do Serafim', efeito: { percentualDano: 240, ignorarDefesaPercentual: 30 } }] },
+    ],
+    drops: ['pluma-de-cinza-sagrada', 'pena-de-seis-asas', 'brasa-de-aureola-partida', 'gema-da-chama-celeste', 'coracao-do-serafim-caido', 'essencia-do-serafim-caido'],
+  },
+  {
+    id: 'kragmoor',
+    nome: 'Kragmoor, Colosso-Forja dos Deuses Mortos',
+    estrela: 12,
+    tipo: 'Colosso-forja',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Uma forja do tamanho de uma catedral que aprendeu a andar. Fez as armas dos deuses e, quando eles morreram, continuou martelando o nada. Cada passo derrama brasa, e a couraça de ferro divino não se amassa: só se derrete.',
+    categoriaCorporal: 'blindadoPesado',
+    elementoAtaque: 'fogo',
+    fracoA: ['gelo'],
+    resisteA: ['fogo', 'terra'],
+    efeitosAplicados: ['sangramento'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Martelo da Forja', efeito: { percentualDano: 200, ignorarDefesaPercentual: 40 } }] },
+      {
+        aCada: 4,
+        acoes: [
+          {
+            nome: 'Carapaça Divina',
+            efeito: { percentualDano: 60, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 50, duracaoRodadas: 3 }] },
+          },
+        ],
+      },
+      { aCada: 6, acoes: [{ nome: 'Chuva de Brasas', efeito: { numeroGolpes: 3, percentualDano: 85 } }] },
+    ],
+    drops: ['placa-de-ferro-divino', 'dente-de-engrenagem-morta', 'casco-da-bigorna-celeste', 'nucleo-de-forja-apagada', 'coracao-do-colosso-forja', 'fragmento-do-martelo-dos-deuses'],
+  },
+  {
+    id: 'ishvaleth',
+    nome: 'Ishvaleth, Oráculo das Luas Quebradas',
+    estrela: 12,
+    tipo: 'Oráculo',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Um olho enorme cercado de luas de cristal em pedaços, que giram em volta dele sem nunca se encontrar. Vê todas as mortes que ainda vão acontecer e as cobra com juros: cada profecia dele chega um instante antes do golpe.',
+    categoriaCorporal: 'cristalino',
+    elementoAtaque: 'sombrio',
+    fracoA: ['fogo', 'sagrado'],
+    resisteA: ['sombrio', 'gelo'],
+    efeitosAplicados: ['maldicao'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Profecia Cobrada', efeito: { percentualDano: 150, curaPercentualDanoCausado: 25 } }] },
+      { aCada: 4, acoes: [{ nome: 'Véu das Luas', efeito: { percentualDano: 50, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 40, duracaoRodadas: 3 }] } }] },
+      { aCada: 5, acoes: [{ nome: 'Chuva de Luas', efeito: { numeroGolpes: 4, percentualDano: 55, statusComChanceNoAlvo: [{ status: 'maldicao', chanceExtraPercentual: 10 }] } }] },
+    ],
+    drops: ['fio-de-luz-lunar', 'cristal-de-lua-rachada', 'veu-das-luas-quebradas', 'olho-do-oraculo-cego', 'coracao-do-oraculo', 'alma-da-lua-partida'],
+  },
+  {
+    id: 'ozrakhael',
+    nome: 'Ozrakhael, o Deus Caído do Último Céu',
+    estrela: 12,
+    chave: true,
+    tipo: 'Deus caído',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'O que sobrou do último dos deuses, depois que os outros caíram um a um. Veste um manto de cinzas e uma coroa de seis sóis apagados, e ainda julga: não o que fizeram, mas o que fariam. É o fundo do Vazio, e o primeiro sinal de que algo ainda mais velho espera abaixo.',
+    categoriaCorporal: 'blindagemMedia',
+    elementoAtaque: 'sagrado',
+    elementoAlternado: 'sombrio',
+    fracoA: ['sombrio'],
+    resisteA: ['sagrado'],
+    efeitosAplicados: ['podridaoEscarlate'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Julgamento Final', efeito: { percentualDano: 140, curaPercentualDanoCausado: 30 } }] },
+      { aCada: 4, acoes: [{ nome: 'Coroa de Seis Sóis', efeito: { numeroGolpes: 4, percentualDano: 65 } }] },
+      { aCada: 6, acoes: [{ nome: 'Queda dos Céus', efeito: { percentualDano: 260, ignorarDefesaPercentual: 40 } }] },
+    ],
+    enfurecido: true,
+    drops: ['manto-de-cinzas-celestes', 'coroa-de-seis-sois-apagados', 'sopro-do-ultimo-ceu', 'olho-do-deus-caido', 'nucleo-do-deus-caido', 'essencia-do-ultimo-ceu'],
+  },
+];
+
 /** Fraqueza que a subespécie ganha ao trocar de elemento (o oposto de cada elemento). */
 const ELEMENTO_OPOSTO: Readonly<Record<Elemento, Elemento>> = {
   fogo: 'gelo',
@@ -1580,11 +1684,12 @@ export function montarSubespecie(original: MonstroCacadaDados, s: SubespecieCaca
   };
 }
 
-/** Os 86 monstros da Caçada: os 35 originais, as 43 subespécies, os 4 da 10★ (Primordiais do Abismo) e os 4 da 11★ (Soberanos do Vazio). */
+/** Os 90 monstros da Caçada: os 35 originais, as 43 subespécies, os 4 da 10★ (Primordiais do Abismo), os 4 da 11★ (Soberanos do Vazio) e os 4 da 12★ (Divinos Caídos). */
 export const MONSTROS_CACADA_DADOS: readonly MonstroCacadaDados[] = [
   ...MONSTROS_ORIGINAIS,
   ...MONSTROS_10_ESTRELAS,
   ...MONSTROS_11_ESTRELAS,
+  ...MONSTROS_12_ESTRELAS,
   ...SUBESPECIES_CACADA.map((s) => {
     const original = MONSTROS_ORIGINAIS.find((m) => m.id === s.varianteDe);
     if (!original) throw new Error(`Subespécie sem original: ${s.id} (${s.varianteDe})`);

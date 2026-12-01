@@ -16,11 +16,11 @@ const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string
     'vargheist', 'vargheist-vulcanico', 'vargheist-albino',
     'grizzharn', 'grizzharn-glacial', 'grizzharn-ancestral',
   ],
-  amaldicoados: ['aurelhion'], // 11★ (Grau II): o campeão de luz corrompida
+  amaldicoados: ['aurelhion', 'ishvaleth'], // 11★ (Grau II): o campeão de luz corrompida
   hibridos: ['vargheist-alfa', 'vargheist-alfa-carmesim', 'vargheist-alfa-vulcanico'],
   insectoides: ['rhazkida', 'rhazkida-escarlate', 'rhazkida-cristalina', 'nhyssara', 'nythrakka', 'nythrakka-venenosa', 'nythrakka-fantasma', 'nythrakka-matriarca-do-casulo', 'matriarca-putrefata'],
   elementais: ['drazhkar', 'drazhkar-de-obsidiana', 'drazhkar-sismico', 'kharvok', 'kharvok-de-obsidiana'],
-  relictos: ['floragoth', 'floragoth-carmesim', 'floragoth-abissal', 'gravoskar'],
+  relictos: ['floragoth', 'floragoth-carmesim', 'floragoth-abissal', 'gravoskar', 'kragmoor'],
   ogroides: ['cryovarn', 'cryovarn-abissal', 'cryovarn-furioso'],
   draconideos: [
     'zaryth', 'zaryth-vulcanico', 'zaryth-abissal',
@@ -33,10 +33,11 @@ const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string
     'dromvark', 'dromvark-devastador',
     'nythralis',
     'veyranthor',
+    'seraphyel',
   ],
   vampiros: ['noctyrr', 'noctyrr-tempestuoso', 'noctyrr-abissal'],
   leviatas: ['murdrax', 'murdrax-corrosivo', 'murdrax-de-basalto', 'abysskar', 'abysskar-abissal', 'thalassyr', 'thalassyr-abissal', 'urdumor', 'morthalak'],
-  primordiais: ['vaelgrun', 'nershaga', 'ghorvazul', 'tharvok', 'dravakhar', 'oryndrak', 'reydras', 'valdrakhor'],
+  primordiais: ['vaelgrun', 'nershaga', 'ghorvazul', 'tharvok', 'dravakhar', 'oryndrak', 'reydras', 'valdrakhor', 'ozrakhael'],
 };
 
 export const CLASSIFICACAO_DO_MONSTRO: Readonly<Record<string, ClassificacaoDeMonstro>> = mapaDeEntradas(

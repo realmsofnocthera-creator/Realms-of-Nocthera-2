@@ -30,7 +30,7 @@ import { ArmaPersonagem, BILHETE_DE_MELHORIA, custoDaReceita, diversosDaRaridade
 
 type Personagem = Pick<CharacterDocument, 'inventario' | 'ouro' | 'armas'>;
 
-export const COR_RARIDADE_ARMA: Readonly<Record<RaridadeArma, string>> = { ...COR_RARIDADE, mitico: '#E5484D' };
+export const COR_RARIDADE_ARMA: Readonly<Record<RaridadeArma, string>> = { ...COR_RARIDADE, mitico: '#E5484D', divino: '#FFF4D6' };
 
 /**
  * Estado de cada arma da árvore para este personagem:
