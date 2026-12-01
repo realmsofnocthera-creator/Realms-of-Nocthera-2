@@ -95,4 +95,5 @@ As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau
   armas e armaduras; textos e números ainda para o Yuri aprovar.
 - `docs/CONJUNTOS_DE_EQUIPAMENTO.md` — os conjuntos Míticos e Divinos do Grau II: decisões do Yuri (6 peças, bônus escalonados, passiva única, gema extra) e o que falta decidir.
 - `docs/EXEMPLO_EQUIPAMENTOS_GRAVOSKAR.md` — o conjunto de equipamentos Míticos do Gravoskar (10★), o modelo aprovado para os outros monstros; os 4 da 10★ já estão no jogo (sem arte e sem efeito das exclusivas no combate).
+- `docs/EXEMPLO_EQUIPAMENTOS_SERAPHYEL.md` — a proposta do conjunto Divino do Seraphyel (12★): a Mítica, a Divina, a armadura só Divina e os bônus de conjunto; o modelo para os outros 11; ainda não está no jogo.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.

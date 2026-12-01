@@ -45,6 +45,11 @@ Regra: conjuntos de monstros **rápidos e ofensivos** começam em **2 peças** (
 | --- | --- |
 | Seraphyel, Nyxarael, Zhallurex, Morgaroth, Thyrmakar, Cryshanth | Kragmoor, Vhorgrim, Elythrael, Drazhkorath, Ishvaleth, Ozrakhael (chave) |
 
+## Armaduras do 12★: só Divinas (decidido pelo Yuri em 01/12/2026)
+No 12★ **não existe armadura Mítica**: cada um dos 12 monstros tem só o **conjunto de armadura Divino** (5 peças), forjado **direto dos materiais** (não há Mítico para
+evoluir). As **armas** do 12★ continuam com uma Mítica e uma Divina em árvore (a Divina evolui da Mítica). Os materiais de mundo Divinos que ainda não têm fonte
+seguem assim por ora, como os Míticos da 10★ e 11★.
+
 ## Só os monstros 12★ evoluem para Divino (decidido pelo Yuri em 01/12/2026)
 Os Míticos da 10★ e da 11★ **não evoluem**: são o topo desses monstros. Só os 12 monstros da 12★ têm Mítico **e** Divino, então há **12 conjuntos Divinos**
 (cada um com 5 peças de armadura e a arma). Os materiais Divinos, o Bilhete divino e os bônus de conjunto são todos da 12★.
