@@ -27,14 +27,14 @@ Versão de 01/12/2026. As **decisões** abaixo são do Yuri; os números e os ex
 
 ## Proposta: o formato dos bônus de conjunto Divino (a confirmar)
 Cada conjunto tem **4 passivas** e o **primeiro degrau é em 2 peças** (conjuntos mais "fortes de entrada") ou **em 3** (os que pedem mais peças), conforme o desenho do
-monstro. Os temas seguem o monstro (elemento, status e a mecânica dele). Exemplo, conjunto do Gravoskar (terra), degrau inicial em 2:
+monstro. Os temas seguem o monstro (elemento, status e a mecânica dele). Exemplo, conjunto Divino do Seraphyel (12★, fogo e sagrado), degrau inicial em 2:
 
 | Peças | Passiva (modelo) | Exemplo |
 | --- | --- | --- |
-| 2 (ou 3) | Resistência ao elemento do monstro | +15% de resistência a terra |
-| 4 | Dano do elemento ou chance do status do monstro | +10% de dano de terra |
-| 5 | Efeito de combate do tema do monstro | ao receber um golpe, 10% de chance de ganhar um Sobreescudo de 3% da Vida |
-| 6 | **Passiva única** (a mecânica de assinatura do monstro) | *Casca Primordial:* a cada 4 rodadas, Sobreescudo de 10% da Vida |
+| 2 (ou 3) | Resistência ao elemento do monstro | +15% de resistência a fogo e a sagrado |
+| 4 | Dano do elemento ou chance do status do monstro | +10% de dano de fogo e +10 pontos na chance de Queimadura |
+| 5 | Efeito de combate do tema do monstro | a cada 3 golpes dados, o próximo ignora 15% da defesa |
+| 6 | **Passiva única** (a mecânica de assinatura do monstro) | *Seis Asas:* a cada 4 rodadas, um golpe extra de 60% de dano, alternando fogo e sagrado |
 
 Os valores são do conjunto Divino (o Mítico não tem bônus de conjunto). As passivas existiriam como regra nova do
 motor de combate, o que muda o balanço e exige regravar o golden master: entram uma de cada vez, depois das armas e das armaduras.
@@ -45,7 +45,9 @@ Regra: conjuntos de monstros **rápidos e ofensivos** começam em **2 peças** (
 | --- | --- |
 | Seraphyel, Nyxarael, Zhallurex, Morgaroth, Thyrmakar, Cryshanth | Kragmoor, Vhorgrim, Elythrael, Drazhkorath, Ishvaleth, Ozrakhael (chave) |
 
+## Só os monstros 12★ evoluem para Divino (decidido pelo Yuri em 01/12/2026)
+Os Míticos da 10★ e da 11★ **não evoluem**: são o topo desses monstros. Só os 12 monstros da 12★ têm Mítico **e** Divino, então há **12 conjuntos Divinos**
+(cada um com 5 peças de armadura e a arma). Os materiais Divinos, o Bilhete divino e os bônus de conjunto são todos da 12★.
+
 ## Falta decidir
-1. **Os Míticos da 10★ e da 11★ evoluem para Divino?** O Divino nasce na 12★ ("a partir dos monstros 12★"), então só os 12 monstros da 12★ teriam um conjunto Divino
-   (12 conjuntos). Se os Míticos da 10★ e da 11★ também puderem evoluir, o Divino precisaria de mais materiais Divinos vindos de monstros 10★ e 11★, que hoje não os soltam.
-2. **Valores do Divino** nos bônus de conjunto: números maiores que os do exemplo, a calibrar por simulação.
+1. **Valores do Divino** nos bônus de conjunto: números maiores que os do exemplo, a calibrar por simulação.

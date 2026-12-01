@@ -94,4 +94,5 @@ As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau
 - `docs/CACADA_10_ESTRELAS.md`, `docs/CACADA_11_ESTRELAS.md` e `docs/CACADA_12_ESTRELAS.md` — os monstros 10★ (Primordiais do Abismo), 11★ (Soberanos do Vazio) e 12★ (Divinos Caídos, com a raridade Divino em branco-pérola): já no jogo, sem arte,
   armas e armaduras; textos e números ainda para o Yuri aprovar.
 - `docs/CONJUNTOS_DE_EQUIPAMENTO.md` — os conjuntos Míticos e Divinos do Grau II: decisões do Yuri (6 peças, bônus escalonados, passiva única, gema extra) e o que falta decidir.
+- `docs/EXEMPLO_EQUIPAMENTOS_GRAVOSKAR.md` — a proposta do conjunto de equipamentos Míticos do Gravoskar (10★), o modelo para os outros monstros; ainda não está no jogo.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.
