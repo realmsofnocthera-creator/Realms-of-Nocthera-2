@@ -57,4 +57,5 @@ A passiva única exige as 6 peças do **mesmo** conjunto (peças misturadas não
 - **Armaduras:** 60 peças Divinas (12 conjuntos de 5), forjadas direto dos materiais, com 13 níveis de habilidade de armadura e uma exclusiva por conjunto (12 novas, "Parte 9").
 - **Bônus de conjunto:** os 12 conjuntos, com as 4 passivas e o degrau inicial (2 ou 3), em `src/rules/bonusDeConjunto.ts`, só dados por ora (sem efeito no combate).
 - **Exclusivas:** as 12 do 12★ já valem no combate (como as outras 8 da 10★ e da 11★).
-- **Falta:** o efeito de combate das passivas de conjunto (as 4 por conjunto: primeiro as fixas, como resistências e dano por elemento, depois as periódicas, uma de cada vez, com o golden master regravado), as gemas extras (o sistema de gemas vem depois) e a arte.
+- **Passivas de conjunto fixas (29 das 48) já valem:** resistências, dano por elemento, pontos de chance de status, Agilidade, mitigação, cura pelo dano e dano com pouca vida, contando as peças do **mesmo** conjunto (as 5 de armadura e a arma Divina como 6ª). O golden master não mudou.
+- **Falta:** as 19 passivas periódicas (a cada N rodadas ou golpes, Sobreescudo ao ser atingido, esquiva, golpes extras e as 12 únicas de 6 peças), uma de cada vez, com o golden master regravado; as gemas extras (o sistema de gemas vem depois) e a arte.

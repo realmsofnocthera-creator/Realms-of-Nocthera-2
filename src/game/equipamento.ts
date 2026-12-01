@@ -14,6 +14,7 @@ import type { Elemento } from '@/rules/elements';
 import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
 import type { EfeitoStatus } from '@/rules/statusEffects';
 import { somarEfeitosEstaticos } from './habilidadesArmaduraEfeitos';
+import { contarPecasDeConjunto, passivasAtivasDoMotor, PASSIVAS_COM_EFEITO_FIXO } from '@/rules/bonusDeConjunto';
 import type { ArmaPersonagem } from './forja';
 import type { ArmaduraPersonagem } from './armaduraForja';
 import { atributosDosEmblemas, EmblemaItem } from './emblemas';
@@ -144,6 +145,8 @@ export interface FichaEquipamento {
   resistenciaElemental: Partial<Record<Elemento, number>>;
   /** Sobreescudo extra no começo da luta, em % do HP máximo (Casca de Gravoskar). */
   sobreescudoInicialPercentual?: number;
+  /** Ids de motor das passivas de conjunto Divino ativas que dependem do estado da luta (dano por elemento, status, cura e dano com pouca vida). */
+  passivasDeConjunto?: string[];
   /** Efeitos fixos das habilidades dos emblemas equipados (o motor lê DEF, dano por elemento e redução de dano). */
   emblemas: EfeitosEstaticosDosEmblemas;
 }
@@ -209,6 +212,7 @@ export function calcularFichaEquipamento(
 
   // Peças primeiro: as habilidades delas (somadas) mexem no dano fixo da arma e nos percentuais
   const pecasEquipadas: { habilidades: { id: string; nivel: number }[] }[] = [];
+  const conjuntosDasPecas: string[] = [];
   for (const espaco of ESPACOS) {
     const id = equipamento.armadura[espaco];
     const peca = id ? armaduras.find((a) => a.id === id) : undefined;
@@ -221,6 +225,7 @@ export function calcularFichaEquipamento(
     else ficha.atributos.agilidade += fixo;
     ficha.atributos[peca.atributo] += peca.pontos;
     pecasEquipadas.push({ habilidades: def.habilidades.map((h) => ({ id: h.id, nivel: h.nivel })) });
+    conjuntosDasPecas.push(def.conjuntoId);
   }
   ficha.habilidades = somarHabilidades(pecasEquipadas, (id) => HABILIDADES_ARMADURA_MAP[id]?.nivelMaximo ?? 0);
   const efeitos = somarEfeitosEstaticos(ficha.habilidades);
@@ -266,6 +271,21 @@ export function calcularFichaEquipamento(
       status: base.status,
     };
   }
+
+  // Bônus de conjunto Divino (só o Divino tem): as 5 peças de armadura e a arma Divina do mesmo monstro contam como as 6 peças do conjunto
+  const contagem = contarPecasDeConjunto(conjuntosDasPecas, base?.raridade === 'divino' ? base.monstroId : undefined);
+  const noMotor: string[] = [];
+  for (const id of passivasAtivasDoMotor(contagem)) {
+    const fx = PASSIVAS_COM_EFEITO_FIXO[id];
+    if (!fx) continue;
+    for (const r of [fx.resistencia, fx.resistenciaExtra]) {
+      if (r) for (const el of r.elementos) ficha.resistenciaElemental[el] = (ficha.resistenciaElemental[el] ?? 0) + r.percentual;
+    }
+    ficha.percentuais.defesa += fx.mitigacaoPercentual ?? 0;
+    ficha.percentuais.agilidade += fx.agilidadePercentual ?? 0;
+    if (fx.danoElemental || fx.statusPontos || fx.danoComPoucaVida || fx.rouboDeVida) noMotor.push(id);
+  }
+  if (noMotor.length > 0) ficha.passivasDeConjunto = noMotor;
 
   return ficha;
 }

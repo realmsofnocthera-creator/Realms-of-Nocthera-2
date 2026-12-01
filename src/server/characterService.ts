@@ -1837,7 +1837,11 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
   const emblemasCombate = emblemasNoCombate(ficha.emblemas);
   // Habilidades de armadura que dependem do estado da luta (dano e crítico condicionais, Heroísmo)
   const habilidadesNoMotor = Object.fromEntries(
-    Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id))
+    [
+      ...Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id)),
+      // passivas de conjunto Divino com efeito na luta (nível 1 = ativa)
+      ...(ficha.passivasDeConjunto ?? []).map((id): [string, number] => [id, 1]),
+    ]
   );
   const contraChefes = bonusDaMaestriaDeChefes(current.maestrias);
   const temContraChefes = contraChefes.danoPercentual > 0 || contraChefes.reducaoPercentual > 0;

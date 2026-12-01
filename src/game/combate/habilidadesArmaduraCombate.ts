@@ -1,6 +1,7 @@
 import { BONUS_ELEMENTO_ARMA_PERCENTUAL } from '@/rules/armas';
 import type { Elemento } from '@/rules/elements';
 import { EFEITOS_STATUS, EfeitoStatus } from '@/rules/statusEffects';
+import { PASSIVAS_COM_EFEITO_FIXO, type EfeitoFixoDePassiva } from '@/rules/bonusDeConjunto';
 
 /**
  * Habilidades de armadura que dependem do estado da luta (partes 2 e 3): dano e crítico condicionais, a mitigação do
@@ -92,8 +93,18 @@ const EXCLUSIVAS_DE_ROUBO_DE_VIDA: Readonly<Record<string, readonly number[]>> =
   'julgamento-de-ozrakhael': [1, 2, 3],
 };
 
+/** As passivas de conjunto Divino ativas (ids `conjunto:<conjunto>:<peças>`, com nível 1) e o efeito fixo de cada uma. */
+function passivasDeConjuntoAtivas(h: HabilidadesArmaduraAtivas): EfeitoFixoDePassiva[] {
+  const lista: EfeitoFixoDePassiva[] = [];
+  for (const [id, nivel] of Object.entries(h)) {
+    if (nivel > 0 && id.startsWith('conjunto:') && PASSIVAS_COM_EFEITO_FIXO[id]) lista.push(PASSIVAS_COM_EFEITO_FIXO[id]);
+  }
+  return lista;
+}
+
 /** Habilidades que este módulo aplica no combate. */
 export const HABILIDADES_ARMADURA_NO_MOTOR: ReadonlySet<string> = new Set([
+  ...Object.keys(PASSIVAS_COM_EFEITO_FIXO),
   'resistencia-a-veneno',
   'resistencia-a-paralisia',
   'resistencia-a-sono',
@@ -197,6 +208,8 @@ export function bonusDanoDeArmadura(h: HabilidadesArmaduraAtivas | undefined, e:
   // Exclusivas do Grau II: Fome de Morthalak (+4%, +8% e +12% de dano) e +5% de dano com o HP abaixo de 50% (nível 3)
   if (nv('fome-de-morthalak') > 0) total += por([4, 8, 12], nv('fome-de-morthalak'));
   for (const id of EXCLUSIVAS_DE_DANO_COM_POUCA_VIDA) if (nv(id) >= 3 && abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) total += 5;
+  // Bônus de conjunto Divino: +% de dano com o HP abaixo de 50%
+  if (abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) for (const fx of passivasDeConjuntoAtivas(h)) total += fx.danoComPoucaVida ?? 0;
   return total;
 }
 
@@ -269,6 +282,8 @@ export function bonusDanoElementalDeArmadura(
   for (const [id, elementos] of Object.entries(EXCLUSIVAS_DE_ELEMENTO)) {
     if ((h[id] ?? 0) > 0 && elementos.includes(elemento)) total += por([5, 10, 15], h[id]);
   }
+  // Bônus de conjunto Divino: +% de dano do elemento
+  for (const fx of passivasDeConjuntoAtivas(h)) if (fx.danoElemental?.elementos.includes(elemento)) total += fx.danoElemental.percentual;
   // Instante de Zhallurex nível 3: +10% de dano de Vento
   if (elemento === 'vento' && (h['instante-de-zhallurex'] ?? 0) >= 3) total += 10;
   if ((h['coalescencia'] ?? 0) > 0 && abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) total += por([6, 12, 18], h['coalescencia']);
@@ -294,6 +309,9 @@ export function bonusChanceStatusRelativa(h: HabilidadesArmaduraAtivas | undefin
   }
   if (status === 'paralisia' && (h['tormenta-de-reydras'] ?? 0) > 0) total += por([10, 20, 30], h['tormenta-de-reydras']);
   if (status === 'queimadura' && (h['manto-de-urdumor'] ?? 0) > 0) total += por([0, 20, 40], h['manto-de-urdumor']);
+  // Bônus de conjunto Divino: pontos somados à chance base do status, convertidos em bônus relativo (como o resto desta função)
+  const baseDoStatus = EFEITOS_STATUS[status]?.chanceAtivacao ?? 0;
+  if (baseDoStatus > 0) for (const fx of passivasDeConjuntoAtivas(h)) if (fx.statusPontos?.status === status) total += (fx.statusPontos.pontos * 100) / baseDoStatus;
   for (const [id, x] of Object.entries(EXCLUSIVAS_DE_STATUS)) {
     if (x.status === status && (h[id] ?? 0) > 0) total += por(x.porNivel, h[id]);
   }
@@ -493,5 +511,6 @@ export function rouboDeVidaDeArmadura(h: HabilidadesArmaduraAtivas | undefined):
   const nivel = h?.['manto-de-urdumor'] ?? 0;
   let total = nivel > 0 ? por([1, 2, 3], nivel) : 0;
   for (const [id, porNivel] of Object.entries(EXCLUSIVAS_DE_ROUBO_DE_VIDA)) if ((h?.[id] ?? 0) > 0) total += por(porNivel, h![id]);
+  if (h) for (const fx of passivasDeConjuntoAtivas(h)) total += fx.rouboDeVida ?? 0;
   return total;
 }
