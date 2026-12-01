@@ -10,7 +10,7 @@ import {
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { RARIDADE_MAP, RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
-import { BILHETE_DE_MELHORIA, diversosDaRaridade } from './forja';
+import { BILHETE_DE_MELHORIA, BILHETE_DIVINO, diversosDaRaridade } from './forja';
 import { GRAU_2, grauDoPersonagem } from '@/rules/grau';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { temId } from '@/lib/mapaSeguro';
@@ -99,7 +99,7 @@ const INDICE_SORTEIO_EXTRAS = 50;
 
 /**
  * Extras de uma vitória na Caçada: para cada raridade que o monstro dropa, 1% de cair um dos dois diversos
- * de mundo daquela raridade; nos monstros 9★, 1% de cair um Bilhete de melhoria.
+ * de mundo daquela raridade; nos monstros 9★ em diante, 1% de cair um Bilhete de melhoria; nos 12★, 1% de cair um Bilhete divino.
  * `bonusDiversoPontos` soma pontos percentuais à chance do diverso (Entomologista, habilidade de armadura).
  */
 export function sortearDropsExtras(
@@ -121,6 +121,10 @@ export function sortearDropsExtras(
   }
   if (estrela >= 9 && sorteio(i) < CUSTOMIZACAO.chanceBilhete9EstrelasPercentual) {
     resultado.push({ materialId: BILHETE_DE_MELHORIA.id, quantidade: 1 });
+  }
+  // Bilhete divino (decidido pelo Yuri em 01/12/2026): só nos monstros 12★ (chance proposta, a confirmar).
+  if (estrela >= 12 && sorteio(i + 1) < CUSTOMIZACAO.chanceBilheteDivino12EstrelasPercentual) {
+    resultado.push({ materialId: BILHETE_DIVINO.id, quantidade: 1 });
   }
   return resultado;
 }

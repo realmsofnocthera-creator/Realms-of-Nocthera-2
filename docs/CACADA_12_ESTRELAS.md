@@ -1,6 +1,6 @@
 # Caçada 12★: os Divinos Caídos
 
-Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: nomes, textos, habilidades e números são provisórios. Já está no jogo, **sem arte**,
+Versão de 01/12/2026 (atualizada no mesmo dia com as decisões do Yuri sobre o Divino e o endgame). **Proposta do Claude, a confirmar pelo Yuri**: nomes, textos, habilidades e números são provisórios. Já está no jogo, **sem arte**,
 **sem armas e sem armaduras** (decisão do Yuri: só no final). Segue `CACADA_10_ESTRELAS.md` e `CACADA_11_ESTRELAS.md`.
 
 ## A estrela
@@ -17,6 +17,22 @@ Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: nomes, tex
   120 pontos de pesquisa da guilda. **A arte própria da raridade (ícone de material, placa e moldura de slot) vem no final**: hoje o Divino usa a arte do Lendário.
 - Arte provisória do item-base: `scripts/arte/divino.px.js` (Essência do Serafim Caído).
 
+## O Divino, decidido pelo Yuri (01/12/2026)
+| Tema | Decisão |
+| --- | --- |
+| Armas | atributo sorteado de **151 a 220** pontos (Mítico: 101–150) |
+| Customização | o Divino também customiza, até **+40 pontos** (Mítico: +20), cada um por 20.000 de ouro e **1 Bilhete de customização divina**, que cai nos monstros 12★ (1% por vitória, **proposta, a confirmar**; o Mítico segue com o Bilhete de melhoria, 20 pontos) |
+| Armaduras | conjunto Divino com os números da proposta: 45 a 60 pontos sorteados por peça e 13 níveis de habilidade no conjunto |
+| Como se obtém | **evolui do Mítico**, com materiais mais difíceis (os materiais Divinos da 12★ entram na receita) |
+| Conjuntos | cada arma e armadura Míticas tem o seu próprio conjunto; dá para misturar conjuntos e juntar habilidades de conjuntos diferentes; o **bônus final do conjunto completo (as 6 peças)** é sempre o mais forte e é uma **passiva única**; o Divino também ganha **um encaixe de gema extra** |
+
+Já no jogo (regras, sem tela de forja): faixa 151–220, `pontosMaximosDaCustomizacao`, `BILHETE_DIVINO` com o drop de 1% na 12★ e a ficha dele na mochila. A forja
+Divina em si (receitas, armas, armaduras, conjuntos e passivas) vem no final, junto das armas Míticas das 10★ e 11★.
+
+**Pendente, para o Yuri confirmar (a leitura dos conjuntos):** (1) "6 peças" = 5 peças de armadura + a arma do mesmo monstro? (2) os "6 níveis de habilidade" são do
+conjunto inteiro (hoje o Mítico tem 12 níveis em 5 peças) ou por peça? (3) a passiva única vale só com as 6 peças do **mesmo** conjunto, sem contar peças misturadas?
+(4) o encaixe de gema extra é por peça Divina ou um só no conjunto?
+
 ## Os monstros
 | # | Monstro | Elemento e corpo | Perfil | Chave |
 | --- | --- | --- | --- | --- |
@@ -31,14 +47,35 @@ Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: nomes, tex
 - **Ozrakhael (chave):** fraco a sombrio, resiste a sagrado, causa Podridão Escarlate, **Enfurecido** abaixo de 50% de vida, imune a Sono, Paralisia e Congelamento. *Julgamento Final* (a cada 3: ~140%, cura ~30%) · *Coroa de Seis Sóis* (a cada 4: 4 golpes de ~65%) · *Queda dos Céus* (a cada 6: ~260%, ignora ~40%).
 - Vencê-lo abre a 13★ (ainda não existe).
 
-## Materiais (24; o 6º de cada monstro é Divino)
+## O endgame: mais 8 monstros 12★ (decidido pelo Yuri em 01/12/2026)
+A 12★ passa a ter **12 monstros**: os 4 Divinos Caídos acima e **8 novos**, o monstro-chave Ozrakhael por último no livro (4 páginas de 3 monstros). Os 8 cobrem os sete elementos do
+jogo e todo status relevante, cada um com uma mecânica própria (proposta, a confirmar):
+| # | Monstro | Elemento e corpo | Mecânica |
+| --- | --- | --- | --- |
+| 5 | **Thyrmakar, Leviatã da Maré Sem Fundo** | relâmpago, escamoso | 2 golpes a cada 2 rodadas, Paralisia forçada, mordida que cura; Enfurecido |
+| 6 | **Vhorgrim, Titã do Monte Esquecido** | terra, rochoso | golpe que ignora 45% da defesa, Sobreescudo de 55%, 3 tremores; Paralisia |
+| 7 | **Nyxarael, Rainha dos Mil Véus Sem Rosto** | sombrio, amorfo, ágil | 3 golpes a cada 2 rodadas, Veneno forçado, escudo de ilusão |
+| 8 | **Cryshanth, Wyrm da Geada Eterna** | gelo, escamoso | Congelamento forçado, 3 garras, golpe final que ignora 35%; Enfurecido |
+| 9 | **Zhallurex, Aranha-Relógio do Tempo Partido** | vento, quitinoso, ágil | 4 golpes a cada 2 rodadas, chance extra de Sono; |
+| 10 | **Morgaroth, Cão Infernal dos Portões Caídos** | fogo e sombrio, feral | Sangramento forçado, 3 golpes que curam; Enfurecido |
+| 11 | **Elythrael, Arauto de Cristal do Coro Morto** | sagrado, cristalino, blindado | chance extra de Loucura, escudo de 50%, 4 lâminas |
+| 12 | **Drazhkorath, Dragão-Ruína do Último Sol** | fogo e vento, escamoso, blindado | Queimadura forçada, golpes de 200% e 290% que ignoram a defesa; Enfurecido |
+
+Cada um solta 6 materiais (o 6º é Divino). **Total na 12★: 12 monstros, 72 materiais e 12 materiais Divinos**, cada um só cai do seu monstro.
+Bestiário: Thyrmakar em Leviatãs, Vhorgrim em Elementais, Nyxarael em Espectros, Cryshanth e Drazhkorath em Draconídeos, Zhallurex em Insectoides, Morgaroth em Feras e Elythrael em Amaldiçoados.
+
+**Para calibrar (números, não decisão):** a chance de 0,25% do material Divino por vitória dá em média **400 vitórias por material de cada monstro**, e a Customização
+Divina pede 40 Bilhetes a 1% (**4.000 vitórias** de média por arma completa). São metas de endgame longas, mas só a simulação com o ouro, o tempo por luta e a sorte
+do caçador diz se estão certas. Quem decide é o Yuri.
+
+## Materiais (24 dos 4 Divinos Caídos; o 6º de cada monstro é Divino; os 48 dos 8 novos seguem o mesmo padrão e estão em `materiais.ts`)
 - Seraphyel: Pluma de Cinza Sagrada · Pena de Seis Asas · Brasa de Auréola Partida · Gema da Chama Celeste · Coração do Serafim Caído · **Essência do Serafim Caído**
 - Kragmoor: Placa de Ferro Divino · Dente de Engrenagem Morta · Casco da Bigorna Celeste · Núcleo de Forja Apagada · Coração do Colosso-Forja · **Fragmento do Martelo dos Deuses**
 - Ishvaleth: Fio de Luz Lunar · Cristal de Lua Rachada · Véu das Luas Quebradas · Olho do Oráculo Cego · Coração do Oráculo · **Alma da Lua Partida**
 - Ozrakhael: Manto de Cinzas Celestes · Coroa de Seis Sóis Apagados · Sopro do Último Céu · Olho do Deus Caído · Núcleo do Deus Caído · **Essência do Último Céu**
 
 ## Bestiário
-Seraphyel em Draconídeos, Kragmoor em Relictos, Ishvaleth em Amaldiçoados e Ozrakhael em Primordiais.
+Seraphyel em Draconídeos, Kragmoor em Relictos, Ishvaleth em Amaldiçoados e Ozrakhael em Primordiais (os 8 novos estão na tabela do endgame).
 
 ## Pendências
 Arte dos monstros e mapa da arena (10★, 11★ e 12★), armas (12★: uma Mítica e uma **Divina** por monstro), armaduras (falta decidir se há conjunto Divino),

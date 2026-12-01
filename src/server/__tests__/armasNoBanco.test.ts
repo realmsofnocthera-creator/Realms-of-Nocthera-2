@@ -53,7 +53,7 @@ describe('Armas no banco (3.5.2.1 e 3.5.3.2)', () => {
       const base = armaDadosDeBase(FERRO);
       const ruim = (parte: object) => validarArma({ ...base, ...parte });
       expect(ruim({ extra: 1 }).ok).toBe(false);
-      expect(ruim({ raridade: 'divino' }).ok).toBe(false);
+      expect(ruim({ raridade: 'lendarioX' }).ok).toBe(false);
       expect(ruim({ nomes: { ...base.nomes, katana: 'x' } }).ok).toBe(false);
       expect(ruim({ receita: { ...base.receita, ouro: -1 } }).ok).toBe(false);
       expect(ruim({ receita: { ...base.receita, materiaisMonstro: [{ id: 'inventado', qtd: 1 }] } }).ok).toBe(false);

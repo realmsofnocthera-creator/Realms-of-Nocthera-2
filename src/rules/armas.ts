@@ -112,6 +112,8 @@ export const RARIDADES_ARMA: readonly DefinicaoRaridadeArma[] = [
   { id: 'epico', nome: 'Épico', pontosMin: 41, pontosMax: 65 },
   { id: 'lendario', nome: 'Lendário', pontosMin: 66, pontosMax: 100 },
   { id: 'mitico', nome: 'Mítico', pontosMin: 101, pontosMax: 150 },
+  // Divino (decidido pelo Yuri em 01/12/2026): 151 a 220 pontos; evolui da Mítica, com materiais mais difíceis.
+  { id: 'divino', nome: 'Divino', pontosMin: 151, pontosMax: 220 },
 ];
 
 export const RARIDADES_ARMA_MAP: Readonly<Record<RaridadeArma, DefinicaoRaridadeArma>> = mapaDeEntradas(
@@ -196,9 +198,13 @@ export function percentualCustoReforja(reforjasFeitas: number): number {
   );
 }
 
-/** Customização (só Mítico): até +20 pontos, cada um por 20.000 de ouro e 1 Bilhete de melhoria. */
+/** Customização (Mítico e Divino): o Mítico vai até +20 pontos (1 Bilhete de melhoria por ponto) e o Divino até +40 (1 Bilhete divino por ponto), cada um por 20.000 de ouro. */
 export const CUSTOMIZACAO = {
   pontosMaximos: 20,
+  /** Divino (decidido pelo Yuri em 01/12/2026). */
+  pontosMaximosDivino: 40,
+  /** Chance de o Bilhete divino cair em qualquer monstro 12★, por vitória. PROPOSTA, a confirmar. */
+  chanceBilheteDivino12EstrelasPercentual: 1,
   ouroPorPonto: 20000,
   bilhetesPorPonto: 1,
   /** Chance de o Bilhete de melhoria cair em qualquer monstro 9★, por vitória. */
@@ -214,7 +220,12 @@ export const CUSTOMIZACAO = {
 export type OpcaoCustomizacao = 'dano' | 'atributo' | 'status';
 
 export function podeCustomizar(raridade: RaridadeArma): boolean {
-  return raridade === 'mitico';
+  return raridade === 'mitico' || raridade === 'divino';
+}
+
+/** Pontos máximos de Customização da raridade (20 no Mítico, 40 no Divino). */
+export function pontosMaximosDaCustomizacao(raridade: RaridadeArma): number {
+  return raridade === 'divino' ? CUSTOMIZACAO.pontosMaximosDivino : CUSTOMIZACAO.pontosMaximos;
 }
 
 export interface ItemReceita {

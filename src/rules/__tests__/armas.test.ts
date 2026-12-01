@@ -9,6 +9,7 @@ import {
   danoFixoDaArma,
   percentualCustoReforja,
   podeCustomizar,
+  pontosMaximosDaCustomizacao,
   sortearAtributoDaArma,
   sortearPontosDaArma,
 } from '@/rules/armas';
@@ -21,7 +22,7 @@ import { RaridadeMaterial } from '@/rules/raridades';
 /** Armas — catálogo e regras decididos pelo Yuri em 12/10/2026. */
 
 const ORDEM_MATERIAL: RaridadeMaterial[] = ['comum', 'raro', 'muitoRaro', 'epico', 'lendario'];
-const ORDEM_ARMA: RaridadeArma[] = [...ORDEM_MATERIAL, 'mitico'];
+const ORDEM_ARMA: RaridadeArma[] = [...ORDEM_MATERIAL, 'mitico', 'divino'];
 const raridadeMaterial = (id: string): RaridadeMaterial | undefined => MATERIAIS_MAP[id]?.raridade;
 
 describe('Categorias e raridades', () => {
@@ -35,10 +36,11 @@ describe('Categorias e raridades', () => {
     }
   });
 
-  it('6 raridades com faixas de pontos seguidas e sem buraco (1 a 150)', () => {
+  it('7 raridades com faixas de pontos seguidas e sem buraco (1 a 220, o Divino de 151 a 220)', () => {
     expect(RARIDADES_ARMA.map((r) => r.id)).toEqual(ORDEM_ARMA);
     expect(RARIDADES_ARMA[0].pontosMin).toBe(1);
-    expect(RARIDADES_ARMA[RARIDADES_ARMA.length - 1].pontosMax).toBe(150);
+    expect(RARIDADES_ARMA[RARIDADES_ARMA.length - 1].pontosMax).toBe(220);
+    expect(RARIDADES_ARMA.find((r) => r.id === 'mitico')).toMatchObject({ pontosMin: 101, pontosMax: 150 });
     for (let i = 1; i < RARIDADES_ARMA.length; i++) {
       expect(RARIDADES_ARMA[i].pontosMin).toBe(RARIDADES_ARMA[i - 1].pontosMax + 1);
     }
@@ -96,8 +98,11 @@ describe('Reforjar e Customização', () => {
   });
 
   it('só a Mítica aceita Customização, até +20', () => {
-    expect(ORDEM_ARMA.filter(podeCustomizar)).toEqual(['mitico']);
+    expect(ORDEM_ARMA.filter(podeCustomizar)).toEqual(['mitico', 'divino']);
     expect(CUSTOMIZACAO.pontosMaximos).toBe(20);
+    expect(CUSTOMIZACAO.pontosMaximosDivino).toBe(40); // decidido pelo Yuri em 01/12/2026
+    expect(pontosMaximosDaCustomizacao('mitico')).toBe(20);
+    expect(pontosMaximosDaCustomizacao('divino')).toBe(40);
     expect(CUSTOMIZACAO.ouroPorPonto).toBe(20000);
   });
 });
@@ -130,7 +135,7 @@ describe('Catálogo de armas', () => {
   });
 
   // As armas dos 4 da 10★ (Grau II, 30/11/2026) são o próximo passo (duas Míticas cada). Quando entrarem, esvazie esta lista (o teste avisa).
-  const SEM_ARMA_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael'];
+  const SEM_ARMA_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath'];
 
   it('cobre os 35 monstros originais da Caçada, na estrela de cada um (os da 10★, 11★ e 12★ esperam as armas)', () => {
     const porMonstro = new Set(ARMAS_BASE.map((a) => a.monstroId));
@@ -143,9 +148,9 @@ describe('Catálogo de armas', () => {
     }
   });
 
-  it('contagem por raridade: 24 Comum, 31 Raro, 39 Muito raro, 47 Épico, 19 Lendário e 4 Mítico', () => {
+  it('contagem por raridade: 24 Comum, 31 Raro, 39 Muito raro, 47 Épico, 19 Lendário, 4 Mítico e 0 Divino (as armas Divinas vêm no final)', () => {
     const conta = (r: RaridadeArma) => ARMAS_BASE.filter((a) => a.raridade === r).length;
-    expect(ORDEM_ARMA.map(conta)).toEqual([24, 31, 39, 47, 19, 4]);
+    expect(ORDEM_ARMA.map(conta)).toEqual([24, 31, 39, 47, 19, 4, 0]);
     expect(ARMAS_BASE.filter((a) => a.raridade === 'mitico').every((a) => a.estrela === 9)).toBe(true);
   });
 

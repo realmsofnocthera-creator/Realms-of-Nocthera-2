@@ -5,7 +5,9 @@ import {
   CUSTOMIZACAO,
   CategoriaArma,
   OpcaoCustomizacao,
+  RaridadeArma,
   ReceitaArma,
+  pontosMaximosDaCustomizacao,
   atributosSorteaveis,
   percentualCustoReforja,
   podeCustomizar,
@@ -55,9 +57,16 @@ export const MAX_ARMAS_POR_PERSONAGEM = 200;
 /** Item do Bilhete de melhoria (cai em 1% das vitórias contra monstros 9★; paga a Customização). */
 export const BILHETE_DE_MELHORIA = { id: 'bilhete-de-melhoria', nome: 'Bilhete de melhoria' } as const;
 
+/** Item do Bilhete divino (cai em 1% das vitórias contra monstros 12★; paga a Customização das armas Divinas). */
+export const BILHETE_DIVINO = { id: 'bilhete-divino', nome: 'Bilhete de customização divina' } as const;
+
+/** O Bilhete que paga a Customização da arma, pela raridade dela. */
+export const bilheteDaCustomizacao = (raridade: RaridadeArma) => (raridade === 'divino' ? BILHETE_DIVINO : BILHETE_DE_MELHORIA);
+
 /** Nome de qualquer item do inventário: material de monstro ou de mundo, Bilhete de melhoria ou orbe de armadura. */
 export function nomeDoItem(id: string): string {
   if (id === BILHETE_DE_MELHORIA.id) return BILHETE_DE_MELHORIA.nome;
+  if (id === BILHETE_DIVINO.id) return BILHETE_DIVINO.nome;
   if (id === GRAU_2.SELO_ID) return GRAU_2.SELO_NOME;
   return MATERIAIS_MAP[id]?.nome ?? MATERIAIS_MUNDO_MAP[id]?.nome ?? ORBES_ARMADURA_MAP[id]?.nome ?? id;
 }
@@ -86,8 +95,8 @@ export const MENSAGEM_BLOQUEIO_FORJA: Readonly<Record<MotivoBloqueioForja, strin
   ouroInsuficiente: 'Ouro insuficiente.',
   limiteDeArmas: `Você já tem ${MAX_ARMAS_POR_PERSONAGEM} armas. Libere espaço para fabricar outra.`,
   armaNaoEncontrada: 'Arma não encontrada.',
-  naoCustomizavel: 'Só armas Míticas aceitam Customização.',
-  customizacaoNoMaximo: `A Customização já está no máximo (+${CUSTOMIZACAO.pontosMaximos}).`,
+  naoCustomizavel: 'Só armas Míticas e Divinas aceitam Customização.',
+  customizacaoNoMaximo: `A Customização já está no máximo (+${CUSTOMIZACAO.pontosMaximos} no Mítico e +${CUSTOMIZACAO.pontosMaximosDivino} no Divino).`,
   opcaoInvalida: 'Opção de Customização inválida.',
   semStatus: 'Esta arma não tem status para melhorar.',
   bilheteInsuficiente: 'Bilhete de melhoria insuficiente.',
@@ -231,7 +240,7 @@ export function pontosDeCustomizacao(arma: Pick<ArmaPersonagem, 'customizacao'>)
 
 const OPCOES_CUSTOMIZACAO: readonly OpcaoCustomizacao[] = ['dano', 'atributo', 'status'];
 
-/** Customização (só Mítico): +1 ponto na opção escolhida, por 20.000 de ouro e 1 Bilhete de melhoria. */
+/** Customização (Mítico e Divino): +1 ponto na opção escolhida, por 20.000 de ouro e 1 Bilhete (de melhoria no Mítico, divino no Divino). */
 export function planejarCustomizacao(
   estado: EstadoForja,
   armaId: unknown,
@@ -246,14 +255,15 @@ export function planejarCustomizacao(
   }
   const escolha = opcao as OpcaoCustomizacao;
   if (escolha === 'status' && base.status.length === 0) return { ok: false, motivo: 'semStatus' };
-  if (pontosDeCustomizacao(atual) >= CUSTOMIZACAO.pontosMaximos) return { ok: false, motivo: 'customizacaoNoMaximo' };
+  if (pontosDeCustomizacao(atual) >= pontosMaximosDaCustomizacao(base.raridade)) return { ok: false, motivo: 'customizacaoNoMaximo' };
 
-  const bilhetes = estado.inventario[BILHETE_DE_MELHORIA.id] ?? 0;
+  const bilhete = bilheteDaCustomizacao(base.raridade);
+  const bilhetes = estado.inventario[bilhete.id] ?? 0;
   if (bilhetes < CUSTOMIZACAO.bilhetesPorPonto) return { ok: false, motivo: 'bilheteInsuficiente' };
   if (estado.ouro < CUSTOMIZACAO.ouroPorPonto) return { ok: false, motivo: 'ouroInsuficiente' };
 
-  const inventario: Record<string, number> = { ...estado.inventario, [BILHETE_DE_MELHORIA.id]: bilhetes - CUSTOMIZACAO.bilhetesPorPonto };
-  if (inventario[BILHETE_DE_MELHORIA.id] === 0) delete inventario[BILHETE_DE_MELHORIA.id];
+  const inventario: Record<string, number> = { ...estado.inventario, [bilhete.id]: bilhetes - CUSTOMIZACAO.bilhetesPorPonto };
+  if (inventario[bilhete.id] === 0) delete inventario[bilhete.id];
   const arma: ArmaPersonagem = {
     ...atual,
     customizacao: { ...atual.customizacao, [escolha]: (atual.customizacao?.[escolha] ?? 0) + 1 },

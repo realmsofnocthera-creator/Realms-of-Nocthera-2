@@ -2,7 +2,7 @@ import React from 'react';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { ORBES_ARMADURA_MAP } from '@/rules/armaduras';
-import { BILHETE_DE_MELHORIA, nomeDoItem } from '@/game/forja';
+import { BILHETE_DE_MELHORIA, BILHETE_DIVINO, nomeDoItem } from '@/game/forja';
 import { ICONE_BILHETE } from '@/assets/forjaItens';
 import { ICONE_SELO_DA_TRAVESSIA } from '@/assets/grau2Ui';
 import { GRAU_2 } from '@/rules/grau';
@@ -27,7 +27,7 @@ export function espoliosDaLuta(drops: readonly { materialId: string; quantidade:
       id === GRAU_2.SELO_ID ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={ICONE_SELO_DA_TRAVESSIA} alt="" aria-hidden="true" className="w-full h-full object-contain" style={{ imageRendering: 'pixelated' }} />
-      ) : id === BILHETE_DE_MELHORIA.id ? (
+      ) : id === BILHETE_DE_MELHORIA.id || id === BILHETE_DIVINO.id ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={ICONE_BILHETE} alt="" aria-hidden="true" className="w-full h-full object-contain" style={{ imageRendering: 'pixelated' }} />
       ) : orbe ? (

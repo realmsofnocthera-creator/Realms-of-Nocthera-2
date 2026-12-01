@@ -57,7 +57,7 @@ describe('Armaduras e emblemas no banco (3.5.3.2)', () => {
       const base = armaduraDadosDePeca(PECAS_ARMADURA_MAP[PECA]);
       expect(validarArmadura({ ...base, extra: 1 }).ok).toBe(false);
       expect(validarArmadura({ ...base, nome: 'x' }).ok).toBe(false);
-      expect(validarArmadura({ ...base, raridade: 'divino' }).ok).toBe(false);
+      expect(validarArmadura({ ...base, raridade: 'lendarioX' }).ok).toBe(false);
       expect(validarArmadura({ ...base, receita: { ...base.receita, materiaisMonstro: [{ id: 'inventado', qtd: 1 }] } }).ok).toBe(false);
       expect(validarArmadura(7).ok).toBe(false);
     });

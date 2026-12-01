@@ -14,6 +14,7 @@ import {
   danoFixoDaArma,
   percentualCustoReforja,
   podeCustomizar,
+  pontosMaximosDaCustomizacao,
 } from '@/rules/armas';
 import { ARMAS_BASE, ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { devolucaoDaReceita } from '@/game/reciclagem';
@@ -24,7 +25,7 @@ import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { EFEITOS_STATUS } from '@/rules/statusEffects';
 import { RaridadeMaterial } from '@/rules/raridades';
 import { COR_RARIDADE, NOME_ELEMENTO } from '@/lib/cacadaTela';
-import { ArmaPersonagem, BILHETE_DE_MELHORIA, custoDaReceita, diversosDaRaridade, nomeDoItem, pagarCusto, pontosDeCustomizacao } from '@/game/forja';
+import { ArmaPersonagem, bilheteDaCustomizacao, custoDaReceita, diversosDaRaridade, nomeDoItem, pagarCusto, pontosDeCustomizacao } from '@/game/forja';
 
 /** Lógica da tela da Forja (árvore de armas por monstro, lista de forja e detalhe da arma), sem React. */
 
@@ -450,7 +451,9 @@ export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'a
 
   let customizacao: DetalheMinhaArmaTela['customizacao'] = null;
   if (podeCustomizar(base.raridade)) {
-    const bilhetes = c.inventario?.[BILHETE_DE_MELHORIA.id] ?? 0;
+    const tipoDeBilhete = bilheteDaCustomizacao(base.raridade);
+    const bilhetes = c.inventario?.[tipoDeBilhete.id] ?? 0;
+    const maximoDePontos = pontosMaximosDaCustomizacao(base.raridade);
     const pontoDeStatus = arma.customizacao?.status ?? 0;
     const pontoDeAtributo = arma.customizacao?.atributo ?? 0;
     const opcoes: OpcaoCustomizacaoTela[] = [
@@ -479,10 +482,10 @@ export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'a
         disponivel: base.status.length > 0,
       },
     ];
-    const noMaximo = resumo.pontosCustomizacao >= CUSTOMIZACAO.pontosMaximos;
+    const noMaximo = resumo.pontosCustomizacao >= maximoDePontos;
     const ouro = { precisa: CUSTOMIZACAO.ouroPorPonto, tem: c.ouro, ok: c.ouro >= CUSTOMIZACAO.ouroPorPonto };
-    const bilhete = { nome: BILHETE_DE_MELHORIA.nome, precisa: CUSTOMIZACAO.bilhetesPorPonto, tem: bilhetes, ok: bilhetes >= CUSTOMIZACAO.bilhetesPorPonto };
-    customizacao = { maximo: CUSTOMIZACAO.pontosMaximos, ouroPorPonto: ouro, bilhete, opcoes, noMaximo, pode: !noMaximo && ouro.ok && bilhete.ok };
+    const bilhete = { nome: tipoDeBilhete.nome, precisa: CUSTOMIZACAO.bilhetesPorPonto, tem: bilhetes, ok: bilhetes >= CUSTOMIZACAO.bilhetesPorPonto };
+    customizacao = { maximo: maximoDePontos, ouroPorPonto: ouro, bilhete, opcoes, noMaximo, pode: !noMaximo && ouro.ok && bilhete.ok };
   }
 
   return {

@@ -7,7 +7,7 @@ import { ARMAS_BASE } from '@/rules/armasCatalogo';
 import { MONSTROS_CACADA_DADOS } from '@/rules/cacada';
 import { RARIDADE_MAP, type RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
-import { BILHETE_DE_MELHORIA } from '@/game/forja';
+import { BILHETE_DE_MELHORIA, BILHETE_DIVINO } from '@/game/forja';
 import { GRAU_2 } from '@/rules/grau';
 import { COR_RARIDADE } from '@/lib/cacadaTela';
 
@@ -71,6 +71,9 @@ function paraItem(id: string, quantidade: number): ItemMochila | null {
   }
   if (id === BILHETE_DE_MELHORIA.id) {
     return { id, quantidade, categoria: 'especiais', nome: BILHETE_DE_MELHORIA.nome, cor: COR_ESPECIAL, subtitulo: 'Customização de armas Míticas' };
+  }
+  if (id === BILHETE_DIVINO.id) {
+    return { id, quantidade, categoria: 'especiais', nome: BILHETE_DIVINO.nome, cor: COR_RARIDADE.divino, subtitulo: 'Customização de armas Divinas' };
   }
   if (id === GRAU_2.SELO_ID) {
     return { id, quantidade, categoria: 'especiais', nome: GRAU_2.SELO_NOME, cor: COR_ESPECIAL, subtitulo: `Libera o Grau II (${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro)` };
@@ -217,9 +220,12 @@ export function detalheDoItem(id: string): DetalheItem | null {
     linhas.push({ rotulo: 'Raridade', valor: RARIDADE_MAP[orbe.raridade].nome });
     linhas.push({ rotulo: 'Efeito', valor: `Dá ${orbe.xp} XP a uma peça de armadura em Melhorar armadura` });
     linhas.push({ rotulo: 'Chance', valor: `${chanceDaRaridade(orbe.raridade)}, em monstros com material desta raridade ou maior` });
+  } else if (id === BILHETE_DIVINO.id) {
+    linhas.push({ rotulo: 'Efeito', valor: `Cada ponto de customização de uma arma Divina (até +${CUSTOMIZACAO.pontosMaximosDivino}) custa ouro e 1 Bilhete divino` });
+    linhas.push({ rotulo: 'Chance', valor: `${CUSTOMIZACAO.chanceBilheteDivino12EstrelasPercentual}% por vitória contra monstros 12★` });
   } else {
     linhas.push({ rotulo: 'Efeito', valor: 'Cada ponto de customização de uma arma Mítica custa ouro e 1 Bilhete' });
-    linhas.push({ rotulo: 'Chance', valor: `${CUSTOMIZACAO.chanceBilhete9EstrelasPercentual}% por vitória contra monstros 9★` });
+    linhas.push({ rotulo: 'Chance', valor: `${CUSTOMIZACAO.chanceBilhete9EstrelasPercentual}% por vitória contra monstros 9★ em diante` });
   }
   return { id, nome: item.nome, categoria: item.categoria, cor: item.cor, linhas };
 }

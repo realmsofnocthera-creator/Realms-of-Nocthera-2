@@ -39,14 +39,14 @@ describe('Estrelas e ranques', () => {
     }
   });
 
-  it('90 monstros (35 originais, 43 subespécies, 4 da 10★, 4 da 11★ e 4 da 12★), todos com nome e id únicos', () => {
-    expect(MONSTROS_CACADA_DADOS).toHaveLength(90);
+  it('98 monstros (35 originais, 43 subespécies, 4 da 10★, 4 da 11★ e 12 da 12★), todos com nome e id únicos', () => {
+    expect(MONSTROS_CACADA_DADOS).toHaveLength(98);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.subespecie)).toHaveLength(43);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 10)).toHaveLength(4);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 11)).toHaveLength(4);
-    expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 12)).toHaveLength(4);
-    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.id)).size).toBe(90);
-    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.nome)).size).toBe(90);
+    expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 12)).toHaveLength(12);
+    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.id)).size).toBe(98);
+    expect(new Set(MONSTROS_CACADA_DADOS.map((m) => m.nome)).size).toBe(98);
     expect(MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 7 && !m.subespecie).map((m) => m.nome)).toEqual([
       'Rathmorn', 'Kharvok', 'Zyrak', 'Dromvark, Mandíbula de Ferro',
     ]);
@@ -127,9 +127,9 @@ describe('Drops e materiais', () => {
     }
   });
 
-  it('347 materiais (142 dos originais, 141 das subespécies, 20 da 10★, 20 da 11★ e 24 da 12★); cada um cai de algum monstro e guarda a menor estrela de onde cai', () => {
-    expect(MATERIAIS).toHaveLength(347);
-    expect(new Set(MATERIAIS.map((m) => m.id)).size).toBe(347);
+  it('395 materiais (142 dos originais, 141 das subespécies, 20 da 10★, 20 da 11★ e 72 da 12★); cada um cai de algum monstro e guarda a menor estrela de onde cai', () => {
+    expect(MATERIAIS).toHaveLength(395);
+    expect(new Set(MATERIAIS.map((m) => m.id)).size).toBe(395);
     for (const mat of MATERIAIS) {
       const fontes = MONSTROS_CACADA_DADOS.filter((d) => d.drops.includes(mat.id));
       expect(fontes.length, mat.id).toBeGreaterThan(0);
@@ -301,8 +301,8 @@ describe('12★ (Grau II): os Divinos Caídos', () => {
   const doze = MONSTROS_CACADA_DADOS.filter((m) => m.estrela === 12);
   const estrela12 = ESTRELAS_CACADA.find((e) => e.estrela === 12)!;
 
-  it('são 4: Seraphyel, Kragmoor, Ishvaleth e o monstro-chave Ozrakhael', () => {
-    expect(doze.map((m) => m.id)).toEqual(['seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael']);
+  it('são 12: os 4 Divinos Caídos, os 8 do endgame e, por último, o monstro-chave Ozrakhael', () => {
+    expect(doze.map((m) => m.id)).toEqual(['seraphyel', 'kragmoor', 'ishvaleth', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath', 'ozrakhael']);
     expect(doze.filter((m) => m.chave).map((m) => m.id)).toEqual(['ozrakhael']);
   });
 
@@ -329,16 +329,19 @@ describe('12★ (Grau II): os Divinos Caídos', () => {
 
   it('o Divino só cai da 12★', () => {
     const divinos = MATERIAIS.filter((m) => m.raridade === 'divino');
-    expect(divinos).toHaveLength(4);
+    expect(divinos).toHaveLength(12);
     expect(divinos.every((m) => m.estrelaOrigem === 12)).toBe(true);
   });
 
   it('cada um tem o seu elemento, o seu corpo e uma mecânica própria', () => {
     const por = Object.fromEntries(doze.map((m) => [m.id, m]));
-    expect(doze.map((m) => m.elementoAtaque)).toEqual(['fogo', 'fogo', 'sombrio', 'sagrado']);
+    expect(['seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael'].map((id) => por[id].elementoAtaque)).toEqual(['fogo', 'fogo', 'sombrio', 'sagrado']);
     expect(por.seraphyel.elementoAlternado).toBe('sagrado');
     expect(por.ozrakhael.elementoAlternado).toBe('sombrio');
-    expect(doze.map((m) => m.categoriaCorporal)).toEqual(['eterio', 'blindadoPesado', 'cristalino', 'blindagemMedia']);
+    expect(['seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael'].map((id) => por[id].categoriaCorporal)).toEqual(['eterio', 'blindadoPesado', 'cristalino', 'blindagemMedia']);
+    // o endgame cobre os sete elementos do jogo
+    expect(new Set(doze.flatMap((m) => [m.elementoAtaque, m.elementoAlternado])).has('terra')).toBe(true);
+    expect(new Set(doze.map((m) => m.elementoAtaque))).toEqual(new Set(['fogo', 'sombrio', 'sagrado', 'relampago', 'terra', 'gelo', 'vento']));
     expect(por.ozrakhael.enfurecido).toBe(true);
     for (const m of doze) {
       expect(m.descricao.length, m.id).toBeGreaterThan(80);

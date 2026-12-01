@@ -106,7 +106,7 @@ describe('Catálogo de armaduras', () => {
   });
 
   // As armaduras dos 4 da 10★ (Grau II, 30/11/2026) são o próximo passo, depois dos monstros. Quando entrarem, esvazie esta lista (o teste avisa).
-  const SEM_ARMADURA_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael'];
+  const SEM_ARMADURA_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath'];
 
   it('um conjunto por monstro e subespécie (78) e um Mítico para cada 9★; os da 10★, 11★ e 12★ esperam a armadura', () => {
     const c = conjuntos();

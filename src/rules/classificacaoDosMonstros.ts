@@ -8,21 +8,22 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
  */
 const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string[]>> = {
   necrofagos: ['esqueleto', 'esqueleto-flamejante', 'esqueleto-amaldicoado', 'pesthyr', 'pesthyr-carmesim', 'pesthyr-glacial'],
-  espectros: ['umbrakhaan'], // 10★ (Grau II): o colosso feito de almas e sombras
+  espectros: ['nyxarael','umbrakhaan'], // 10★ (Grau II): o colosso feito de almas e sombras
   feras: [
+    'morgaroth',
     'rato-da-floresta', 'rato-das-cinzas', 'rato-pestilento',
     'lobo-cinzento', 'lobo-gelido', 'lobo-carmesim',
     'urso-gigante', 'urso-glacial', 'urso-colerico',
     'vargheist', 'vargheist-vulcanico', 'vargheist-albino',
     'grizzharn', 'grizzharn-glacial', 'grizzharn-ancestral',
   ],
-  amaldicoados: ['aurelhion', 'ishvaleth'], // 11★ (Grau II): o campeão de luz corrompida
+  amaldicoados: ['elythrael','aurelhion', 'ishvaleth'], // 11★ (Grau II): o campeão de luz corrompida
   hibridos: ['vargheist-alfa', 'vargheist-alfa-carmesim', 'vargheist-alfa-vulcanico'],
-  insectoides: ['rhazkida', 'rhazkida-escarlate', 'rhazkida-cristalina', 'nhyssara', 'nythrakka', 'nythrakka-venenosa', 'nythrakka-fantasma', 'nythrakka-matriarca-do-casulo', 'matriarca-putrefata'],
-  elementais: ['drazhkar', 'drazhkar-de-obsidiana', 'drazhkar-sismico', 'kharvok', 'kharvok-de-obsidiana'],
+  insectoides: ['zhallurex','rhazkida', 'rhazkida-escarlate', 'rhazkida-cristalina', 'nhyssara', 'nythrakka', 'nythrakka-venenosa', 'nythrakka-fantasma', 'nythrakka-matriarca-do-casulo', 'matriarca-putrefata'],
+  elementais: ['vhorgrim','drazhkar', 'drazhkar-de-obsidiana', 'drazhkar-sismico', 'kharvok', 'kharvok-de-obsidiana'],
   relictos: ['floragoth', 'floragoth-carmesim', 'floragoth-abissal', 'gravoskar', 'kragmoor'],
   ogroides: ['cryovarn', 'cryovarn-abissal', 'cryovarn-furioso'],
-  draconideos: [
+  draconideos: ['cryshanth', 'drazhkorath',
     'zaryth', 'zaryth-vulcanico', 'zaryth-abissal',
     'vorthak', 'vorthak-carmesim',
     'dravoryx', 'dravoryx-tempestuoso',
@@ -36,7 +37,7 @@ const POR_CLASSIFICACAO: Readonly<Record<ClassificacaoDeMonstro, readonly string
     'seraphyel',
   ],
   vampiros: ['noctyrr', 'noctyrr-tempestuoso', 'noctyrr-abissal'],
-  leviatas: ['murdrax', 'murdrax-corrosivo', 'murdrax-de-basalto', 'abysskar', 'abysskar-abissal', 'thalassyr', 'thalassyr-abissal', 'urdumor', 'morthalak'],
+  leviatas: ['thyrmakar','murdrax', 'murdrax-corrosivo', 'murdrax-de-basalto', 'abysskar', 'abysskar-abissal', 'thalassyr', 'thalassyr-abissal', 'urdumor', 'morthalak'],
   primordiais: ['vaelgrun', 'nershaga', 'ghorvazul', 'tharvok', 'dravakhar', 'oryndrak', 'reydras', 'valdrakhor', 'ozrakhael'],
 };
 
