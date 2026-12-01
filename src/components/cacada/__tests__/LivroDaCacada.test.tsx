@@ -32,7 +32,7 @@ describe('LivroDaCacada', () => {
     const h = html(personagem(40, [1, 2, 3, 4, 5, 6, 7, 8, 10]), { ranque: 'alto', estrela: 11, monstroId: primeiroMonstro(11) });
     expect(h).toContain('Dificuldade 11 estrelas');
     expect(h).not.toContain('Dificuldade 6 estrelas');
-    expect(h).toContain('Rank Alto 11-11');
+    expect(h).toContain('Rank Alto 11<');
   });
   it('estrela bloqueada avisa o requisito e desliga o Caçar', () => {
     const h = html(personagem(2));

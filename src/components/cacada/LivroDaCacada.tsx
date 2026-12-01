@@ -131,7 +131,10 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
   const faixaDoGrupo = (() => {
     const doGrupo = estrelasDoGrupo(estrelas, lugar.estrela);
     const temOutroGrupo = estrelas.length > doGrupo.length;
-    return temOutroGrupo && doGrupo.length ? ` ${doGrupo[0].estrela}-${doGrupo[doGrupo.length - 1].estrela}` : '';
+    if (!temOutroGrupo || !doGrupo.length) return '';
+    const primeira = doGrupo[0].estrela;
+    const ultima = doGrupo[doGrupo.length - 1].estrela;
+    return primeira === ultima ? ` ${primeira}` : ` ${primeira}-${ultima}`;
   })();
   const abas = [
     { ranque: 'baixo' as const, rotulo: T.abaBaixo, arte: L.abas.baixo },

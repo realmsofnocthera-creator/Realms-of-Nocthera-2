@@ -1,0 +1,74 @@
+'use client';
+
+import React, { useState } from 'react';
+import type { CharacterDocument } from '@/server/characterService';
+import { BestiarioScreen } from '@/components/bestiario/BestiarioScreen';
+import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
+import { DesenvolvimentoMenu } from '@/components/desenvolvimento/DesenvolvimentoMenu';
+import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
+import { MochilaScreen } from '@/components/mochila/MochilaScreen';
+import { GRAU_2 } from '@/rules/grau';
+import { estadoDoGrau2 } from '@/rules/grau';
+
+/** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
+function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
+  return {
+    uid: 'previa', nome: 'Aria', avatarId: 'a1', racaId: 'humano', classeId: 'cavaleiro', nivel: 40, xpAtual: 3000, pontosDisponiveis: 0,
+    ouro: 52000, diamantes: 300, fragmentosAlma: 120, essenciaHabilidade: 40, fragmentosAscensao: 12,
+    cacadaChavesVencidas: [1, 2, 3, 4, 5, 6, 7, 8, 10], inventario: {}, bestiario: {}, monstrosDerrotados: [],
+    ...extra,
+  } as unknown as CharacterDocument;
+}
+
+function Livro({ estrela, nivel }: { estrela: number; nivel: number }) {
+  const ranque = estrela <= 5 ? 'baixo' : 'alto';
+  const [lugar, setLugar] = useState<LugarNoLivro>({ ranque, estrela, monstroId: primeiroMonstro(estrela) });
+  return (
+    <div style={{ width: 'min(100vw, 640px)', margin: '0 auto', padding: '8px 0' }}>
+      <LivroDaCacada personagem={heroi({ nivel })} lugar={lugar} aoMudarLugar={setLugar} ocupado={false} aoCacar={() => {}} />
+    </div>
+  );
+}
+
+/** Uma moldura parecida com a da tela de Desenvolvimento: fundo escuro e a largura de 640 que as telas usam (as medidas em cqw dependem dela). */
+function Moldura({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ background: '#05070D', minHeight: '100dvh', padding: '3cqw' }}>
+      <div className="forja-palco" style={{ height: 'auto', padding: '4cqw 2cqw', gap: '2cqw' }}>{children}</div>
+    </div>
+  );
+}
+
+export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, string | undefined> }) {
+  const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
+  if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
+  if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
+  if (cena === 'mochila') {
+    const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8 };
+    return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;
+  }
+  if (cena === 'grau2') {
+    const estado = opcoes.estado ?? 'pronto';
+    const c = heroi(
+      estado === 'liberado' ? { grau: 2, nivel: 41, xpAtual: 5200, inventario: {} }
+        : estado === 'faltam' ? { nivel: 30, ouro: 18000, inventario: { [GRAU_2.SELO_ID]: 4 } }
+          : { nivel: 30, ouro: 52000, inventario: { [GRAU_2.SELO_ID]: 10 } }
+    );
+    return (
+      <Moldura>
+        {/* o mesmo desenho da tela de Desenvolvimento: o menu na coluna da esquerda e o painel da seção ao lado */}
+        <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>
+          <aside style={{ width: '19cqw', flexShrink: 0 }}>
+            <DesenvolvimentoMenu secaoAtiva="grau2" onSelectSecao={() => {}} pontosDisponiveis={0} nivel={c.nivel} grau2Pronto={estadoDoGrau2(c).podeLiberar} />
+          </aside>
+          <section style={{ flex: 1, minWidth: 0 }}>
+            <Grau2Panel character={c} idToken="previa" onCharacterChange={() => {}} />
+          </section>
+        </div>
+      </Moldura>
+    );
+  }
+  return <p style={{ color: '#fff', padding: 24 }}>Cena desconhecida: {cena}</p>;
+}
+
+export { lugarInicial };

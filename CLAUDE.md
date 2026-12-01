@@ -62,6 +62,19 @@ antes de qualquer arte nova. Referências **laterais** (como as primeiras do 10�
 (sem reduzir demais, para a arte continuar legível). Monstro sem arte cai na silhueta, e os testes têm uma lista explícita do que
 ainda espera arte.
 
+### Print a cada mudança visual
+
+Decisão do Yuri (01/12/2026): **toda mudança que o jogador vê vem com um print**, para ele acompanhar. A prévia renderiza as telas reais com
+um personagem de teste, sem login (rota `/previa/<cena>`, só em desenvolvimento, em `src/components/previa/Previa.tsx`):
+
+```bash
+npx next dev -p 3100 &                                   # deixe ligado; a 1ª visita de cada rota demora (compila)
+node scripts/previa/capturar.cjs <pasta> "livro?e=11" "grau2?estado=pronto" "mochila" "bestiario"
+```
+
+Cenas: `livro?e=<estrela>`, `bestiario`, `mochila`, `grau2?estado=faltam|pronto|liberado`. Ao criar uma tela ou seção nova, acrescente a cena em
+`Previa.tsx`. Confira o print antes de enviar, e mande-o ao Yuri (ou diga que a mudança não tem parte visual).
+
 ### Arte provisória
 
 As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau2.px.js`, com o Selo da Travessia e o
