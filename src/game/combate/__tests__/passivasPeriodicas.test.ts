@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { estadoInicialDasPassivas, resolverPassivasPeriodicas, temPassivasPeriodicas, type ContextoDaRodada } from '@/game/combate/passivasPeriodicas';
 import { idDaPassiva } from '@/rules/bonusDeConjunto';
-import { Combatente, resolverCombate } from '@/game/combat';
+import { Combatente, resolverCombate, resolverCombateEmGrupo, resolverCombatePvp } from '@/game/combat';
 import { MONSTROS_CACADA_MAP } from '@/rules/cacada';
 
 /** Passivas periódicas do conjunto Divino (propostas de 01/12/2026, a confirmar). */
@@ -68,5 +68,41 @@ describe('Passivas periódicas do conjunto Divino', () => {
     expect(com.logTurnos.length).toBeLessThanOrEqual(sem.logTurnos.length);
     expect(com.mensagens.some((m) => m.includes('Passiva do conjunto'))).toBe(true);
     expect(sem.mensagens.some((m) => m.includes('Passiva do conjunto'))).toBe(false);
+  });
+
+  describe('em qualquer modo: PvE, grupo e PvP', () => {
+    const heroi = (nome: string, hab?: Record<string, number>): Combatente => ({
+      nome, hp: 20000, hpMax: 20000, sobreescudo: 0, nivel: 50, ouro: 0, classeId: 'cavaleiro', racaId: 'humano',
+      atributos: { vigor: 100, sorte: 0, forca: 120, vitalidade: 60, arcano: 0, inteligencia: 0, agilidade: 40 },
+      ...(hab ? { equipamento: { bonusDanoFisicoPercentual: 0, bonusDanoMagicoPercentual: 0, bonusChanceCriticoPontos: 0, bonusChanceEfeitosPontos: 0, statusArma: [], elementosArma: [], sobreescudoMaximo: 3000, habilidadesArmadura: hab } } : {}),
+    });
+    const passivas = { [idDaPassiva('seraphyel-divino', 5)]: 1, [seis('seraphyel-divino')]: 1, [seis('morgaroth-divino')]: 1 };
+    const tem = (mensagens: string[]) => mensagens.some((m) => m.includes('Passiva do conjunto'));
+
+    it('PvP: quem tem as passivas ganha mais e a luta sem elas não muda', () => {
+      const sem = resolverCombatePvp(heroi('A'), heroi('B'), 5);
+      expect(tem(sem.mensagens)).toBe(false);
+      const com = resolverCombatePvp(heroi('A', passivas), heroi('B'), 5);
+      expect(tem(com.mensagens)).toBe(true);
+      expect(com.vencedor).toBe('a');
+      // dos dois lados com as passivas: as duas disparam e a luta termina
+      const ambos = resolverCombatePvp(heroi('A', passivas), heroi('B', passivas), 5);
+      expect(tem(ambos.mensagens)).toBe(true);
+      expect(['a', 'b', 'ninguem']).toContain(ambos.vencedor);
+      expect(resolverCombatePvp(heroi('A', passivas), heroi('B', passivas), 5)).toEqual(ambos); // determinístico
+    });
+
+    it('grupo: cada aliado com as passivas as usa contra o mesmo chefe', () => {
+      const monstro = MONSTROS_CACADA_MAP['seraphyel'];
+      const sem = resolverCombateEmGrupo([heroi('A'), heroi('B')], monstro, 9);
+      const com = resolverCombateEmGrupo([heroi('A', passivas), heroi('B', passivas)], monstro, 9);
+      expect(com.replay.flat().length).toBeLessThanOrEqual(sem.replay.flat().length);
+      expect(com.aliados[0].dano + com.aliados[1].dano).toBeGreaterThanOrEqual(sem.aliados[0].dano + sem.aliados[1].dano);
+    });
+
+    it('PvE: continua valendo', () => {
+      const r = resolverCombate(heroi('A', passivas), MONSTROS_CACADA_MAP['seraphyel'], 5);
+      expect(tem(r.mensagens)).toBe(true);
+    });
   });
 });

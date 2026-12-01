@@ -199,6 +199,19 @@ function montarCasos(): Caso[] {
       if (monstro) casos.push({ id: `divino:${conjunto}:${c}`, rodar: () => resolverCombate(f, monstro, 12) });
     }
   }
+  // PvP e grupo com as passivas do conjunto Divino (proposta de 01/12/2026)
+  const comPassivas = (nome: string, conjunto: string) => {
+    const f = ficha('cavaleiro', 'humano', { equipado: true, nivel: 50 });
+    f.nome = nome;
+    f.equipamento = { ...f.equipamento!, habilidadesArmadura: { ...f.equipamento!.habilidadesArmadura, ...passivas12(`${conjunto}-divino`) } };
+    return f;
+  };
+  casos.push({ id: 'divino:pvp:seraphyel-x-morgaroth', rodar: () => resolverCombatePvp(comPassivas('A', 'seraphyel'), comPassivas('B', 'morgaroth'), 31) });
+  casos.push({ id: 'divino:pvp:kragmoor-x-comum', rodar: () => resolverCombatePvp(comPassivas('A', 'kragmoor'), ficha('barbaro', 'anao'), 31) });
+  casos.push({
+    id: 'divino:grupo',
+    rodar: () => resolverCombateEmGrupo([comPassivas('A', 'ozrakhael'), comPassivas('B', 'seraphyel'), ficha('profeta', 'elfo')], montarChefeGuerreiro(5), 7),
+  });
   return casos;
 }
 

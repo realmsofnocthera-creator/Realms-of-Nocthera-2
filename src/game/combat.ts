@@ -52,7 +52,7 @@ import {
 } from './combate/efeitos';
 import { calcularInstintoSobrevivencia } from './combate/passivasClasse';
 import { chanceDeAtaqueExtraPorAgilidade } from './combate/ataqueExtra';
-import { estadoInicialDasPassivas, resolverPassivasPeriodicas, temPassivasPeriodicas } from './combate/passivasPeriodicas';
+import { estadoInicialDasPassivas, resolverPassivasPeriodicas, temPassivasPeriodicas, type EstadoDasPassivas } from './combate/passivasPeriodicas';
 import { fatorDeDanoDaClasse } from '@/rules/ajusteDeClasses';
 import { LadoCombate, multiplicadorCritico, sorteioCritico } from './combate/critico';
 import { sobreescudoInicialDoMonstro } from './combate/sobreescudoMonstro';
@@ -4632,6 +4632,45 @@ function curasDoFimDaRodada(combatentes: readonly Combatente[], eventosCuraDoTur
 }
 
 /**
+ * Passivas periódicas do conjunto Divino de um lado (PvE, grupo e PvP): no fim da rodada, o dono recebe Sobreescudo e cura, o inimigo leva o dano extra
+ * (sem defesa) e os status garantidos ou sorteados. Devolve se houve dano extra (quem chama confere a morte do inimigo).
+ */
+function aplicarPassivasPeriodicasDoConjunto(
+  dono: Combatente,
+  inimigo: Combatente,
+  estado: EstadoDasPassivas,
+  ctx: {
+    rodada: number;
+    ataquesDoTurno: readonly AtaqueLog[];
+    sorteio: (indice: number) => number;
+    aplicarStatusNoInimigo: (status: EfeitoStatus) => void;
+    mensagens: string[];
+  }
+): boolean {
+  const meusAtaques = ctx.ataquesDoTurno.filter((a) => a.atacante === dono.nome && a.danoEfetivo > 0 && !a.incapacitado);
+  const res = resolverPassivasPeriodicas(dono.equipamento?.habilidadesArmadura, estado, {
+    rodada: ctx.rodada,
+    golpesDados: meusAtaques.reduce((soma, a) => soma + (a.numeroGolpes ?? 1), 0),
+    danoDado: meusAtaques.reduce((soma, a) => soma + a.danoEfetivo, 0),
+    golpesRecebidos: ctx.ataquesDoTurno.filter((a) => a.atacante === inimigo.nome && a.danoEfetivo > 0).map((a) => a.danoEfetivo),
+    sorteio: ctx.sorteio,
+  });
+  if (res.sobreescudoPercentualHp > 0) {
+    const teto = dono.equipamento?.sobreescudoMaximo ?? 0;
+    dono.sobreescudo = Math.min(Math.max(teto, dono.sobreescudo), dono.sobreescudo + Math.ceil((dono.hpMax * res.sobreescudoPercentualHp) / 100));
+  }
+  if (res.hpRecuperado > 0) dono.hp = Math.min(dono.hpMax, dono.hp + res.hpRecuperado);
+  if (res.danoExtra > 0) {
+    const aplicado = aplicarDano(res.danoExtra, 0, inimigo.sobreescudo, inimigo.hp);
+    inimigo.sobreescudo = aplicado.sobreescudo;
+    inimigo.hp = aplicado.hp;
+  }
+  for (const status of res.statusNoAlvo) ctx.aplicarStatusNoInimigo(status);
+  ctx.mensagens.push(...res.mensagens);
+  return res.danoExtra > 0;
+}
+
+/**
  * O motor do combate: avança uma rodada a cada next() e devolve o resultado no fim. Com `compartilhado`, o monstro
  * (e os status nele) vem de fora e é dividido com os outros aliados.
  */
@@ -4924,27 +4963,14 @@ export function* motorDeCombate(
 
     // Passivas periódicas do conjunto Divino (a cada N rodadas ou golpes, ou ao receber um golpe): só rodam quem as tem equipadas
     if (passivasPeriodicas && p.hp > 0 && m.hp > 0) {
-      const meusAtaques = ataquesDoTurno.filter((a) => a.atacante === p.nome && a.danoEfetivo > 0 && !a.incapacitado);
-      const res = resolverPassivasPeriodicas(p.equipamento?.habilidadesArmadura, estadoDasPassivas, {
+      const causouDano = aplicarPassivasPeriodicasDoConjunto(p, m, estadoDasPassivas, {
         rodada: turno,
-        golpesDados: meusAtaques.reduce((soma, a) => soma + (a.numeroGolpes ?? 1), 0),
-        danoDado: meusAtaques.reduce((soma, a) => soma + a.danoEfetivo, 0),
-        golpesRecebidos: ataquesDoTurno.filter((a) => a.atacante === m.nome && a.danoEfetivo > 0).map((a) => a.danoEfetivo),
+        ataquesDoTurno,
         sorteio: (indice) => obterSorteioStatus(turno, 3000 + indice),
+        aplicarStatusNoInimigo: (status) => aplicarStatusNoMonstro(status, 0, 100, eventosEfeitosDoTurno),
+        mensagens,
       });
-      if (res.sobreescudoPercentualHp > 0) {
-        const teto = p.equipamento?.sobreescudoMaximo ?? 0;
-        p.sobreescudo = Math.min(Math.max(teto, p.sobreescudo), p.sobreescudo + Math.ceil((p.hpMax * res.sobreescudoPercentualHp) / 100));
-      }
-      if (res.hpRecuperado > 0) p.hp = Math.min(p.hpMax, p.hp + res.hpRecuperado);
-      if (res.danoExtra > 0) {
-        const aplicado = aplicarDano(res.danoExtra, 0, m.sobreescudo, m.hp);
-        m.sobreescudo = aplicado.sobreescudo;
-        m.hp = aplicado.hp;
-      }
-      for (const status of res.statusNoAlvo) aplicarStatusNoMonstro(status, 0, 100, eventosEfeitosDoTurno);
-      mensagens.push(...res.mensagens);
-      if (res.danoExtra > 0) lado.tratarMorteDoInimigo(eventosEfeitosDoTurno);
+      if (causouDano) lado.tratarMorteDoInimigo(eventosEfeitosDoTurno);
     }
 
     // No fim de cada rodada (depois que ambos os lados agiram), processa os ticks de DOT
@@ -5235,6 +5261,11 @@ export function resolverCombatePvp(atacante: Combatente, defensor: Combatente, s
     y.tratarMorteDoInimigo(eventosEfeitosDoTurno);
   };
 
+  const passivasDoPrimeiro = temPassivasPeriodicas(ladoPrimeiro.c.equipamento?.habilidadesArmadura);
+  const passivasDoSegundo = temPassivasPeriodicas(ladoSegundo.c.equipamento?.habilidadesArmadura);
+  const estadoDoPrimeiro = estadoInicialDasPassivas();
+  const estadoDoSegundo = estadoInicialDasPassivas();
+
   while (A.hp > 0 && B.hp > 0 && turno <= MAX_TURNOS) {
     ladoA.curaNaRodada = 0;
     ladoB.curaNaRodada = 0;
@@ -5242,6 +5273,19 @@ export function resolverCombatePvp(atacante: Combatente, defensor: Combatente, s
     const eventosEfeitosDoTurno: EventoEfeito[] = [];
     acao(ladoPrimeiro, ladoSegundo, turno, ataquesDoTurno, eventosEfeitosDoTurno);
     if (ladoPrimeiro.c.hp > 0 && ladoSegundo.c.hp > 0) acao(ladoSegundo, ladoPrimeiro, turno, ataquesDoTurno, eventosEfeitosDoTurno);
+
+    // Passivas periódicas do conjunto Divino de cada lado (na ordem de quem agiu primeiro): só rodam quem as tem equipadas
+    for (const [x, y, deslocamentoDoSorteio, ativas] of [[ladoPrimeiro, ladoSegundo, 0, passivasDoPrimeiro], [ladoSegundo, ladoPrimeiro, 100, passivasDoSegundo]] as const) {
+      if (!ativas || x.c.hp <= 0 || y.c.hp <= 0) continue;
+      const causouDano = aplicarPassivasPeriodicasDoConjunto(x.c, y.c, x === ladoPrimeiro ? estadoDoPrimeiro : estadoDoSegundo, {
+        rodada: turno,
+        ataquesDoTurno,
+        sorteio: (indice) => sorteioDeStatus(turno, 3000 + deslocamentoDoSorteio + indice),
+        aplicarStatusNoInimigo: (status) => y.receberStatus(status, 0, 100, eventosEfeitosDoTurno, x.bonusDoAplicador()),
+        mensagens,
+      });
+      if (causouDano) x.tratarMorteDoInimigo(eventosEfeitosDoTurno);
+    }
 
     // Dano contínuo no fim da rodada: o bônus é o de quem causou
     ladoA.tickDeStatus(eventosEfeitosDoTurno, ladoB.bonusDoDanoContinuo());
