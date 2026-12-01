@@ -10,13 +10,14 @@ Versão de 01/12/2026. As **decisões** abaixo são do Yuri; os números e os ex
 | Mistura | Livre: dá para juntar habilidades de armaduras de conjuntos diferentes | Só conta peça do **mesmo** conjunto |
 
 ## Decisões do Yuri (01/12/2026)
-- **Um conjunto por monstro:** cada monstro 10★, 11★ e 12★ tem o seu conjunto de **6 peças: as 5 da armadura mais a arma** do mesmo monstro.
+- **Um conjunto por monstro:** cada monstro 10★, 11★ e 12★ tem o seu conjunto Mítico de armadura (5 peças, com habilidades de armadura). O conjunto de **bônus** tem **6 peças: as 5 da armadura mais a arma** do mesmo monstro, e é só do Divino (abaixo).
 - **Bônus escalonado e cumulativo:** a primeira passiva exige **2 ou 3 peças, conforme o conjunto**; as outras vêm com mais peças e **somam** (com 4 peças valem as de
   2 ou 3 e a de 4). Cada peça equipada vale **um nível de conjunto**, e a arma serve **só para a contagem** (não tem habilidade de armadura própria).
 - **O 6º bônus é o mais forte:** uma **passiva única** que só vale com as **6 peças do mesmo conjunto** (peças misturadas não contam).
-- **Divino:** evolui do Mítico, **também tem os bônus de conjunto** e ganha **um encaixe de gema extra por peça Divina** (a arma e cada peça de armadura).
-- **Habilidades de conjunto:** são um sistema novo, do equipamento do Grau II. O Yuri escreveu que "só existem nas armas divinas"; li como Mítico (10★ em diante) e Divino,
-  porque ele também disse que o Divino "também" recebe os bônus. Ver "Falta decidir".
+- **Só no Divino:** os bônus de conjunto existem **apenas nos equipamentos Divinos** (confirmado pelo Yuri em 01/12/2026). O Mítico não tem bônus de conjunto: tem só
+  as habilidades de armadura e a Customização. O Divino evolui do Mítico, ganha os bônus de conjunto e **um encaixe de gema extra por peça Divina** (a arma e cada peça
+  de armadura).
+- **Habilidades de armadura:** o Yuri aprovou manter a regra atual (o conjunto Mítico de 5 peças soma 12 níveis; o Divino, na proposta, 13), sem conta nova por peça.
 
 ## Já no jogo
 - Raridade Divino: armas de 151 a 220 pontos; Customização até +40 com o Bilhete de customização divina; armadura com 45 a 60 pontos sorteados por peça.
@@ -24,7 +25,7 @@ Versão de 01/12/2026. As **decisões** abaixo são do Yuri; os números e os ex
   Daí as armas e as peças da 10★ à 12★ já podem ser calculadas: o elmo da 12★, por exemplo, dá 204 de Vida. A 9★ não mudou.
   Da 9★ em diante cada arma da árvore soma 5% (não interpola para a estrela seguinte).
 
-## Proposta: o formato dos bônus de conjunto (a confirmar)
+## Proposta: o formato dos bônus de conjunto Divino (a confirmar)
 Cada conjunto tem **4 passivas** e o **primeiro degrau é em 2 peças** (conjuntos mais "fortes de entrada") ou **em 3** (os que pedem mais peças), conforme o desenho do
 monstro. Os temas seguem o monstro (elemento, status e a mecânica dele). Exemplo, conjunto do Gravoskar (terra), degrau inicial em 2:
 
@@ -35,11 +36,16 @@ monstro. Os temas seguem o monstro (elemento, status e a mecânica dele). Exempl
 | 5 | Efeito de combate do tema do monstro | ao receber um golpe, 10% de chance de ganhar um Sobreescudo de 3% da Vida |
 | 6 | **Passiva única** (a mecânica de assinatura do monstro) | *Casca Primordial:* a cada 4 rodadas, Sobreescudo de 10% da Vida |
 
-O conjunto **Divino** do mesmo monstro mantém a mesma estrutura de degraus e passivas, com valores maiores (proposta). As passivas existiriam como regra nova do
+Os valores são do conjunto Divino (o Mítico não tem bônus de conjunto). As passivas existiriam como regra nova do
 motor de combate, o que muda o balanço e exige regravar o golden master: entram uma de cada vez, depois das armas e das armaduras.
 
+## Qual conjunto começa em 2 peças e qual em 3 (decisão do Claude, delegada pelo Yuri em 01/12/2026)
+Regra: conjuntos de monstros **rápidos e ofensivos** começam em **2 peças** (a defesa vem depois); os **pesados, defensivos e o monstro-chave** começam em **3**.
+| Em 2 peças | Em 3 peças |
+| --- | --- |
+| Seraphyel, Nyxarael, Zhallurex, Morgaroth, Thyrmakar, Cryshanth | Kragmoor, Vhorgrim, Elythrael, Drazhkorath, Ishvaleth, Ozrakhael (chave) |
+
 ## Falta decidir
-1. **Habilidades de armadura nas peças novas:** manter a regra atual (o conjunto Mítico de 5 peças soma **12 níveis** de habilidade de armadura, com pelo menos 1 por peça;
-   o Divino, na proposta, 13) ou o Yuri quer uma conta nova por peça (o "6 níveis" que ele citou)? Enquanto não houver resposta, vale a regra atual.
-2. **Valores do Divino** nos bônus de conjunto: os mesmos degraus com números maiores, como proposto?
-3. **Quais conjuntos começam em 2 peças e quais em 3?**
+1. **Os Míticos da 10★ e da 11★ evoluem para Divino?** O Divino nasce na 12★ ("a partir dos monstros 12★"), então só os 12 monstros da 12★ teriam um conjunto Divino
+   (12 conjuntos). Se os Míticos da 10★ e da 11★ também puderem evoluir, o Divino precisaria de mais materiais Divinos vindos de monstros 10★ e 11★, que hoje não os soltam.
+2. **Valores do Divino** nos bônus de conjunto: números maiores que os do exemplo, a calibrar por simulação.
