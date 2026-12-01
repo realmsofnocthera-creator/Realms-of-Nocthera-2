@@ -7,7 +7,7 @@ import type { RanqueCacada } from '@/rules/cacada';
 import { LIVRO_DA_CACADA as L, caixaEmPorcento } from '@/assets/cacadaLivroUi';
 import { LIVRO_DAS_PROVACOES as P } from '@/assets/provacoesLivroUi';
 import { estrelasDoRanque, monstrosDaEstrela, ranquesDaCacada, type MonstroTela } from '@/lib/cacadaTela';
-import { estrelasDoGrupo, fitaDaEstrela, ladoNaPagina, paginasDeMonstros, primeiraEstrelaDoProximoGrupo } from '@/lib/cacadaLivro';
+import { estrelasDoGrupo, fitaDaEstrela, grupoDeFitas, gruposDeEstrelas, ladoNaPagina, paginasDeMonstros } from '@/lib/cacadaLivro';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DA_CACADA as T } from '@/rules/textosDaCacada';
 import type { CharacterDocument } from '@/server/characterService';
@@ -102,18 +102,19 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
   );
 
   const escolherAba = (ranque: RanqueCacada) => {
-    if (ranque === lugar.ranque) {
-      // clicar na aba aberta troca o grupo de 5 fitas (o Alto tem 6★ a 10★ e 11★ a 15★): placeholder até a arte de mais fitas
-      const proxima = primeiraEstrelaDoProximoGrupo(estrelas, lugar.estrela);
-      if (proxima !== lugar.estrela) ir({ ...lugar, estrela: proxima, monstroId: primeiroMonstro(proxima) }, proxima > lugar.estrela ? 1 : -1);
-      return;
-    }
+    if (ranque === lugar.ranque) return;
     const primeira = ranque === 'baixo' ? 1 : 6;
     ir({ ranque, estrela: primeira, monstroId: primeiroMonstro(primeira) }, ranque === 'alto' ? 1 : -1);
   };
   const escolherEstrela = (estrela: number) => {
     if (estrela === lugar.estrela) return;
     ir({ ...lugar, estrela, monstroId: primeiroMonstro(estrela) }, estrela > lugar.estrela ? 1 : -1);
+  };
+
+  const grupos = gruposDeEstrelas(estrelas);
+  const irParaGrupo = (primeira: number) => {
+    if (grupoDeFitas(primeira) === grupoDeFitas(lugar.estrela)) return;
+    ir({ ...lugar, estrela: primeira, monstroId: primeiroMonstro(primeira) }, primeira > lugar.estrela ? 1 : -1);
   };
 
   // setas do teclado
@@ -127,18 +128,9 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
     return () => window.removeEventListener('keydown', tecla);
   }, [irParaPagina, info]);
 
-  // com mais de um grupo de fitas, a aba aberta mostra qual grupo está na tela (clique para trocar)
-  const faixaDoGrupo = (() => {
-    const doGrupo = estrelasDoGrupo(estrelas, lugar.estrela);
-    const temOutroGrupo = estrelas.length > doGrupo.length;
-    if (!temOutroGrupo || !doGrupo.length) return '';
-    const primeira = doGrupo[0].estrela;
-    const ultima = doGrupo[doGrupo.length - 1].estrela;
-    return primeira === ultima ? ` ${primeira}` : ` ${primeira}-${ultima}`;
-  })();
   const abas = [
     { ranque: 'baixo' as const, rotulo: T.abaBaixo, arte: L.abas.baixo },
-    { ranque: 'alto' as const, rotulo: `${T.abaAlto}${lugar.ranque === 'alto' ? faixaDoGrupo : ''}`, arte: L.abas.alto },
+    { ranque: 'alto' as const, rotulo: T.abaAlto, arte: L.abas.alto },
   ];
   const fitaAtiva = L.fitas[fitaDaEstrela(lugar.estrela)];
   const conteudoOculto = !!virando;
@@ -234,6 +226,38 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
         {/* a página virando, por cima de tudo */}
         <QuadrosDaVirada virando={virando} quadro={quadro} />
       </div>
+
+      {/* o seletor dos grupos de 5 estrelas: só aparece quando o ranque passa de 5 estrelas (o Alto: 6★ a 10★, 11★ em diante) */}
+      {grupos.length > 1 && (
+        <div role="tablist" aria-label={T.grupos} className="flex items-center justify-center gap-[2cqw] mt-[2.6cqw]">
+          <span className="font-cinzel font-bold uppercase tracking-wider text-[2.6cqw] leading-none" style={{ color: '#C9B7A0', textShadow: SOMBRA_CLARA }}>{T.grupos}</span>
+          {grupos.map((g) => {
+            const aberto = g.grupo === grupoDeFitas(lugar.estrela);
+            const faixa = g.primeira === g.ultima ? textoDaFicha(T.grupoRotuloUnico, { n: g.primeira }) : textoDaFicha(T.grupoRotulo, { primeira: g.primeira, ultima: g.ultima });
+            return (
+              <button
+                key={g.grupo}
+                type="button"
+                role="tab"
+                aria-selected={aberto}
+                aria-label={textoDaFicha(g.liberado ? T.grupoAria : T.grupoBloqueadaAria, { faixa })}
+                onClick={() => irParaGrupo(g.primeira)}
+                className="flex items-center justify-center gap-[1cqw] min-h-[11cqw] px-[3.4cqw] font-cinzel font-black text-[3.6cqw] leading-none whitespace-nowrap cursor-pointer border-[0.5cqw] active:translate-y-px focus-visible:outline focus-visible:outline-[0.6cqw] focus-visible:outline-offset-[0.4cqw] focus-visible:outline-[#FFE9B0]"
+                style={{
+                  color: aberto ? '#FFE9B0' : g.liberado ? '#E7D2B0' : '#B7A58E',
+                  borderColor: aberto ? '#F3C769' : '#2A0F0A',
+                  background: aberto ? 'linear-gradient(#B3261E, #6E130F)' : 'linear-gradient(#5A3320, #34190F)',
+                  boxShadow: 'inset 0 0 0 0.4cqw rgba(243,199,105,0.45), 0 0.6cqw 0 #1A0805',
+                  textShadow: SOMBRA_CLARA,
+                }}
+              >
+                {!g.liberado && <Lock aria-hidden="true" style={{ width: '3.4cqw', height: '3.4cqw' }} />}
+                {faixa}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* os botões de página, a etiqueta e as ações */}
       <nav aria-label={T.livro} className="flex items-center justify-center gap-[4cqw] mt-[2.4cqw]">

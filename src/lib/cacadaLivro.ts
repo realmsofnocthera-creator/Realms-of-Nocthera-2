@@ -44,6 +44,30 @@ export function estrelasDoGrupo<T extends { estrela: number }>(estrelas: readonl
   return estrelas.filter((e) => grupoDeFitas(e.estrela) === grupoDeFitas(estrelaEscolhida));
 }
 
+export interface GrupoDeEstrelas {
+  /** 0 para 1★–5★ e 6★–10★, 1 para 11★–15★... */
+  grupo: number;
+  primeira: number;
+  ultima: number;
+  /** Alguma estrela do grupo está liberada para o personagem. */
+  liberado: boolean;
+}
+
+/** Os grupos de 5 estrelas de um ranque, para o seletor do livro (só os que existem; o último pode ter menos de 5). */
+export function gruposDeEstrelas(estrelas: readonly { estrela: number; liberada: boolean }[]): GrupoDeEstrelas[] {
+  const mapa = new Map<number, GrupoDeEstrelas>();
+  for (const e of [...estrelas].sort((a, b) => a.estrela - b.estrela)) {
+    const g = grupoDeFitas(e.estrela);
+    const atual = mapa.get(g);
+    if (!atual) mapa.set(g, { grupo: g, primeira: e.estrela, ultima: e.estrela, liberado: e.liberada });
+    else {
+      atual.ultima = e.estrela;
+      atual.liberado = atual.liberado || e.liberada;
+    }
+  }
+  return [...mapa.values()];
+}
+
 /** A primeira estrela do próximo grupo de fitas do ranque (volta ao primeiro grupo depois do último); a mesma, se só há um grupo. */
 export function primeiraEstrelaDoProximoGrupo(estrelas: readonly { estrela: number }[], estrelaEscolhida: number): number {
   const grupos = [...new Set(estrelas.map((e) => grupoDeFitas(e.estrela)))].sort((a, b) => a - b);

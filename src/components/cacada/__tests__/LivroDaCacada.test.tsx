@@ -26,13 +26,26 @@ describe('LivroDaCacada', () => {
     for (let n = 6; n <= 10; n++) expect(h).toContain(`Dificuldade ${n} estrelas`);
     expect(h).not.toContain('Dificuldade 11 estrelas');
     expect(h).not.toContain('Dificuldade 1 estrelas');
-    expect(h).toContain('Rank Alto 6-10');
+    expect(h).toContain('Rank Alto'); // a aba não carrega mais a faixa: o seletor abaixo do livro é que mostra
+    expect(h).toContain('role="tablist"');
+    expect(h).toContain('6★–10★');
+    expect(h).toContain('11★');
   });
   it('escolhida uma estrela do grupo 11★ a 15★, mostra só a 11★ e a aba mostra o grupo', () => {
     const h = html(personagem(40, [1, 2, 3, 4, 5, 6, 7, 8, 10]), { ranque: 'alto', estrela: 11, monstroId: primeiroMonstro(11) });
     expect(h).toContain('Dificuldade 11 estrelas');
     expect(h).not.toContain('Dificuldade 6 estrelas');
-    expect(h).toContain('Rank Alto 11<');
+    expect(h).toContain('aria-selected="true"');
+  });
+  it('o seletor de grupos mostra o grupo aberto e bloqueia o seguinte com cadeado e o motivo', () => {
+    const baixo = html(personagem(10));
+    expect(baixo).not.toContain('role="tablist"'); // o Baixo tem só 5 estrelas: não precisa de seletor
+    const lugar = { ranque: 'alto' as const, estrela: 10, monstroId: primeiroMonstro(10) };
+    const livre = html(personagem(40, [1, 2, 3, 4, 5, 6, 7, 8, 10]), lugar);
+    expect(livre).toContain('aria-label="Dificuldades de 11★ estrelas"');
+    expect(livre).not.toContain('Bloqueadas');
+    const preso = html(personagem(35, [1, 2, 3, 4, 5, 6, 7, 8]), lugar);
+    expect(preso).toContain('aria-label="Dificuldades de 11★ estrelas. Bloqueadas"');
   });
   it('estrela bloqueada avisa o requisito e desliga o Caçar', () => {
     const h = html(personagem(2));
