@@ -8,7 +8,10 @@ import { DesenvolvimentoMenu } from '@/components/desenvolvimento/Desenvolviment
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
 import { MochilaScreen } from '@/components/mochila/MochilaScreen';
 import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
-import { PainelDaArma } from '@/components/forja/PainelDaArma';
+import { PainelDaArma, PainelDaMinhaArma } from '@/components/forja/PainelDaArma';
+import { PainelDaMinhaPeca } from '@/components/forja/PainelDaPeca';
+import { minhaPecaTela } from '@/lib/armaduraTela';
+import { detalheDaMinhaArma } from '@/lib/forjaTela';
 import { FichaEquipamentoPixel } from '@/components/ficha/FichaEquipamentoPixel';
 import { detalheDaArma } from '@/lib/forjaTela';
 import { GRAU_2 } from '@/rules/grau';
@@ -47,7 +50,7 @@ export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, 
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
-  if (cena === 'ficha' || cena === 'arma') {
+  if (cena === 'ficha' || cena === 'arma' || cena === 'minha-arma' || cena === 'minha-peca') {
     // um personagem com o conjunto Divino do Seraphyel: `pecas` peças de armadura equipadas e, com `arma=1`, a arma Divina como a 6ª
     const quantas = n('pecas', 3);
     const espacos = ['elmo', 'peitoral', 'luvas', 'perneiras', 'botas'] as const;
@@ -57,6 +60,18 @@ export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, 
       armaduras: espacos.slice(0, quantas).map((e) => ({ id: `s-${e}`, pecaId: `seraphyel-divino-${e}`, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, criadaEm: '2026-12-01T00:00:00.000Z' })),
       equipamento: { armaId: opcoes.arma === '1' ? 'w1' : null, armadura: Object.fromEntries(espacos.slice(0, quantas).map((e) => [e, `s-${e}`])) },
     });
+    if (cena === 'minha-arma') {
+      const d = detalheDaMinhaArma('w1', meuPersonagem);
+      return <Moldura>{d && <PainelDaMinhaArma d={d} />}</Moldura>;
+    }
+    if (cena === 'minha-peca') {
+      const peca = (meuPersonagem.armaduras ?? [])[0];
+      return (
+        <Moldura>
+          {peca && <PainelDaMinhaPeca m={minhaPecaTela(peca)} espaco="elmo" estrela={12} character={meuPersonagem} ocupado={false} onUsarOrbes={() => {}} />}
+        </Moldura>
+      );
+    }
     if (cena === 'arma') {
       return (
         <Moldura>

@@ -1,6 +1,7 @@
 'use client';
 
 import { BonusDeConjunto } from '@/components/conjunto/BonusDeConjunto';
+import { conjuntoDaPecaDaTela } from '@/lib/bonusDeConjuntoTela';
 import React, { useState } from 'react';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { iconeDaHabilidade } from '@/assets/habilidadesArmadura';
@@ -111,6 +112,7 @@ export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUs
   const noMaximo = m.nivel >= 30;
   const mudar = (id: string, delta: number, tenho: number) => setEscolha((e) => ({ ...e, [id]: Math.max(0, Math.min(tenho, (e[id] ?? 0) + delta)) }));
   const usar = Object.fromEntries(Object.entries(escolha).filter(([, q]) => q > 0));
+  const conjunto = conjuntoDaPecaDaTela(m.pecaId, character);
   return (
     <div className="flex flex-col gap-[2cqw]">
       <PainelDaForja as="section" aria-label={`Sua peça: ${m.nome}`} borda="2.6cqw" className="flex flex-col gap-[1.2cqw]">
@@ -160,6 +162,12 @@ export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUs
           </>
         )}
       </PainelDaForja>
+
+      {conjunto && (
+        <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">
+          <BonusDeConjunto conjunto={conjunto} mostrarRegra />
+        </PainelDaForja>
+      )}
     </div>
   );
 }

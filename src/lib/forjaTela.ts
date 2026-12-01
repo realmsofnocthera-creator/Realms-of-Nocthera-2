@@ -330,6 +330,8 @@ export const CATEGORIAS_TELA = CATEGORIAS_ARMA.map((c) => ({ id: c.id, nome: c.n
 // ---------------------------------------------------------------- Minhas armas (reforjar e customizar)
 
 export interface MinhaArmaTela {
+  /** Os pontos máximos de Customização desta arma (20 no Mítico e 40 no Divino). */
+  maximoDeCustomizacao: number;
   id: string;
   baseId: string;
   nome: string;
@@ -369,6 +371,7 @@ function minhaArmaTela(a: ArmaPersonagem): MinhaArmaTela | null {
     reforjas: a.reforjas,
     pontosCustomizacao: pontosDeCustomizacao(a),
     mitica: podeCustomizar(base.raridade),
+    maximoDeCustomizacao: pontosMaximosDaCustomizacao(base.raridade),
   };
 }
 
@@ -411,6 +414,8 @@ export function linhasDaReciclagem(receita: ReceitaArma): LinhaDaReciclagemTela[
 }
 
 export interface DetalheMinhaArmaTela extends MinhaArmaTela {
+  /** O conjunto Divino da arma (ela é a 6ª peça), com os bônus de conjunto (só as armas Divinas têm). */
+  conjuntoBonus?: ConjuntoDaTela | null;
   /** Reciclar: o que volta (30% da receita) e se a arma está equipada (então não pode). */
   reciclagem: { devolve: LinhaDaReciclagemTela[]; equipada: boolean };
   tipoDano: 'Dano físico' | 'Dano mágico';
@@ -441,7 +446,7 @@ export interface DetalheMinhaArmaTela extends MinhaArmaTela {
 
 const formatarPontosPercentuais = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`;
 
-export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'armas' | 'inventario' | 'ouro'> & Partial<Pick<CharacterDocument, 'equipamento'>>): DetalheMinhaArmaTela | null {
+export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'armas' | 'inventario' | 'ouro'> & Partial<Pick<CharacterDocument, 'equipamento' | 'armaduras'>>): DetalheMinhaArmaTela | null {
   const arma = (c.armas ?? []).find((a) => a.id === armaId);
   const resumo = arma ? minhaArmaTela(arma) : null;
   if (!arma || !resumo) return null;
@@ -503,5 +508,6 @@ export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'a
     reforja: { percentual, ...receita, pode: pagaReforja },
     reciclagem: { devolve: linhasDaReciclagem(base.receita), equipada: c.equipamento?.armaId === arma.id },
     customizacao,
+    conjuntoBonus: conjuntoDaArmaDaTela(arma.baseId, { armas: c.armas, armaduras: c.armaduras ?? [], equipamento: c.equipamento }),
   };
 }

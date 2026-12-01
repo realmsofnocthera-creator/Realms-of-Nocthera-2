@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { detalheDaMinhaArma } from '../forjaTela';
 import { conjuntoDaArmaDaTela, conjuntoDaPecaDaTela, conjuntoDaTela, conjuntosEquipadosDaTela, nomeCurtoDoMonstro } from '../bonusDeConjuntoTela';
 
 const peca = (id: string, pecaId: string) => ({ id, pecaId, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, criadaEm: '2026-12-01T00:00:00.000Z' });
@@ -52,5 +53,15 @@ describe('Bônus de conjunto nas telas', () => {
     expect(conjuntoDaArmaDaTela('seraphyel-divina', p)?.equipadas).toBe(2);
     expect(conjuntoDaArmaDaTela('seraphyel-mitica', p)).toBeNull();
     expect(conjuntoDaArmaDaTela('ferro-de-cacada', p)).toBeNull();
+  });
+
+  it('as abas Minhas: a arma Divina que o personagem tem mostra o conjunto e o máximo de 40 pontos; a Mítica, 20 e nenhum conjunto', () => {
+    const c = personagem('seraphyel', 2, true) as never as Parameters<typeof detalheDaMinhaArma>[1];
+    const divina = detalheDaMinhaArma('w1', c)!;
+    expect(divina.maximoDeCustomizacao).toBe(40);
+    expect(divina.conjuntoBonus).toMatchObject({ nome: 'Seraphyel', equipadas: 3 }); // 2 peças de armadura e a arma Divina equipada
+    const mitica = detalheDaMinhaArma('w1', personagem('seraphyel', 2, true, 'seraphyel-mitica') as never)!;
+    expect(mitica.maximoDeCustomizacao).toBe(20);
+    expect(mitica.conjuntoBonus).toBeNull();
   });
 });

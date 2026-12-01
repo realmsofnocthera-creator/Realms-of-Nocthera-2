@@ -189,8 +189,14 @@ export function PainelDaMinhaArma({ d }: { d: DetalheMinhaArmaTela }) {
         )}
         <Info icone={ATTRIBUTE_ICONS.sorte} rotulo="Atributo" cor={VERDE} empilhar>{d.atributo} +{d.pontos}</Info>
         <Info rotulo="Reforjas">{d.reforjas}</Info>
-        {d.mitica && <Info rotulo="Customização" empilhar>{d.pontosCustomizacao}/20 pontos</Info>}
+        {d.mitica && <Info rotulo="Customização" empilhar>{d.pontosCustomizacao}/{d.maximoDeCustomizacao} pontos</Info>}
       </PainelDaForja>
+
+      {d.conjuntoBonus && (
+        <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">
+          <BonusDeConjunto conjunto={d.conjuntoBonus} mostrarRegra />
+        </PainelDaForja>
+      )}
     </div>
   );
 }
