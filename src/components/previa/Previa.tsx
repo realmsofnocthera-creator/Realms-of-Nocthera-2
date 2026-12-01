@@ -7,6 +7,7 @@ import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from 
 import { DesenvolvimentoMenu } from '@/components/desenvolvimento/DesenvolvimentoMenu';
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
 import { MochilaScreen } from '@/components/mochila/MochilaScreen';
+import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
 import { GRAU_2 } from '@/rules/grau';
 import { estadoDoGrau2 } from '@/rules/grau';
 
@@ -43,6 +44,16 @@ export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, 
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
+  if (cena === 'armaduras') {
+    // o personagem derrotou o Seraphyel (12★) e tem materiais dele: o conjunto Divino aparece descoberto
+    const inv = { 'gema-da-chama-celeste': 4, 'coracao-do-serafim-caido': 3, 'essencia-do-serafim-caido': 2, 'mundo-osso-de-deus-caido': 3, 'mundo-minerio-divino': 3, 'mundo-flor-do-ultimo-sol': 1 };
+    const chaves = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11];
+    return (
+      <Moldura>
+        <ArmaduraScreen character={heroi({ nivel: 60, grau: 2, cacadaChavesVencidas: chaves, monstrosDerrotados: ['seraphyel'], inventario: inv })} onCharacterChange={() => {}} tokenFresco={async () => null} />
+      </Moldura>
+    );
+  }
   if (cena === 'mochila') {
     const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3 };
     return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;

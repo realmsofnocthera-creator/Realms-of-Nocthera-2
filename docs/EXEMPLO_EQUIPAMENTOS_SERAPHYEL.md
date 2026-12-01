@@ -1,6 +1,6 @@
 # Exemplo de equipamentos 12★: o conjunto Divino do Seraphyel
 
-Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: serve para aprovar o modelo antes de repetir nos outros 11 monstros 12★. **Não está no jogo.**
+Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: serve para aprovar o modelo antes de repetir nos outros 11 monstros 12★. **Aprovado pelo Yuri em 01/12/2026 e já no jogo para os 12 monstros 12★** (ver "Estado no jogo" no fim).
 Regras decididas pelo Yuri: no 12★ cada monstro tem **uma arma Mítica e uma Divina** (em árvore, a Divina evolui da Mítica) e **só armadura Divina** (sem Mítica), com **bônus de
 conjunto** de 2 a 6 peças, **um encaixe de gema extra por peça Divina** e os materiais de mundo Divinos como pedidos. Base de dano da 12★: **204**.
 
@@ -51,3 +51,9 @@ A passiva única exige as 6 peças do **mesmo** conjunto (peças misturadas não
 1. As duas armas (Mítica e Divina) e as 5 peças Divinas com essas receitas e habilidades servem de modelo?
 2. Os 4 degraus (2, 4, 5 e 6 peças) estão bons, ou prefere os degraus em 2, 3, 4, 5 e 6?
 3. A Divina evolui da Mítica e a armadura é forjada direto: ok?
+
+## Estado no jogo (01/12/2026)
+- **Armas:** 12 Míticas e 12 Divinas em árvore (a Divina consome a Mítica), todas com ouro de 1.200 e 2.400 (base 204). Nomes das 6 categorias de cada uma em `armasCatalogo.ts`.
+- **Armaduras:** 60 peças Divinas (12 conjuntos de 5), forjadas direto dos materiais, com 13 níveis de habilidade de armadura e uma exclusiva por conjunto (12 novas, "Parte 9").
+- **Bônus de conjunto:** os 12 conjuntos, com as 4 passivas e o degrau inicial (2 ou 3), em `src/rules/bonusDeConjunto.ts`, só dados por ora (sem efeito no combate).
+- **Falta:** o efeito de combate das exclusivas e das passivas (uma de cada vez, com o golden master regravado), as gemas extras (o sistema de gemas vem depois) e a arte.

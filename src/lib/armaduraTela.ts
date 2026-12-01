@@ -76,7 +76,7 @@ export function conjuntosDaTela(c: Personagem): ConjuntoTela[] {
       const monstro = DADOS_CACADA_MAP[p.monstroId].nome;
       conj = {
         conjuntoId: p.conjuntoId,
-        nome: p.raridade === 'mitico' ? `${monstro} (Mítico)` : monstro,
+        nome: p.raridade === 'mitico' ? `${monstro} (Mítico)` : p.raridade === 'divino' ? `${monstro} (Divino)` : monstro,
         estrela: p.estrela,
         raridade: p.raridade,
         raridadeNome: RARIDADES_ARMA_MAP[p.raridade].nome,
