@@ -189,6 +189,16 @@ function montarCasos(): Caso[] {
       casos.push({ id: `pvp:${a}:${d}`, rodar: () => resolverCombatePvp(ficha(a, 'humano', { equipado: true }), ficha(d, 'anao'), 31) });
     }
   }
+  // 6) Equipamento do Grau II: exclusivas e passivas do conjunto Divino (fixas e periódicas) contra monstros 12★ (proposta de 01/12/2026)
+  const passivas12 = (c: string) => Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`conjunto:${c}:${n}`, 1]));
+  for (const [conjunto, exclusiva] of [['seraphyel', 'asas-de-seraphyel'], ['kragmoor', 'forja-de-kragmoor'], ['morgaroth', 'cobranca-de-morgaroth'], ['ozrakhael', 'julgamento-de-ozrakhael']] as const) {
+    for (const c of ['cavaleiro', 'feiticeiro']) {
+      const f = ficha(c, 'humano', { equipado: true, nivel: 50 });
+      f.equipamento = { ...f.equipamento!, habilidadesArmadura: { ...f.equipamento!.habilidadesArmadura, [exclusiva]: 3, ...passivas12(`${conjunto}-divino`) } };
+      const monstro = DADOS_CACADA_MAP[conjunto] ? MONSTROS_CACADA.find((m) => m.id === conjunto) : undefined;
+      if (monstro) casos.push({ id: `divino:${conjunto}:${c}`, rodar: () => resolverCombate(f, monstro, 12) });
+    }
+  }
   return casos;
 }
 

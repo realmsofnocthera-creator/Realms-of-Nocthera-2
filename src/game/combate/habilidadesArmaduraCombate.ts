@@ -1,7 +1,7 @@
 import { BONUS_ELEMENTO_ARMA_PERCENTUAL } from '@/rules/armas';
 import type { Elemento } from '@/rules/elements';
 import { EFEITOS_STATUS, EfeitoStatus } from '@/rules/statusEffects';
-import { PASSIVAS_COM_EFEITO_FIXO, type EfeitoFixoDePassiva } from '@/rules/bonusDeConjunto';
+import { PASSIVAS_COM_EFEITO_FIXO, PASSIVAS_PERIODICAS, type EfeitoFixoDePassiva } from '@/rules/bonusDeConjunto';
 
 /**
  * Habilidades de armadura que dependem do estado da luta (partes 2 e 3): dano e crítico condicionais, a mitigação do
@@ -105,6 +105,7 @@ function passivasDeConjuntoAtivas(h: HabilidadesArmaduraAtivas): EfeitoFixoDePas
 /** Habilidades que este módulo aplica no combate. */
 export const HABILIDADES_ARMADURA_NO_MOTOR: ReadonlySet<string> = new Set([
   ...Object.keys(PASSIVAS_COM_EFEITO_FIXO),
+  ...Object.keys(PASSIVAS_PERIODICAS),
   'resistencia-a-veneno',
   'resistencia-a-paralisia',
   'resistencia-a-sono',

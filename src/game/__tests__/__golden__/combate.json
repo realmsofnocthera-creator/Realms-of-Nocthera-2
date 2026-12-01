@@ -1788,5 +1788,13 @@
  "pvp:samurai:feiticeiro": "29f777b178b3bae6",
  "pvp:samurai:bandido": "0adeaf1693b37421",
  "pvp:samurai:profeta": "7ef9de02b0d13e5c",
- "pvp:samurai:samurai": "19d61abdb6875e31"
+ "pvp:samurai:samurai": "19d61abdb6875e31",
+ "divino:seraphyel:cavaleiro": "28e4a47e431de8ba",
+ "divino:seraphyel:feiticeiro": "de757cd9f3895f03",
+ "divino:kragmoor:cavaleiro": "63fe1e2ea97464ac",
+ "divino:kragmoor:feiticeiro": "6d0b63b64f3b50dc",
+ "divino:morgaroth:cavaleiro": "b0d2a6eeb07836f8",
+ "divino:morgaroth:feiticeiro": "c8eb6c9b9ec8271b",
+ "divino:ozrakhael:cavaleiro": "b15b12ff8a7bed7b",
+ "divino:ozrakhael:feiticeiro": "87ee275d805aec3a"
 }

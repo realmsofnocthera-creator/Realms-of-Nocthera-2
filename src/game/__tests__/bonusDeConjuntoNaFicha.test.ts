@@ -4,7 +4,7 @@ import type { ArmaPersonagem } from '@/game/forja';
 import type { ArmaduraPersonagem } from '@/game/armaduraForja';
 import { ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { bonusChanceStatusRelativa, bonusDanoDeArmadura, bonusDanoElementalDeArmadura, chanceExtraRelativaEmPontos, rouboDeVidaDeArmadura, HABILIDADES_ARMADURA_NO_MOTOR } from '@/game/combate/habilidadesArmaduraCombate';
-import { idDaPassiva, PASSIVAS_COM_EFEITO_FIXO } from '@/rules/bonusDeConjunto';
+import { idDaPassiva, PASSIVAS_COM_EFEITO_FIXO, PASSIVAS_PERIODICAS } from '@/rules/bonusDeConjunto';
 
 /** Bônus de conjunto Divino na ficha: as passivas fixas entram conforme as peças do MESMO conjunto (proposta de 01/12/2026, a confirmar). */
 const peca = (id: string, pecaId: string): ArmaduraPersonagem => ({ id, pecaId, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, criadaEm: '2026-12-01T00:00:00.000Z' });
@@ -49,9 +49,11 @@ describe('Bônus de conjunto Divino na ficha', () => {
     const base = ARMAS_BASE_MAP['seraphyel-divina'];
     expect(base.raridade).toBe('divino');
     const com = calcularFichaEquipamento(equip('seraphyel', 5, true), [arma('seraphyel-divina')], pecasDe('seraphyel', 5));
-    expect(com.passivasDeConjunto).toEqual([idDaPassiva('seraphyel-divino', 4)]); // 6 peças, mas só as passivas fixas existem (a do 5 e a do 6 são periódicas)
+    expect(com.passivasDeConjunto).toEqual([4, 5, 6].map((n) => idDaPassiva('seraphyel-divino', n))); // 6 peças: as quatro passivas, a única inclusive
     const mitica = calcularFichaEquipamento(equip('seraphyel', 4, true), [arma('seraphyel-mitica')], pecasDe('seraphyel', 4));
     expect(mitica.passivasDeConjunto).toEqual([idDaPassiva('seraphyel-divino', 4)]); // 4 peças de armadura; a arma Mítica não soma a 5ª
+    const cinco = calcularFichaEquipamento(equip('seraphyel', 5, true), [arma('seraphyel-mitica')], pecasDe('seraphyel', 5));
+    expect(cinco.passivasDeConjunto).toEqual([4, 5].map((n) => idDaPassiva('seraphyel-divino', n))); // 5 peças de armadura, e a única só com as 6
   });
 
   it('as passivas de combate valem no motor: dano do elemento, pontos de status, cura e dano com pouca vida', () => {
@@ -68,8 +70,10 @@ describe('Bônus de conjunto Divino na ficha', () => {
     expect(bonusDanoDeArmadura({ [idDaPassiva('morgaroth-divino', 5)]: 1 }, { ...e, hpAtacante: 90 })).toBe(0);
   });
 
-  it('cada passiva com efeito fixo está no motor, e as periódicas (19) ainda não têm efeito', () => {
-    for (const id of Object.keys(PASSIVAS_COM_EFEITO_FIXO)) expect(HABILIDADES_ARMADURA_NO_MOTOR.has(id), id).toBe(true);
+  it('cada passiva (29 fixas e 19 periódicas) está no motor: as 48 do conjunto Divino', () => {
+    for (const id of [...Object.keys(PASSIVAS_COM_EFEITO_FIXO), ...Object.keys(PASSIVAS_PERIODICAS)]) expect(HABILIDADES_ARMADURA_NO_MOTOR.has(id), id).toBe(true);
     expect(Object.keys(PASSIVAS_COM_EFEITO_FIXO)).toHaveLength(29);
+    expect(Object.keys(PASSIVAS_PERIODICAS)).toHaveLength(19);
+    expect(new Set([...Object.keys(PASSIVAS_COM_EFEITO_FIXO), ...Object.keys(PASSIVAS_PERIODICAS)]).size).toBe(48);
   });
 });

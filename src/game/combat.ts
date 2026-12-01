@@ -52,6 +52,7 @@ import {
 } from './combate/efeitos';
 import { calcularInstintoSobrevivencia } from './combate/passivasClasse';
 import { chanceDeAtaqueExtraPorAgilidade } from './combate/ataqueExtra';
+import { estadoInicialDasPassivas, resolverPassivasPeriodicas, temPassivasPeriodicas } from './combate/passivasPeriodicas';
 import { fatorDeDanoDaClasse } from '@/rules/ajusteDeClasses';
 import { LadoCombate, multiplicadorCritico, sorteioCritico } from './combate/critico';
 import { sobreescudoInicialDoMonstro } from './combate/sobreescudoMonstro';
@@ -4892,6 +4893,9 @@ export function* motorDeCombate(
     if (inicio.debuffsNoPersonagem) p.debuffs = adicionarDebuffs(p.debuffs, inicio.debuffsNoPersonagem);
   }
 
+  const passivasPeriodicas = temPassivasPeriodicas(p.equipamento?.habilidadesArmadura);
+  const estadoDasPassivas = estadoInicialDasPassivas();
+
   while (p.hp > 0 && m.hp > 0 && turno <= MAX_TURNOS) {
     if (compartilhado) efeitosMonstroStatus = compartilhado.efeitosMonstroStatus;
     const vidaDoChefeAntes = m.hp + m.sobreescudo;
@@ -4916,6 +4920,31 @@ export function* motorDeCombate(
         // Personagem contra-ataca se ainda estiver vivo
         lado.executarAcao(turno, ataquesDoTurno, eventosEfeitosDoTurno);
       }
+    }
+
+    // Passivas periódicas do conjunto Divino (a cada N rodadas ou golpes, ou ao receber um golpe): só rodam quem as tem equipadas
+    if (passivasPeriodicas && p.hp > 0 && m.hp > 0) {
+      const meusAtaques = ataquesDoTurno.filter((a) => a.atacante === p.nome && a.danoEfetivo > 0 && !a.incapacitado);
+      const res = resolverPassivasPeriodicas(p.equipamento?.habilidadesArmadura, estadoDasPassivas, {
+        rodada: turno,
+        golpesDados: meusAtaques.reduce((soma, a) => soma + (a.numeroGolpes ?? 1), 0),
+        danoDado: meusAtaques.reduce((soma, a) => soma + a.danoEfetivo, 0),
+        golpesRecebidos: ataquesDoTurno.filter((a) => a.atacante === m.nome && a.danoEfetivo > 0).map((a) => a.danoEfetivo),
+        sorteio: (indice) => obterSorteioStatus(turno, 3000 + indice),
+      });
+      if (res.sobreescudoPercentualHp > 0) {
+        const teto = p.equipamento?.sobreescudoMaximo ?? 0;
+        p.sobreescudo = Math.min(Math.max(teto, p.sobreescudo), p.sobreescudo + Math.ceil((p.hpMax * res.sobreescudoPercentualHp) / 100));
+      }
+      if (res.hpRecuperado > 0) p.hp = Math.min(p.hpMax, p.hp + res.hpRecuperado);
+      if (res.danoExtra > 0) {
+        const aplicado = aplicarDano(res.danoExtra, 0, m.sobreescudo, m.hp);
+        m.sobreescudo = aplicado.sobreescudo;
+        m.hp = aplicado.hp;
+      }
+      for (const status of res.statusNoAlvo) aplicarStatusNoMonstro(status, 0, 100, eventosEfeitosDoTurno);
+      mensagens.push(...res.mensagens);
+      if (res.danoExtra > 0) lado.tratarMorteDoInimigo(eventosEfeitosDoTurno);
     }
 
     // No fim de cada rodada (depois que ambos os lados agiram), processa os ticks de DOT

@@ -14,7 +14,7 @@ import type { Elemento } from '@/rules/elements';
 import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
 import type { EfeitoStatus } from '@/rules/statusEffects';
 import { somarEfeitosEstaticos } from './habilidadesArmaduraEfeitos';
-import { contarPecasDeConjunto, passivasAtivasDoMotor, PASSIVAS_COM_EFEITO_FIXO } from '@/rules/bonusDeConjunto';
+import { contarPecasDeConjunto, passivasAtivasDoMotor, PASSIVAS_COM_EFEITO_FIXO, PASSIVAS_PERIODICAS } from '@/rules/bonusDeConjunto';
 import type { ArmaPersonagem } from './forja';
 import type { ArmaduraPersonagem } from './armaduraForja';
 import { atributosDosEmblemas, EmblemaItem } from './emblemas';
@@ -276,6 +276,7 @@ export function calcularFichaEquipamento(
   const contagem = contarPecasDeConjunto(conjuntosDasPecas, base?.raridade === 'divino' ? base.monstroId : undefined);
   const noMotor: string[] = [];
   for (const id of passivasAtivasDoMotor(contagem)) {
+    if (PASSIVAS_PERIODICAS[id]) noMotor.push(id);
     const fx = PASSIVAS_COM_EFEITO_FIXO[id];
     if (!fx) continue;
     for (const r of [fx.resistencia, fx.resistenciaExtra]) {
