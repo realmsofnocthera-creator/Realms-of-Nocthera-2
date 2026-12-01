@@ -135,18 +135,18 @@ describe('Materiais novos', () => {
 });
 
 describe('Catálogo de armas', () => {
-  it('172 armas base com ids únicos; 1.032 nomes únicos nas 6 categorias', () => {
-    expect(ARMAS_BASE).toHaveLength(172);
-    expect(new Set(ARMAS_BASE.map((a) => a.id)).size).toBe(172);
+  it('180 armas base com ids únicos; 1.080 nomes únicos nas 6 categorias', () => {
+    expect(ARMAS_BASE).toHaveLength(180);
+    expect(new Set(ARMAS_BASE.map((a) => a.id)).size).toBe(180);
     const nomes = ARMAS_BASE.flatMap((a) => CATEGORIAS_ARMA.map((c) => a.nomes[c.id]));
-    expect(nomes).toHaveLength(1032);
-    expect(new Set(nomes).size).toBe(1032);
+    expect(nomes).toHaveLength(1080);
+    expect(new Set(nomes).size).toBe(1080);
   });
 
   // As armas dos 4 da 10★ (Grau II, 30/11/2026) são o próximo passo (duas Míticas cada). Quando entrarem, esvazie esta lista (o teste avisa).
-  const SEM_ARMA_AINDA = ['aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath'];
+  const SEM_ARMA_AINDA = ['seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath'];
 
-  it('cobre os 35 monstros originais da Caçada, na estrela de cada um (os da 11★ e 12★ esperam as armas; a 10★ já tem)', () => {
+  it('cobre os 35 monstros originais da Caçada, na estrela de cada um (os da 12★ esperam as armas; a 10★ e a 11★ já têm)', () => {
     const porMonstro = new Set(ARMAS_BASE.map((a) => a.monstroId));
     for (const id of SEM_ARMA_AINDA) expect(porMonstro.has(id), `${id} já tem arma: tire da lista`).toBe(false);
     expect(porMonstro.size).toBe(MONSTROS_CACADA_DADOS.filter((d) => !d.subespecie && !SEM_ARMA_AINDA.includes(d.id)).length);
@@ -157,10 +157,10 @@ describe('Catálogo de armas', () => {
     }
   });
 
-  it('contagem por raridade: 24 Comum, 31 Raro, 39 Muito raro, 47 Épico, 19 Lendário, 12 Mítico (4 da 9★ e 8 da 10★) e 0 Divino (as armas Divinas vêm no final)', () => {
+  it('contagem por raridade: 24 Comum, 31 Raro, 39 Muito raro, 47 Épico, 19 Lendário, 20 Mítico (4 da 9★, 8 da 10★ e 8 da 11★) e 0 Divino (as armas Divinas vêm no final)', () => {
     const conta = (r: RaridadeArma) => ARMAS_BASE.filter((a) => a.raridade === r).length;
-    expect(ORDEM_ARMA.map(conta)).toEqual([24, 31, 39, 47, 19, 12, 0]);
-    expect(ARMAS_BASE.filter((a) => a.raridade === 'mitico').map((a) => a.estrela)).toEqual([9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10]);
+    expect(ORDEM_ARMA.map(conta)).toEqual([24, 31, 39, 47, 19, 20, 0]);
+    expect(ARMAS_BASE.filter((a) => a.raridade === 'mitico').map((a) => a.estrela)).toEqual([9, 9, 9, 9, ...Array(8).fill(10), ...Array(8).fill(11)]);
   });
 
   it('a arma consumida é a anterior da mesma árvore e nunca tem raridade maior', () => {

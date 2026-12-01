@@ -16,10 +16,10 @@ describe('ícones da Forja', () => {
 });
 
 describe('arte das armas de criatura (1★ a 9★)', () => {
-  // As 8 armas Míticas da 10★ (Grau II, 01/12/2026) esperam a arte (no final). Quando entrar, esvazie esta lista (o teste avisa).
-  const SEM_ARTE_AINDA = ['raiz-partida', 'coracao-da-floresta', 'presa-de-brasa-negra', 'bote-da-serpe-ardente', 'mil-maos', 'veu-das-mil-almas-arma', 'mandibula-roida-arma', 'nucleo-do-devorador-arma'];
+  // As 16 armas Míticas da 10★ e da 11★ (Grau II, 01/12/2026) esperam a arte (no final). Quando entrar, esvazie esta lista (o teste avisa).
+  const SEM_ARTE_AINDA = ['raiz-partida', 'coracao-da-floresta', 'presa-de-brasa-negra', 'bote-da-serpe-ardente', 'mil-maos', 'veu-das-mil-almas-arma', 'mandibula-roida-arma', 'nucleo-do-devorador-arma', 'sentenca-de-ouro', 'trono-esquecido', 'teia-gelida-arma', 'banquete-de-gelo-arma', 'cinco-cabecas', 'tempestade-morta-arma', 'sussurro-do-vazio-arma', 'coroa-de-tempestade-arma'];
 
-  it('toda arma de criatura tem arte nas 6 categorias (as 8 da 10★ esperam a arte)', async () => {
+  it('toda arma de criatura tem arte nas 6 categorias (as 16 da 10★ e da 11★ esperam a arte)', async () => {
     const { arteDaArma } = await import('@/assets/armasCriatura');
     const { ARMAS_BASE } = await import('@/rules/armasCatalogo');
     const cats = ['espadaGrande', 'katana', 'lanca', 'espadaEscudo', 'grimorio', 'cajado'] as const;

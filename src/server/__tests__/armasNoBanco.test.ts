@@ -41,7 +41,7 @@ describe('Armas no banco (3.5.2.1 e 3.5.3.2)', () => {
 
   describe('schema', () => {
     it('toda arma do código vira dados válidos e volta idêntica (publicar sem mexer não muda nada)', () => {
-      expect(ARMAS_BASE.length).toBe(172);
+      expect(ARMAS_BASE.length).toBe(180);
       for (const a of ARMAS_BASE) {
         const v = validarArma(armaDadosDeBase(a));
         expect(v.ok, a.id).toBe(true);

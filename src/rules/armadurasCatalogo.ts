@@ -2588,6 +2588,127 @@ export const PECAS_ARMADURA: readonly PecaArmadura[] = [
     habilidades: [{ id: 'resistencia-a-veneno', nivel: 2 }],
     receita: { materiaisMonstro: [{ id: 'vertebra-do-vazio', qtd: 2 }, { id: 'nucleo-devorador-do-abismo', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 670 },
   },
+  // 11★ (Grau II, 01/12/2026): um conjunto Mítico por monstro, com a habilidade exclusiva do conjunto. Proposta, a confirmar.
+  {
+    id: 'aurelhion-mitico-elmo', conjuntoId: 'aurelhion-mitico', monstroId: 'aurelhion', estrela: 11, raridade: 'mitico', estilo: 'guardiao', espaco: 'elmo',
+    nome: 'Elmo do Trono Vazio',
+    habilidades: [{ id: 'sentenca-de-aurelhion', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'gema-do-trono-vazio', qtd: 2 }, { id: 'coracao-do-cavaleiro-vazio', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1230 },
+  },
+  {
+    id: 'aurelhion-mitico-peitoral', conjuntoId: 'aurelhion-mitico', monstroId: 'aurelhion', estrela: 11, raridade: 'mitico', estilo: 'guardiao', espaco: 'peitoral',
+    nome: 'Peitoral de Ouro Rachado',
+    habilidades: [{ id: 'reforco-de-defesa', nivel: 2 }, { id: 'aumento-de-bloqueio', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'gema-do-trono-vazio', qtd: 3 }, { id: 'coracao-do-cavaleiro-vazio', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 2050 },
+  },
+  {
+    id: 'aurelhion-mitico-luvas', conjuntoId: 'aurelhion-mitico', monstroId: 'aurelhion', estrela: 11, raridade: 'mitico', estilo: 'guardiao', espaco: 'luvas',
+    nome: 'Manoplas da Sentença',
+    habilidades: [{ id: 'resistencia-a-atordoamento', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'gema-do-trono-vazio', qtd: 2 }, { id: 'coracao-do-cavaleiro-vazio', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
+  {
+    id: 'aurelhion-mitico-perneiras', conjuntoId: 'aurelhion-mitico', monstroId: 'aurelhion', estrela: 11, raridade: 'mitico', estilo: 'guardiao', espaco: 'perneiras',
+    nome: 'Grevas da Luz Cinzenta',
+    habilidades: [{ id: 'bencao-divina', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'gema-do-trono-vazio', qtd: 3 }, { id: 'coracao-do-cavaleiro-vazio', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1640 },
+  },
+  {
+    id: 'aurelhion-mitico-botas', conjuntoId: 'aurelhion-mitico', monstroId: 'aurelhion', estrela: 11, raridade: 'mitico', estilo: 'guardiao', espaco: 'botas',
+    nome: 'Botas do Guardião Sem Rosto',
+    habilidades: [{ id: 'bloqueio', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'gema-do-trono-vazio', qtd: 2 }, { id: 'coracao-do-cavaleiro-vazio', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
+  {
+    id: 'nhyssara-mitico-elmo', conjuntoId: 'nhyssara-mitico', monstroId: 'nhyssara', estrela: 11, raridade: 'mitico', estilo: 'veloz', espaco: 'elmo',
+    nome: 'Capuz de Fios Gélidos',
+    habilidades: [{ id: 'teia-de-nhyssara', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-cristal-gelido', qtd: 2 }, { id: 'coracao-da-rainha-congelada', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1230 },
+  },
+  {
+    id: 'nhyssara-mitico-peitoral', conjuntoId: 'nhyssara-mitico', monstroId: 'nhyssara', estrela: 11, raridade: 'mitico', estilo: 'veloz', espaco: 'peitoral',
+    nome: 'Colete de Casulo de Geada',
+    habilidades: [{ id: 'olho-critico', nivel: 2 }, { id: 'ataque-de-gelo', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-cristal-gelido', qtd: 3 }, { id: 'coracao-da-rainha-congelada', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 2050 },
+  },
+  {
+    id: 'nhyssara-mitico-luvas', conjuntoId: 'nhyssara-mitico', monstroId: 'nhyssara', estrela: 11, raridade: 'mitico', estilo: 'veloz', espaco: 'luvas',
+    nome: 'Luvas de Presa de Gelo',
+    habilidades: [{ id: 'extensor-de-agilidade', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-cristal-gelido', qtd: 2 }, { id: 'coracao-da-rainha-congelada', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
+  {
+    id: 'nhyssara-mitico-perneiras', conjuntoId: 'nhyssara-mitico', monstroId: 'nhyssara', estrela: 11, raridade: 'mitico', estilo: 'veloz', espaco: 'perneiras',
+    nome: 'Calças da Teia Eterna',
+    habilidades: [{ id: 'resistencia-a-gelo', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-cristal-gelido', qtd: 3 }, { id: 'coracao-da-rainha-congelada', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1640 },
+  },
+  {
+    id: 'nhyssara-mitico-botas', conjuntoId: 'nhyssara-mitico', monstroId: 'nhyssara', estrela: 11, raridade: 'mitico', estilo: 'veloz', espaco: 'botas',
+    nome: 'Botas do Olho de Cristal',
+    habilidades: [{ id: 'resistencia-a-sono', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-de-cristal-gelido', qtd: 2 }, { id: 'coracao-da-rainha-congelada', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
+  {
+    id: 'veyranthor-mitico-elmo', conjuntoId: 'veyranthor-mitico', monstroId: 'veyranthor', estrela: 11, raridade: 'mitico', estilo: 'fisico', espaco: 'elmo',
+    nome: 'Elmo de Cinco Cabeças',
+    habilidades: [{ id: 'tempestade-de-veyranthor', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'olho-da-tempestade-morta', qtd: 2 }, { id: 'coracao-das-cinco-tempestades', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1230 },
+  },
+  {
+    id: 'veyranthor-mitico-peitoral', conjuntoId: 'veyranthor-mitico', monstroId: 'veyranthor', estrela: 11, raridade: 'mitico', estilo: 'fisico', espaco: 'peitoral',
+    nome: 'Couraça de Escamas Fulminadas',
+    habilidades: [{ id: 'reforco-de-ataque', nivel: 2 }, { id: 'ataque-de-raio', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'olho-da-tempestade-morta', qtd: 3 }, { id: 'coracao-das-cinco-tempestades', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 2050 },
+  },
+  {
+    id: 'veyranthor-mitico-luvas', conjuntoId: 'veyranthor-mitico', monstroId: 'veyranthor', estrela: 11, raridade: 'mitico', estilo: 'fisico', espaco: 'luvas',
+    nome: 'Manoplas de Membrana Elétrica',
+    habilidades: [{ id: 'ataque-de-paralisia', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-da-tempestade-morta', qtd: 2 }, { id: 'coracao-das-cinco-tempestades', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
+  {
+    id: 'veyranthor-mitico-perneiras', conjuntoId: 'veyranthor-mitico', monstroId: 'veyranthor', estrela: 11, raridade: 'mitico', estilo: 'fisico', espaco: 'perneiras',
+    nome: 'Perneiras da Tempestade Morta',
+    habilidades: [{ id: 'resistencia-a-raio', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-da-tempestade-morta', qtd: 3 }, { id: 'coracao-das-cinco-tempestades', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1640 },
+  },
+  {
+    id: 'veyranthor-mitico-botas', conjuntoId: 'veyranthor-mitico', monstroId: 'veyranthor', estrela: 11, raridade: 'mitico', estilo: 'fisico', espaco: 'botas',
+    nome: 'Botas do Dente Cortado',
+    habilidades: [{ id: 'resistencia-a-paralisia', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-da-tempestade-morta', qtd: 2 }, { id: 'coracao-das-cinco-tempestades', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
+  {
+    id: 'valdrakhor-mitico-elmo', conjuntoId: 'valdrakhor-mitico', monstroId: 'valdrakhor', estrela: 11, raridade: 'mitico', estilo: 'arcano', espaco: 'elmo',
+    nome: 'Coroa Rachada do Vazio',
+    habilidades: [{ id: 'coroa-de-valdrakhor', nivel: 3 }],
+    receita: { materiaisMonstro: [{ id: 'olho-cego-do-soberano', qtd: 2 }, { id: 'nucleo-do-soberano-do-vazio', qtd: 3 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 1230 },
+  },
+  {
+    id: 'valdrakhor-mitico-peitoral', conjuntoId: 'valdrakhor-mitico', monstroId: 'valdrakhor', estrela: 11, raridade: 'mitico', estilo: 'arcano', espaco: 'peitoral',
+    nome: 'Manto de Farrapos do Rei Cego',
+    habilidades: [{ id: 'reforco-de-ataque', nivel: 2 }, { id: 'ataque-de-sono', nivel: 1 }],
+    receita: { materiaisMonstro: [{ id: 'olho-cego-do-soberano', qtd: 3 }, { id: 'nucleo-do-soberano-do-vazio', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 2050 },
+  },
+  {
+    id: 'valdrakhor-mitico-luvas', conjuntoId: 'valdrakhor-mitico', monstroId: 'valdrakhor', estrela: 11, raridade: 'mitico', estilo: 'arcano', espaco: 'luvas',
+    nome: 'Luvas do Sopro Cego',
+    habilidades: [{ id: 'coalescencia', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-cego-do-soberano', qtd: 2 }, { id: 'nucleo-do-soberano-do-vazio', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
+  {
+    id: 'valdrakhor-mitico-perneiras', conjuntoId: 'valdrakhor-mitico', monstroId: 'valdrakhor', estrela: 11, raridade: 'mitico', estilo: 'arcano', espaco: 'perneiras',
+    nome: 'Calças do Trono de Ventos',
+    habilidades: [{ id: 'antivento', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-cego-do-soberano', qtd: 3 }, { id: 'nucleo-do-soberano-do-vazio', qtd: 4 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 3 }, { id: 'mundo-minerio-de-adamante', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: { raridade: 'mitico', qtd: 2 }, ouro: 1640 },
+  },
+  {
+    id: 'valdrakhor-mitico-botas', conjuntoId: 'valdrakhor-mitico', monstroId: 'valdrakhor', estrela: 11, raridade: 'mitico', estilo: 'arcano', espaco: 'botas',
+    nome: 'Botas do Soberano Acorrentado',
+    habilidades: [{ id: 'resistencia-a-sono', nivel: 2 }],
+    receita: { materiaisMonstro: [{ id: 'olho-cego-do-soberano', qtd: 2 }, { id: 'nucleo-do-soberano-do-vazio', qtd: 2 }], materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }], diversos: null, ouro: 810 },
+  },
 ];
 
 export const PECAS_ARMADURA_MAP: Readonly<Record<string, PecaArmadura>> = mapaDeEntradas(

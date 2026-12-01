@@ -2072,6 +2072,103 @@ export const ARMAS_BASE: readonly ArmaBase[] = [
       ouro: 1690,
     },
   },
+  // 11★ (Grau II, 01/12/2026): duas armas Míticas por monstro, em árvore. Proposta, a confirmar.
+  {
+    id: 'sentenca-de-ouro', estrela: 11, monstroId: 'aurelhion', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Sentença de Ouro', katana: 'Lâmina do Trono Vazio', lanca: 'Lança da Auréola Partida', espadaEscudo: 'Égide do Cavaleiro Vazio', grimorio: 'Códice da Luz Cinzenta', cajado: 'Cetro do Julgamento' },
+    elementos: ['sagrado'], status: [],
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'gema-do-trono-vazio', qtd: 3 }, { id: 'coracao-do-cavaleiro-vazio', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1020,
+    },
+  },
+  {
+    id: 'trono-esquecido', estrela: 11, monstroId: 'aurelhion', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Trono Esquecido', katana: 'Katana da Luz Julgadora', lanca: 'Alabarda do Último Vigia', espadaEscudo: 'Baluarte da Sentença', grimorio: 'Tratado do Trono Vazio', cajado: 'Cetro da Coroa de Luz' },
+    elementos: ['sagrado'], status: ['loucura'],
+    consome: 'sentenca-de-ouro',
+    receita: {
+      materiaisMonstro: [{ id: 'gema-do-trono-vazio', qtd: 3 }, { id: 'coracao-do-cavaleiro-vazio', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 2050,
+    },
+  },
+  {
+    id: 'teia-gelida-arma', estrela: 11, monstroId: 'nhyssara', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Teia Gélida', katana: 'Fio da Rainha Congelada', lanca: 'Lança de Fios de Geada', espadaEscudo: 'Escudo de Casulo de Gelo', grimorio: 'Grimório das Mil Teias', cajado: 'Cajado da Tecelã de Gelo' },
+    elementos: ['gelo'], status: [],
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'olho-de-cristal-gelido', qtd: 3 }, { id: 'coracao-da-rainha-congelada', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1020,
+    },
+  },
+  {
+    id: 'banquete-de-gelo-arma', estrela: 11, monstroId: 'nhyssara', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Banquete de Gelo', katana: 'Katana da Presa Cristalina', lanca: 'Lança do Casulo Eterno', espadaEscudo: 'Muralha de Geada Viva', grimorio: 'Códice do Olho de Cristal', cajado: 'Cetro da Rainha das Teias' },
+    elementos: ['gelo'], status: ['congelamento'],
+    consome: 'teia-gelida-arma',
+    receita: {
+      materiaisMonstro: [{ id: 'olho-de-cristal-gelido', qtd: 3 }, { id: 'coracao-da-rainha-congelada', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 2050,
+    },
+  },
+  {
+    id: 'cinco-cabecas', estrela: 11, monstroId: 'veyranthor', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Cinco Cabeças', katana: 'Katana da Hidra Fulminada', lanca: 'Lança da Cabeça Cortada', espadaEscudo: 'Escudo de Escamas Elétricas', grimorio: 'Grimório da Tempestade Presa', cajado: 'Cajado da Hidra de Cinco Raios' },
+    elementos: ['relampago'], status: [],
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'olho-da-tempestade-morta', qtd: 3 }, { id: 'coracao-das-cinco-tempestades', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1020,
+    },
+  },
+  {
+    id: 'tempestade-morta-arma', estrela: 11, monstroId: 'veyranthor', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Tempestade Morta', katana: 'Lâmina das Cinco Tempestades', lanca: 'Lança do Trovão Sem Fim', espadaEscudo: 'Baluarte da Hidra Furiosa', grimorio: 'Códice da Descarga Eterna', cajado: 'Cetro das Cabeças Rugentes' },
+    elementos: ['relampago'], status: ['paralisia'],
+    consome: 'cinco-cabecas',
+    receita: {
+      materiaisMonstro: [{ id: 'olho-da-tempestade-morta', qtd: 3 }, { id: 'coracao-das-cinco-tempestades', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 2050,
+    },
+  },
+  {
+    id: 'sussurro-do-vazio-arma', estrela: 11, monstroId: 'valdrakhor', parte: 'principal', posicao: 1, raridade: 'mitico',
+    nomes: { espadaGrande: 'Sussurro do Vazio', katana: 'Katana do Rei Cego', lanca: 'Lança do Trono de Ventos', espadaEscudo: 'Escudo dos Farrapos do Vazio', grimorio: 'Grimório da Coroa Rachada', cajado: 'Cajado do Soberano Cego' },
+    elementos: ['vento'], status: [],
+    consome: null,
+    receita: {
+      materiaisMonstro: [{ id: 'olho-cego-do-soberano', qtd: 3 }, { id: 'nucleo-do-soberano-do-vazio', qtd: 3 }],
+      materiaisMundo: [{ id: 'mundo-osso-do-primeiro-colosso', qtd: 2 }, { id: 'mundo-minerio-de-adamante', qtd: 2 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 1020,
+    },
+  },
+  {
+    id: 'coroa-de-tempestade-arma', estrela: 11, monstroId: 'valdrakhor', parte: 'principal', posicao: 2, raridade: 'mitico',
+    nomes: { espadaGrande: 'Coroa de Tempestade', katana: 'Lâmina do Grito Derradeiro', lanca: 'Lança do Último Sopro', espadaEscudo: 'Muralha das Correntes Quebradas', grimorio: 'Códice do Silêncio do Vazio', cajado: 'Cetro do Rei Acorrentado' },
+    elementos: ['vento'], status: ['sono'],
+    consome: 'sussurro-do-vazio-arma',
+    receita: {
+      materiaisMonstro: [{ id: 'olho-cego-do-soberano', qtd: 3 }, { id: 'nucleo-do-soberano-do-vazio', qtd: 4 }],
+      materiaisMundo: [{ id: 'mundo-presa-do-abismo-profundo', qtd: 3 }, { id: 'mundo-cristal-das-raizes-primordiais', qtd: 3 }, { id: 'mundo-seiva-de-yggdrasil', qtd: 1 }],
+      diversos: { raridade: 'mitico', qtd: 2 },
+      ouro: 2050,
+    },
+  },
 ];
 
 export const ARMAS_BASE_MAP: Readonly<Record<string, ArmaBase>> = mapaDeEntradas(

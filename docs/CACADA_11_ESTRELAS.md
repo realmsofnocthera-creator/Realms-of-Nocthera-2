@@ -64,6 +64,11 @@ O livro tem 5 fitas de arte por ranque. O Ranque Alto agora passa de 5 estrelas,
 **clicar na aba "Rank Alto" já aberta troca o grupo** (a aba mostra "6-10" ou "11-11"). É uma solução provisória sem arte nova: o Yuri decide se quer
 setas, uma aba nova ("Rank Elevado") ou outro desenho.
 
+## Equipamentos Míticos (01/12/2026)
+Já no jogo, no mesmo padrão aprovado do Gravoskar (`docs/EXEMPLO_EQUIPAMENTOS_GRAVOSKAR.md`): 2 armas Míticas em árvore por monstro (dano fixo 174 e 183; ouro 1.020 e 2.050), 1 conjunto Mítico de 5 peças com
+12 níveis de habilidade de armadura e uma exclusiva do conjunto: **Sentença de Aurelhion**, **Teia de Nhyssara**, **Tempestade de Veyranthor** e **Coroa de Valdrakhor** (ainda sem efeito no combate). Sem bônus de conjunto e sem evolução para Divino
+(só os 12★ evoluem).
+
 ## Pendências
-Arte dos monstros e mapa da arena (10★ e 11★), armas (2 Míticas por monstro nas 10★ e 11★) e armaduras (1 conjunto Mítico), calibragem por simulação.
+Arte dos monstros, das armas e dos ícones e mapa da arena (10★ e 11★), efeito das exclusivas no combate e calibragem por simulação.
 Cada uma tem uma lista explícita nos testes, que avisa quando for hora de esvaziar.

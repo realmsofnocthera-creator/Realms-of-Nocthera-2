@@ -1,6 +1,6 @@
 # Exemplo de equipamentos 10★: o conjunto do Gravoskar
 
-Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: serve para aprovar o modelo antes de repetir nos outros 11 monstros. **Aprovado pelo Yuri em 01/12/2026 e já no jogo para os 4 monstros 10★** (ver "Estado no jogo" no fim).
+Versão de 01/12/2026. **Proposta do Claude, a confirmar pelo Yuri**: serve para aprovar o modelo antes de repetir nos outros 11 monstros. **Aprovado pelo Yuri em 01/12/2026 e já no jogo para os 4 monstros 10★ e os 4 da 11★** (ver "Estado no jogo" no fim).
 Segue o conjunto Mítico do Dravakhar (9★) como padrão (`armasCatalogo.ts` e `armadurasCatalogo.ts`), com a base de dano da 10★ (144).
 Regras já decididas: duas armas **Míticas** por monstro na 10★, um conjunto de armadura **Mítico** de 5 peças, **sem bônus de conjunto** (só o Divino tem) e **sem evolução
 para Divino** (só os 12★ evoluem).
