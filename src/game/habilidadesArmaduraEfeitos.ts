@@ -26,6 +26,8 @@ export interface EfeitoEstaticoArmadura {
   danoFixoArmaSemElementoPercentual?: number;
   /** Menos dano recebido, em %, por elemento (valor positivo = resistência). */
   resistenciaElemental?: Partial<Record<Elemento, number>>;
+  /** Sobreescudo extra no começo da luta, em % do HP máximo (Casca de Gravoskar). */
+  sobreescudoInicialPercentual?: number;
 }
 
 const TODOS_ELEMENTOS: readonly Elemento[] = ['fogo', 'gelo', 'relampago', 'terra', 'vento', 'sagrado', 'sombrio'];
@@ -71,6 +73,18 @@ const EFEITOS: Readonly<Record<string, (nivel: number) => EfeitoEstaticoArmadura
   'espinhos-de-dravakhar': (n) => ({ mitigacaoPercentual: por([4, 8, 12], n) }),
   // Manto de Urdumor nível 3: −5% de dano de Fogo recebido (o resto vive no motor)
   'manto-de-urdumor': (n) => (n >= 3 ? { resistenciaElemental: { fogo: 5 } } : {}),
+  // Exclusivas dos conjuntos Míticos e Divinos do Grau II (10★ a 12★, propostas de 01/12/2026): a parte fixa; o dano, o status, a cura e o reflexo vivem no motor.
+  'casca-de-gravoskar': (n) => ({ sobreescudoInicialPercentual: por([5, 8, 12], n), ...(n >= 3 ? { mitigacaoPercentual: 5 } : {}) }),
+  'brasa-de-nythralis': (n) => ({ agilidadePercentual: por([4, 8, 12], n) }),
+  'teia-de-nhyssara': (n) => ({ agilidadePercentual: por([4, 8, 12], n) }),
+  'coroa-de-valdrakhor': (n) => ({ mitigacaoPercentual: por([4, 8, 12], n) }),
+  'sentenca-de-aurelhion': (n) => (n >= 3 ? { resistenciaElemental: { sombrio: 5 } } : {}),
+  'asas-de-seraphyel': (n) => ({ agilidadePercentual: por([4, 8, 12], n) }),
+  'forja-de-kragmoor': (n) => ({ mitigacaoPercentual: por([4, 8, 12], n) }),
+  'monte-de-vhorgrim': (n) => ({ mitigacaoPercentual: por([5, 10, 15], n) }),
+  'veus-de-nyxarael': (n) => ({ agilidadePercentual: por([4, 8, 12], n) }),
+  'instante-de-zhallurex': (n) => ({ agilidadePercentual: por([4, 8, 12], n) }),
+  'coro-de-elythrael': (n) => ({ resistenciaElemental: { sombrio: por([3, 6, 9], n) } }),
 };
 
 /** Habilidades que entram na ficha de combate (vida, defesa, Agilidade, dano fixo e resistência elemental). */
@@ -92,13 +106,14 @@ export interface EfeitosEstaticosSomados {
   danoFixoArmaPercentual: number;
   danoFixoArmaSemElementoPercentual: number;
   resistenciaElemental: Partial<Record<Elemento, number>>;
+  sobreescudoInicialPercentual: number;
 }
 
 /** Soma os efeitos de todas as habilidades (já com os níveis somados entre as peças). Tudo aditivo (regra 1.2.2). */
 export function somarEfeitosEstaticos(habilidades: Readonly<Record<string, number>>): EfeitosEstaticosSomados {
   const total: EfeitosEstaticosSomados = {
     hpPercentual: 0, mitigacaoFixa: 0, mitigacaoPercentual: 0, agilidadePercentual: 0,
-    danoFixoArmaPercentual: 0, danoFixoArmaSemElementoPercentual: 0, resistenciaElemental: {},
+    danoFixoArmaPercentual: 0, danoFixoArmaSemElementoPercentual: 0, resistenciaElemental: {}, sobreescudoInicialPercentual: 0,
   };
   for (const [id, nivel] of Object.entries(habilidades)) {
     const e = efeitoEstaticoDaHabilidade(id, nivel);
@@ -109,6 +124,7 @@ export function somarEfeitosEstaticos(habilidades: Readonly<Record<string, numbe
     total.agilidadePercentual += e.agilidadePercentual ?? 0;
     total.danoFixoArmaPercentual += e.danoFixoArmaPercentual ?? 0;
     total.danoFixoArmaSemElementoPercentual += e.danoFixoArmaSemElementoPercentual ?? 0;
+    total.sobreescudoInicialPercentual += e.sobreescudoInicialPercentual ?? 0;
     for (const [el, v] of Object.entries(e.resistenciaElemental ?? {})) {
       total.resistenciaElemental[el as Elemento] = (total.resistenciaElemental[el as Elemento] ?? 0) + (v ?? 0);
     }

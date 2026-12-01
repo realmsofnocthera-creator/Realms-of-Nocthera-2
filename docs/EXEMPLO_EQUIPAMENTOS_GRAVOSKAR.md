@@ -51,4 +51,4 @@ Titã* (lança), *Muralha Primordial* (espada e escudo), *Tratado das Raízes Pa
   O ouro das armas segue a regra do catálogo (850 e 1.690); o das peças é o da 9★ escalado pela base da 10★.
 - **Materiais de mundo novos (decididos pelo Yuri):** 7 **Míticos** e 7 **Divinos**, no mesmo molde dos outros (2 ossos, 2 minérios, 1 planta, 2 diversos). Os Míticos ainda
   **não têm como ser obtidos** (como pedido); entre os Divinos, os 2 diversos já caem dos monstros 12★ (1% por vitória, como os outros diversos).
-- **Ainda sem efeito no combate:** as 4 exclusivas do conjunto são `ajusteNoMotor` (regra nova no motor, uma de cada vez, com o golden master regravado). Sem arte (armas e ícones).
+- **Efeito no combate:** as 20 exclusivas (10★ a 12★) já valem, na tabela de `habilidadesArmaduraCombate.ts` e `habilidadesArmaduraEfeitos.ts`: dano por elemento, chance de status, Agilidade, mitigação, resistência, cura pelo dano, dano devolvido e o Sobreescudo inicial da Casca de Gravoskar (que subiu o teto dele; o texto do nível 3 virou "mitigação +5%"). O golden master não mudou. Sem arte (armas e ícones).

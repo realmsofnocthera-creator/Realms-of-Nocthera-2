@@ -142,6 +142,8 @@ export interface FichaEquipamento {
   hpPercentual: number;
   /** Menos dano recebido por elemento, em % (valor positivo = resistência). */
   resistenciaElemental: Partial<Record<Elemento, number>>;
+  /** Sobreescudo extra no começo da luta, em % do HP máximo (Casca de Gravoskar). */
+  sobreescudoInicialPercentual?: number;
   /** Efeitos fixos das habilidades dos emblemas equipados (o motor lê DEF, dano por elemento e redução de dano). */
   emblemas: EfeitosEstaticosDosEmblemas;
 }
@@ -225,6 +227,7 @@ export function calcularFichaEquipamento(
   ficha.mitigacaoExtra += efeitos.mitigacaoFixa;
   ficha.percentuais.defesa += efeitos.mitigacaoPercentual;
   ficha.percentuais.agilidade += efeitos.agilidadePercentual;
+  if (efeitos.sobreescudoInicialPercentual > 0) ficha.sobreescudoInicialPercentual = efeitos.sobreescudoInicialPercentual;
   ficha.hpPercentual += efeitos.hpPercentual;
   for (const [el, v] of Object.entries(efeitos.resistenciaElemental) as [Elemento, number][]) {
     ficha.resistenciaElemental[el] = (ficha.resistenciaElemental[el] ?? 0) + v;

@@ -1841,6 +1841,8 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
   );
   const contraChefes = bonusDaMaestriaDeChefes(current.maestrias);
   const temContraChefes = contraChefes.danoPercentual > 0 || contraChefes.reducaoPercentual > 0;
+  // Casca de Gravoskar: Sobreescudo extra no começo da luta (em % do HP máximo), que também sobe o teto dele
+  const sobreescudoExtra = ficha.sobreescudoInicialPercentual ? Math.ceil((current.hpMax * ficha.sobreescudoInicialPercentual) / 100) : 0;
   return {
     nome: current.nome,
     racaId: current.racaId,
@@ -1850,7 +1852,7 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
     ...(current.classeId === 'feiticeiro' && current.elementoDaClasse ? { elementoDaClasse: current.elementoDaClasse } : {}),
     hp: current.hpMax,
     hpMax: current.hpMax,
-    sobreescudo: current.sobreescudoMax,
+    sobreescudo: current.sobreescudoMax + sobreescudoExtra,
     atributos: atributosEfetivos(current),
     habilidadesEquipadas: current.habilidadesEquipadas,
     subclasseAtualId: current.subclasseAtualId,
@@ -1878,7 +1880,7 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
             elementosArma: arma?.elementos ?? [],
             habilidadesArmadura: habilidadesNoMotor,
             ...(emblemasCombate ? { emblemas: emblemasCombate } : {}),
-            sobreescudoMaximo: current.sobreescudoMax,
+            sobreescudoMaximo: current.sobreescudoMax + sobreescudoExtra,
             ...(temContraChefes ? { contraChefes } : {}),
           },
         }

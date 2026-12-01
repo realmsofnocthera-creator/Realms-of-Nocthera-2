@@ -81,6 +81,11 @@ As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau
 ícone do menu do Grau II). Toda arte feita assim é **provisória** até o Yuri mandar a final: o `pxl-pixel-art` e o
 `codixel` vêm dos repositórios `pxl` e `codixel` da organização (MIT).
 
+### Equipamentos do Grau II
+
+A tela de Armaduras tem a aba "G. superior" (bloqueada): **ela é só para os equipamentos do Ranque Mestre, no futuro** (decidido pelo Yuri em 01/12/2026). Os conjuntos 10★ a 12★ ficam
+na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 11★) não evoluem.
+
 ## Documentos
 
 - `docs/ANALISE_E_GRAU_2.md` — análise do projeto (30/11/2026) e o plano do Grau 2 (níveis 31–60), modos novos e
