@@ -73,6 +73,11 @@ As gemas 1 a 9 da lista antiga eram "assinaturas" dos Monstros Abissais; sem ele
 ### 3.3 Uma que precisa ser refeita
 **Olhar do Abismo** (gema 9: "+3/6/10% de dano contra monstros com afixo") dependia dos afixos que saíram. **Proposta:** "+3/6/10% de dano contra monstros 10★ a 12★".
 
+### 3.4 Categoria vazia e o que descobri na G1 (02/12/2026)
+- Quando um tipo não tem habilidade numa categoria, o peso dela **desce para a categoria de baixo mais próxima** (sem T4 na Defensiva, os 25% da Divina vão para T3). Assim a chance do T4 não infla nos tipos que têm poucas T4.
+- **Ofensiva e Mágica não têm nenhuma T1**; **Defensiva e Mágica não têm nenhuma T4**. Hoje (só as 57 que o motor aplica) a Divina dá T4 em **25% das gemas Ofensivas e Suporte e em 0% das Defensivas e Mágicas**, ou seja, **≈12,5% no geral**, não 25%. Isso muda quando entrarem as habilidades de gancho e as de assinatura (a Mágica ganha 3 T4 e a Ofensiva, mais 3).
+- **Decisão a tomar:** promover 1 ou 2 habilidades Defensivas T3 a T4 (e 1 Mágica) para o 25% valer em todos os tipos? Se preferir esperar o resto das habilidades entrar, não mexo.
+
 ## 4. Os atributos secundários: 50 bônus **[proposta]**
 Lista única de **50 bônus**, de **qualquer** tipo de gema: 8 fracos, 16 médios, 17 fortes e 9 cobiçados. **14 precisam de gancho novo no motor** (os outros já existem; os ganchos entram um por vez, com o golden master verde).
 
