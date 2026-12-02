@@ -90,6 +90,8 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 
 ## Documentos
 
+**Entrega em .docx (pedido do Yuri em 02/12/2026):** todo documento de `docs/` que o Claude escrever ou alterar também vai para o Yuri em `.docx` (`pandoc docs/X.md -f gfm -o X.docx`, enviado no chat).
+
 - `docs/ROADMAP_GRAU_2.md` — o roadmap do Grau II (02/12/2026, proposta a confirmar): estado atual, fases A–G, qualidade de vida e decisões pendentes.
 - `docs/ANALISE_E_GRAU_2.md` — análise do projeto (30/11/2026) e o plano do Grau 2 (níveis 31–60), modos novos e
   qualidade de vida.
