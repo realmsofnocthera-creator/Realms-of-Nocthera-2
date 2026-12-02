@@ -139,13 +139,13 @@ describe('pity (dois contadores independentes)', () => {
 });
 
 describe('habilidade principal', () => {
-  it('respeita o tipo, nunca é exclusiva de conjunto e nunca é assinatura enquanto não ativa', () => {
+  it('respeita o tipo e só sai do catálogo ativo (nunca uma exclusiva de conjunto)', () => {
     const sorteio = criarSorteioDaSemente(3);
     for (let i = 0; i < 2000; i++) {
       const tipo = TIPOS[i % 4];
       const h = sortearHabilidadePrincipal('divino', tipo, sorteio);
       expect(h.tipo).toBe(tipo);
-      expect(h.origem).toBe('armadura');
+      expect(h.id.startsWith('gema-') || h.origem === 'armadura').toBe(true);
       expect(HABILIDADES_DE_GEMA_ATIVAS.some((x) => x.id === h.id)).toBe(true);
     }
   });

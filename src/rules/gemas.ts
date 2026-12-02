@@ -218,14 +218,14 @@ export const BONUS_DE_GEMA: readonly DefinicaoDeBonusDeGema[] = [
   { id: 'chance-de-critico', nome: 'Chance de crítico', categoria: 2, unidade: 'pontosPercentuais', passo: 0.05, raro: [0.3, 0.6], divino: [1.5, 2.5], motor: 'ja' },
   { id: 'chance-de-aplicar-status', nome: 'Chance de aplicar status', categoria: 2, unidade: 'pontosPercentuais', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
   { id: 'dano-elemental', nome: 'Dano elemental', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'cura-recebida', nome: 'Cura recebida', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'gancho' },
+  { id: 'cura-recebida', nome: 'Cura recebida', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
   { id: 'sobreescudo-no-comeco-da-luta', nome: 'Sobreescudo no começo da luta', categoria: 2, unidade: 'percentualDoHp', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
   { id: 'ouro-ganho', nome: 'Ouro ganho', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
   { id: 'xp-ganho', nome: 'XP ganho', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'iniciativa', nome: 'Iniciativa', categoria: 2, unidade: 'pontos', passo: 1, raro: [1, 2], divino: [5, 8], motor: 'gancho' },
+  { id: 'iniciativa', nome: 'Iniciativa', categoria: 2, unidade: 'pontos', passo: 1, raro: [1, 2], divino: [5, 8], motor: 'ja' },
   { id: 'dano-critico', nome: 'Dano crítico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'penetracao-de-defesa', nome: 'Penetração de defesa', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 4.5], motor: 'gancho' },
-  { id: 'penetracao-de-resistencia-magica', nome: 'Penetração de resistência mágica', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 4.5], motor: 'gancho' },
+  { id: 'penetracao-de-defesa', nome: 'Penetração de defesa', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 4.5], motor: 'ja' },
+  { id: 'penetracao-de-resistencia-magica', nome: 'Penetração de resistência mágica', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 4.5], motor: 'ja' },
   { id: 'dano-contra-chefes', nome: 'Dano contra chefes', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
   { id: 'dano-em-alvo-com-pouca-vida-abaixo-de-30', nome: 'Dano em alvo com pouca vida (abaixo de 30%)', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
   { id: 'dano-da-habilidade-especial', nome: 'Dano da Habilidade Especial', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
@@ -236,19 +236,19 @@ export const BONUS_DE_GEMA: readonly DefinicaoDeBonusDeGema[] = [
   { id: 'reducao-de-dano-fisico', nome: 'Redução de dano físico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
   { id: 'reducao-de-dano-magico', nome: 'Redução de dano mágico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
   { id: 'resistencia-elemental-todos', nome: 'Resistência elemental (todos)', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'resistencia-a-status', nome: 'Resistência a status', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'gancho' },
-  { id: 'reducao-de-dano-de-critico', nome: 'Redução de dano de crítico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'gancho' },
-  { id: 'cura-ao-vencer-a-luta', nome: 'Cura ao vencer a luta', categoria: 3, unidade: 'percentualDoHp', passo: 0.1, raro: [0.5, 1], divino: [3, 5], motor: 'gancho' },
-  { id: 'reducao-da-recarga-da-habilidade-racial', nome: 'Redução da recarga da habilidade racial', categoria: 3, unidade: 'rodadas', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'gancho' },
-  { id: 'dano-final', nome: 'Dano final', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.3, 0.5], divino: [1.2, 2], motor: 'gancho' },
+  { id: 'resistencia-a-status', nome: 'Resistência a status', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
+  { id: 'reducao-de-dano-de-critico', nome: 'Redução de dano de crítico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
+  { id: 'cura-ao-vencer-a-luta', nome: 'Cura ao vencer a luta', categoria: 3, unidade: 'percentualDoHp', passo: 0.1, raro: [0.5, 1], divino: [3, 5], motor: 'ja' },
+  { id: 'reducao-da-recarga-da-habilidade-racial', nome: 'Redução da recarga da habilidade racial', categoria: 3, unidade: 'rodadas', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'ja' },
+  { id: 'dano-final', nome: 'Dano final', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.3, 0.5], divino: [1.2, 2], motor: 'ja' },
   { id: 'roubo-de-vida', nome: 'Roubo de vida', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.2, 0.4], divino: [1, 1.8], motor: 'ja' },
-  { id: 'regeneracao-por-rodada', nome: 'Regeneração por rodada', categoria: 4, unidade: 'percentualDoHp', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'gancho' },
+  { id: 'regeneracao-por-rodada', nome: 'Regeneração por rodada', categoria: 4, unidade: 'percentualDoHp', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'ja' },
   { id: 'reflexo-de-dano', nome: 'Reflexo de dano', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 5], motor: 'ja' },
-  { id: 'chance-de-repetir-o-golpe-com-50-do-dano', nome: 'Chance de repetir o golpe com 50% do dano', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.3, 0.6], divino: [1.5, 2.5], motor: 'gancho' },
-  { id: 'chance-de-1-rodada-nos-status-que-voce-aplica', nome: 'Chance de +1 rodada nos status que você aplica', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [8, 12], motor: 'gancho' },
-  { id: 'contador-da-especial-comeca-com-1', nome: 'Contador da Especial começa com +1', categoria: 4, unidade: 'chance', passo: 0.1, raro: [2, 4], divino: [15, 25], motor: 'gancho' },
+  { id: 'chance-de-repetir-o-golpe-com-50-do-dano', nome: 'Chance de repetir o golpe com 50% do dano', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.3, 0.6], divino: [1.5, 2.5], motor: 'ja' },
+  { id: 'chance-de-1-rodada-nos-status-que-voce-aplica', nome: 'Chance de +1 rodada nos status que você aplica', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [8, 12], motor: 'ja' },
+  { id: 'contador-da-especial-comeca-com-1', nome: 'Contador da Especial começa com +1', categoria: 4, unidade: 'chance', passo: 0.1, raro: [2, 4], divino: [15, 25], motor: 'ja' },
   { id: 'chance-de-material-raro-sorte-do-cacador', nome: 'Chance de material raro (Sorte do caçador)', categoria: 4, unidade: 'pontosPercentuais', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'ja' },
-  { id: 'chance-de-ignorar-o-primeiro-golpe-recebido', nome: 'Chance de ignorar o primeiro golpe recebido', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'gancho' },
+  { id: 'chance-de-ignorar-o-primeiro-golpe-recebido', nome: 'Chance de ignorar o primeiro golpe recebido', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
 ];
 
 export const BONUS_DE_GEMA_MAP: Readonly<Record<string, DefinicaoDeBonusDeGema>> = Object.fromEntries(BONUS_DE_GEMA.map((b) => [b.id, b]));
@@ -263,3 +263,20 @@ export function intervaloDoBonus(bonus: DefinicaoDeBonusDeGema, raridade: Exclud
   const arredonda = (v: number) => Math.round(v * 100) / 100;
   return [arredonda(bonus.raro[0] + (bonus.divino[0] - bonus.raro[0]) * f), arredonda(bonus.raro[1] + (bonus.divino[1] - bonus.raro[1]) * f)];
 }
+
+/**
+ * Tetos do grupo "Gemas" (aprovados pelo Yuri em 02/12/2026 como ponto de partida; o ajuste fino é a fase G6). Valem para a
+ * soma dos bônus secundários de todas as gemas equipadas; a unidade é a do bônus (% ou pontos percentuais).
+ */
+export const TETOS_DO_GRUPO_GEMAS: Readonly<Record<string, number>> = {
+  'dano-final': 12,
+  'dano-critico': 40,
+  'chance-de-critico': 15,
+  'roubo-de-vida': 8,
+  mitigacao: 10,
+  'regeneracao-por-rodada': 4,
+  'reflexo-de-dano': 20,
+};
+
+/** Prefixo das chaves dos bônus secundários no mapa de habilidades do combate (`bonus:<id>`, valor na unidade do bônus). */
+export const PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR = 'bonus:';

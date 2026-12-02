@@ -116,15 +116,30 @@ describe('habilidades principais possíveis', () => {
     for (const b of BONUS_DE_GEMA) expect(ids.has(b.id)).toBe(false);
   });
 
-  it('no começo só entram as de armadura que o motor já aplica (nenhuma de assinatura)', () => {
-    expect(HABILIDADES_DE_GEMA_ATIVAS.every((h) => h.origem === 'armadura' && HABILIDADES_ARMADURA_MAP[h.id].situacao === 'motorAtual')).toBe(true);
-    expect(HABILIDADES_DE_GEMA_ATIVAS).toHaveLength(armadura.filter((h) => HABILIDADES_ARMADURA_MAP[h.id].situacao === 'motorAtual').length);
+  it('entram no sorteio as 75 de armadura que o motor aplica e as 30 de assinatura; as 7 de coleta ficam fora', () => {
+    const deArmadura = HABILIDADES_DE_GEMA_ATIVAS.filter((h) => h.origem === 'armadura');
+    expect(deArmadura).toHaveLength(75);
+    expect(deArmadura.every((h) => HABILIDADES_ARMADURA_MAP[h.id].situacao === 'motorAtual')).toBe(true);
+    expect(HABILIDADES_DE_GEMA_ATIVAS.filter((h) => h.origem === 'assinatura')).toHaveLength(30);
+    const fora = HABILIDADES_DE_GEMA.filter((h) => !HABILIDADES_DE_GEMA_ATIVAS.includes(h));
+    expect(fora).toHaveLength(7);
+    expect(fora.every((h) => HABILIDADES_ARMADURA_MAP[h.id].situacao === 'sistemaFuturo')).toBe(true); // coleta do mundo: não há sistema ainda
   });
 
   it('todo tipo tem habilidade em alguma categoria (o sorteio nunca fica sem opção)', () => {
     // Ofensiva e Mágica não têm T1; Defensiva e Mágica não têm T4 ativa: o sorteio reajusta os pesos (ver game/gemas.test.ts).
     for (const tipo of ['ofensiva', 'defensiva', 'magica', 'suporte'] as const) {
       expect(HABILIDADES_DE_GEMA_ATIVAS.some((h) => h.tipo === tipo && (h.categoria === 2 || h.categoria === 3)), tipo).toBe(true);
+    }
+  });
+});
+
+describe('o marcador `situacao` das habilidades de armadura bate com o motor', () => {
+  it('toda habilidade marcada motorAtual está aplicada no motor (e nenhuma aplicada fica fora)', async () => {
+    const { HABILIDADES_ARMADURA_APLICADAS } = await import('@/game/habilidadesArmaduraEfeitos');
+    for (const h of HABILIDADES_ARMADURA) {
+      if (h.situacao === 'motorAtual') expect(HABILIDADES_ARMADURA_APLICADAS.has(h.id), h.id).toBe(true);
+      else expect(HABILIDADES_ARMADURA_APLICADAS.has(h.id), h.id).toBe(false);
     }
   });
 });

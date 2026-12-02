@@ -146,8 +146,11 @@ export const HABILIDADES_DE_GEMA: readonly HabilidadeDeGemaCompleta[] = [
  * Habilidades que entram no sorteio hoje: as de armadura que o motor já aplica (`motorAtual`). As que precisam de gancho
  * ou de sistema futuro, e as gemas de assinatura, entram quando o gancho de cada uma existir (basta listar o id aqui).
  */
-export const IDS_DE_ASSINATURA_ATIVOS: readonly string[] = [];
+export const IDS_DE_ASSINATURA_ATIVOS: readonly string[] = DE_ASSINATURA.map((h) => h.id);
 
 export const HABILIDADES_DE_GEMA_ATIVAS: readonly HabilidadeDeGemaCompleta[] = HABILIDADES_DE_GEMA.filter((h) =>
   h.origem === 'armadura' ? HABILIDADES_ARMADURA_MAP[h.id]?.situacao === 'motorAtual' : IDS_DE_ASSINATURA_ATIVOS.includes(h.id),
 );
+
+/** Ids das 30 gemas de assinatura (o motor aplica todas elas). */
+export const IDS_DAS_GEMAS_DE_ASSINATURA: ReadonlySet<string> = new Set(DE_ASSINATURA.map((h) => h.id));

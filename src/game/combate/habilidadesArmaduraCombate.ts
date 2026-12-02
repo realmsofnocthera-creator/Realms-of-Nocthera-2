@@ -2,6 +2,18 @@ import { BONUS_ELEMENTO_ARMA_PERCENTUAL } from '@/rules/armas';
 import type { Elemento } from '@/rules/elements';
 import { EFEITOS_STATUS, EfeitoStatus } from '@/rules/statusEffects';
 import { PASSIVAS_COM_EFEITO_FIXO, PASSIVAS_PERIODICAS, type EfeitoFixoDePassiva } from '@/rules/bonusDeConjunto';
+import { IDS_DAS_GEMAS_DE_ASSINATURA } from '@/rules/gemasHabilidades';
+import {
+  bonusChanceStatusDeGemas,
+  bonusCuraDeGemas,
+  bonusDeGema,
+  bonusDanoDeStatusDeGemas,
+  imunidadeInicialDeGemas,
+  reflexoDeDanoDeGemas,
+  reflexoFisicoDeGemas,
+  regeneracaoDeGemas,
+  resistenciaAStatusDeGemas,
+} from './gemasCombate';
 
 /**
  * Habilidades de armadura que dependem do estado da luta (partes 2 e 3): dano e crítico condicionais, a mitigação do
@@ -180,6 +192,8 @@ export const HABILIDADES_ARMADURA_NO_MOTOR: ReadonlySet<string> = new Set([
   'heroismo',
   'indignacao',
   'poder-maximo',
+  // Gemas (Grau II): as 30 de assinatura; os bônus secundários entram como `bonus:<id>` (ver gemasCombate.ts)
+  ...IDS_DAS_GEMAS_DE_ASSINATURA,
 ]);
 
 /** Dano % somado ao golpe de quem tem as habilidades. */
@@ -222,6 +236,7 @@ export function bonusCriticoDeArmadura(h: HabilidadesArmaduraAtivas | undefined,
   // Saque Crítico: só o primeiro golpe da luta
   if (nv('saque-critico') > 0 && e.primeiraAcao && indiceGolpe === 0) total += por([18, 36, 60], nv('saque-critico'));
   if (nv('reforco-de-ataque') >= 4) total += 3;
+  total += bonusDeGema(h, 'chance-de-critico');
   if (nv('olho-critico') > 0) total += por([3, 6, 9, 12, 15, 18, 24], nv('olho-critico'));
   if (e.alvoEnfurecido && nv('agitador') > 0) total += por([3, 3, 4, 4, 6, 9, 12], nv('agitador'));
   if (contraFraqueza && nv('exploracao-de-fraqueza') > 0) {
@@ -242,7 +257,7 @@ export function bonusCriticoDeArmadura(h: HabilidadesArmaduraAtivas | undefined,
 /** % de mitigação somado à de quem se defende (Heroísmo: com o HP abaixo de 35%). */
 export function bonusMitigacaoDeArmadura(h: HabilidadesArmaduraAtivas | undefined, hp: number, hpMax: number, rodada = 1): number {
   const nivel = h?.heroismo ?? 0;
-  const heroismo = nivel > 0 && abaixo(hp, hpMax, 35) ? por([10, 10, 20, 20, 20, 30, 30], nivel) : 0;
+  const heroismo = (nivel > 0 && abaixo(hp, hpMax, 35) ? por([10, 10, 20, 20, 20, 30, 30], nivel) : 0) + bonusDeGema(h, 'mitigacao');
   // Fortificar: a cada 3 rodadas de luta, +5% de mitigação (acumula até 3 vezes)
   return heroismo + ((h?.fortificar ?? 0) > 0 ? 5 * pilhasDeFortificar(rodada) : 0);
 }
@@ -317,6 +332,8 @@ export function bonusChanceStatusRelativa(h: HabilidadesArmaduraAtivas | undefin
     if (x.status === status && (h[id] ?? 0) > 0) total += por(x.porNivel, h[id]);
   }
   if ((h['coalescencia'] ?? 0) > 0 && abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) total += por([10, 20, 30], h['coalescencia']);
+  // Gemas: Mordida Congelante e Fenda Estável
+  total += bonusChanceStatusDeGemas(h, status);
   return total;
 }
 
@@ -342,7 +359,7 @@ export function adicoesDeStatus(h: HabilidadesArmaduraAtivas | undefined, status
 /** Dano da Queimadura aplicada por quem tem a armadura: Bombardeiro (+10% a +50%) e Artilharia Pesada (+25% e +50%). */
 export function bonusDanoQueimaduraDeArmadura(h: HabilidadesArmaduraAtivas | undefined): number {
   if (!h) return 0;
-  return ((h['bombardeiro'] ?? 0) > 0 ? por([10, 20, 30, 40, 50], h['bombardeiro']) : 0);
+  return ((h['bombardeiro'] ?? 0) > 0 ? por([10, 20, 30, 40, 50], h['bombardeiro']) : 0) + bonusDanoDeStatusDeGemas(h).queimadura;
 }
 
 // ---------------------------------------------------------------------------
@@ -362,10 +379,12 @@ const TABELA_RESISTENCIA_CHANCE: readonly { id: string; status: EfeitoStatus; po
 ];
 
 /** % a menos na chance de sofrer o status (100 = imune), somado entre as habilidades. */
-export function reducaoChanceStatusDeArmadura(h: HabilidadesArmaduraAtivas | undefined, status: EfeitoStatus): number {
+export function reducaoChanceStatusDeArmadura(h: HabilidadesArmaduraAtivas | undefined, status: EfeitoStatus, rodada = 99): number {
   if (!h) return 0;
   let total = 0;
   for (const t of TABELA_RESISTENCIA_CHANCE) if (t.status === status && (h[t.id] ?? 0) > 0) total += por(t.porNivel, h[t.id]);
+  // Gemas: Resistência a status (secundário) e Raiz Profunda (imune a Sono, Paralisia e Congelamento nas primeiras rodadas)
+  total += resistenciaAStatusDeGemas(h) + imunidadeInicialDeGemas(h, status, rodada);
   return Math.min(100, total);
 }
 
@@ -406,7 +425,7 @@ export function bencaoDivinaDeArmadura(h: HabilidadesArmaduraAtivas | undefined,
 /** Eficácia das curas de quem tem a armadura: Aumento de Regeneração (+10% a +30%) e Sobrevivente (+5% a +10%), na mesma soma. */
 export function bonusCuraDeArmadura(h: HabilidadesArmaduraAtivas | undefined): number {
   if (!h) return 0;
-  return ((h['aumento-de-regeneracao'] ?? 0) > 0 ? por([10, 20, 30], h['aumento-de-regeneracao']) : 0) + ((h['sobrevivente'] ?? 0) > 0 ? por([5, 8, 10], h['sobrevivente']) : 0);
+  return bonusCuraDeGemas(h) + ((h['aumento-de-regeneracao'] ?? 0) > 0 ? por([10, 20, 30], h['aumento-de-regeneracao']) : 0) + ((h['sobrevivente'] ?? 0) > 0 ? por([5, 8, 10], h['sobrevivente']) : 0);
 }
 
 /** No Ar: +10% de dano nas habilidades de vários golpes (a ação com mais de um golpe). */
@@ -435,7 +454,7 @@ export function multiplicadorCriticoDeArmadura(base: number, h: HabilidadesArmad
   if (!h) return base;
   const reforco = (h['reforco-critico'] ?? 0) > 0 ? por([0.1, 0.15, 0.2], h['reforco-critico']) : 0;
   const elemental = golpeElemental ? ((h['brilho-critico'] ?? 0) >= 3 ? 10 : 0) + ((h['fulgor-critico'] ?? 0) >= 4 ? 20 : 0) : 0;
-  return ((base + reforco) * (100 + elemental)) / 100;
+  return ((base + reforco) * (100 + elemental + bonusDeGema(h, 'dano-critico'))) / 100;
 }
 
 /** Chama Restauradora (nível 3): % do HP máximo recuperado por golpe crítico. */
@@ -446,7 +465,7 @@ export function curaPorCriticoDeArmadura(h: HabilidadesArmaduraAtivas | undefine
 /** Velocidade de Regeneração (1% a 3%) e Regeneração Veloz (3% com o HP abaixo de 50%): % do HP máximo por rodada. */
 export function regeneracaoPorRodadaDeArmadura(h: HabilidadesArmaduraAtivas | undefined, hp: number, hpMax: number): number {
   if (!h) return 0;
-  return ((h['velocidade-de-regeneracao'] ?? 0) > 0 ? por([1, 2, 3], h['velocidade-de-regeneracao']) : 0)
+  return regeneracaoDeGemas(h) + ((h['velocidade-de-regeneracao'] ?? 0) > 0 ? por([1, 2, 3], h['velocidade-de-regeneracao']) : 0)
     + ((h['regeneracao-veloz'] ?? 0) > 0 && abaixo(hp, hpMax, 50) ? 3 : 0);
 }
 
@@ -497,6 +516,9 @@ export function danoRefletidoDeArmadura(h: HabilidadesArmaduraAtivas | undefined
   if (nivel > 0 && !(nivel < 2 && !ehDanoFisico)) percentual += por([5, 10, 15], nivel);
   // Forja de Kragmoor nível 3: devolve 5% do dano físico recebido
   if ((h?.['forja-de-kragmoor'] ?? 0) >= 3 && ehDanoFisico) percentual += 5;
+  // Gemas: Pele de Obsidiana (nível 3, físico) e o reflexo de dano secundário
+  if (ehDanoFisico) percentual += reflexoFisicoDeGemas(h);
+  percentual += reflexoDeDanoDeGemas(h);
   if (percentual <= 0 || danoRecebido <= 0) return 0;
   return Math.floor((danoRecebido * percentual) / 100);
 }
@@ -510,7 +532,7 @@ export function chanceSangramentoRefletidoDeArmadura(h: HabilidadesArmaduraAtiva
 /** Manto de Urdumor: % do dano causado que volta como HP. */
 export function rouboDeVidaDeArmadura(h: HabilidadesArmaduraAtivas | undefined): number {
   const nivel = h?.['manto-de-urdumor'] ?? 0;
-  let total = nivel > 0 ? por([1, 2, 3], nivel) : 0;
+  let total = (nivel > 0 ? por([1, 2, 3], nivel) : 0) + bonusDeGema(h, 'roubo-de-vida');
   for (const [id, porNivel] of Object.entries(EXCLUSIVAS_DE_ROUBO_DE_VIDA)) if ((h?.[id] ?? 0) > 0) total += por(porNivel, h![id]);
   if (h) for (const fx of passivasDeConjuntoAtivas(h)) total += fx.rouboDeVida ?? 0;
   return total;

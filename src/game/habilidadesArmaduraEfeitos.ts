@@ -28,6 +28,8 @@ export interface EfeitoEstaticoArmadura {
   resistenciaElemental?: Partial<Record<Elemento, number>>;
   /** Sobreescudo extra no começo da luta, em % do HP máximo (Casca de Gravoskar). */
   sobreescudoInicialPercentual?: number;
+  /** Sobreescudo máximo (e inicial) a mais, em % do máximo do personagem (gema Couraça Abissal). */
+  sobreescudoMaximoPercentual?: number;
 }
 
 const TODOS_ELEMENTOS: readonly Elemento[] = ['fogo', 'gelo', 'relampago', 'terra', 'vento', 'sagrado', 'sombrio'];
@@ -85,6 +87,9 @@ const EFEITOS: Readonly<Record<string, (nivel: number) => EfeitoEstaticoArmadura
   'veus-de-nyxarael': (n) => ({ agilidadePercentual: por([4, 8, 12], n) }),
   'instante-de-zhallurex': (n) => ({ agilidadePercentual: por([4, 8, 12], n) }),
   'coro-de-elythrael': (n) => ({ resistenciaElemental: { sombrio: por([3, 6, 9], n) } }),
+  // Gemas de assinatura (Grau II): a parte fixa; o resto vive em combate/gemasCombate.ts
+  'gema-sede-de-velocidade': (n) => ({ agilidadePercentual: por([3, 6, 10], n) }),
+  'gema-couraca-abissal': (n) => ({ sobreescudoMaximoPercentual: por([10, 20, 30], n) }),
 };
 
 /** Habilidades que entram na ficha de combate (vida, defesa, Agilidade, dano fixo e resistência elemental). */
@@ -107,13 +112,14 @@ export interface EfeitosEstaticosSomados {
   danoFixoArmaSemElementoPercentual: number;
   resistenciaElemental: Partial<Record<Elemento, number>>;
   sobreescudoInicialPercentual: number;
+  sobreescudoMaximoPercentual: number;
 }
 
 /** Soma os efeitos de todas as habilidades (já com os níveis somados entre as peças). Tudo aditivo (regra 1.2.2). */
 export function somarEfeitosEstaticos(habilidades: Readonly<Record<string, number>>): EfeitosEstaticosSomados {
   const total: EfeitosEstaticosSomados = {
     hpPercentual: 0, mitigacaoFixa: 0, mitigacaoPercentual: 0, agilidadePercentual: 0,
-    danoFixoArmaPercentual: 0, danoFixoArmaSemElementoPercentual: 0, resistenciaElemental: {}, sobreescudoInicialPercentual: 0,
+    danoFixoArmaPercentual: 0, danoFixoArmaSemElementoPercentual: 0, resistenciaElemental: {}, sobreescudoInicialPercentual: 0, sobreescudoMaximoPercentual: 0,
   };
   for (const [id, nivel] of Object.entries(habilidades)) {
     const e = efeitoEstaticoDaHabilidade(id, nivel);
@@ -125,6 +131,7 @@ export function somarEfeitosEstaticos(habilidades: Readonly<Record<string, numbe
     total.danoFixoArmaPercentual += e.danoFixoArmaPercentual ?? 0;
     total.danoFixoArmaSemElementoPercentual += e.danoFixoArmaSemElementoPercentual ?? 0;
     total.sobreescudoInicialPercentual += e.sobreescudoInicialPercentual ?? 0;
+    total.sobreescudoMaximoPercentual += e.sobreescudoMaximoPercentual ?? 0;
     for (const [el, v] of Object.entries(e.resistenciaElemental ?? {})) {
       total.resistenciaElemental[el as Elemento] = (total.resistenciaElemental[el as Elemento] ?? 0) + (v ?? 0);
     }

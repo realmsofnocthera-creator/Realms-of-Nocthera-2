@@ -90,6 +90,29 @@ import {
   EstadoGolpeArmadura,
 } from './combate/habilidadesArmaduraCombate';
 import { reacaoDoCorpo } from './combate/corpo';
+import {
+  bonusDanoDeGemas,
+  CONTADORES_DA_CLASSE,
+  contadoresIniciaisDeGemas,
+  bonusDanoDeStatusDeGemas,
+  chanceDeRodadaExtraNoStatusDeGemas,
+  chanceSangramentoNoCriticoDeGemas,
+  duracaoExtraDoStatusDeGemas,
+  chanceDeIgnorarPrimeiroGolpeDeGemas,
+  chanceDeRepetirGolpeDeGemas,
+  coracaoDeMagmaDeGemas,
+  criticoComReducaoDeGemas,
+  curaAoQuebrarSobreescudoDeGemas,
+  marcaDoApocalipseDeGemas,
+  penetracaoDeGemas,
+  recargaRacialComGemas,
+  chanceDeContadorInicialDeGemas,
+  iniciativaDeGemas,
+  curaAoVencerDeGemas,
+  reducaoDeDanoCriticoDeGemas,
+  reducaoRecebidaDeGemas,
+  sobreescudoAoSofrerGolpeForteDeGemas,
+} from './combate/gemasCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -474,6 +497,18 @@ export interface Combatente {
   focoProximoAtaque?: number;
   /** Ímpeto Imprudente ativo: bônus de dano e defesa reduzida pelos próximos ataques de quem o usou. */
   impeto?: { ataquesRestantes: number; bonusDanoPercentual: number; reducaoDefesaPercentual: number };
+  /** Estrela do monstro da Caçada (Olhar do Abismo: dano a mais contra monstros 10★ a 12★). */
+  estrelaDoMonstro?: number;
+  /** Estado das gemas durante a luta (nunca persistido): golpes seguidos, último dano sofrido e disparos únicos. */
+  gemasNaLuta?: {
+    golpesSeguidos: number;
+    /** Rodada em que sofreu dano pela última vez (Mestre das Rodadas conta as rodadas depois dela). */
+    ultimaRodadaDanoRecebido?: number;
+    coracaoDeMagmaUsado?: boolean;
+    marcaDoApocalipseAplicada?: boolean;
+    /** O contador inicial da Especial (bônus secundário) já foi sorteado. */
+    contadorInicialSorteado?: boolean;
+  };
 }
 
 export interface AtaqueLog {
@@ -2475,7 +2510,7 @@ export function turnoDeCombate(
       racialAcionada = racial.nome;
     }
     if (racialAcionada) {
-      atacante.recargaRacialRestante = GAME_CONFIG.RECARGA_HABILIDADE_RACIAL_RODADAS;
+      atacante.recargaRacialRestante = recargaRacialComGemas(GAME_CONFIG.RECARGA_HABILIDADE_RACIAL_RODADAS, atacante.equipamento?.habilidadesArmadura);
     }
   }
 
@@ -3204,6 +3239,12 @@ function turnoDeCombateInterno(
         defensor.debuffs = adicionarDebuffs(defensor.debuffs, [{ tipo: 'enfraquecimento', percentual: enfraquecimentoLadrao, rodadas: 2 }]);
       }
     }
+    // Marca do Apocalipse (gema): o primeiro golpe da luta enfraquece o alvo por 3 rodadas
+    const marcaDoApocalipse = acaoCausaDano ? marcaDoApocalipseDeGemas(atacante.equipamento?.habilidadesArmadura) : 0;
+    if (marcaDoApocalipse > 0 && atacante.gemasNaLuta?.marcaDoApocalipseAplicada !== true) {
+      (atacante.gemasNaLuta ??= { golpesSeguidos: 0 }).marcaDoApocalipseAplicada = true;
+      defensor.debuffs = adicionarDebuffs(defensor.debuffs, [{ tipo: 'enfraquecimento', percentual: marcaDoApocalipse, rodadas: 3 }]);
+    }
     // Ponto Fraco: o golpe que o aproveitou o consome; um novo Ponto Fraco vale a partir do próximo golpe
     if (acaoCausaDano && pontoFracoNesteAtaque > 0) {
       defensor.debuffs = consumirPontoFraco(defensor.debuffs);
@@ -3374,6 +3415,32 @@ function turnoDeCombateInterno(
       }
     }
 
+    // Gemas (Grau II): o dano das gemas forma um grupo à parte, aplicado depois da fraqueza do corpo e antes da defesa
+    if (acaoCausaDano && atacante.equipamento?.habilidadesArmadura) {
+      const slotDaGema = atacante.classeId ? obterSlotAcionado(atacante.classeId, habilidadeAcionada) : null;
+      const bonusDanoGemas = bonusDanoDeGemas(atacante.equipamento.habilidadesArmadura, {
+        rodada: numeroTurno,
+        tipoDeAcao: slotDaGema === 'ultimate' ? 'ultimate' : slotDaGema === 'habilidadeEspecial' ? 'especial' : 'basico',
+        alvoComSobreescudo: sobreescudoAtual > 0,
+        hpAlvo: hpAtual,
+        hpMaxAlvo: defensor.hpMax,
+        golpesSeguidos: atacante.gemasNaLuta?.golpesSeguidos ?? 0,
+        contraFraqueza: reacaoElemental === 'fraqueza' || reacaoTipoDano === 'fraqueza',
+        golpeElemental: elementoGolpe !== undefined,
+        estrelaDoAlvo: defensor.estrelaDoMonstro,
+      });
+      if (bonusDanoGemas > 0) {
+        const aplicarGemas = (v: number): number => Math.floor((v * (100 + bonusDanoGemas)) / 100);
+        danoBruto = aplicarGemas(danoBruto);
+        if (golpes && golpes.length > 0) {
+          golpes = golpes.map(aplicarGemas);
+          danoPorGolpe = golpes[0];
+          danoBruto = golpes.reduce((acc, val) => acc + val, 0);
+        }
+        if (danoGolpeExtraSamuraiPotencial > 0) danoGolpeExtraSamuraiPotencial = aplicarGemas(danoGolpeExtraSamuraiPotencial);
+      }
+    }
+
     // Bloco C: o golpe pode encerrar status de controle do defensor
     let statusEncerrado: 'congelamento' | 'paralisia' | undefined;
     if (acaoCausaDano) {
@@ -3429,9 +3496,18 @@ function turnoDeCombateInterno(
       );
     }
 
+    // Gemas: Penetração de defesa (golpe físico) e de resistência mágica (golpe mágico) ignoram parte da mitigação do alvo
+    const penetracaoGemas = acaoCausaDano ? penetracaoDeGemas(atacante.equipamento?.habilidadesArmadura, ehDanoFisico) : 0;
+    if (penetracaoGemas > 0) mitigacaoParaAtaque = Math.floor((mitigacaoParaAtaque * (100 - penetracaoGemas)) / 100);
+
     // Efeitos de Mitigação e defesa do defensor (Resistências, Contrapeso, Absorção Mágica, Imortalidade...)
     const efeitosDefensor = defensor.efeitosDefensivos ?? [];
-    const defensorImortal = acaoCausaDano && estaImortal(efeitosDefensor);
+    // Gemas: o primeiro golpe recebido pode ser ignorado por completo (bônus secundário)
+    const ignorouPrimeiroGolpe =
+      acaoCausaDano &&
+      opcoesTurno?.primeiroGolpeRecebido === true &&
+      (opcoesTurno?.sorteioDefesa?.(i, 2) ?? 100) < chanceDeIgnorarPrimeiroGolpeDeGemas(defensor.equipamento?.habilidadesArmadura);
+    const defensorImortal = acaoCausaDano && (estaImortal(efeitosDefensor) || ignorouPrimeiroGolpe);
     // Resistência racial de dano recebido (1.4.1/1.4.2) entra na mesma soma, junto das reduções dos efeitos
     const resistenciaRacialDefensor = acaoCausaDano ? obterResistenciasRaciais(defensor.racaId) : undefined;
     const reducaoDosEfeitosAtivos = acaoCausaDano
@@ -3448,6 +3524,13 @@ function turnoDeCombateInterno(
         // Bênção Divina (habilidade de armadura): chance por golpe recebido, na mesma soma com teto de 80%
         bencaoDivinaDeArmadura(defensor.equipamento?.habilidadesArmadura, opcoesTurno?.sorteioDefesa?.(i, 0)) +
         reducaoPrimeiroGolpeDeArmadura(defensor.equipamento?.habilidadesArmadura, opcoesTurno?.primeiroGolpeRecebido === true) +
+        // Gemas: Pele de Obsidiana, Escudo Prismático, Véu das Sombras e Mestre das Rodadas
+        reducaoRecebidaDeGemas(defensor.equipamento?.habilidadesArmadura, {
+          ehDanoFisico,
+          golpeElemental: elementoGolpe !== undefined,
+          primeiroGolpeRecebido: opcoesTurno?.primeiroGolpeRecebido === true,
+          rodadasSemDano: Math.max(0, numeroTurno - 1 - (defensor.gemasNaLuta?.ultimaRodadaDanoRecebido ?? 0)),
+        }) +
         (ehDanoFisico
           ? resistenciaRacialDefensor?.danoFisicoPercentual ?? 0
           : resistenciaRacialDefensor?.danoMagicoPercentual ?? 0) +
@@ -3508,9 +3591,10 @@ function turnoDeCombateInterno(
       if (mult > 1) {
         golpesCriticos++;
         // Reforço Crítico, Brilho Crítico e Fulgor Crítico (habilidades de armadura)
-        return (
+        return criticoComReducaoDeGemas(
           multiplicadorCriticoDeArmadura(mult, atacante.equipamento?.habilidadesArmadura, elementoGolpe !== undefined) *
-          fatorDanoCriticoDeEmblemas(atacante.equipamento?.emblemas, contextoEmblema)
+            fatorDanoCriticoDeEmblemas(atacante.equipamento?.emblemas, contextoEmblema),
+          reducaoDeDanoCriticoDeGemas(defensor.equipamento?.habilidadesArmadura)
         );
       }
       return mult;
@@ -3669,6 +3753,20 @@ function turnoDeCombateInterno(
         danoEfetivo += extra;
       }
     }
+    // Seiva Vital (gema): quebrar o Sobreescudo do alvo cura quem atacou
+    if (acaoCausaDano && !defensorImortal && sobreescudoDefensorAntes > 0 && sobreescudoAtual <= 0) {
+      const seiva = curaAoQuebrarSobreescudoDeGemas(atacante.equipamento?.habilidadesArmadura);
+      if (seiva > 0 && hpAtacanteAtual > 0) hpAtacanteAtual = Math.min(atacante.hpMax, hpAtacanteAtual + Math.floor((atacante.hpMax * seiva) / 100));
+    }
+    // Eco Elemental e o bônus de repetir o golpe (gemas): chance de o golpe repetir com 50% do dano, direto no HP
+    if (acaoCausaDano && !defensorImortal && hpAtual > 0 && danoEfetivo > 0) {
+      const chanceRepetir = chanceDeRepetirGolpeDeGemas(atacante.equipamento?.habilidadesArmadura, elementoGolpe !== undefined);
+      if (chanceRepetir > 0 && (opcoesTurno?.sorteioCritico?.(i, 12) ?? 100) < chanceRepetir) {
+        const repeticao = Math.floor(danoEfetivo / 2);
+        hpAtual = Math.max(0, hpAtual - repeticao);
+        danoEfetivo += repeticao;
+      }
+    }
 
     // Inversão de Sorte: se a Agilidade do alvo for menor ou igual à de quem usou, o alvo sofre dano direto
     let inversaoDeSorteDano: number | undefined;
@@ -3697,6 +3795,24 @@ function turnoDeCombateInterno(
       }
     }
 
+    // Gemas de quem foi atingido: guarda a rodada do dano (Mestre das Rodadas), Casca Viva e Coração de Magma
+    if (acaoCausaDano && danoEfetivo > 0) {
+      const estadoGemas = (defensor.gemasNaLuta ??= { golpesSeguidos: 0 });
+      estadoGemas.ultimaRodadaDanoRecebido = numeroTurno;
+      const gemasDefensor = defensor.equipamento?.habilidadesArmadura;
+      if (hpAtual > 0 && gemasDefensor) {
+        const casca = sobreescudoAoSofrerGolpeForteDeGemas(gemasDefensor, danoEfetivo, defensor.hpMax);
+        if (casca > 0) {
+          const teto = defensor.equipamento?.sobreescudoMaximo ?? 0;
+          sobreescudoAtual = Math.min(Math.max(teto, sobreescudoAtual), sobreescudoAtual + Math.floor((defensor.hpMax * casca) / 100));
+        }
+        const magma = coracaoDeMagmaDeGemas(gemasDefensor, hpAtual, defensor.hpMax, estadoGemas.coracaoDeMagmaUsado === true);
+        if (magma > 0) {
+          estadoGemas.coracaoDeMagmaUsado = true;
+          hpAtual = Math.min(defensor.hpMax, hpAtual + Math.floor((defensor.hpMax * magma) / 100));
+        }
+      }
+    }
     // Ressuscitar e Bateria (habilidades de armadura de quem foi atingido)
     const armaduraDefensor = defensor.equipamento?.habilidadesArmadura;
     if (acaoCausaDano && danoEfetivo > 0 && armaduraDefensor) {
@@ -3912,6 +4028,9 @@ function turnoDeCombateInterno(
       }
       if (estadoArmadura.bloqueioOfensivoPronto) atacante.bloqueioOfensivoPronto = false;
       atacante.ultimaRodadaDeAtaque = numeroTurno;
+      // Ritmo Furioso (gema): golpes seguidos que causaram dano; zera quando o golpe não causa dano
+      const estadoGemasAtacante = (atacante.gemasNaLuta ??= { golpesSeguidos: 0 });
+      estadoGemasAtacante.golpesSeguidos = danoEfetivo > 0 ? estadoGemasAtacante.golpesSeguidos + 1 : 0;
     }
     if (armaduraAtacante && (armaduraAtacante['bloqueio-ofensivo'] ?? 0) > 0 && efeitosDefensivosAplicados && efeitosDefensivosAplicados.length > 0) {
       atacante.bloqueioOfensivoPronto = true;
@@ -4125,7 +4244,7 @@ export function resolverCombate(
 
 /** A cópia do personagem com que a luta começa (o motor é puro: nunca mexe na ficha recebida). */
 function clonarPersonagemParaLuta(personagem: Combatente): Combatente {
-  return {
+  const clone: Combatente = {
     nome: personagem.nome,
     hp: personagem.hp,
     hpMax: personagem.hpMax,
@@ -4184,6 +4303,15 @@ function clonarPersonagemParaLuta(personagem: Combatente): Combatente {
     cargasFocoAbsoluto: personagem.cargasFocoAbsoluto ?? 0,
     contadorCorteDoVazio: personagem.contadorCorteDoVazio ?? 0,
   };
+  // Memória Perfeita (gema): a Especial e a Ultimate já começam a luta com ataques contados
+  const contadoresDaClasse = personagem.classeId ? CONTADORES_DA_CLASSE[personagem.classeId] : undefined;
+  if (contadoresDaClasse) {
+    const inicial = contadoresIniciaisDeGemas(personagem.equipamento?.habilidadesArmadura);
+    const contadores = clone as unknown as Record<string, number>;
+    if (inicial.especial > 0) contadores[contadoresDaClasse.especial] = Math.max(contadores[contadoresDaClasse.especial] ?? 0, inicial.especial);
+    if (inicial.ultimate > 0) contadores[contadoresDaClasse.ultimate] = Math.max(contadores[contadoresDaClasse.ultimate] ?? 0, inicial.ultimate);
+  }
+  return clone;
 }
 
 /** Os efeitos de Mitigação e defesa contam os turnos do inimigo: perdem 1 rodada depois que ele age. */
@@ -4203,6 +4331,8 @@ interface BonusDoAplicador {
   danoSangramento: number;
   /** Os emblemas de quem aplicou reagem ao controle aplicado. */
   aoControlar: (eventosEfeitosDoTurno: EventoEfeito[]) => void;
+  /** Rodadas a mais que as gemas de quem aplicou dão ao status (Brasa Voraz e Fenda Estável). */
+  duracaoExtraDeGemas?: (status: EfeitoStatus) => number;
 }
 
 /** O que um lado precisa da luta: a rodada, os sorteios e onde os índices dos sorteios dele começam. */
@@ -4303,7 +4433,7 @@ function criarLadoDoPersonagem(
     Math.min(
       100,
       reducaoChanceStatusRacial(p.racaId, efeitoId) +
-        reducaoChanceStatusDeArmadura(armaduraDoPersonagem(), efeitoId) +
+        reducaoChanceStatusDeArmadura(armaduraDoPersonagem(), efeitoId, luta.rodada()) +
         (p.equipamento?.emblemas?.resistenciaStatusPercentual ?? 0)
     );
   /** Ressuscitar: o dano de status não age até o fim da rodada que ele marcou. */
@@ -4351,6 +4481,10 @@ function criarLadoDoPersonagem(
       if (veneno && (doAplicador?.duracaoVeneno ?? 0) > 0) {
         efeitosPersonagem = new Map(efeitosPersonagem).set('veneno', { ...veneno, rodadasRestantes: duracaoComBonus(veneno.rodadasRestantes, doAplicador!.duracaoVeneno) });
       }
+      // Gemas de quem aplicou: Brasa Voraz e Fenda Estável alongam o status
+      const extraDeGemas = doAplicador?.duracaoExtraDeGemas?.(efeitoId) ?? 0;
+      const ativoAgora = efeitosPersonagem.get(efeitoId);
+      if (extraDeGemas > 0 && ativoAgora) efeitosPersonagem = new Map(efeitosPersonagem).set(efeitoId, { ...ativoAgora, rodadasRestantes: ativoAgora.rodadasRestantes + extraDeGemas });
     }
     const definicao = EFEITOS_STATUS[efeitoId];
     if (tentativa.resultado === 'controle') {
@@ -4406,6 +4540,17 @@ function criarLadoDoPersonagem(
   ) => {
     const m = inimigo();
     m.statusAtivos = statusDoInimigo();
+    // Gema secundária: chance de o contador da Especial começar com +1 (sorteada uma vez, antes da 1ª ação)
+    const estadoGemasInicial = (p.gemasNaLuta ??= { golpesSeguidos: 0 });
+    if (!estadoGemasInicial.contadorInicialSorteado) {
+      estadoGemasInicial.contadorInicialSorteado = true;
+      const chanceContador = chanceDeContadorInicialDeGemas(p.equipamento?.habilidadesArmadura);
+      const campo = p.classeId ? CONTADORES_DA_CLASSE[p.classeId]?.especial : undefined;
+      if (campo && chanceContador > 0 && sorteio(rodada, 5100) < chanceContador) {
+        const contadores = p as unknown as Record<string, number>;
+        contadores[campo] = (contadores[campo] ?? 0) + 1;
+      }
+    }
     const tPersonagem = turnoDeCombate(p, m, rodada, {
       sorteioCritico: (idxAtk, idxGolpe) => luta.sorteioCritico(rodada, idxAtk, idxGolpe),
       sorteioAtaqueExtra: () => sorteio(rodada, 3900),
@@ -4445,6 +4590,11 @@ function criarLadoDoPersonagem(
             aplicarStatusNoInimigo(a.status, 0, 0, eventosEfeitosDoTurno);
           }
         });
+      }
+      // Garra Rasgante (gema): golpe crítico com chance de aplicar Sangramento
+      if ((atk.golpesCriticos ?? 0) > 0 && atk.danoBruto > 0 && !atk.incapacitado) {
+        const chanceGarra = chanceSangramentoNoCriticoDeGemas(p.equipamento?.habilidadesArmadura);
+        if (chanceGarra > 0 && sorteio(rodada, 750 + ataquesDoTurno.indexOf(atk)) < chanceGarra) aplicarStatusNoInimigo('sangramento', 0, 0, eventosEfeitosDoTurno);
       }
       // Limpeza (catálogo 1.2): remove de 1 a 3 efeitos negativos do personagem
       if (atk.efeitosNegativosRemovidos) removerDoPersonagem(atk.efeitosNegativosRemovidos, eventosEfeitosDoTurno);
@@ -4531,13 +4681,14 @@ function criarLadoDoPersonagem(
         duracaoControle: p.equipamento?.emblemas?.duracaoStatus.controle ?? 0,
         danoSangramento: p.equipamento?.emblemas?.danoStatus.sangramento ?? 0,
         aoControlar: (eventos) => dispararEmblemas({ evento: 'controleAplicado' }, eventos),
+        duracaoExtraDeGemas: (status) => duracaoExtraDoStatusDeGemas(p.equipamento?.habilidadesArmadura, status),
       };
     },
     /** Bônus de dano do dano contínuo que este personagem causa (armadura e emblemas). */
     bonusDoDanoContinuo(): { queimadura: number; veneno: number } {
       return {
         queimadura: bonusDanoQueimaduraDeArmadura(p.equipamento?.habilidadesArmadura) + (p.equipamento?.emblemas?.danoStatus.queimadura ?? 0),
-        veneno: p.equipamento?.emblemas?.danoStatus.veneno ?? 0,
+        veneno: (p.equipamento?.emblemas?.danoStatus.veneno ?? 0) + bonusDanoDeStatusDeGemas(p.equipamento?.habilidadesArmadura).veneno,
       };
     },
     /** Espinhos de Dravakhar: o dano devolvido tem chance de causar Sangramento em quem atacou. */
@@ -4701,7 +4852,8 @@ export function* motorDeCombate(
     nivel: p.nivel ?? 1,
   });
   const primeiroAtacante = iniciativa(
-    agilPersonagemEfetiva,
+    // Iniciativa (gema secundária): pontos somados só para decidir quem age primeiro
+    agilPersonagemEfetiva + iniciativaDeGemas(p.equipamento?.habilidadesArmadura),
     m.atributos.agilidade,
     Math.floor(nextRng() * 1000)
   );
@@ -4770,6 +4922,15 @@ export function* motorDeCombate(
         ...venenoAtivo,
         rodadasRestantes: duracaoComBonus(venenoAtivo.rodadasRestantes, bonusDuracaoVeneno),
       });
+    }
+    // Gemas: Brasa Voraz e Fenda Estável alongam o status; o bônus secundário dá +1 rodada com chance
+    if (tentativa.resultado === 'aplicado' || tentativa.resultado === 'renovado') {
+      const gemasAplicador = p.equipamento?.habilidadesArmadura;
+      const extraGemas =
+        duracaoExtraDoStatusDeGemas(gemasAplicador, efeitoId) +
+        (obterSorteioStatus(turno, 5200) < chanceDeRodadaExtraNoStatusDeGemas(gemasAplicador) ? 1 : 0);
+      const ativoAgora = efeitosMonstroStatus.get(efeitoId);
+      if (extraGemas > 0 && ativoAgora) efeitosMonstroStatus = new Map(efeitosMonstroStatus).set(efeitoId, { ...ativoAgora, rodadasRestantes: ativoAgora.rodadasRestantes + extraGemas });
     }
     if (tentativa.resultado === 'controle') {
       // Bloco C: dano imediato (se houver) e debuffs de controle no monstro
@@ -5060,6 +5221,9 @@ export function* motorDeCombate(
       `Vitória gloriosa! ${p.nome} derrotou ${m.nome}! Recompensas: +${xpGanho} XP e +${ouroGanho} Ouro.`
     );
 
+    // Cura ao vencer a luta (gema secundária): % do HP máximo devolvido ao fim da vitória
+    const curaDaVitoria = Math.floor((p.hpMax * curaAoVencerDeGemas(p.equipamento?.habilidadesArmadura)) / 100);
+    if (curaDaVitoria > 0 && p.hp > 0) p.hp = Math.min(p.hpMax, p.hp + curaDaVitoria);
     return {
       vencedor: 'personagem',
       motivoFim: desfecho.motivo,
@@ -5238,8 +5402,8 @@ export function resolverCombatePvp(atacante: Combatente, defensor: Combatente, s
   const logTurnos: TurnoLog[] = [];
   const mensagens: string[] = [];
   const primeiro = iniciativa(
-    calcularAgilidadeEfetiva(A.atributos.agilidade, { classeId: A.classeId, nivel: A.nivel ?? 1 }),
-    calcularAgilidadeEfetiva(B.atributos.agilidade, { classeId: B.classeId, nivel: B.nivel ?? 1 }),
+    calcularAgilidadeEfetiva(A.atributos.agilidade, { classeId: A.classeId, nivel: A.nivel ?? 1 }) + iniciativaDeGemas(A.equipamento?.habilidadesArmadura),
+    calcularAgilidadeEfetiva(B.atributos.agilidade, { classeId: B.classeId, nivel: B.nivel ?? 1 }) + iniciativaDeGemas(B.equipamento?.habilidadesArmadura),
     Math.floor(nextRng() * 1000)
   );
   const [ladoPrimeiro, ladoSegundo] = primeiro === 'A' ? [ladoA, ladoB] : [ladoB, ladoA];

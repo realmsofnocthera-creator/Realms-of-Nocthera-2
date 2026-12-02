@@ -105,6 +105,7 @@ import {
   mitigacaoDoEquipamento,
 } from '@/game/equipamento';
 import { HABILIDADES_ARMADURA_NO_MOTOR, bonusDiversoDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
+import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import {
   conferirEntradaBatalha,
   EstadoBatalhaSangrenta,
@@ -1838,7 +1839,7 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
   // Habilidades de armadura que dependem do estado da luta (dano e crítico condicionais, Heroísmo)
   const habilidadesNoMotor = Object.fromEntries(
     [
-      ...Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id)),
+      ...Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id) || ehHabilidadeOuBonusDeGemaNoMotor(id)),
       // passivas de conjunto Divino com efeito na luta (nível 1 = ativa)
       ...(ficha.passivasDeConjunto ?? []).map((id): [string, number] => [id, 1]),
     ]
@@ -1846,7 +1847,10 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
   const contraChefes = bonusDaMaestriaDeChefes(current.maestrias);
   const temContraChefes = contraChefes.danoPercentual > 0 || contraChefes.reducaoPercentual > 0;
   // Casca de Gravoskar: Sobreescudo extra no começo da luta (em % do HP máximo), que também sobe o teto dele
-  const sobreescudoExtra = ficha.sobreescudoInicialPercentual ? Math.ceil((current.hpMax * ficha.sobreescudoInicialPercentual) / 100) : 0;
+  const sobreescudoExtra =
+    (ficha.sobreescudoInicialPercentual ? Math.ceil((current.hpMax * ficha.sobreescudoInicialPercentual) / 100) : 0) +
+    // Couraça Abissal (gema): Sobreescudo máximo a mais, em % do máximo do personagem
+    (ficha.sobreescudoMaximoPercentual ? Math.ceil((current.sobreescudoMax * ficha.sobreescudoMaximoPercentual) / 100) : 0);
   return {
     nome: current.nome,
     racaId: current.racaId,

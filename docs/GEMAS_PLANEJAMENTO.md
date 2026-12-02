@@ -394,3 +394,11 @@ T1 23 · T2 27 · T3 26 · T4 6. Tipo: Ofensiva (ataque físico e especiais), M�
 - `ROADMAP_GRAU_2.md`: a Fase B vira este planejamento; as Fases C, D e E (os novos modos e as mecânicas) **voltam ao plano com a fonte original**; sem Abissais, o antigo "modo 3" some e as mecânicas do personagem continuam em fases separadas.
 - `GRAU_2_MODOS_E_MECANICAS.md`: sem **Monstros Abissais e afixos**. As "gemas de Abissais" da seção 3 dele ficam obsoletas.
 - `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`: as 30 viram habilidades principais possíveis; as fontes por Abissal e por modo ficam substituídas pelo gacha.
+
+## 13. Estado do motor (02/12/2026)
+
+- **Tudo no motor:** as 18 habilidades de armadura com `ajusteNoMotor` **já eram aplicadas** (a marca `situacao` estava desatualizada e foi corrigida), as **30 gemas de assinatura** e os **14 bônus de gancho** agora têm efeito no combate. Entram no sorteio: **75 habilidades de armadura + 30 de assinatura + os 50 bônus**.
+- **Fora do sorteio:** as **7 habilidades de coleta** (dependem de um sistema de coleta/mundo que o jogo ainda não tem).
+- **Como o motor lê:** as gemas viajam no mesmo mapa `habilidadesArmadura` do equipamento, com chaves `gema-<nome>` (nível 1–3) e `bonus:<id>` (valor somado). Código em `src/game/combate/gemasCombate.ts` (funções puras, com testes).
+- **Dano das gemas** é um grupo multiplicativo próprio ("Gemas"), separado da regra 1.2.2. **Tetos do grupo** (aprovados): dano final +12%, dano crítico +40%, chance de crítico +15 pts, roubo de vida +8%, mitigação +10%, regeneração +4%/rodada, reflexo +20%.
+- **Falta (G2):** engastar/tirar, somar as gemas equipadas no mapa da ficha (com os tetos) e informar `estrelaDoMonstro` nas Caçadas (Olhar do Abismo).

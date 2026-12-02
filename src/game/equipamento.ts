@@ -145,6 +145,8 @@ export interface FichaEquipamento {
   resistenciaElemental: Partial<Record<Elemento, number>>;
   /** Sobreescudo extra no começo da luta, em % do HP máximo (Casca de Gravoskar). */
   sobreescudoInicialPercentual?: number;
+  /** Sobreescudo máximo a mais, em % do máximo do personagem (gema Couraça Abissal). */
+  sobreescudoMaximoPercentual?: number;
   /** Ids de motor das passivas de conjunto Divino ativas que dependem do estado da luta (dano por elemento, status, cura e dano com pouca vida). */
   passivasDeConjunto?: string[];
   /** Efeitos fixos das habilidades dos emblemas equipados (o motor lê DEF, dano por elemento e redução de dano). */
@@ -233,6 +235,7 @@ export function calcularFichaEquipamento(
   ficha.percentuais.defesa += efeitos.mitigacaoPercentual;
   ficha.percentuais.agilidade += efeitos.agilidadePercentual;
   if (efeitos.sobreescudoInicialPercentual > 0) ficha.sobreescudoInicialPercentual = efeitos.sobreescudoInicialPercentual;
+  if (efeitos.sobreescudoMaximoPercentual > 0) ficha.sobreescudoMaximoPercentual = efeitos.sobreescudoMaximoPercentual;
   ficha.hpPercentual += efeitos.hpPercentual;
   for (const [el, v] of Object.entries(efeitos.resistenciaElemental) as [Elemento, number][]) {
     ficha.resistenciaElemental[el] = (ficha.resistenciaElemental[el] ?? 0) + v;
