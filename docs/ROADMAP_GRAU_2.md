@@ -34,21 +34,18 @@ Objetivo: um jogador de nível 30 consegue, de fato, entrar e jogar o conteúdo 
 5. **Revisão dos textos e números da 10★, 11★ e 12★**: feita e aprovada em 02/12/2026 (números conferidos contra o código; textos de estado atualizados; tabela de números da 12★ acrescentada).
 6. **`npm run build` completo e luta de ponta a ponta**: build passou; a luta real (`/previa/luta?monstro=<id>&e=<estrela>`) roda o motor e mostra os monstros animados no combate, com o mapa da estrela.
 
-### Fase B — Gemas e Engastes + Monstros Abissais + Lapidação (grande)
-Fonte: Monstros Abissais (modo 3 dentro da Caçada, Ranque Mestre). Mecânica: **Gemas e Engastes** (1–3 encaixes).
-1. Dados: 30 gemas (`GEMAS_E_HABILIDADES_EXCLUSIVAS.md`), encaixes por raridade, persistência no personagem (transação).
-2. **Afixos visíveis** do monstro abissal antes da luta (Enfurecido, Blindado, Vampírico, Espelhado…) via `modificadoresDeLuta`.
-   Ganchos no motor que entram aqui, um por vez com golden master verde: Espelhado e Vampírico.
-3. Telas: Engastar/Desengastar na Forja, Lapidação, bolsa de gemas, comparar.
-4. Efeito de combate das passivas dos Míticos que ainda faltarem (as 20 exclusivas já valem).
-5. Fontes dos materiais Míticos/Divinos de mundo (backlog: ainda sem origem definida).
+### Fase B — Gemas e Engastes (redefinida em 02/12/2026; detalhes em `docs/GEMAS_PLANEJAMENTO.md`)
+**Sem Monstros Abissais, afixos nem modos novos** (decisão do Yuri). Toda gema vem de sorteio: gema bruta dos 20 monstros 10★–12★ (1 por vitória) ou da Loja, **Purificação** (gacha 1x/10x/50x com pity), **Lapidação** com Pó Prismático e Selo de Fixação, encaixes 8 (Mítico) e 11 (Divino).
+Fases G0 (aprovar perguntas e a lista de 91 habilidades), G1 (regras e sorteio), G2 (encaixes e ficha), G3 (drop, Loja, Purificação, pity), G4 (Derreter e Lapidar), G5 (Mercado e Mochila), G6 (balanceamento geral).
 
 ### Fase C — Árvore dos Caminhos + Labirinto das Raízes
+> **Fonte a redefinir (02/12/2026):** o Yuri tirou os modos novos do plano; as mecânicas precisam de itens novos ou melhorias dos modos atuais como fonte.
 Fonte: modo 1 (caminho ramificado, HP que passa de sala). Mecânica: **Árvore dos Caminhos**, 27 nós por ramo, 486 nós no total.
 Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do Yuri: abrir a mecânica só com o texto aprovado
 (proposta: entregar por classe, uma de cada vez).
 
 ### Fase D — Runas + Poço sem Fundo, e Despertar + Sombra do Apocalipse
+> **Fonte a redefinir (02/12/2026):** sem os modos novos; ver nota da Fase C.
 - **Poço** (orçamento de rodadas) → **24 Runas de Habilidade**.
 - **Sombra do Apocalipse** (Quebra de Barreira) → **12 Despertares de Subclasse** (Tiers 5 e 6, nível 45/55).
   Gancho de Barreira no motor entra aqui.
@@ -56,6 +53,7 @@ Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do 
   Desperta; **Provação da Linhagem** das raças no 40 e **Rito da Ascensão** (cadeia da Campanha + Eco da classe).
 
 ### Fase E — Afinidades + Portais, e Cartas Abissais + Salão das Memórias
+> **Fonte a redefinir (02/12/2026):** sem os modos novos; ver nota da Fase C.
 - **Portais Dimensionais** (regra do portal e elemento do dia) → **Afinidades Elementais** (níveis 1–10).
 - **Salão das Memórias** (restrição de montagem) → **27 Cartas Abissais** e o **10º espaço da Alma** (nível 50).
   Ganchos: sem cura e Ultimate proibida entram aqui.
@@ -114,4 +112,4 @@ Sangrenta, Cerco na Fase F junto das Guildas).
 1. Confirmar a **ordem das fases** (sugestão: A → B → C → D → E → F → G).
 2. Quais **sistemas de apoio** da seção 4 entram, se algum.
 3. Se a **QoL 1–3** (velocidade, Central do Dia, Varredura) sobe para antes da Fase B.
-4. As **decisões das gemas** em `docs/GEMAS_PROPOSTA.md`.
+4. As **perguntas 1 a 9** de `docs/GEMAS_PLANEJAMENTO.md` (seção 12) e a nova **fonte** das mecânicas que dependiam dos modos (Árvore, Runas, Despertar, Afinidades, Cartas Abissais).

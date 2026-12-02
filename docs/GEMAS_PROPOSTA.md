@@ -1,5 +1,7 @@
 # Gemas e Engastes: propostas do Claude
 
+> **Substituído em 02/12/2026 por `docs/GEMAS_PLANEJAMENTO.md`**, depois que o Yuri definiu o sistema (sorteio, 7 raridades, Purificação e Lapidação com Pó). Mantido só como histórico.
+
 Versão de 02/12/2026. **Tudo aqui é proposta, a confirmar pelo Yuri.** Parte do que o Yuri já decidiu em `GRAU_2_MODOS_E_MECANICAS.md` (seção 3) e
 `GEMAS_E_HABILIDADES_EXCLUSIVAS.md` (as 30 gemas exclusivas) e **não muda aqui**: a gema carrega **1 habilidade e vale 1 nível**, soma com os
 níveis da armadura até o `nivelMaximo`, os encaixes são Arma Lendária 2 / Mítica 3 e Armadura Épica 1 / Mítica 2 por peça, o equipamento Divino
