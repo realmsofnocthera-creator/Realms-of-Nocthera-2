@@ -25,7 +25,7 @@ function PopupDoEncaixe({ escolha, livres, ocupado, erro, aoFechar, aoEngastar, 
   const ref = useDialogo<HTMLDivElement>(aoFechar);
   const titulo = escolha.tipo === 'gema' ? 'Gema engastada' : 'Escolha uma gema';
   return (
-    <div role="dialog" aria-modal="true" aria-label={titulo} onClick={aoFechar} className="forja-palco !fixed inset-0 !z-50 !items-center !justify-center px-[5cqw]" style={{ backgroundColor: 'rgba(3,6,14,0.62)', left: 0, right: 0 }}>
+    <div role="dialog" aria-modal="true" aria-label={titulo} onClick={aoFechar} data-dialogo-interno="" className="forja-palco !fixed inset-0 !z-[90] !items-center !justify-center px-[5cqw]" style={{ backgroundColor: 'rgba(3,6,14,0.62)', left: 0, right: 0 }}>
       <div ref={ref} tabIndex={-1} onClick={(e) => e.stopPropagation()} className="relative w-full max-w-[86cqw] outline-none">
         <PainelDaForja borda="3cqw" className="max-h-[80dvh] overflow-y-auto forja-rolagem flex flex-col gap-[1.6cqw]">
           <div className="flex items-center justify-between gap-[2cqw]">
@@ -65,15 +65,23 @@ function PopupDoEncaixe({ escolha, livres, ocupado, erro, aoFechar, aoEngastar, 
   );
 }
 
+function Envoltorio({ semPainel, children }: { semPainel: boolean; children: React.ReactNode }) {
+  return semPainel
+    ? <section aria-label="Encaixes de gema" className="flex flex-col gap-[1.2cqw]">{children}</section>
+    : <PainelDaForja as="section" aria-label="Encaixes de gema" borda="2.6cqw" className="flex flex-col gap-[1.2cqw]">{children}</PainelDaForja>;
+}
+
 /**
  * Os encaixes de uma arma ou peça (só Mítico e Divino): cada um mostra a gema que está nele ou fica vazio; tocar abre a
  * escolha de gema ou os detalhes da que já está lá. Toda regra é conferida no servidor.
  */
-export function EncaixesDoItem({ character, item, aoMudarPersonagem, tokenFresco }: {
+export function EncaixesDoItem({ character, item, aoMudarPersonagem, tokenFresco, semPainel = false }: {
   character: CharacterDocument;
   item: ReferenciaDeItem;
   aoMudarPersonagem: (c: CharacterDocument) => void;
   tokenFresco: () => Promise<string | null>;
+  /** Dentro de outro painel (a ficha do personagem), sem a moldura própria. */
+  semPainel?: boolean;
 }) {
   const [escolha, setEscolha] = useState<Escolha | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -98,7 +106,7 @@ export function EncaixesDoItem({ character, item, aoMudarPersonagem, tokenFresco
   };
 
   return (
-    <PainelDaForja as="section" aria-label="Encaixes de gema" borda="2.6cqw" className="flex flex-col gap-[1.2cqw]">
+    <Envoltorio semPainel={semPainel}>
       <div className="flex items-baseline justify-between">
         <h3 className="font-cinzel font-extrabold uppercase text-[2.6cqw] text-[#E7C46A]">Encaixes</h3>
         <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#9CC4E0] tabular-nums`}>{cheios}/{total}</span>
@@ -137,6 +145,6 @@ export function EncaixesDoItem({ character, item, aoMudarPersonagem, tokenFresco
           aoTirar={(g) => void executar('/api/gemas/desengastar', g)}
         />
       )}
-    </PainelDaForja>
+    </Envoltorio>
   );
 }

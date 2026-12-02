@@ -32,6 +32,8 @@ interface CharacterSheetProps {
   /** Equipa o item no espaço (arma ou peça). Devolve a mensagem de erro, se houver. */
   onEquiparItem?: (slot: SlotEquipamento, itemId: string) => Promise<string | null>;
   onDesequiparItem?: (slot: SlotEquipamento) => Promise<string | null>;
+  /** Engastar gemas pela ficha (a aba "Gemas" de cada item). */
+  gemas?: { aoMudarPersonagem: (c: CharacterDocument) => void; tokenFresco: () => Promise<string | null> };
   /** Equipa ou desequipa um emblema pelo id. Devolve a mensagem de erro, se houver. */
   onEmblemaAcao?: (id: string, acao: 'equipar' | 'desequipar') => Promise<string | null>;
   /** Funde emblemas iguais (mesmo tipo e estrela). */
@@ -59,6 +61,7 @@ export function CharacterSheet({
   onEquiparHabilidade,
   onEquiparItem,
   onDesequiparItem,
+  gemas,
   onEmblemaAcao,
   onFundirEmblemas,
   onAlmaAcao,
@@ -114,7 +117,7 @@ export function CharacterSheet({
 
         {aba === 'equipamentos' ? (
           /* 3) EQUIPAMENTOS: os 6 espaços ao redor do personagem, o status em pop-up e a tabela de habilidades */
-          <FichaEquipamentoPixel character={character} onEquiparItem={onEquiparItem} onDesequiparItem={onDesequiparItem} />
+          <FichaEquipamentoPixel character={character} onEquiparItem={onEquiparItem} onDesequiparItem={onDesequiparItem} gemas={gemas} />
         ) : aba === 'emblemas' ? (
           /* 3) EMBLEMAS: o círculo com os 4 espaços, as habilidades dos emblemas e o inventário em pop-up */
           <FichaEmblemasPixel character={character} onEmblemaAcao={onEmblemaAcao} onFundirEmblemas={onFundirEmblemas} />

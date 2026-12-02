@@ -193,6 +193,7 @@ export default function PersonagemPage() {
         onEquiparHabilidade={handleEquiparHabilidade}
         onEquiparItem={handleEquiparItem}
         onDesequiparItem={handleDesequiparItem}
+        gemas={{ aoMudarPersonagem: setCharacter, tokenFresco: async () => (await auth.currentUser?.getIdToken()) ?? null }}
         onEmblemaAcao={handleEmblemaAcao}
         onFundirEmblemas={handleFundirEmblemas}
         onAlmaAcao={handleAlmaAcao}

@@ -8,6 +8,7 @@ import { DesenvolvimentoMenu } from '@/components/desenvolvimento/Desenvolviment
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
 import { GemasScreen } from '@/components/gemas/GemasScreen';
 import { ResgateScreen } from '@/components/resgate/ResgateScreen';
+import { FerreiroScreen } from '@/components/forja/FerreiroScreen';
 import { MochilaScreen } from '@/components/mochila/MochilaScreen';
 import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
 import { PainelDaArma, PainelDaMinhaArma } from '@/components/forja/PainelDaArma';
@@ -95,7 +96,7 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     }
     return (
       <div style={{ width: 'min(100vw, 640px)', margin: '0 auto', background: '#05070D', containerType: 'inline-size', display: 'flex', flexDirection: 'column' }}>
-        <FichaEquipamentoPixel character={meuPersonagem} onEquiparItem={async () => null} onDesequiparItem={async () => null} />
+        <FichaEquipamentoPixel character={meuPersonagem} onEquiparItem={async () => null} onDesequiparItem={async () => null} gemas={{ aoMudarPersonagem: () => {}, tokenFresco: async () => null }} />
       </div>
     );
   }
@@ -105,13 +106,14 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
       inventario: { 'gema-bruta-danificada': 40, 'gema-bruta': 12, 'gema-bruta-perfeita': 3, 'po-prismatico': 80, 'selo-de-fixacao': 6 },
       gemas: GEMAS_DE_TESTE, pityDeGemas: { semMitico: 37, semDivino: 120 },
     });
-    return <GemasScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} abaInicial={(opcoes.aba as 'purificar') ?? 'purificar'} gemaAbertaInicial={opcoes.gema ?? null} novasIniciais={opcoes.novas ? ['g1', 'g2', 'g3'] : null} />;
+    return <GemasScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} abaInicial={(opcoes.aba as 'purificar') ?? 'purificar'} gemaAbertaInicial={opcoes.gema ?? null} novasIniciais={opcoes.novas ? ['g1', 'g2', 'g3'] : null} lapidandoInicial={opcoes.lapidar ?? null} />;
   }
   if (cena === 'resgate') {
     // sem o servidor da loja: só a aba das gemas (a loja de gemas brutas) é real aqui
     const c = heroi({ nivel: 60, grau: 2, diamantes: 400, lojaDeGemas: { dia: new Date().toISOString().slice(0, 10), comprados: { bruta: 5 } } });
     return <ResgateScreen tokenFresco={async () => null} character={c} onCharacterChange={() => {}} abaInicial="gemas" />;
   }
+  if (cena === 'ferreiro') return <FerreiroScreen character={heroi({ nivel: 60 })} />;
   if (cena === 'armaduras') {
     // o personagem derrotou o Seraphyel (12★) e tem materiais dele: o conjunto Divino aparece descoberto
     const inv = { 'gema-da-chama-celeste': 4, 'coracao-do-serafim-caido': 3, 'essencia-do-serafim-caido': 2, 'mundo-osso-de-deus-caido': 3, 'mundo-minerio-divino': 3, 'mundo-flor-do-ultimo-sol': 1 };

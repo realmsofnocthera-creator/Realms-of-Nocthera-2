@@ -25,10 +25,11 @@ import { IconeDaGema, SlotDeGema, TextoDaGema } from './pecasDeGema';
 import { useDialogo } from './useDialogo';
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
-type Aba = 'purificar' | 'gemas';
+type Aba = 'purificar' | 'gemas' | 'lapidar';
 const ABAS: readonly { id: Aba; nome: string }[] = [
   { id: 'purificar', nome: 'Purificar' },
   { id: 'gemas', nome: 'Minhas gemas' },
+  { id: 'lapidar', nome: 'Lapidar' },
 ];
 const COLUNAS = 5;
 
@@ -98,7 +99,7 @@ function PainelDeLapidacao({ gema, character, ocupado, aoLapidar }: { gema: Gema
  * vista) e Minhas gemas (filtro, detalhe, Lapidar e Derreter). A loja de gemas brutas fica no Resgate. Engastar fica na tela de cada arma e peça.
  * Toda regra é conferida no servidor; a tela só pede e mostra.
  */
-export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInicial = 'purificar', gemaAbertaInicial = null, novasIniciais = null }: {
+export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInicial = 'purificar', gemaAbertaInicial = null, novasIniciais = null, lapidandoInicial = null }: {
   character: CharacterDocument;
   onCharacterChange: (c: CharacterDocument) => void;
   tokenFresco: () => Promise<string | null>;
@@ -106,11 +107,15 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
   gemaAbertaInicial?: string | null;
   /** Só a prévia: as gemas que acabaram de sair da Purificação. */
   novasIniciais?: string[] | null;
+  /** Só a prévia: a gema já escolhida na aba Lapidar. */
+  lapidandoInicial?: string | null;
 }) {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const [filtro, setFiltro] = useState<FiltroDeGemas>('todas');
   const [aberta, setAberta] = useState<string | null>(gemaAbertaInicial);
   const [novas, setNovas] = useState<string[] | null>(novasIniciais);
+  const [lapidando, setLapidando] = useState<string | null>(lapidandoInicial);
+  const [resultado, setResultado] = useState<{ id: string; antes: string[] } | null>(null);
   const [confirmaDerreter, setConfirmaDerreter] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -119,6 +124,8 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
   const todas = useMemo(() => gemasDaTela(character, 'todas'), [character]);
   const lista = useMemo(() => gemasDaTela(character, filtro), [character, filtro]);
   const doDetalhe = todas.find((g) => g.id === aberta) ?? null;
+  const paraLapidar = todas.filter((g) => g.raridade !== 'comum');
+  const gemaDaLapidacao = paraLapidar.find((g) => g.id === lapidando) ?? null;
   const dasNovas = (novas ?? []).map((id) => todas.find((g) => g.id === id)).filter((g): g is GemaTela => !!g);
   const pur = purificacaoDaTela(character);
   const pity = pityDaTela(character);
@@ -152,8 +159,13 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
       setAberta(null);
       return `${g.habilidadeNome} derretida: +${r.po ?? 0} de Pó Prismático.`;
     });
-  const lapidar = (g: GemaTela, travados: number[]) =>
-    executar('/api/gemas/lapidar', { gemaId: g.id, travados }, () => `${g.habilidadeNome} lapidada: veja os novos bônus.`);
+  const lapidar = (g: GemaTela, travados: number[]) => {
+    const antes = g.secundarios;
+    return executar('/api/gemas/lapidar', { gemaId: g.id, travados }, () => {
+      setResultado({ id: g.id, antes });
+      return `${g.habilidadeNome} lapidada: veja os novos bônus.`;
+    });
+  };
 
   const resumoDasNovas = useMemo(() => {
     const por = new Map<string, { nome: string; cor: string; qtd: number }>();
@@ -193,7 +205,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
         </section>
 
         <div className="px-[3.4cqw] pt-[2cqw]">
-          <Abas<Aba> rotulo="Seções de Gemas" ativa={aba} aoMudar={(a) => { setAba(a); setErro(null); setAviso(null); }} abas={ABAS.map((a) => ({ ...a, ...(a.id === 'gemas' ? { contagem: todas.length } : {}) }))} />
+          <Abas<Aba> rotulo="Seções de Gemas" ativa={aba} aoMudar={(a) => { setAba(a); setErro(null); setAviso(null); }} abas={ABAS.map((a) => ({ ...a, ...(a.id === 'gemas' ? { contagem: todas.length } : a.id === 'lapidar' ? { contagem: paraLapidar.length } : {}) }))} />
         </div>
 
         <div className="flex-1 min-h-0 px-[3.4cqw] pt-[1.4cqw]">
@@ -264,6 +276,36 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                 {todas.length > 0 && lista.length === 0 && <p role="status" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#8FB3D1] text-center`}>Nenhuma gema neste filtro.</p>}
               </div>
             )}
+            {aba === 'lapidar' && (
+              <div className="flex flex-col gap-[1.4cqw]">
+                <p className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug text-[#9CC4E0]`}>Escolha a gema que quer lapidar (as Comuns não têm bônus).</p>
+                <ul className="grid gap-[1cqw]" style={{ gridTemplateColumns: `repeat(${COLUNAS}, 1fr)`, justifyItems: 'center' }}>
+                  {paraLapidar.map((g) => (
+                    <li key={g.id} className="relative">
+                      <button type="button" onClick={() => { setLapidando(g.id); setResultado(null); setErro(null); setAviso(null); }} aria-pressed={lapidando === g.id} aria-label={`Lapidar ${g.habilidadeNome}, ${g.raridadeNome}`} className="block cursor-pointer active:translate-y-px">
+                        <SlotDeGema g={g} tamanho="15cqw" destaque={lapidando === g.id} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {paraLapidar.length === 0 && <p role="status" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#8FB3D1] text-center py-[3cqw]`}>Você não tem gemas com bônus para lapidar (as Comuns não têm). Purifique mais gemas.</p>}
+                {gemaDaLapidacao && (
+                  <div className="flex flex-col gap-[1.2cqw] border-t border-[#1F3550] pt-[1.4cqw]">
+                    <div className="flex items-start gap-[2cqw]">
+                      <SlotDeGema g={gemaDaLapidacao} tamanho="14cqw" />
+                      <TextoDaGema g={gemaDaLapidacao} />
+                    </div>
+                    {resultado?.id === gemaDaLapidacao.id && (
+                      <div role="status" className="border border-[#2E6B45] bg-[#0B1F14]/80 p-[1.4cqw]">
+                        <span className="font-cinzel font-extrabold uppercase text-[2cqw] text-[#7BE08C] block">Antes da lapidação</span>
+                        {resultado.antes.map((b, i) => <span key={`${b}-${i}`} className={`${TEXTO_PIXEL} block text-[2.2cqw] text-[#8FB3D1] line-through`}>{b}</span>)}
+                      </div>
+                    )}
+                    <PainelDeLapidacao key={`${gemaDaLapidacao.id}-${gemaDaLapidacao.secundarios.join('|')}`} gema={gemaDaLapidacao} character={character} ocupado={ocupado} aoLapidar={(t) => void lapidar(gemaDaLapidacao, t)} />
+                  </div>
+                )}
+              </div>
+            )}
           </PainelDaForja>
         </div>
 
@@ -318,7 +360,9 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                 </ul>
               </>
             )}
-            {doDetalhe.raridade !== 'comum' && <PainelDeLapidacao key={`${doDetalhe.id}-${doDetalhe.secundarios.join('|')}`} gema={doDetalhe} character={character} ocupado={ocupado} aoLapidar={(t) => void lapidar(doDetalhe, t)} />}
+            {doDetalhe.raridade !== 'comum' && (
+              <BotaoDoKit onClick={() => { setLapidando(doDetalhe.id); setResultado(null); setAberta(null); setAba('lapidar'); }} className="w-full min-h-[8cqw]">Lapidar esta gema</BotaoDoKit>
+            )}
             {erro && <p role="alert" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#FF8A8A] leading-snug`}>{erro}</p>}
             {aviso && <p role="status" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#7BE08C] leading-snug`}>{aviso}</p>}
             {!doDetalhe.engastadaEm && (

@@ -420,3 +420,9 @@ T1 23 · T2 27 · T3 26 · T4 6. Tipo: Ofensiva (ataque físico e especiais), M�
 - **Tela de Gemas** (`/gemas`): abas "Purificar" (×1, ×10, ×50, com a garantia de Mítico e Divino à vista) e "Minhas gemas" (filtro Todas/Livres/Engastadas, detalhe, Lapidar com travas e Derreter com confirmação).
 - **Loja de gemas** (decidido pelo Yuri em 02/12/2026): fica no **Resgate**, na aba "Gemas" (gemas brutas por Diamantes, limite diário). Saiu da tela de Gemas.
 - **Arte (provisória, `scripts/arte/gemas.px.js`):** quatro formatos, um por tipo (ofensiva = cristal pontudo, defensiva = hexágono, mágica = gota, suporte = losango com cruz), e sete cores, uma por raridade (cinza, verde, azul, roxo, laranja-ouro, vermelho, branco-pérola): 28 ícones. A moldura do slot continua na cor da raridade.
+
+### Ajustes de 02/12/2026 (Yuri)
+
+- **Menu:** as Gemas ficam no Hub do Ferreiro, como o 3º card, abaixo de Armadura (no lugar do antigo "Cosmético, em breve", que foi renomeado).
+- **Tela de Gemas:** as abas são Purificar, Minhas gemas e **Lapidar**. A Lapidação acontece só na aba Lapidar (escolhe a gema, trava os bônus, vê o custo e o "antes" depois de lapidar); no detalhe da gema há o atalho "Lapidar esta gema".
+- **Ficha do personagem:** ao tocar num equipamento (aba Equipamentos), o pop-up tem duas abas, **Item** e **Gemas**, e a segunda engasta e tira gemas do item escolhido (só Míticos e Divinos têm encaixes). A Forja e Armaduras continuam com o quadro Encaixes.
