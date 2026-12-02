@@ -90,6 +90,7 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 
 ## Documentos
 
+- `docs/ROADMAP_GRAU_2.md` — o roadmap do Grau II (02/12/2026, proposta a confirmar): estado atual, fases A–G, qualidade de vida e decisões pendentes.
 - `docs/ANALISE_E_GRAU_2.md` — análise do projeto (30/11/2026) e o plano do Grau 2 (níveis 31–60), modos novos e
   qualidade de vida.
 - `docs/CATALOGO_DE_MODOS_E_GRAU_3.md` — 40 modos pesquisados nos jogos mais bem avaliados do gênero, em ondas, e a

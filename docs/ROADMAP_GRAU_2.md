@@ -1,0 +1,117 @@
+# Roadmap do Grau II (níveis 31–60)
+
+Escrito em 02/12/2026 a partir de `ANALISE_E_GRAU_2.md`, `GRAU_2_MODOS_E_MECANICAS.md`, `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`,
+`CONJUNTOS_DE_EQUIPAMENTO.md` e do que já está no código. **A ordem, os tamanhos e tudo marcado "proposta" são sugestão do
+Claude, a confirmar pelo Yuri.** As decisões já tomadas pelo Yuri estão nos documentos citados e não mudam aqui.
+
+Regras do roadmap (de `GRAU_2_MODOS_E_MECANICAS.md`): cada mecânica entra **junto com a sua fonte**, nunca antes; texto e nome são
+do Yuri (ninguém abre sem aprovação); tudo soma no grupo da regra 1.2.2 (teto de 80% de redução); gancho novo no motor só com o
+golden master verde; tela nova carrega sob demanda.
+
+## 1. Onde estamos (feito)
+
+| Área | Estado |
+| --- | --- |
+| Porta do Grau II | **Feita no servidor**: nível 30 + 10 Selos da Travessia (9★, 10% por vitória) + 40.000 de ouro; `POST/GET /api/character/grau-2`. **Falta a tela** para o jogador liberar. |
+| Curva de XP 31–60 | Feita (+6,5% por nível; 362.130 XP do 30 ao 60). `scripts/balanco-xp.mjs` mede. |
+| Fundação do motor | Golden master (1.442 lutas) e `modificadoresDeLuta.ts` (transformação pura, sem tocar o motor). |
+| Caçada 10★–12★ | 20 monstros no jogo (texto e números a aprovar), **arte provisória**: retratos, ícones (finais, do Yuri), animações parado/ataque (finais, do Yuri), 3 mapas animados por código. |
+| Equipamentos 10★–12★ | 40 armas (arte final aprovada), armaduras, conjuntos Míticos e Divinos, bônus de conjunto Divino em PvE, grupo e PvP. |
+| Habilidades exclusivas | 20 ícones feitos por código (provisórios); 106 ícones de habilidade no total. **Sem efeito no combate ainda** (exclusivas e passivas dos Míticos). |
+| Chefes | Provisórios do Grau I ainda no Chefe Mundial, semanal e Incursão. |
+
+**Não existe ainda**: Gemas/Engastes, Árvore dos Caminhos, Runas, Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
+expansões dos modos atuais, Rito da Ascensão, marcos 35–60 de classe e a maior parte da qualidade de vida.
+
+## 2. Fases (proposta)
+
+### Fase A — Fechar a abertura do Grau II (pequena, 1 semana)
+Objetivo: um jogador de nível 30 consegue, de fato, entrar e jogar o conteúdo que já existe.
+1. **Tela de Liberação do Grau II** (painel em Desenvolvimento): requisitos, progresso dos selos, botão. Cena em `Previa.tsx`.
+2. **Arte final do Selo da Travessia** e do ícone do menu (hoje provisórios em `grau2.px.js`).
+3. **Estender `XP_BASE_DA_CACADA` até o nível 50** (risco da seção 12: sem isso o monstro 10★–12★ paga 1 XP).
+4. **Trocar os chefes provisórios do Grau I** (depende do Yuri mandar nomes e mecânicas).
+5. Revisão dos textos e números da 10★, 11★ e 12★ (`docs/CACADA_*`): sai de "a aprovar" para "aprovado".
+6. `npm run build` completo e teste de ponta a ponta da luta com os monstros animados (hoje só testado o empacotamento).
+
+### Fase B — Gemas e Engastes + Monstros Abissais + Lapidação (grande)
+Fonte: Monstros Abissais (modo 3 dentro da Caçada, Ranque Mestre). Mecânica: **Gemas e Engastes** (1–3 encaixes).
+1. Dados: 30 gemas (`GEMAS_E_HABILIDADES_EXCLUSIVAS.md`), encaixes por raridade, persistência no personagem (transação).
+2. **Afixos visíveis** do monstro abissal antes da luta (Enfurecido, Blindado, Vampírico, Espelhado…) via `modificadoresDeLuta`.
+   Ganchos no motor que entram aqui, um por vez com golden master verde: Espelhado e Vampírico.
+3. Telas: Engastar/Desengastar na Forja, Lapidação, bolsa de gemas, comparar.
+4. **Efeito de combate das 20 exclusivas** e das passivas dos Míticos (hoje só ícone e texto).
+5. Fontes dos materiais Míticos/Divinos de mundo (backlog: ainda sem origem definida).
+
+### Fase C — Árvore dos Caminhos + Labirinto das Raízes
+Fonte: modo 1 (caminho ramificado, HP que passa de sala). Mecânica: **Árvore dos Caminhos**, 27 nós por ramo, 486 nós no total.
+Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do Yuri: abrir a mecânica só com o texto aprovado
+(proposta: entregar por classe, uma de cada vez).
+
+### Fase D — Runas + Poço sem Fundo, e Despertar + Sombra do Apocalipse
+- **Poço** (orçamento de rodadas) → **24 Runas de Habilidade**.
+- **Sombra do Apocalipse** (Quebra de Barreira) → **12 Despertares de Subclasse** (Tiers 5 e 6, nível 45/55).
+  Gancho de Barreira no motor entra aqui.
+- Marcos de classe do `ANALISE`: nível 35 Habilidade Especial II, 40 Passiva III, 45 Tier 5, 50 Despertar, 55 Tier 6, 60 Ultimate
+  Desperta; **Provação da Linhagem** das raças no 40 e **Rito da Ascensão** (cadeia da Campanha + Eco da classe).
+
+### Fase E — Afinidades + Portais, e Cartas Abissais + Salão das Memórias
+- **Portais Dimensionais** (regra do portal e elemento do dia) → **Afinidades Elementais** (níveis 1–10).
+- **Salão das Memórias** (restrição de montagem) → **27 Cartas Abissais** e o **10º espaço da Alma** (nível 50).
+  Ganchos: sem cura e Ultimate proibida entram aqui.
+
+### Fase F — As 6 expansões dos modos atuais
+Torre Invertida (−1 a −100), Provação do Guerreiro 11–15, Teste de Equipe com party de 4 e dificuldade Abismo, os 7 Chefes Mundiais
+definitivos com fases, Expedição Abissal (nível 35), Arena por faixa de Grau com temporada mensal. Cada uma já tem a recompensa
+definida em `GRAU_2_MODOS_E_MECANICAS.md` seção 10.
+
+### Fase G — Calibração e lançamento (proposta, antes de abrir ao público)
+Simulação do "melhor caso" empilhando gemas + runas + afinidades + árvore + cartas contra o teto de 80%; painel de economia no Mestre
+(ouro criado e destruído por fonte); Playwright do caminho principal; revisão de desempenho do `/hub` e da ficha.
+
+## 3. Qualidade de vida (trilho paralelo, não depende das fases)
+
+Ordenado por ganho para o jogador versus custo (proposta). Todas valem para o Grau I e o Grau II.
+
+| # | Melhoria | Quando entra |
+| --- | --- | --- |
+| 1 | **Velocidade do combate** 1×/2×/4×/pular, lembrada por modo | já na Fase A/B |
+| 2 | **Central do Dia** (tudo que zera hoje + "resgatar tudo") | Fase A/B |
+| 3 | **Varredura** (3 estrelas libera vitória instantânea) e **lutar várias vezes** 1×/5×/10× na Caçada | Fase B |
+| 4 | **Comparar item**, **travar item**, destruir em lote | Fase B (junto das gemas) |
+| 5 | **Conjuntos salvos** (arma, armadura, emblemas, cartas num preset) | Fase C |
+| 6 | **Poder de Combate** e **prévia da luta** (chance estimada de vitória, 20 simulações no servidor) | Fase C |
+| 7 | Mostrar a **chance de cada material** antes de lutar; Contratos de Investigação | Fase B |
+| 8 | Torre: "subir até perder"; Guerreiro: mostrar a mecânica antes e dica depois da derrota | Fase F |
+| 9 | Notificações (PWA/Web Push), **calendário de eventos** no Hub | Fase D |
+| 10 | Arena: replay 2×/4×, ficha do adversário, ranking por classe; Mercado: histórico de preço e busca | Fase F |
+| 11 | Guildas: chat, registro de doações, cargos; Teste de Equipe: "procurar grupo" | Fase F |
+| 12 | Tutorial guiado 1–15 e **Próximo objetivo** no Hub; desbloqueios explicados | antes do lançamento |
+| 13 | Acessibilidade: tamanho de fonte, alto contraste, `prefers-reduced-motion` | contínuo |
+
+## 4. Novos sistemas de apoio (propostas do `ANALISE`, ainda não decididas)
+
+Familiares, Refúgio, Cerco de guilda, Eclipse, Pacto Sombrio (afixos semanais iguais para todos) e temporadas. **Nenhum está
+decidido**: o Yuri escolhe se algum entra e em qual fase (candidatos naturais: Pacto Sombrio na Fase F junto da Batalha
+Sangrenta, Cerco na Fase F junto das Guildas).
+
+## 5. Arte e conteúdo pendentes (não bloqueiam código)
+
+- Final dos 20 retratos 10★–12★ e dos 3 mapas (hoje provisórios, ElevenLabs em 3/4 + pixelagem leve; **nunca gerar vídeo no ElevenLabs**).
+- Ícones das 20 habilidades exclusivas e 10 das demais; arte de armaduras Míticas/Divinas e da aba "G. superior" (só Ranque Mestre, futuro).
+- Texto e nome: 30 gemas, 24 runas, 486 nós, 12 Despertares, 27 cartas, 7 chefes definitivos.
+
+## 6. Riscos
+
+1. **Poder demais por empilhar** → script de balanço "melhor caso" antes de cada PR e a Fase G.
+2. **Texto do Yuri como gargalo** (≈590 entradas) → entregar por lotes e abrir cada mecânica quando o lote fecha.
+3. **Ganchos no motor** (Barreira, Espelhado, Vampírico, sem cura, Ultimate proibida) → um por vez, golden master verde, nunca antes do modo que usa.
+4. **Telas pesadas** (`/hub` 441 kB, ficha 432 kB) → carregamento sob demanda e acompanhamento no CI.
+5. **Arte provisória virar definitiva por esquecimento** → a seção "Arte provisória" do `CLAUDE.md` é a lista de verdade.
+
+## 7. Decisões que preciso do Yuri para começar
+
+1. Confirmar a **ordem das fases** (sugestão: A → B → C → D → E → F → G).
+2. Quais **sistemas de apoio** da seção 4 entram, se algum.
+3. Se a **QoL 1–3** (velocidade, Central do Dia, Varredura) sobe para antes da Fase B.
+4. Os **chefes definitivos** (nomes e mecânicas) para fechar o Grau I.
