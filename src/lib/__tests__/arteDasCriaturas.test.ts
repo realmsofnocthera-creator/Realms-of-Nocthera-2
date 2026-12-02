@@ -5,8 +5,8 @@ import { MONSTROS_CACADA_DADOS } from '@/rules/cacada';
 import { ICONE_MONSTRO, SPRITE_MONSTRO } from '../cacadaArte';
 
 describe('arte das criaturas', () => {
-  // Os 4 da 10★, os 4 da 11★ e os 4 da 12★ (Grau II, 30/11 e 01/12/2026) esperam a arte (ElevenLabs e pixelagem). Quando entrar, esvazie esta lista (o teste de baixo avisa).
-  const SEM_ARTE_AINDA = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'ozrakhael', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath'];
+  // Os 20 da 10★ à 12★ (Grau II) já têm arte provisória (02/12/2026). Se um monstro novo entrar sem arte, ponha o id aqui (o teste de baixo avisa quando ela chegar).
+  const SEM_ARTE_AINDA: string[] = [];
   const COM_ARTE = MONSTROS_CACADA_DADOS.filter((m) => !SEM_ARTE_AINDA.includes(m.id));
 
   it('a lista de criaturas sem arte só tem criaturas que realmente ainda não têm', () => {
