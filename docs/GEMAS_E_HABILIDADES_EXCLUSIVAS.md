@@ -1,6 +1,6 @@
 # Gemas: as 30 habilidades exclusivas
 
-> **Atualização de 02/12/2026:** as 30 continuam valendo como **habilidades principais possíveis**, mas **entram no gacha** (Purificação) como todas as outras. As fontes por modo e por Monstro Abissal descritas abaixo **ficaram obsoletas** (sem modos novos nem Abissais). Ver `docs/GEMAS_PLANEJAMENTO.md`.
+> **Atualização de 02/12/2026:** as 30 continuam valendo como **habilidades principais possíveis**, mas **entram no gacha** (Purificação) como todas as outras. As fontes por Monstro Abissal descritas abaixo **ficaram obsoletas** (os Abissais saíram; os modos novos continuam e podem dar itens). Ver `docs/GEMAS_PLANEJAMENTO.md`.
 
 Versão de 30/11/2026. Parte de `docs/GRAU_2_MODOS_E_MECANICAS.md` (seção 3). Todas as habilidades têm **nível
 máximo 3**, e 1 gema vale 1 nível. Os números são **proposta, a confirmar pelo Yuri**, e os nomes são provisórios.
