@@ -26,18 +26,18 @@ export interface ChefeDeIncursao {
   tipoDano: 'fisico' | 'magico';
 }
 
-/** Os 10 chefes são PROVISÓRIOS (a confirmar): o Yuri passa nomes, mecânicas e visual depois. */
+/** Os 10 chefes foram aprovados pelo Yuri em 02/12/2026 como estão (nomes, corpo, elemento e tipo de dano). */
 export const CHEFES_DE_INCURSAO: readonly ChefeDeIncursao[] = [
-  { id: 'incursao-chefe-1', nome: 'Chefe de Incursão I (a confirmar)', categoriaCorporal: 'feral', tipoDano: 'fisico' },
-  { id: 'incursao-chefe-2', nome: 'Chefe de Incursão II (a confirmar)', categoriaCorporal: 'rochoso', elementoAtaque: 'terra', tipoDano: 'fisico' },
-  { id: 'incursao-chefe-3', nome: 'Chefe de Incursão III (a confirmar)', categoriaCorporal: 'eterio', elementoAtaque: 'sombrio', tipoDano: 'magico' },
-  { id: 'incursao-chefe-4', nome: 'Chefe de Incursão IV (a confirmar)', categoriaCorporal: 'escamoso', elementoAtaque: 'fogo', tipoDano: 'fisico' },
-  { id: 'incursao-chefe-5', nome: 'Chefe de Incursão V (a confirmar)', categoriaCorporal: 'cristalino', elementoAtaque: 'gelo', tipoDano: 'magico' },
-  { id: 'incursao-chefe-6', nome: 'Chefe de Incursão VI (a confirmar)', categoriaCorporal: 'blindadoPesado', tipoDano: 'fisico' },
-  { id: 'incursao-chefe-7', nome: 'Chefe de Incursão VII (a confirmar)', categoriaCorporal: 'amorfo', elementoAtaque: 'relampago', tipoDano: 'magico' },
-  { id: 'incursao-chefe-8', nome: 'Chefe de Incursão VIII (a confirmar)', categoriaCorporal: 'quitinoso', elementoAtaque: 'vento', tipoDano: 'fisico' },
-  { id: 'incursao-chefe-9', nome: 'Chefe de Incursão IX (a confirmar)', categoriaCorporal: 'blindagemMedia', elementoAtaque: 'sagrado', tipoDano: 'magico' },
-  { id: 'incursao-chefe-10', nome: 'Chefe de Incursão X (a confirmar)', categoriaCorporal: 'organicoDesprotegido', elementoAtaque: 'sombrio', tipoDano: 'fisico' },
+  { id: 'incursao-chefe-1', nome: 'Chefe de Incursão I', categoriaCorporal: 'feral', tipoDano: 'fisico' },
+  { id: 'incursao-chefe-2', nome: 'Chefe de Incursão II', categoriaCorporal: 'rochoso', elementoAtaque: 'terra', tipoDano: 'fisico' },
+  { id: 'incursao-chefe-3', nome: 'Chefe de Incursão III', categoriaCorporal: 'eterio', elementoAtaque: 'sombrio', tipoDano: 'magico' },
+  { id: 'incursao-chefe-4', nome: 'Chefe de Incursão IV', categoriaCorporal: 'escamoso', elementoAtaque: 'fogo', tipoDano: 'fisico' },
+  { id: 'incursao-chefe-5', nome: 'Chefe de Incursão V', categoriaCorporal: 'cristalino', elementoAtaque: 'gelo', tipoDano: 'magico' },
+  { id: 'incursao-chefe-6', nome: 'Chefe de Incursão VI', categoriaCorporal: 'blindadoPesado', tipoDano: 'fisico' },
+  { id: 'incursao-chefe-7', nome: 'Chefe de Incursão VII', categoriaCorporal: 'amorfo', elementoAtaque: 'relampago', tipoDano: 'magico' },
+  { id: 'incursao-chefe-8', nome: 'Chefe de Incursão VIII', categoriaCorporal: 'quitinoso', elementoAtaque: 'vento', tipoDano: 'fisico' },
+  { id: 'incursao-chefe-9', nome: 'Chefe de Incursão IX', categoriaCorporal: 'blindagemMedia', elementoAtaque: 'sagrado', tipoDano: 'magico' },
+  { id: 'incursao-chefe-10', nome: 'Chefe de Incursão X', categoriaCorporal: 'organicoDesprotegido', elementoAtaque: 'sombrio', tipoDano: 'fisico' },
 ];
 
 export interface NivelDeIncursao {

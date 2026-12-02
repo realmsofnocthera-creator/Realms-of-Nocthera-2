@@ -25,12 +25,12 @@ export interface ChefeSemanal {
   tipoDano: 'fisico' | 'magico';
 }
 
-/** Chefes PROVISÓRIOS em rodízio, um por semana (a confirmar: o Yuri passa nomes, mecânicas e visual depois). */
+/** Os 4 chefes em rodízio, um por semana, aprovados pelo Yuri em 02/12/2026 como estão. */
 export const CHEFES_SEMANAIS: readonly ChefeSemanal[] = [
-  { id: 'chefe-semanal-1', nome: 'Chefe Semanal I (a confirmar)', categoriaCorporal: 'escamoso', elementoAtaque: 'fogo', tipoDano: 'fisico' },
-  { id: 'chefe-semanal-2', nome: 'Chefe Semanal II (a confirmar)', categoriaCorporal: 'eterio', elementoAtaque: 'sombrio', tipoDano: 'magico' },
-  { id: 'chefe-semanal-3', nome: 'Chefe Semanal III (a confirmar)', categoriaCorporal: 'rochoso', elementoAtaque: 'terra', tipoDano: 'fisico' },
-  { id: 'chefe-semanal-4', nome: 'Chefe Semanal IV (a confirmar)', categoriaCorporal: 'cristalino', elementoAtaque: 'gelo', tipoDano: 'magico' },
+  { id: 'chefe-semanal-1', nome: 'Chefe Semanal I', categoriaCorporal: 'escamoso', elementoAtaque: 'fogo', tipoDano: 'fisico' },
+  { id: 'chefe-semanal-2', nome: 'Chefe Semanal II', categoriaCorporal: 'eterio', elementoAtaque: 'sombrio', tipoDano: 'magico' },
+  { id: 'chefe-semanal-3', nome: 'Chefe Semanal III', categoriaCorporal: 'rochoso', elementoAtaque: 'terra', tipoDano: 'fisico' },
+  { id: 'chefe-semanal-4', nome: 'Chefe Semanal IV', categoriaCorporal: 'cristalino', elementoAtaque: 'gelo', tipoDano: 'magico' },
 ];
 
 /** Segunda-feira de referência para o rodízio. */

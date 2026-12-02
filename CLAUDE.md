@@ -101,6 +101,7 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
   mecânicas novas do personagem (gemas, Árvore dos Caminhos, runas, Despertar, Afinidades, Cartas Abissais) e a
   ordem de construção.
 - `docs/GEMAS_E_HABILIDADES_EXCLUSIVAS.md` — as 30 habilidades que só existem como gema.
+- `docs/GEMAS_PROPOSTA.md` — as propostas do Claude para o sistema de Gemas e Engastes (02/12/2026, a confirmar): encaixes, fontes, Lapidação, fases e as decisões que faltam.
 - `docs/CACADA_10_ESTRELAS.md`, `docs/CACADA_11_ESTRELAS.md` e `docs/CACADA_12_ESTRELAS.md` — os monstros 10★ (Primordiais do Abismo), 11★ (Soberanos do Vazio) e 12★ (Divinos Caídos, com a raridade Divino em branco-pérola): já no jogo, sem arte,
   armas e armaduras; textos e números ainda para o Yuri aprovar.
 - `docs/CONJUNTOS_DE_EQUIPAMENTO.md` — os conjuntos Míticos e Divinos do Grau II: decisões do Yuri (6 peças, bônus escalonados, passiva única, gema extra) e o que falta decidir.
