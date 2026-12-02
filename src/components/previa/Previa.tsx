@@ -68,8 +68,8 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     const espacos = ['elmo', 'peitoral', 'luvas', 'perneiras', 'botas'] as const;
     const meuPersonagem = heroi({
       nivel: 60, grau: 2,
-      armas: [{ id: 'w1', baseId: 'seraphyel-divina', categoria: 'espadaGrande', atributo: 'sorte', pontos: 180, reforjas: 0, criadaEm: '2026-12-01T00:00:00.000Z' }],
-      armaduras: espacos.slice(0, quantas).map((e) => ({ id: `s-${e}`, pecaId: `seraphyel-divino-${e}`, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, criadaEm: '2026-12-01T00:00:00.000Z' })),
+      armas: [{ id: 'w1', baseId: 'seraphyel-divina', categoria: 'espadaGrande', atributo: 'sorte', pontos: 180, reforjas: 0, gemas: ['g1', 'g3'], criadaEm: '2026-12-01T00:00:00.000Z' }],
+      armaduras: espacos.slice(0, quantas).map((e) => ({ id: `s-${e}`, pecaId: `seraphyel-divino-${e}`, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, gemas: e === 'elmo' ? ['g2'] : [], criadaEm: '2026-12-01T00:00:00.000Z' })),
       gemas: GEMAS_DE_TESTE,
       equipamento: { armaId: opcoes.arma === '1' ? 'w1' : null, armadura: Object.fromEntries(espacos.slice(0, quantas).map((e) => [e, `s-${e}`])) },
     });
@@ -102,7 +102,7 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     const c = heroi({
       nivel: 60, grau: 2, ouro: 1200000, diamantes: 400,
       inventario: { 'gema-bruta-danificada': 40, 'gema-bruta': 12, 'gema-bruta-perfeita': 3, 'po-prismatico': 80, 'selo-de-fixacao': 6 },
-      gemas: GEMAS_DE_TESTE, pityDeGemas: { mitico: 37, divino: 120 },
+      gemas: GEMAS_DE_TESTE, pityDeGemas: { semMitico: 37, semDivino: 120 },
     });
     return <GemasScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} abaInicial={(opcoes.aba as 'purificar') ?? 'purificar'} gemaAbertaInicial={opcoes.gema ?? null} novasIniciais={opcoes.novas ? ['g1', 'g2', 'g3'] : null} />;
   }
