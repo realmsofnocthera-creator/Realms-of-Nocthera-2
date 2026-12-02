@@ -75,8 +75,9 @@ Cada espécie Mestre dá a gema dela (o nome do monstro de origem é do Yuri).
 ## Notas de equilíbrio
 
 - Os bônus de dano e de resistência entram no grupo da regra 1.2.2 (soma, com o teto de 80% de redução).
-- Quebra-Barreira (22), Janela de Ouro (23) e Ruptura Elemental (24) dependem do modo 5 e do Sobreescudo do
-  monstro; sem Barreira no alvo, a Janela de Ouro vale em qualquer monstro sem Sobreescudo.
+- **Decisão do Yuri (02/12/2026): as habilidades das gemas valem em todos os modos.** Quebra-Barreira (22),
+  Janela de Ouro (23) e Ruptura Elemental (24) serão redefinidas para não depender da Barreira da Sombra do
+  Apocalipse (ver `GEMAS_PLANEJAMENTO.md`, seção 12).
 - A 20 (Mestre das Rodadas) e a 21 (Memória Perfeita) só fazem sentido para quem usa os contadores de ataque
   das classes (todas usam).
 - Nenhuma gema exclusiva é vendável no Mercado (a assinatura do Mestre pode ser, se o Yuri quiser dar vida à

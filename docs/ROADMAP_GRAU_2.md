@@ -36,7 +36,7 @@ Objetivo: um jogador de nível 30 consegue, de fato, entrar e jogar o conteúdo 
 
 ### Fase B — Gemas e Engastes (redefinida em 02/12/2026; detalhes em `docs/GEMAS_PLANEJAMENTO.md`)
 **Sem Monstros Abissais nem afixos** (decisão do Yuri; os 5 modos novos continuam). Toda gema vem de sorteio: gema bruta dos 20 monstros 10★–12★ (1 por vitória) ou da Loja, **Purificação** (gacha 1x/10x/50x com pity), **Lapidação** com Pó Prismático e Selo de Fixação, encaixes 8 (Mítico) e 11 (Divino).
-Fases G0 (aprovar perguntas e a classificação das 82 habilidades + 30 de assinatura), G1 (regras e sorteio), G2 (encaixes e ficha), G3 (drop, Loja, Purificação, pity), G4 (Derreter e Lapidar), G5 (Mercado e Mochila), G6 (balanceamento geral).
+Fases G0 (perguntas e classificação: aprovadas em 02/12/2026), G1 (regras e sorteio), G2 (encaixes e ficha), G3 (drop, Loja, Purificação, pity), G4 (Derreter e Lapidar), G5 (Mercado e Mochila), G6 (balanceamento geral).
 
 ### Fase C — Árvore dos Caminhos + Labirinto das Raízes
 > **Correção (02/12/2026):** os modos novos **continuam** (Labirinto, Poço, Salão, Sombra do Apocalipse e Portais); só saem os Monstros Abissais e os afixos. As Fases C a E voltam com a fonte original, exceto o que dependia de Abissais.
@@ -112,4 +112,4 @@ Sangrenta, Cerco na Fase F junto das Guildas).
 1. Confirmar a **ordem das fases** (sugestão: A → B → C → D → E → F → G).
 2. Quais **sistemas de apoio** da seção 4 entram, se algum.
 3. Se a **QoL 1–3** (velocidade, Central do Dia, Varredura) sobe para antes da Fase B.
-4. As **perguntas 1 a 9** de `docs/GEMAS_PLANEJAMENTO.md` (seção 12) e a fonte das mecânicas que dependiam dos Abissais (Árvore, Runas, Despertar, Afinidades, Cartas Abissais).
+4. A fonte das mecânicas que dependiam dos Abissais (Árvore, Runas, Despertar, Afinidades, Cartas Abissais).

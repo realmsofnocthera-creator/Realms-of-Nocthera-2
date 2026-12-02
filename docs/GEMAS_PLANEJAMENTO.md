@@ -63,7 +63,7 @@ As outras **82** entram no gacha, mais as **30 gemas de assinatura**. Elas entra
 | Já valem no combate (`motorAtual`) | 57 | no lançamento (T1 15, T2 21, T3 16, T4 5) |
 | Precisam de gancho no motor (`ajusteNoMotor`) | 18 | quando o gancho de cada uma for feito |
 | Dependem de sistema futuro (coleta etc.) | 7 | quando o sistema existir |
-| Gemas de assinatura | 30 | cada uma quando o motor e o modo dela existirem (Quebra-Barreira e Janela de Ouro dependem da Barreira da Sombra do Apocalipse) |
+| Gemas de assinatura | 30 | **valem em todos os modos** (decisão do Yuri); cada uma entra quando o gancho dela existe no motor (22 a 24 serão redefinidas sem depender da Barreira: seção 12) |
 
 Com o T4 em 5 das 30 de assinatura e em 6 das 82 de armadura, a lista inteira tem poucas cobiçadas, o que combina com o pedido de que sejam difíceis.
 
@@ -240,7 +240,7 @@ Com travas (multiplica Pó e ouro; os Selos são à parte):
 ## 11. Fases de construção **[proposta]**
 | Fase | Entrega | Print |
 | --- | --- | --- |
-| G0 | Aprovar as perguntas da seção 12 e a classificação do Anexo A | (documento) |
+| G0 | ~~Aprovar as perguntas e a classificação~~ **feito em 02/12/2026** | (documento) |
 | G1 | `rules/gemas.ts`, tabelas e sorteio com semente, testes de distribuição | (testes) |
 | G2 | Personagem, encaixes por peça (8 e 11), engastar e tirar, soma na ficha e na ficha de combate (ganchos novos um a um) | Detalhe da peça e da arma, Ficha |
 | G3 | Drop de gema bruta nos 20 monstros, Loja, Purificação 1x/10x/50x, pity e tela de chances | Aba Gemas: Purificar |
@@ -248,15 +248,19 @@ Com travas (multiplica Pó e ouro; os Selos são à parte):
 | G5 | Mercado de gemas e Mochila com filtros | Mercado, Mochila |
 | G6 | **Balanceamento geral** por simulação, ajuste de custos, tetos e pity | relatório |
 
-## 12. Perguntas que ainda estão abertas
-1. **Exclusivas de conjunto** (as 24, como Casca de Gravoskar): ficam **só nas armaduras** (recomendado) ou também entram no gacha?
-2. **Pity:** dois contadores independentes (Mítico a cada 100 e Divino em 400)? Ou um ciclo único (100 → Mítica, zera, +300 → Divina)? Os dois dão o mesmo resultado quando ninguém tira a raridade por sorte, e diferem pouco no resto.
-3. **Pontos de atributo** da gema somam **antes** dos bônus em % (recomendado)?
-4. **Classificação das habilidades** (Anexo A e B): aprovada ou quer mexer?
-5. **Tetos do grupo "Gemas"** (seção 7): servem como ponto de partida?
-6. **Olhar do Abismo:** a troca para "monstros 10★–12★" serve?
-7. A **gema bruta** não é vendável entre jogadores (só pela Loja): confirma?
-8. Os **novos modos** que continuam (Labirinto, Poço, Salão, Sombra, Portais) **dão gemas** de algum jeito (por exemplo, gema bruta Perfeita como recompensa), ou nada de gema neles?
+## 12. Decisões finais e o que resta (02/12/2026)
+**[Yuri] aprovado:**
+1. As **24 exclusivas de conjunto** ficam **só nas armaduras**.
+2. **Pity com dois contadores** independentes (Mítico em 100, Divino em 400).
+3. Pontos de atributo da gema somam **antes** dos bônus em %.
+4. **Classificação** das habilidades (Anexos A e B) aprovada.
+5. **Tetos** do grupo "Gemas" (seção 7) aprovados como ponto de partida.
+6. **Olhar do Abismo** vira "+% de dano contra monstros 10★–12★".
+7. **Gema bruta não é vendável** entre jogadores.
+8. **Gemas como recompensa dos modos novos:** decidir quando formos construí-los.
+9. **As habilidades das gemas (inclusive as 30 de assinatura) valem em TODOS os modos**, nenhuma é exclusiva de um modo.
+
+**Consequência da decisão 9 [a tratar na G2]:** Quebra-Barreira (22), Janela de Ouro (23) e Ruptura Elemental (24) dependiam da Barreira/Sobreescudo da Sombra do Apocalipse. Para valerem em qualquer modo, **proponho** redefini-las sem depender da Barreira: efeito igual contra **qualquer monstro com Sobreescudo/escudo** (quebra mais rápido) e, **contra alvo sem escudo**, um bônus fixo menor (ex.: Quebra-Barreira: +dano contra alvo com mais de 50% de vida). Os números entram como "proposta, a confirmar" quando formos implementar. Cada gema assinatura é então ativada **conforme o gancho dela existe no motor**, e não por modo.
 
 ## Anexo A: classificação das 82 habilidades de armadura do gacha **[proposta]**
 T1 23 · T2 27 · T3 26 · T4 6. Tipo: Ofensiva (ataque físico e especiais), Mágica (ataques elementais e acúmulo de status), Defensiva (resistências, vida, esquiva) e Suporte (ambiente, adições, coleta).
