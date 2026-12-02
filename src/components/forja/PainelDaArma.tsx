@@ -2,6 +2,8 @@
 
 import { BonusDeConjunto } from '@/components/conjunto/BonusDeConjunto';
 import React from 'react';
+import type { CharacterDocument } from '@/server/characterService';
+import { EncaixesDoItem } from '@/components/gemas/EncaixesDoItem';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { ATTRIBUTE_ICONS } from '@/assets/icons';
 import { HUD_ICONS } from '@/assets/hud';
@@ -163,7 +165,7 @@ export function PainelDaArma({ d, categoria }: { d: DetalheArmaTela; categoria: 
 }
 
 /** O resumo de uma arma que o personagem tem (aba Minhas): arte, atributo sorteado, dano, elemento e status. */
-export function PainelDaMinhaArma({ d }: { d: DetalheMinhaArmaTela }) {
+export function PainelDaMinhaArma({ d, gemas }: { d: DetalheMinhaArmaTela; gemas?: { character: CharacterDocument; aoMudarPersonagem: (c: CharacterDocument) => void; tokenFresco: () => Promise<string | null> } }) {
   return (
     <div className="flex flex-col gap-[2cqw]">
       <PainelDaForja as="section" aria-label={`Sua arma: ${d.nome}`} borda="2.6cqw" className="flex flex-col gap-[1.2cqw]">
@@ -191,6 +193,8 @@ export function PainelDaMinhaArma({ d }: { d: DetalheMinhaArmaTela }) {
         <Info rotulo="Reforjas">{d.reforjas}</Info>
         {d.mitica && <Info rotulo="Customização" empilhar>{d.pontosCustomizacao}/{d.maximoDeCustomizacao} pontos</Info>}
       </PainelDaForja>
+
+      {gemas && <EncaixesDoItem character={gemas.character} item={{ tipo: 'arma', id: d.id }} aoMudarPersonagem={gemas.aoMudarPersonagem} tokenFresco={gemas.tokenFresco} />}
 
       {d.conjuntoBonus && (
         <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">

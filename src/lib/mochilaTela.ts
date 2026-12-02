@@ -11,6 +11,12 @@ import { BILHETE_DE_MELHORIA, BILHETE_DIVINO } from '@/game/forja';
 import { GRAU_2 } from '@/rules/grau';
 import { COR_RARIDADE, COR_RARIDADE_MUNDO, NOME_RARIDADE_MUNDO } from '@/lib/cacadaTela';
 import type { RaridadeMundo } from '@/rules/materiaisArmas';
+import { ESTADOS_DA_GEMA_BRUTA, ID_DA_GEMA_BRUTA, ID_DO_PO_PRISMATICO, ID_DO_SELO_DE_FIXACAO, NOMES_DOS_ITENS_DE_GEMA, NOMES_DOS_ESTADOS_DA_GEMA_BRUTA, type EstadoDaGemaBruta } from '@/rules/gemas';
+
+/** Estado da gema bruta de um id do inventário (ou null se não for gema bruta). */
+export function estadoDaGemaBrutaDoItem(id: string): EstadoDaGemaBruta | null {
+  return ESTADOS_DA_GEMA_BRUTA.find((e) => ID_DA_GEMA_BRUTA[e] === id) ?? null;
+}
 
 /** Lógica da tela da Mochila (abas, saldos e detalhe de cada item), sem React. */
 
@@ -78,6 +84,13 @@ function paraItem(id: string, quantidade: number): ItemMochila | null {
   }
   if (id === GRAU_2.SELO_ID) {
     return { id, quantidade, categoria: 'especiais', nome: GRAU_2.SELO_NOME, cor: COR_ESPECIAL, subtitulo: `Libera o Grau II (${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro)` };
+  }
+  const bruta = estadoDaGemaBrutaDoItem(id);
+  if (bruta) {
+    return { id, quantidade, categoria: 'especiais', nome: NOMES_DOS_ITENS_DE_GEMA[id], cor: COR_ESPECIAL, subtitulo: 'Purificar na tela de Gemas' };
+  }
+  if (id === ID_DO_PO_PRISMATICO || id === ID_DO_SELO_DE_FIXACAO) {
+    return { id, quantidade, categoria: 'especiais', nome: NOMES_DOS_ITENS_DE_GEMA[id], cor: COR_ESPECIAL, subtitulo: id === ID_DO_PO_PRISMATICO ? 'Lapidar gemas (vem de derreter gemas)' : 'Trava bônus ao lapidar' };
   }
   return null;
 }
@@ -221,6 +234,20 @@ export function detalheDoItem(id: string): DetalheItem | null {
     linhas.push({ rotulo: 'Raridade', valor: RARIDADE_MAP[orbe.raridade].nome });
     linhas.push({ rotulo: 'Efeito', valor: `Dá ${orbe.xp} XP a uma peça de armadura em Melhorar armadura` });
     linhas.push({ rotulo: 'Chance', valor: `${chanceDaRaridade(orbe.raridade)}, em monstros com material desta raridade ou maior` });
+  } else if (estadoDaGemaBrutaDoItem(id)) {
+    const estado = estadoDaGemaBrutaDoItem(id)!;
+    linhas.push({ rotulo: 'Estado', valor: NOMES_DOS_ESTADOS_DA_GEMA_BRUTA[estado] });
+    linhas.push({ rotulo: 'Efeito', valor: 'Purifique na tela de Gemas para revelar a gema: tipo, raridade, habilidade e bônus são sorteados' });
+    linhas.push({ rotulo: 'Onde conseguir', valor: 'Cai ao vencer monstros da Caçada 10★ a 12★ (quanto mais alta a estrela, melhor o estado) ou na loja, com Diamantes' });
+  } else if (id === ID_DO_PO_PRISMATICO) {
+    linhas.push({ rotulo: 'Efeito', valor: 'Paga a Lapidação: relança os bônus secundários de uma gema' });
+    linhas.push({ rotulo: 'Onde conseguir', valor: 'Só derretendo gemas purificadas que você não quer mais' });
+  } else if (id === ID_DO_SELO_DE_FIXACAO) {
+    linhas.push({ rotulo: 'Efeito', valor: 'Trava bônus secundários na Lapidação: 1 trava custa 1 selo, 2 custam 3, 3 custam 9 e 4 custam 27' });
+    linhas.push({ rotulo: 'Chance', valor: '5% por vitória contra monstros 11★ e 8% contra 12★' });
+  } else if (id === GRAU_2.SELO_ID) {
+    linhas.push({ rotulo: 'Efeito', valor: `Com ${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro você libera o Grau II` });
+    linhas.push({ rotulo: 'Chance', valor: `${GRAU_2.CHANCE_DO_DROP_PERCENTUAL}% por vitória contra monstros ${GRAU_2.ESTRELA_DO_DROP}★` });
   } else if (id === BILHETE_DIVINO.id) {
     linhas.push({ rotulo: 'Efeito', valor: `Cada ponto de customização de uma arma Divina (até +${CUSTOMIZACAO.pontosMaximosDivino}) custa ouro e 1 Bilhete divino` });
     linhas.push({ rotulo: 'Chance', valor: `${CUSTOMIZACAO.chanceBilheteDivino12EstrelasPercentual}% por vitória contra monstros 12★` });

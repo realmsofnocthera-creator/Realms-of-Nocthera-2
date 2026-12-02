@@ -1,0 +1,379 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { KIT_DA_FORJA } from '@/assets/forjaUi';
+import { FUNDO_DA_MOCHILA } from '@/assets/mochilaUi';
+import { HUD_ICONS } from '@/assets/hud';
+import { ICONE_DA_GEMA_BRUTA, ICONE_DO_PO_PRISMATICO, ICONE_DO_SELO_DE_FIXACAO } from '@/assets/gemasUi';
+import { Abas, BarraDeTitulo, BotaoDoKit, BotaoRedondo, FundoDaForja, PainelDaForja, PalcoDaForja, PlacaDeRaridade, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
+import { CabecalhoDaSecao, Info } from '@/components/forja/PainelDaArma';
+import type { CharacterDocument } from '@/server/characterService';
+import { poAoDerreter } from '@/game/gemas';
+import {
+  custosDeLapidacao,
+  gemasDaTela,
+  lojaDeGemasDaTela,
+  pityDaTela,
+  purificacaoDaTela,
+  type FiltroDeGemas,
+  type GemaTela,
+} from '@/lib/gemasTela';
+import { ID_DO_PO_PRISMATICO, ID_DO_SELO_DE_FIXACAO, LIMITE_DE_GEMAS_GUARDADAS, type EstadoDaGemaBruta } from '@/rules/gemas';
+import { formatarCompacto } from '@/rules/numerosCompactos';
+import { chamarGemas } from './chamarGemas';
+import { IconeDaGema, SlotDeGema, TextoDaGema } from './pecasDeGema';
+import { useDialogo } from './useDialogo';
+
+const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
+type Aba = 'purificar' | 'gemas' | 'loja';
+const ABAS: readonly { id: Aba; nome: string }[] = [
+  { id: 'purificar', nome: 'Purificar' },
+  { id: 'gemas', nome: 'Minhas gemas' },
+  { id: 'loja', nome: 'Loja' },
+];
+const COLUNAS = 5;
+
+const Icone = ({ src, className }: { src: string; className: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={src} alt="" aria-hidden="true" draggable={false} className={`${className} object-contain shrink-0`} style={pixel} />
+);
+
+/** Um pop-up do kit: foco dentro, Esc fecha, Tab preso, e o toque fora fecha. */
+function Popup({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: React.ReactNode }) {
+  const ref = useDialogo<HTMLDivElement>(aoFechar);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={titulo} onClick={aoFechar} className="forja-palco !fixed inset-0 !z-50 !items-center !justify-center px-[5cqw]" style={{ backgroundColor: 'rgba(3,6,14,0.62)', left: 0, right: 0 }}>
+      <div ref={ref} tabIndex={-1} onClick={(e) => e.stopPropagation()} className="relative w-full max-w-[86cqw] outline-none">
+        <BotaoRedondo tipo="x" rotulo="Fechar" onClick={aoFechar} className="absolute -top-[3.4cqw] -right-[2.4cqw] z-10 w-[9cqw] h-[9cqw]" />
+        <PainelDaForja aria-label={titulo} borda="3cqw" className="max-h-[86dvh] overflow-y-auto forja-rolagem">{children}</PainelDaForja>
+      </div>
+    </div>
+  );
+}
+
+/** Lapidar: escolher quais bônus travar (cada trava dobra o custo e pede Selos de Fixação) e relançar o resto. */
+function PainelDeLapidacao({ gema, character, ocupado, aoLapidar }: { gema: GemaTela; character: CharacterDocument; ocupado: boolean; aoLapidar: (travados: number[]) => void }) {
+  const [travados, setTravados] = useState<number[]>([]);
+  const custos = custosDeLapidacao(character, { raridade: gema.raridade, secundarios: gema.secundarios.map((s) => ({ bonusId: s, valor: 0 })) });
+  const custo = custos[travados.length];
+  if (!custo) return <p className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#8FB3D1]`}>Esta gema não tem bônus para lapidar.</p>;
+  const alternar = (i: number) => setTravados((t) => (t.includes(i) ? t.filter((x) => x !== i) : t.length < custos.length - 1 ? [...t, i] : t));
+  return (
+    <div className="flex flex-col gap-[1.2cqw]">
+      <CabecalhoDaSecao>Lapidar</CabecalhoDaSecao>
+      <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#9CC4E0] leading-snug`}>Os bônus que você <strong className="text-[#E7C46A]">não travar</strong> são sorteados de novo. A habilidade principal, o tipo e a raridade nunca mudam. Dá para travar até {custos.length - 1}.</p>
+      <ul className="flex flex-col gap-[0.8cqw]">
+        {gema.secundarios.map((s, i) => {
+          const on = travados.includes(i);
+          return (
+            <li key={`${s}-${i}`}>
+              <button type="button" aria-pressed={on} onClick={() => alternar(i)} className={`w-full flex items-center justify-between gap-[2cqw] px-[1.6cqw] min-h-[7.5cqw] border text-left cursor-pointer ${on ? 'border-[#E7C46A] bg-[#2A2310]' : 'border-[#1F3550] bg-[#080C16]/80'}`}>
+                <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#7BE08C] leading-snug`}>{s}</span>
+                <span className="font-cinzel font-extrabold uppercase text-[2cqw] shrink-0" style={{ color: on ? '#E7C46A' : '#7C8AA0' }}>{on ? 'Travado' : 'Livre'}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="grid grid-cols-3 gap-[1cqw]">
+        {[
+          { rotulo: 'Pó Prismático', valor: custo.po, tenho: character.inventario?.[ID_DO_PO_PRISMATICO] ?? 0, icone: ICONE_DO_PO_PRISMATICO },
+          { rotulo: 'Ouro', valor: custo.ouro, tenho: character.ouro, icone: HUD_ICONS.ouro },
+          { rotulo: 'Selos', valor: custo.selos, tenho: character.inventario?.[ID_DO_SELO_DE_FIXACAO] ?? 0, icone: ICONE_DO_SELO_DE_FIXACAO },
+        ].map((c) => (
+          <div key={c.rotulo} className={`flex flex-col items-center gap-[0.4cqw] py-[1cqw] border ${c.tenho >= c.valor ? 'border-[#1F3550]' : 'border-[#7A2A2A]'} bg-[#080C16]/80`}>
+            <Icone src={c.icone} className="w-[6cqw] h-[6cqw]" />
+            <span className={`${TEXTO_PIXEL} text-[2.3cqw] font-bold tabular-nums`} style={{ color: c.tenho >= c.valor ? '#F5F3E0' : '#FF8A8A' }}>{formatarCompacto(c.valor)}</span>
+            <span className="font-cinzel font-bold text-[1.8cqw] text-[#C9B27A]">{c.rotulo} (tem {formatarCompacto(c.tenho)})</span>
+          </div>
+        ))}
+      </div>
+      {custo.motivoDeNao && <p role="status" className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#FF8A8A]`}>{custo.motivoDeNao}</p>}
+      <BotaoDoKit disabled={!!custo.motivoDeNao || ocupado} onClick={() => aoLapidar(travados)} className="w-full min-h-[8cqw]">{ocupado ? 'Lapidando...' : `Lapidar (${travados.length} ${travados.length === 1 ? 'travado' : 'travados'})`}</BotaoDoKit>
+    </div>
+  );
+}
+
+/**
+ * Gemas (Grau II) em pixel, no kit azul e dourado: Purificar as gemas brutas (1, 10 ou 50, com a garantia de Mítico e Divino à
+ * vista), Minhas gemas (filtro, detalhe, Lapidar e Derreter) e a Loja de gemas brutas. Engastar fica na tela de cada arma e peça.
+ * Toda regra é conferida no servidor; a tela só pede e mostra.
+ */
+export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInicial = 'purificar', gemaAbertaInicial = null, novasIniciais = null }: {
+  character: CharacterDocument;
+  onCharacterChange: (c: CharacterDocument) => void;
+  tokenFresco: () => Promise<string | null>;
+  abaInicial?: Aba;
+  gemaAbertaInicial?: string | null;
+  /** Só a prévia: as gemas que acabaram de sair da Purificação. */
+  novasIniciais?: string[] | null;
+}) {
+  const [aba, setAba] = useState<Aba>(abaInicial);
+  const [filtro, setFiltro] = useState<FiltroDeGemas>('todas');
+  const [aberta, setAberta] = useState<string | null>(gemaAbertaInicial);
+  const [novas, setNovas] = useState<string[] | null>(novasIniciais);
+  const [confirmaDerreter, setConfirmaDerreter] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  const todas = useMemo(() => gemasDaTela(character, 'todas'), [character]);
+  const lista = useMemo(() => gemasDaTela(character, filtro), [character, filtro]);
+  const doDetalhe = todas.find((g) => g.id === aberta) ?? null;
+  const dasNovas = (novas ?? []).map((id) => todas.find((g) => g.id === id)).filter((g): g is GemaTela => !!g);
+  const pur = purificacaoDaTela(character);
+  const pity = pityDaTela(character);
+  const loja = lojaDeGemasDaTela(character);
+  const livres = todas.filter((g) => !g.engastadaEm).length;
+
+  useEffect(() => setConfirmaDerreter(false), [aberta]);
+
+  const executar = async (rota: string, corpo: unknown, depois: (r: Awaited<ReturnType<typeof chamarGemas>>) => string | void) => {
+    if (ocupado) return;
+    setOcupado(true);
+    setErro(null);
+    setAviso(null);
+    try {
+      const r = await chamarGemas(rota, corpo, tokenFresco);
+      onCharacterChange(r.character);
+      const msg = depois(r);
+      if (msg) setAviso(msg);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível concluir.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const purificar = (estado: EstadoDaGemaBruta, quantidade: number) =>
+    executar('/api/gemas/purificar', { estado, quantidade }, (r) => {
+      setNovas((r.gemas ?? []).map((g) => g.id));
+    });
+  const comprar = (estado: EstadoDaGemaBruta, quantidade: number, nome: string) =>
+    executar('/api/gemas/comprar', { estado, quantidade }, () => `${quantidade}× ${nome} comprada${quantidade > 1 ? 's' : ''}.`);
+  const derreter = (g: GemaTela) =>
+    executar('/api/gemas/derreter', { ids: [g.id] }, (r) => {
+      setAberta(null);
+      return `${g.habilidadeNome} derretida: +${r.po ?? 0} de Pó Prismático.`;
+    });
+  const lapidar = (g: GemaTela, travados: number[]) =>
+    executar('/api/gemas/lapidar', { gemaId: g.id, travados }, () => `${g.habilidadeNome} lapidada: veja os novos bônus.`);
+
+  const resumoDasNovas = useMemo(() => {
+    const por = new Map<string, { nome: string; cor: string; qtd: number }>();
+    for (const g of dasNovas) por.set(g.raridade, { nome: g.raridadeNome, cor: g.cor, qtd: (por.get(g.raridade)?.qtd ?? 0) + 1 });
+    return [...por.values()];
+  }, [dasNovas]);
+  const celulas = Math.max(COLUNAS * 4, Math.ceil(lista.length / COLUNAS) * COLUNAS);
+
+  return (
+    <main className="fixed inset-0 overflow-hidden select-none bg-[#05070D]">
+      <FundoDaForja />
+      <PalcoDaForja>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={FUNDO_DA_MOCHILA} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" style={{ objectFit: 'fill', zIndex: -1 }} />
+        <header className="flex items-center gap-[1.4cqw] px-[3.4cqw] pt-[3.4cqw]">
+          <Link href="/menu" aria-label="Voltar ao Menu" className="w-[9cqw] h-[9cqw] shrink-0 cursor-pointer active:translate-y-px">
+            <Icone src={KIT_DA_FORJA.voltar} className="w-full h-full" />
+          </Link>
+          <BarraDeTitulo titulo="Gemas" className="w-[58cqw]" />
+        </header>
+
+        <section aria-label="Saldos" className="grid grid-cols-4 gap-[1.2cqw] px-[3.4cqw] pt-[2.4cqw]">
+          {[
+            { id: 'ouro', rotulo: 'Ouro', valor: character.ouro, icone: HUD_ICONS.ouro },
+            { id: 'po', rotulo: 'Pó', valor: character.inventario?.[ID_DO_PO_PRISMATICO] ?? 0, icone: ICONE_DO_PO_PRISMATICO },
+            { id: 'selo', rotulo: 'Selos', valor: character.inventario?.[ID_DO_SELO_DE_FIXACAO] ?? 0, icone: ICONE_DO_SELO_DE_FIXACAO },
+            { id: 'diamantes', rotulo: 'Diamantes', valor: character.diamantes ?? 0, icone: HUD_ICONS.diamante },
+          ].map((s) => (
+            <div key={s.id} aria-label={`${s.rotulo}: ${s.valor}`} className="pilula-pixel flex items-center gap-[1cqw] pl-[0.8cqw] pr-[1.2cqw] py-[0.8cqw] min-w-0">
+              <Icone src={s.icone} className="w-[6cqw] h-[6cqw]" />
+              <span className="flex flex-col min-w-0 leading-none">
+                <span className={`${TEXTO_PIXEL} text-[2.8cqw] font-bold text-[#F5F3E0] tabular-nums truncate`}>{formatarCompacto(s.valor)}</span>
+                <span className="font-cinzel font-bold text-[1.9cqw] text-[#C9B27A] truncate mt-[0.5cqw]">{s.rotulo}</span>
+              </span>
+            </div>
+          ))}
+        </section>
+
+        <div className="px-[3.4cqw] pt-[2cqw]">
+          <Abas<Aba> rotulo="Seções de Gemas" ativa={aba} aoMudar={(a) => { setAba(a); setErro(null); setAviso(null); }} abas={ABAS.map((a) => ({ ...a, ...(a.id === 'gemas' ? { contagem: todas.length } : {}) }))} />
+        </div>
+
+        <div className="flex-1 min-h-0 px-[3.4cqw] pt-[1.4cqw]">
+          <PainelDaForja as="section" aria-label={ABAS.find((a) => a.id === aba)!.nome} className="h-full overflow-y-auto forja-rolagem">
+            {aba === 'purificar' && (
+              <div className="flex flex-col gap-[1.6cqw]">
+                <p className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug text-[#9CC4E0]`}>Purificar revela a gema: o tipo, a raridade, a habilidade e os bônus são sorteados. Gemas brutas caem nas Caçadas 10★ a 12★.</p>
+                <div className="grid grid-cols-2 gap-[1.2cqw]">
+                  <div className="border border-[#1F3550] bg-[#080C16]/80 px-[1.6cqw] py-[1cqw]">
+                    <span className="font-cinzel font-extrabold uppercase text-[2cqw] text-[#C9B27A] block">Mítico garantido em</span>
+                    <span className={`${TEXTO_PIXEL} text-[2.8cqw] font-bold text-[#F5F3E0] tabular-nums`}>{pity.mitico} {pity.mitico === 1 ? 'purificação' : 'purificações'}</span>
+                  </div>
+                  <div className="border border-[#1F3550] bg-[#080C16]/80 px-[1.6cqw] py-[1cqw]">
+                    <span className="font-cinzel font-extrabold uppercase text-[2cqw] text-[#C9B27A] block">Divino garantido em</span>
+                    <span className={`${TEXTO_PIXEL} text-[2.8cqw] font-bold text-[#F5F3E0] tabular-nums`}>{pity.divino} {pity.divino === 1 ? 'purificação' : 'purificações'}</span>
+                  </div>
+                </div>
+                {pur.linhas.map((l) => (
+                  <div key={l.estado} className="flex flex-col gap-[1cqw] border border-[#1F3550] bg-[#080C16]/80 p-[1.6cqw]">
+                    <div className="flex items-center gap-[1.6cqw]">
+                      <Icone src={ICONE_DA_GEMA_BRUTA[l.estado]} className="w-[11cqw] h-[11cqw]" />
+                      <span className="flex flex-col min-w-0 leading-tight">
+                        <span className="font-cinzel font-extrabold text-[2.8cqw] text-[#F5F3E0]">{l.nome}</span>
+                        <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#9CC4E0] tabular-nums`}>Você tem {l.tenho.toLocaleString('pt-BR')} · {l.ouroPorGema.toLocaleString('pt-BR')} de ouro cada</span>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-[1cqw]">
+                      {l.opcoes.map((o) => (
+                        <div key={o.quantidade} className="flex flex-col gap-[0.4cqw]">
+                          <BotaoDoKit disabled={!!o.motivoDeNao || ocupado} onClick={() => void purificar(l.estado, o.quantidade)} className="w-full min-h-[8cqw]">×{o.quantidade}</BotaoDoKit>
+                          <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-center leading-tight ${o.motivoDeNao ? 'text-[#FF8A8A]' : 'text-[#C9B27A]'}`}>{o.motivoDeNao ?? `${formatarCompacto(o.ouro)} de ouro`}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Espaço para gemas: {todas.length}/{LIMITE_DE_GEMAS_GUARDADAS}. Derreta as que não quer para abrir espaço e ganhar Pó.</p>
+              </div>
+            )}
+
+            {aba === 'gemas' && (
+              <div className="flex flex-col gap-[1.4cqw]">
+                <div role="group" aria-label="Filtro" className="grid grid-cols-3 gap-[1cqw]">
+                  {([['todas', `Todas (${todas.length})`], ['livres', `Livres (${livres})`], ['engastadas', `Engastadas (${todas.length - livres})`]] as const).map(([id, nome]) => (
+                    <button key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)} className={`font-cinzel font-extrabold uppercase text-[2.2cqw] min-h-[7.5cqw] border cursor-pointer ${filtro === id ? 'border-[#6FE3EE] text-[#DFF3FF] bg-[#0A2A36]' : 'border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80'}`}>{nome}</button>
+                  ))}
+                </div>
+                <ul className="grid gap-[1cqw]" style={{ gridTemplateColumns: `repeat(${COLUNAS}, 1fr)`, justifyItems: 'center' }}>
+                  {Array.from({ length: celulas }, (_, n) => {
+                    const g = lista[n];
+                    if (!g) return <li key={`v${n}`} aria-hidden="true" className="w-[15cqw] h-[15cqw] border border-[#1F3550] bg-[#080C16]/70" />;
+                    return (
+                      <li key={g.id} className="relative">
+                        <button type="button" onClick={() => { setAberta(g.id); setErro(null); setAviso(null); }} aria-pressed={aberta === g.id} aria-label={`${g.habilidadeNome}, ${g.raridadeNome}${g.engastadaEm ? ', engastada' : ''}. Ver detalhes`} className="block cursor-pointer active:translate-y-px">
+                          <SlotDeGema g={g} tamanho="15cqw" destaque={aberta === g.id} />
+                        </button>
+                        {g.engastadaEm && <span aria-hidden="true" className="absolute top-[0.6cqw] left-[0.8cqw] w-[2.6cqw] h-[2.6cqw] bg-[#6FE3EE] shadow-[0_0_0_1px_#05070D]" />}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {todas.length === 0 && (
+                  <div role="status" className="flex flex-col items-center gap-[1.6cqw] py-[1cqw] text-center">
+                    <p className={`${TEXTO_PIXEL} text-[2.6cqw] text-[#8FB3D1] leading-snug px-[3cqw]`}>Você ainda não tem gemas. Purifique gemas brutas ou compre algumas na loja.</p>
+                    <button type="button" onClick={() => setAba('purificar')} className="font-cinzel font-extrabold uppercase text-[2.8cqw] text-[#DFF3FF] px-[4cqw] min-h-[8cqw] border border-[#3A8FB0] bg-[#0A1B2E] cursor-pointer">Ir purificar</button>
+                  </div>
+                )}
+                {todas.length > 0 && lista.length === 0 && <p role="status" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#8FB3D1] text-center`}>Nenhuma gema neste filtro.</p>}
+              </div>
+            )}
+
+            {aba === 'loja' && (
+              <div className="flex flex-col gap-[1.4cqw]">
+                <p className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug text-[#9CC4E0]`}>Gemas brutas à venda por Diamantes, com limite por dia. A gema purificada não se compra nem se vende.</p>
+                {loja.map((p) => {
+                  const diamantes = character.diamantes ?? 0;
+                  return (
+                    <div key={p.estado} className="flex flex-col gap-[1cqw] border border-[#1F3550] bg-[#080C16]/80 p-[1.6cqw]">
+                      <div className="flex items-center gap-[1.6cqw]">
+                        <Icone src={ICONE_DA_GEMA_BRUTA[p.estado]} className="w-[11cqw] h-[11cqw]" />
+                        <span className="flex flex-col min-w-0 leading-tight">
+                          <span className="font-cinzel font-extrabold text-[2.8cqw] text-[#F5F3E0]">{p.nome}</span>
+                          <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#9CC4E0] tabular-nums`}>{p.preco} Diamantes cada · restam {p.restantesHoje} hoje</span>
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-[1cqw]">
+                        {[1, 10].map((q) => {
+                          const motivo = p.restantesHoje < q ? 'Limite de hoje' : diamantes < p.preco * q ? 'Faltam Diamantes' : null;
+                          return (
+                            <div key={q} className="flex flex-col gap-[0.4cqw]">
+                              <BotaoDoKit disabled={!!motivo || ocupado} onClick={() => void comprar(p.estado, q, p.nome)} className="w-full min-h-[8cqw]">Comprar ×{q}</BotaoDoKit>
+                              <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-center ${motivo ? 'text-[#FF8A8A]' : 'text-[#C9B27A]'}`}>{motivo ?? `${p.preco * q} Diamantes`}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </PainelDaForja>
+        </div>
+
+        <div className="px-[3.4cqw] pt-[1.2cqw] pb-[3cqw] min-h-[10cqw]">
+          {erro && <p role="alert" className={`${TEXTO_PIXEL} text-[2.5cqw] text-[#FF8A8A] leading-snug`}>{erro}</p>}
+          {!erro && aviso && <p role="status" className={`${TEXTO_PIXEL} text-[2.5cqw] text-[#7BE08C] leading-snug`}>{aviso}</p>}
+          {!erro && !aviso && <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Engaste as gemas na tela de cada arma e peça (Mítica ou Divina). Só vale a gema engastada no que está equipado.</p>}
+        </div>
+      </PalcoDaForja>
+
+      {dasNovas.length > 0 && (
+        <Popup titulo="Gemas reveladas" aoFechar={() => setNovas(null)}>
+          <div className="flex flex-col gap-[1.6cqw]">
+            <h2 className="font-cinzel font-extrabold uppercase text-[3.2cqw] text-[#E7C46A] text-center">{dasNovas.length === 1 ? 'Gema revelada' : `${dasNovas.length} gemas reveladas`}</h2>
+            <p className={`${TEXTO_PIXEL} text-[2.4cqw] text-center text-[#C7D8E8]`}>
+              {resumoDasNovas.map((r, i) => (<span key={r.nome}>{i > 0 ? ' · ' : ''}<span style={{ color: r.cor }} className="font-bold">{r.qtd}× {r.nome}</span></span>))}
+            </p>
+            <ul className="flex flex-col gap-[1cqw]">
+              {[...dasNovas].reverse().map((g) => (
+                <li key={g.id} className="flex items-start gap-[1.8cqw] p-[1.2cqw] border border-[#1F3550] bg-[#080C16]/80">
+                  <SlotDeGema g={g} tamanho="12cqw" />
+                  <TextoDaGema g={g} compacto={dasNovas.length > 3} />
+                </li>
+              ))}
+            </ul>
+            <BotaoDoKit onClick={() => { setNovas(null); setAba('gemas'); }} className="w-full min-h-[8cqw]">Ver nas minhas gemas</BotaoDoKit>
+          </div>
+        </Popup>
+      )}
+
+      {doDetalhe && !novas && (
+        <Popup titulo={`Gema: ${doDetalhe.habilidadeNome}`} aoFechar={() => setAberta(null)}>
+          <div className="flex flex-col gap-[1.6cqw]">
+            <PlacaDeRaridade raridade={doDetalhe.raridade}>
+              <h2 className="font-cinzel font-extrabold text-[3cqw] leading-tight text-[#F5F3E0] [text-shadow:1px_1px_0_#05070D]">{doDetalhe.habilidadeNome}</h2>
+            </PlacaDeRaridade>
+            <div className="flex items-center justify-center py-[1cqw]">
+              <IconeDaGema tipo={doDetalhe.tipo} className="w-[22cqw] h-[22cqw] drop-shadow-[0_0_6px_rgba(111,227,238,0.35)]" />
+            </div>
+            <div className="flex flex-col">
+              <Info rotulo="Tipo">{doDetalhe.tipoNome}</Info>
+              <Info rotulo="Raridade" cor={doDetalhe.cor}>{doDetalhe.raridadeNome}</Info>
+              <Info rotulo="Situação" cor={doDetalhe.engastadaEm ? '#6FE3EE' : '#C7D8E8'} empilhar>{doDetalhe.engastadaEm ? `Engastada: ${doDetalhe.engastadaEm}` : 'Livre'}</Info>
+            </div>
+            <CabecalhoDaSecao>Habilidade principal</CabecalhoDaSecao>
+            <p className={`${TEXTO_PIXEL} text-[2.4cqw] leading-snug text-[#C7D8E8]`}>{doDetalhe.efeito}</p>
+            {doDetalhe.secundarios.length > 0 && (
+              <>
+                <CabecalhoDaSecao>Bônus</CabecalhoDaSecao>
+                <ul className="flex flex-col">
+                  {doDetalhe.secundarios.map((s, i) => <li key={`${s}-${i}`} className={`${TEXTO_PIXEL} text-[2.4cqw] leading-snug text-[#7BE08C]`}>{s}</li>)}
+                </ul>
+              </>
+            )}
+            {doDetalhe.raridade !== 'comum' && <PainelDeLapidacao key={`${doDetalhe.id}-${doDetalhe.secundarios.join('|')}`} gema={doDetalhe} character={character} ocupado={ocupado} aoLapidar={(t) => void lapidar(doDetalhe, t)} />}
+            {erro && <p role="alert" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#FF8A8A] leading-snug`}>{erro}</p>}
+            {aviso && <p role="status" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#7BE08C] leading-snug`}>{aviso}</p>}
+            <CabecalhoDaSecao>Derreter</CabecalhoDaSecao>
+            {doDetalhe.engastadaEm ? (
+              <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1] leading-snug`}>Tire a gema do equipamento (na tela da arma ou da peça) antes de derretê-la.</p>
+            ) : confirmaDerreter ? (
+              <div className="flex flex-col gap-[1cqw]">
+                <p role="alert" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#E7C46A] leading-snug`}>Derreter {doDetalhe.habilidadeNome} ({doDetalhe.raridadeNome}) dá {poAoDerreter({ raridade: doDetalhe.raridade })} de Pó Prismático. A gema some para sempre.</p>
+                <div className="grid grid-cols-2 gap-[1cqw]">
+                  <BotaoDoKit disabled={ocupado} onClick={() => void derreter(doDetalhe)} className="w-full min-h-[8cqw]">{ocupado ? 'Derretendo...' : 'Derreter'}</BotaoDoKit>
+                  <BotaoDoKit onClick={() => setConfirmaDerreter(false)} className="w-full min-h-[8cqw]">Cancelar</BotaoDoKit>
+                </div>
+              </div>
+            ) : (
+              <BotaoDoKit disabled={ocupado} onClick={() => setConfirmaDerreter(true)} className="w-full min-h-[8cqw]">Derreter em Pó (+{poAoDerreter({ raridade: doDetalhe.raridade })})</BotaoDoKit>
+            )}
+          </div>
+        </Popup>
+      )}
+    </main>
+  );
+}

@@ -8,6 +8,7 @@ import { iconeDaHabilidade } from '@/assets/habilidadesArmadura';
 import type { CharacterDocument } from '@/server/characterService';
 import { type DetalhePecaTela, type MinhaPecaTela, orbesDaTela, xpDosOrbes } from '@/lib/armaduraTela';
 import { BotaoDoKit, PainelDaForja, PlacaDeRaridade, TEXTO_PIXEL } from './KitDaForja';
+import { EncaixesDoItem } from '@/components/gemas/EncaixesDoItem';
 import { CabecalhoDaSecao, Custo, Info, Material } from './PainelDaArma';
 import { IconeDePeca, IconeDoOrbe } from './IconeDoMaterial';
 
@@ -98,13 +99,15 @@ export function PainelDaPeca({ d }: { d: DetalhePecaTela }) {
 }
 
 /** A coluna da direita da aba Minhas: a peça do personagem, o nível, o XP e os orbes de armadura. */
-export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUsarOrbes }: {
+export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUsarOrbes, aoMudarPersonagem, tokenFresco }: {
   m: MinhaPecaTela;
   espaco: DetalhePecaTela['espaco'];
   estrela: number;
   character: CharacterDocument;
   ocupado: boolean;
   onUsarOrbes: (orbes: Record<string, number>) => void;
+  aoMudarPersonagem?: (c: CharacterDocument) => void;
+  tokenFresco?: () => Promise<string | null>;
 }) {
   const [escolha, setEscolha] = useState<Record<string, number>>({});
   const orbes = orbesDaTela(character);
@@ -162,6 +165,8 @@ export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUs
           </>
         )}
       </PainelDaForja>
+
+      {aoMudarPersonagem && tokenFresco && <EncaixesDoItem character={character} item={{ tipo: 'armadura', id: m.id }} aoMudarPersonagem={aoMudarPersonagem} tokenFresco={tokenFresco} />}
 
       {conjunto && (
         <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">

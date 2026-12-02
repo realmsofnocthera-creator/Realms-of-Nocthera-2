@@ -6,6 +6,7 @@ import { BestiarioScreen } from '@/components/bestiario/BestiarioScreen';
 import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
 import { DesenvolvimentoMenu } from '@/components/desenvolvimento/DesenvolvimentoMenu';
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
+import { GemasScreen } from '@/components/gemas/GemasScreen';
 import { MochilaScreen } from '@/components/mochila/MochilaScreen';
 import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
 import { PainelDaArma, PainelDaMinhaArma } from '@/components/forja/PainelDaArma';
@@ -29,6 +30,14 @@ function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
     ...extra,
   } as unknown as CharacterDocument;
 }
+
+/** Gemas de teste: uma de cada tipo e raridade, para ver a grade, o detalhe e os encaixes. */
+const GEMAS_DE_TESTE = [
+  { id: 'g1', tipo: 'ofensiva', raridade: 'divino', habilidadeId: 'gema-garra-rasgante', secundarios: [{ bonusId: 'dano-fisico', valor: 3 }, { bonusId: 'dano-elemental', valor: 2.5 }, { bonusId: 'dano-da-habilidade-especial', valor: 8 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g2', tipo: 'defensiva', raridade: 'mitico', habilidadeId: 'gema-couraca-abissal', secundarios: [{ bonusId: 'dano-fisico', valor: 1.2 }, { bonusId: 'dano-magico', valor: 1 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g3', tipo: 'magica', raridade: 'epico', habilidadeId: 'gema-veneno-abissal', secundarios: [{ bonusId: 'dano-magico', valor: 0.8 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g4', tipo: 'ofensiva', raridade: 'comum', habilidadeId: 'olho-critico', secundarios: [], criadaEm: '2026-12-02T00:00:00.000Z' },
+];
 
 function Livro({ estrela, nivel }: { estrela: number; nivel: number }) {
   const ranque = estrela <= 5 ? 'baixo' : 'alto';
@@ -61,17 +70,18 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
       nivel: 60, grau: 2,
       armas: [{ id: 'w1', baseId: 'seraphyel-divina', categoria: 'espadaGrande', atributo: 'sorte', pontos: 180, reforjas: 0, criadaEm: '2026-12-01T00:00:00.000Z' }],
       armaduras: espacos.slice(0, quantas).map((e) => ({ id: `s-${e}`, pecaId: `seraphyel-divino-${e}`, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, criadaEm: '2026-12-01T00:00:00.000Z' })),
+      gemas: GEMAS_DE_TESTE,
       equipamento: { armaId: opcoes.arma === '1' ? 'w1' : null, armadura: Object.fromEntries(espacos.slice(0, quantas).map((e) => [e, `s-${e}`])) },
     });
     if (cena === 'minha-arma') {
       const d = detalheDaMinhaArma('w1', meuPersonagem);
-      return <Moldura>{d && <PainelDaMinhaArma d={d} />}</Moldura>;
+      return <Moldura>{d && <PainelDaMinhaArma d={d} gemas={{ character: meuPersonagem, aoMudarPersonagem: () => {}, tokenFresco: async () => null }} />}</Moldura>;
     }
     if (cena === 'minha-peca') {
       const peca = (meuPersonagem.armaduras ?? [])[0];
       return (
         <Moldura>
-          {peca && <PainelDaMinhaPeca m={minhaPecaTela(peca)} espaco="elmo" estrela={12} character={meuPersonagem} ocupado={false} onUsarOrbes={() => {}} />}
+          {peca && <PainelDaMinhaPeca m={minhaPecaTela(peca)} espaco="elmo" estrela={12} character={meuPersonagem} ocupado={false} onUsarOrbes={() => {}} aoMudarPersonagem={() => {}} tokenFresco={async () => null} />}
         </Moldura>
       );
     }
@@ -87,6 +97,14 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
         <FichaEquipamentoPixel character={meuPersonagem} onEquiparItem={async () => null} onDesequiparItem={async () => null} />
       </div>
     );
+  }
+  if (cena === 'gemas') {
+    const c = heroi({
+      nivel: 60, grau: 2, ouro: 1200000, diamantes: 400,
+      inventario: { 'gema-bruta-danificada': 40, 'gema-bruta': 12, 'gema-bruta-perfeita': 3, 'po-prismatico': 80, 'selo-de-fixacao': 6 },
+      gemas: GEMAS_DE_TESTE, pityDeGemas: { mitico: 37, divino: 120 },
+    });
+    return <GemasScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} abaInicial={(opcoes.aba as 'purificar') ?? 'purificar'} gemaAbertaInicial={opcoes.gema ?? null} novasIniciais={opcoes.novas ? ['g1', 'g2', 'g3'] : null} />;
   }
   if (cena === 'armaduras') {
     // o personagem derrotou o Seraphyel (12★) e tem materiais dele: o conjunto Divino aparece descoberto

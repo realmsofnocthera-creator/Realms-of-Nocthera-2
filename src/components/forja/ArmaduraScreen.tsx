@@ -225,7 +225,7 @@ export function ArmaduraScreen({ character, onCharacterChange, tokenFresco }: Ar
             <div className="min-h-0 overflow-y-auto forja-rolagem">
               {aba === 'inferior' && detalhe && <PainelDaPeca d={detalhe} />}
               {aba === 'minhas' && minha && pecaDaMinha && (
-                <PainelDaMinhaPeca key={minha.id} m={minha} espaco={pecaDaMinha.espaco} estrela={pecaDaMinha.estrela} character={character} ocupado={ocupado} onUsarOrbes={(orbes) => void usarOrbes(minha, orbes)} />
+                <PainelDaMinhaPeca key={minha.id} m={minha} espaco={pecaDaMinha.espaco} estrela={pecaDaMinha.estrela} character={character} ocupado={ocupado} onUsarOrbes={(orbes) => void usarOrbes(minha, orbes)} aoMudarPersonagem={onCharacterChange} tokenFresco={tokenFresco} />
               )}
               {aba === 'minhas' && minha && pecaDaMinha && (
                 <div className="px-[1.2cqw] pb-[2cqw]">
