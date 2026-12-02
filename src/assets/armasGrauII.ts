@@ -2,7 +2,7 @@ import { srcDaImagem } from '@/assets/srcDaImagem';
 import type { CategoriaArma } from '@/rules/armas';
 
 /**
- * Arte das armas Míticas e Divinas do Grau II (10★ a 12★), em pixel art de 192 x 192 (arte provisória de 01/12/2026, até o Yuri mandar a final).
+ * Arte das armas Míticas e Divinas do Grau II (10★ a 12★), em pixel art de 192 x 192 (arte final, aprovada pelo Yuri em 02/12/2026).
  * Fluxo: uma folha de 6 armas por monstro gerada no ElevenLabs (modelo gpt-image-2.5-sunburst, 3 colunas x 2 linhas), pixelada com o codixel
  * (`scripts/arte/pixelar-folha.cjs`, 96 x 96 que sobe 2x). A arma que evolui (a 2ª Mítica da 10★ e da 11★ e a Divina da 12★) usa a MESMA arte da anterior
  * com uma aura em pixel (`scripts/arte/aura-arma.cjs`): vermelha no Mítico e branco-pérola no Divino. A origem de cada imagem está em `docs/ARTE_DAS_ARMAS_GRAU_2.md`.

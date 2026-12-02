@@ -1,6 +1,6 @@
 # Arte das armas do Grau II (10★ a 12★)
 
-Versão de 01/12/2026. **Arte provisória**, até o Yuri mandar a final. Cobre as **40 armas** Míticas e Divinas dos monstros 10★, 11★ e 12★, nas 6 categorias (240 imagens de 192 x 192).
+Versão de 02/12/2026. **Arte final das armas, aprovada pelo Yuri em 02/12/2026** ("está ótima"). Cobre as **40 armas** Míticas e Divinas dos monstros 10★, 11★ e 12★, nas 6 categorias (240 imagens de 192 x 192).
 
 ## Como foi feita
 1. **Uma folha por monstro (20 folhas).** Cada uma tem as 6 armas do conjunto num quadro de 3 colunas x 2 linhas: espadão, katana, lança (em cima) e espada e escudo, grimório, cajado (embaixo).
@@ -46,4 +46,4 @@ Versão de 01/12/2026. **Arte provisória**, até o Yuri mandar a final. Cobre a
 - Origem: **gerada por IA** (ElevenLabs, `gpt-image-2.5-sunburst`), sem imagem de referência, e depois processada em pixel por código (`codixel`, MIT, e `pxl`, MIT, da organização).
 - Datas e custo: 01/12/2026; 22 gerações (2 pilotos e 20 folhas), cerca de 4.190 créditos (~US$ 0,84).
 - Conteúdo pré-gerado e distribuído com o jogo (não há geração durante o jogo).
-- O Yuri trocará pela arte final: os arquivos têm o mesmo nome e tamanho, e os testes avisam se faltar algum.
+- Aprovada como final pelo Yuri. Se um dia trocar alguma, basta pôr o arquivo com o mesmo nome e tamanho; os testes avisam se faltar algum.
