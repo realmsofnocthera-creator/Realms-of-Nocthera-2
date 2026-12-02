@@ -413,3 +413,10 @@ T1 23 · T2 27 · T3 26 · T4 6. Tipo: Ofensiva (ataque físico e especiais), M�
 - **Descoberta importante:** 27 dos 50 bônus secundários estavam marcados como "o motor já aplica", mas **não tinham nenhum efeito** (só existia um equivalente em armaduras ou no personagem). Agora todos têm: os de atributo, HP, dano %, resistência, Sobreescudo, XP, ouro e material raro entram na ficha; os de combate (dano elemental, da Especial, da Ultimate, contra alvo com pouca vida, redução de dano físico/mágico, dano dos status) o motor lê; "dano contra chefes" soma na maestria de chefes. Um teste confere que **cada um dos 50 tem efeito**.
 - **Tetos novos (proposta, a confirmar na G6):** além dos 7 aprovados, cada bônus ganhou um teto para 11 encaixes cheios não estourarem o jogo (ex.: dano físico e mágico +25%, dano elemental +20%, atributo % +15%, XP e ouro +20%). Estão em `TETOS_DO_GRUPO_GEMAS`.
 - **Drops:** cada vitória na Caçada 10★ a 12★ dá 1 gema bruta (estado por estrela) e, na 11★ e 12★, 5% e 8% de Selo de Fixação. **Olhar do Abismo** já funciona: o monstro de Caçada leva a estrela no combate.
+
+## 15. G2, as telas (02/12/2026)
+
+- **Onde se engasta:** na **Forja** (aba "Minhas", ao escolher a arma) e em **Armaduras** (aba "Minhas", ao escolher a peça), no quadro "Encaixes". Só armas e peças Míticas (8 encaixes) e Divinas (11) têm encaixes; só vale a gema engastada no que está equipado. A tela de Gemas aponta para os dois lugares.
+- **Tela de Gemas** (`/gemas`): abas "Purificar" (×1, ×10, ×50, com a garantia de Mítico e Divino à vista) e "Minhas gemas" (filtro Todas/Livres/Engastadas, detalhe, Lapidar com travas e Derreter com confirmação).
+- **Loja de gemas** (decidido pelo Yuri em 02/12/2026): fica no **Resgate**, na aba "Gemas" (gemas brutas por Diamantes, limite diário). Saiu da tela de Gemas.
+- **Arte (provisória, `scripts/arte/gemas.px.js`):** quatro formatos, um por tipo (ofensiva = cristal pontudo, defensiva = hexágono, mágica = gota, suporte = losango com cruz), e sete cores, uma por raridade (cinza, verde, azul, roxo, laranja-ouro, vermelho, branco-pérola): 28 ícones. A moldura do slot continua na cor da raridade.

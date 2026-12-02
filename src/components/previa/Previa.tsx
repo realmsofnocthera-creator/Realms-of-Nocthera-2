@@ -7,6 +7,7 @@ import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from 
 import { DesenvolvimentoMenu } from '@/components/desenvolvimento/DesenvolvimentoMenu';
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
 import { GemasScreen } from '@/components/gemas/GemasScreen';
+import { ResgateScreen } from '@/components/resgate/ResgateScreen';
 import { MochilaScreen } from '@/components/mochila/MochilaScreen';
 import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
 import { PainelDaArma, PainelDaMinhaArma } from '@/components/forja/PainelDaArma';
@@ -105,6 +106,11 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
       gemas: GEMAS_DE_TESTE, pityDeGemas: { semMitico: 37, semDivino: 120 },
     });
     return <GemasScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} abaInicial={(opcoes.aba as 'purificar') ?? 'purificar'} gemaAbertaInicial={opcoes.gema ?? null} novasIniciais={opcoes.novas ? ['g1', 'g2', 'g3'] : null} />;
+  }
+  if (cena === 'resgate') {
+    // sem o servidor da loja: só a aba das gemas (a loja de gemas brutas) é real aqui
+    const c = heroi({ nivel: 60, grau: 2, diamantes: 400, lojaDeGemas: { dia: new Date().toISOString().slice(0, 10), comprados: { bruta: 5 } } });
+    return <ResgateScreen tokenFresco={async () => null} character={c} onCharacterChange={() => {}} abaInicial="gemas" />;
   }
   if (cena === 'armaduras') {
     // o personagem derrotou o Seraphyel (12★) e tem materiais dele: o conjunto Divino aparece descoberto

@@ -82,7 +82,7 @@ export function Abas<T extends string>({ abas, ativa, aoMudar, rotulo }: { abas:
             aria-pressed={on}
             aria-label={a.rotuloAcessivel}
             onClick={() => aoMudar(a.id)}
-            className={`font-cinzel font-extrabold uppercase leading-none cursor-pointer min-w-0 ${a.icone ? 'text-[2.2cqw] py-[1.2cqw]' : 'text-[2.9cqw] py-[2.2cqw]'} ${on ? 'text-[#0A1A22]' : 'text-[#9CC4E0]'}`}
+            className={`font-cinzel font-extrabold uppercase leading-none cursor-pointer min-w-0 ${a.icone ? (abas.length > 5 ? 'text-[1.6cqw] tracking-tight py-[1.2cqw]' : 'text-[2.2cqw] py-[1.2cqw]') : 'text-[2.9cqw] py-[2.2cqw]'} ${on ? 'text-[#0A1A22]' : 'text-[#9CC4E0]'}`}
             style={{ borderStyle: 'solid', borderWidth: a.icone ? '1.6cqw 1.6cqw' : '2cqw 3cqw', borderImage: `url(${on ? KIT_DA_FORJA.abaAtiva : KIT_DA_FORJA.aba}) 20 24 fill / ${a.icone ? '1.6cqw 1.6cqw' : '2cqw 3cqw'} stretch`, ...pixel }}
           >
             {a.icone && (

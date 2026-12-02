@@ -1,6 +1,9 @@
 // Arte PROVISÓRIA das Gemas e Engastes (Grau II, 02/12/2026), para o Yuri trocar pela arte final.
 // Gerar: node .claude/skills/pxl-pixel-art/bin/pxl.js build scripts/arte/gemas.px.js --out /tmp/arte-gemas
-// Cada tipo de gema tem a sua cor (a raridade vai na moldura da tela, não no ícone).
+// Quatro formatos (um por tipo) e sete cores (uma por raridade, as mesmas das molduras do jogo): 28 ícones de gema, 32x32.
+//   ofensiva = cristal pontudo (lâmina)   defensiva = hexágono achatado (escudo)
+//   mágica   = gota redonda (orbe)        suporte   = losango com cruz (coração/cura)
+
 pal({
   k: "#120a1c",
   // ofensiva (rubi)
@@ -19,26 +22,73 @@ pal({
 })
 ramps("kdmlh", "SDMLH", "12345", "abcef", "kgGjJw", "koOyY", "krRq")
 
-// A pedra lapidada em corte brilhante, vista de frente, com a luz vindo de cima à esquerda: 32x32.
-sprite("gema_ofensiva", { w: 32, h: 32, outline: "k" },
-  poly([10, 5, 22, 5, 28, 12, 16, 29, 4, 12], "m"),
-  // coroa (faixa de cima) e mesa
-  poly([10, 5, 22, 5, 28, 12, 4, 12], "l"),
-  poly([12, 6, 20, 6, 23, 10, 9, 10], "h"),
-  // facetas da coroa
-  poly([4, 12, 9, 10, 12, 12], "m"),
-  poly([28, 12, 23, 10, 20, 12], "d"),
-  poly([12, 12, 20, 12, 16, 10], "l"),
-  // pavilhão: esquerda clara, centro vivo, direita escura
-  poly([4, 12, 12, 12, 16, 29], "m"),
-  poly([12, 12, 20, 12, 16, 29], "l"),
-  poly([20, 12, 28, 12, 16, 29], "d"),
-  poly([22, 14, 28, 12, 16, 29], "s"),
-  // brilho
-  px(11, 8, "w"), px(12, 8, "w"), px(11, 9, "w"), px(14, 16, "h"), px(14, 17, "h"))
-sprite("gema_defensiva", { base: "gema_ofensiva", swap: { s: "S", d: "D", m: "M", l: "L", h: "H" } })
-sprite("gema_magica", { base: "gema_ofensiva", swap: { s: "1", d: "2", m: "3", l: "4", h: "5" } })
-sprite("gema_suporte", { base: "gema_ofensiva", swap: { s: "a", d: "b", m: "c", l: "e", h: "f" } })
+// Cada formato é desenhado com as chaves de uma cor (s d m l h = sombra, escuro, médio, claro, brilho) e depois trocado pela cor da raridade.
+const RARIDADES = {
+  comum:     ["#2e2e36", "#5b5b66", "#8c8c98", "#bcbcc8", "#f0f0f6"],
+  raro:      ["#0f3d1c", "#23762f", "#4cb857", "#8ee69a", "#e2ffe6"],
+  muitoRaro: ["#10265a", "#1f4f9c", "#4b8de6", "#8ec2ff", "#e6f3ff"],
+  epico:     ["#35155a", "#6a2a9c", "#a860e0", "#d8a2ff", "#f8e8ff"],
+  lendario:  ["#5a3208", "#a8620f", "#eca02c", "#ffd06a", "#fff2c4"],
+  mitico:    ["#5a0f1c", "#9c1c30", "#e03c48", "#ff8080", "#ffe2dc"],
+  divino:    ["#7a6c58", "#c4b496", "#f2e6c8", "#fffaea", "#ffffff"],
+}
+const TIPOS = {
+  ofensiva: [
+    // cristal pontudo: ponta alta, corpo estreito, luz da esquerda
+    poly([16, 2, 22, 11, 21, 22, 16, 30, 11, 22, 10, 11], "m"),
+    poly([16, 2, 10, 11, 11, 22, 16, 30], "l"),
+    poly([16, 2, 22, 11, 21, 22, 16, 30], "d"),
+    poly([16, 2, 16, 30, 21, 22, 22, 11], "d"),
+    poly([16, 5, 13, 11, 14, 20, 16, 24], "h"),
+    poly([16, 2, 13, 11, 16, 12, 19, 11], "l"),
+    poly([21, 22, 16, 30, 17, 24], "s"),
+    px(13, 9, "w"), px(13, 10, "w"), px(14, 14, "h"),
+  ],
+  defensiva: [
+    // hexágono achatado de escudo: faces bem marcadas
+    poly([9, 6, 23, 6, 29, 16, 23, 26, 9, 26, 3, 16], "m"),
+    poly([9, 6, 23, 6, 20, 11, 12, 11], "l"),
+    poly([9, 6, 12, 11, 3, 16], "m"),
+    poly([23, 6, 29, 16, 20, 11], "d"),
+    poly([3, 16, 12, 11, 12, 21, 9, 26], "m"),
+    poly([12, 11, 20, 11, 20, 21, 12, 21], "h"),
+    poly([20, 11, 29, 16, 23, 26, 20, 21], "d"),
+    poly([12, 21, 20, 21, 23, 26, 9, 26], "s"),
+    px(10, 8, "w"), px(11, 8, "w"), px(14, 14, "w"),
+  ],
+  magica: [
+    // gota/orbe redondo: círculo com ponta para cima e um brilho forte
+    circ(16, 19, 11, "m"),
+    poly([16, 2, 22, 11, 10, 11], "m"),
+    circ(16, 19, 11, "m"),
+    poly([16, 2, 10, 11, 12, 13], "l"),
+    circ(14, 17, 8, "l"),
+    circ(13, 16, 5, "h"),
+    poly([16, 2, 22, 11, 20, 12], "d"),
+    poly([23, 17, 26, 21, 23, 27, 18, 29, 24, 24], "s"),
+    poly([22, 22, 17, 29, 12, 29], "d"),
+    px(11, 13, "w"), px(12, 13, "w"), px(11, 14, "w"), px(24, 9, "w"), px(25, 8, "w"), px(25, 10, "w"), px(26, 9, "w"),
+  ],
+  suporte: [
+    // losango largo com uma cruz de cura gravada no meio
+    poly([16, 3, 29, 16, 16, 29, 3, 16], "m"),
+    poly([16, 3, 3, 16, 16, 16], "l"),
+    poly([16, 3, 29, 16, 16, 16], "m"),
+    poly([3, 16, 16, 29, 16, 16], "d"),
+    poly([29, 16, 16, 29, 16, 16], "s"),
+    rect(13, 8, 6, 16, "d"), rect(8, 13, 16, 6, "d"),
+    rect(14, 9, 4, 14, "h"), rect(9, 14, 14, 4, "h"),
+    rect(15, 10, 2, 12, "w"), rect(10, 15, 12, 2, "w"),
+    px(8, 11, "w"), px(9, 10, "w"),
+  ],
+}
+for (const [tipo, itens] of Object.entries(TIPOS)) {
+  sprite("gema_" + tipo + "_base", { w: 32, h: 32, outline: "k" }, ...itens)
+  for (const [raridade, chaves] of Object.entries(RARIDADES)) {
+    const [A_, B_, C_, D_, E_] = chaves
+    sprite("gema_" + tipo + "_" + raridade, { base: "gema_" + tipo + "_base", swap: { s: A_, d: B_, m: C_, l: D_, h: E_ } })
+  }
+}
 
 // As três gemas brutas: a pedra ainda dentro da casca, pelo estado em que veio.
 sprite("gema_bruta", { w: 32, h: 32, outline: "k" },

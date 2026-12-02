@@ -14,8 +14,13 @@ import type { RaridadeArma } from '@/rules/armas';
 import { Abas, BarraDeTitulo, BotaoDoKit, BotaoRedondo, FundoDaForja, PainelDaForja, PalcoDaForja, PlacaDeRaridade, SlotDeArma, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import { IconeDoMaterial } from '@/components/forja/IconeDoMaterial';
 import { Info } from '@/components/forja/PainelDaArma';
+import { LojaDeGemas } from '@/components/gemas/LojaDeGemas';
+import { iconeDaGema } from '@/assets/gemasUi';
+import type { CharacterDocument } from '@/server/characterService';
 
 type Token = () => Promise<string | null>;
+/** As abas do servidor mais a das gemas (Gemas brutas por Diamantes), que lê o personagem em vez do `/api/loja`. */
+type AbaDoResgate = AbaDaLoja | 'gemas';
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
 const COLUNAS = 3;
 
@@ -60,12 +65,18 @@ function Preco({ moeda, valor, className = '' }: { moeda: MoedaDaLoja; valor: nu
  * e, ao tocar, um pop-up com a descrição, a quantidade e a compra. Materiais, cartas e emblemas giram toda segunda à
  * meia-noite; o limite de cada item zera no dia 1 de cada mês. Toda regra e todo preço são do servidor.
  */
-export function ResgateScreen({ tokenFresco }: { tokenFresco: Token }) {
+export function ResgateScreen({ tokenFresco, character, onCharacterChange, abaInicial = 'materiais' }: {
+  tokenFresco: Token;
+  /** Sem o personagem, a aba Gemas não aparece. */
+  character?: CharacterDocument;
+  onCharacterChange?: (c: CharacterDocument) => void;
+  abaInicial?: AbaDoResgate;
+}) {
   const [estado, setEstado] = useState<EstadoDaLoja | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  const [aba, setAba] = useState<AbaDaLoja>('materiais');
+  const [aba, setAba] = useState<AbaDoResgate>(abaInicial);
   const [aberto, setAberto] = useState<string | null>(null);
   const [quantidade, setQuantidade] = useState(1);
   const [escolha, setEscolha] = useState('');
@@ -93,7 +104,8 @@ export function ResgateScreen({ tokenFresco }: { tokenFresco: Token }) {
     return () => window.removeEventListener('keydown', fechar);
   }, [aberto]);
 
-  const produtos = useMemo(() => estado?.produtos.filter((p) => p.aba === aba) ?? [], [estado, aba]);
+  const temGemas = !!character && !!onCharacterChange;
+  const produtos = useMemo(() => (aba === 'gemas' ? [] : estado?.produtos.filter((p) => p.aba === aba) ?? []), [estado, aba]);
   const contagem = (a: AbaDaLoja) => estado?.produtos.filter((p) => p.aba === a).length ?? 0;
   const produto = estado?.produtos.find((p) => p.chave === aberto) ?? null;
   const celulas = Math.max(COLUNAS * 4, Math.ceil(produtos.length / COLUNAS) * COLUNAS);
@@ -120,7 +132,7 @@ export function ResgateScreen({ tokenFresco }: { tokenFresco: Token }) {
   const q = produto ? Math.min(Math.max(1, quantidade), Math.max(1, produto.restantes)) : 1;
   const semSaldo = !!produto && !!estado && estado.saldos[produto.moeda] < produto.preco * q;
   const esgotado = !!produto && produto.restantes === 0;
-  const status = aviso?.texto ?? erro ?? (estado && !estado.podeComprar ? `O Resgate abre no nível ${estado.nivelNecessario}` : estado ? 'Toque num item para ver e resgatar' : 'Carregando...');
+  const status = aviso?.texto ?? (aba === 'gemas' ? 'Compre gemas brutas com Diamantes e purifique em Gemas' : erro) ?? (estado && !estado.podeComprar ? `O Resgate abre no nível ${estado.nivelNecessario}` : estado ? 'Toque num item para ver e resgatar' : 'Carregando...');
 
   return (
     <main className="fixed inset-0 overflow-hidden select-none bg-[#05070D]">
@@ -153,24 +165,30 @@ export function ResgateScreen({ tokenFresco }: { tokenFresco: Token }) {
         )}
 
         <div className="px-[3.4cqw] pt-[2cqw]">
-          <Abas<AbaDaLoja>
+          <Abas<AbaDoResgate>
             rotulo="Abas do Resgate"
             ativa={aba}
-            aoMudar={(a) => { setAba(a); setAberto(null); }}
-            abas={ABAS_DA_LOJA.map((a) => ({ id: a, nome: a === 'essencia' ? 'Essência' : NOME_DA_ABA[a], contagem: contagem(a), rotuloAcessivel: `${NOME_DA_ABA[a]} (${contagem(a)})`, icone: ICONES_DAS_ABAS_DO_RESGATE[a] }))}
+            aoMudar={(a) => { setAba(a); setAberto(null); setAviso(null); }}
+            abas={[
+              ...ABAS_DA_LOJA.map((a) => ({ id: a as AbaDoResgate, nome: a === 'essencia' ? 'Essência' : NOME_DA_ABA[a], contagem: contagem(a), rotuloAcessivel: `${NOME_DA_ABA[a]} (${contagem(a)})`, icone: ICONES_DAS_ABAS_DO_RESGATE[a] })),
+              ...(temGemas ? [{ id: 'gemas' as AbaDoResgate, nome: 'Gemas', rotuloAcessivel: 'Gemas brutas', icone: iconeDaGema('ofensiva', 'epico') }] : []),
+            ]}
           />
         </div>
 
         <div className="flex-1 min-h-0 px-[3.4cqw] pt-[1.4cqw]">
-          <PainelDaForja as="section" aria-label={NOME_DA_ABA[aba]} className="h-full overflow-y-auto forja-rolagem">
-            {estado && (
+          <PainelDaForja as="section" aria-label={aba === 'gemas' ? 'Gemas brutas' : NOME_DA_ABA[aba]} className="h-full overflow-y-auto forja-rolagem">
+            {aba === 'gemas' && character && onCharacterChange && (
+              <LojaDeGemas character={character} aoMudarPersonagem={onCharacterChange} tokenFresco={tokenFresco} aoAvisar={(texto, erro) => setAviso({ texto, erro })} />
+            )}
+            {aba !== 'gemas' && estado && (
               <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#8FB3D1] leading-snug pb-[1.4cqw] text-center`}>
                 {produtos.some((p) => p.daSemana) ? `Os itens desta aba mudam ${gira} à meia-noite. ` : ''}O limite de cada item zera no dia 1 de cada mês.
                 {estado.descontoDoPasse > 0 ? ` Desconto do Passe: -${estado.descontoDoPasse}%.` : ''}
               </p>
             )}
-            {erro && !estado && <p role="alert" className={`${TEXTO_PIXEL} text-[2.8cqw] text-[#FFB4B4] text-center py-[6cqw]`}>{erro}</p>}
-            {estado && (
+            {aba !== 'gemas' && erro && !estado && <p role="alert" className={`${TEXTO_PIXEL} text-[2.8cqw] text-[#FFB4B4] text-center py-[6cqw]`}>{erro}</p>}
+            {aba !== 'gemas' && estado && (
               <ul className="grid gap-[1.6cqw]" style={{ gridTemplateColumns: `repeat(${COLUNAS}, minmax(0, 1fr))` }}>
                 {Array.from({ length: celulas }, (_, n) => {
                   const p = produtos[n];
@@ -201,7 +219,7 @@ export function ResgateScreen({ tokenFresco }: { tokenFresco: Token }) {
           <div className="relative w-full" style={{ aspectRatio: '415 / 64' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={KIT_DA_FORJA.barraStatus} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full" style={{ ...pixel, objectFit: 'fill' }} />
-            <p role={aviso?.erro || erro ? 'alert' : 'status'} className={`absolute inset-0 flex items-center justify-center px-[6%] text-center font-cinzel font-bold text-[2.7cqw] leading-tight [text-shadow:1px_1px_0_#05070D] ${aviso?.erro || erro ? 'text-[#FFB4B4]' : 'text-[#DFF3FF]'}`}>{status}</p>
+            <p role={aviso?.erro || (aba !== 'gemas' && erro) ? 'alert' : 'status'} className={`absolute inset-0 flex items-center justify-center px-[6%] text-center font-cinzel font-bold text-[2.7cqw] leading-tight [text-shadow:1px_1px_0_#05070D] ${aviso?.erro || (aba !== 'gemas' && erro) ? 'text-[#FFB4B4]' : 'text-[#DFF3FF]'}`}>{status}</p>
           </div>
         </div>
       </PalcoDaForja>

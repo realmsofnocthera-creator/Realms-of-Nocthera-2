@@ -13,7 +13,6 @@ import { poAoDerreter } from '@/game/gemas';
 import {
   custosDeLapidacao,
   gemasDaTela,
-  lojaDeGemasDaTela,
   pityDaTela,
   purificacaoDaTela,
   type FiltroDeGemas,
@@ -26,11 +25,10 @@ import { IconeDaGema, SlotDeGema, TextoDaGema } from './pecasDeGema';
 import { useDialogo } from './useDialogo';
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
-type Aba = 'purificar' | 'gemas' | 'loja';
+type Aba = 'purificar' | 'gemas';
 const ABAS: readonly { id: Aba; nome: string }[] = [
   { id: 'purificar', nome: 'Purificar' },
   { id: 'gemas', nome: 'Minhas gemas' },
-  { id: 'loja', nome: 'Loja' },
 ];
 const COLUNAS = 5;
 
@@ -97,7 +95,7 @@ function PainelDeLapidacao({ gema, character, ocupado, aoLapidar }: { gema: Gema
 
 /**
  * Gemas (Grau II) em pixel, no kit azul e dourado: Purificar as gemas brutas (1, 10 ou 50, com a garantia de Mítico e Divino à
- * vista), Minhas gemas (filtro, detalhe, Lapidar e Derreter) e a Loja de gemas brutas. Engastar fica na tela de cada arma e peça.
+ * vista) e Minhas gemas (filtro, detalhe, Lapidar e Derreter). A loja de gemas brutas fica no Resgate. Engastar fica na tela de cada arma e peça.
  * Toda regra é conferida no servidor; a tela só pede e mostra.
  */
 export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInicial = 'purificar', gemaAbertaInicial = null, novasIniciais = null }: {
@@ -124,7 +122,6 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
   const dasNovas = (novas ?? []).map((id) => todas.find((g) => g.id === id)).filter((g): g is GemaTela => !!g);
   const pur = purificacaoDaTela(character);
   const pity = pityDaTela(character);
-  const loja = lojaDeGemasDaTela(character);
   const livres = todas.filter((g) => !g.engastadaEm).length;
 
   useEffect(() => setConfirmaDerreter(false), [aberta]);
@@ -150,8 +147,6 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
     executar('/api/gemas/purificar', { estado, quantidade }, (r) => {
       setNovas((r.gemas ?? []).map((g) => g.id));
     });
-  const comprar = (estado: EstadoDaGemaBruta, quantidade: number, nome: string) =>
-    executar('/api/gemas/comprar', { estado, quantidade }, () => `${quantidade}× ${nome} comprada${quantidade > 1 ? 's' : ''}.`);
   const derreter = (g: GemaTela) =>
     executar('/api/gemas/derreter', { ids: [g.id] }, (r) => {
       setAberta(null);
@@ -205,7 +200,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
           <PainelDaForja as="section" aria-label={ABAS.find((a) => a.id === aba)!.nome} className="h-full overflow-y-auto forja-rolagem">
             {aba === 'purificar' && (
               <div className="flex flex-col gap-[1.6cqw]">
-                <p className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug text-[#9CC4E0]`}>Purificar revela a gema: o tipo, a raridade, a habilidade e os bônus são sorteados. Gemas brutas caem nas Caçadas 10★ a 12★.</p>
+                <p className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug text-[#9CC4E0]`}>Purificar revela a gema: o tipo, a raridade, a habilidade e os bônus são sorteados. Gemas brutas caem nas Caçadas 10★ a 12★ e se compram no <Link href="/resgate" className="text-[#6FE3EE] underline">Resgate</Link>.</p>
                 <div className="grid grid-cols-2 gap-[1.2cqw]">
                   <div className="border border-[#1F3550] bg-[#080C16]/80 px-[1.6cqw] py-[1cqw]">
                     <span className="font-cinzel font-extrabold uppercase text-[2cqw] text-[#C9B27A] block">Mítico garantido em</span>
@@ -262,42 +257,11 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                 </ul>
                 {todas.length === 0 && (
                   <div role="status" className="flex flex-col items-center gap-[1.6cqw] py-[1cqw] text-center">
-                    <p className={`${TEXTO_PIXEL} text-[2.6cqw] text-[#8FB3D1] leading-snug px-[3cqw]`}>Você ainda não tem gemas. Purifique gemas brutas ou compre algumas na loja.</p>
+                    <p className={`${TEXTO_PIXEL} text-[2.6cqw] text-[#8FB3D1] leading-snug px-[3cqw]`}>Você ainda não tem gemas. Purifique gemas brutas ou compre algumas no Resgate.</p>
                     <button type="button" onClick={() => setAba('purificar')} className="font-cinzel font-extrabold uppercase text-[2.8cqw] text-[#DFF3FF] px-[4cqw] min-h-[8cqw] border border-[#3A8FB0] bg-[#0A1B2E] cursor-pointer">Ir purificar</button>
                   </div>
                 )}
                 {todas.length > 0 && lista.length === 0 && <p role="status" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#8FB3D1] text-center`}>Nenhuma gema neste filtro.</p>}
-              </div>
-            )}
-
-            {aba === 'loja' && (
-              <div className="flex flex-col gap-[1.4cqw]">
-                <p className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug text-[#9CC4E0]`}>Gemas brutas à venda por Diamantes, com limite por dia. A gema purificada não se compra nem se vende.</p>
-                {loja.map((p) => {
-                  const diamantes = character.diamantes ?? 0;
-                  return (
-                    <div key={p.estado} className="flex flex-col gap-[1cqw] border border-[#1F3550] bg-[#080C16]/80 p-[1.6cqw]">
-                      <div className="flex items-center gap-[1.6cqw]">
-                        <Icone src={ICONE_DA_GEMA_BRUTA[p.estado]} className="w-[11cqw] h-[11cqw]" />
-                        <span className="flex flex-col min-w-0 leading-tight">
-                          <span className="font-cinzel font-extrabold text-[2.8cqw] text-[#F5F3E0]">{p.nome}</span>
-                          <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#9CC4E0] tabular-nums`}>{p.preco} Diamantes cada · restam {p.restantesHoje} hoje</span>
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-[1cqw]">
-                        {[1, 10].map((q) => {
-                          const motivo = p.restantesHoje < q ? 'Limite de hoje' : diamantes < p.preco * q ? 'Faltam Diamantes' : null;
-                          return (
-                            <div key={q} className="flex flex-col gap-[0.4cqw]">
-                              <BotaoDoKit disabled={!!motivo || ocupado} onClick={() => void comprar(p.estado, q, p.nome)} className="w-full min-h-[8cqw]">Comprar ×{q}</BotaoDoKit>
-                              <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-center ${motivo ? 'text-[#FF8A8A]' : 'text-[#C9B27A]'}`}>{motivo ?? `${p.preco * q} Diamantes`}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
               </div>
             )}
           </PainelDaForja>
@@ -306,7 +270,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
         <div className="px-[3.4cqw] pt-[1.2cqw] pb-[3cqw] min-h-[10cqw]">
           {erro && <p role="alert" className={`${TEXTO_PIXEL} text-[2.5cqw] text-[#FF8A8A] leading-snug`}>{erro}</p>}
           {!erro && aviso && <p role="status" className={`${TEXTO_PIXEL} text-[2.5cqw] text-[#7BE08C] leading-snug`}>{aviso}</p>}
-          {!erro && !aviso && <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Engaste as gemas na tela de cada arma e peça (Mítica ou Divina). Só vale a gema engastada no que está equipado.</p>}
+          {!erro && !aviso && <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Engaste na <Link href="/forja" className="text-[#6FE3EE] underline">Forja</Link> (aba Minhas, na arma) ou em <Link href="/armaduras" className="text-[#6FE3EE] underline">Armaduras</Link> (aba Minhas, na peça): só Míticas e Divinas têm encaixes. Só vale a gema engastada no que está equipado.</p>}
         </div>
       </PalcoDaForja>
 
@@ -337,7 +301,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
               <h2 className="font-cinzel font-extrabold text-[3cqw] leading-tight text-[#F5F3E0] [text-shadow:1px_1px_0_#05070D]">{doDetalhe.habilidadeNome}</h2>
             </PlacaDeRaridade>
             <div className="flex items-center justify-center py-[1cqw]">
-              <IconeDaGema tipo={doDetalhe.tipo} className="w-[22cqw] h-[22cqw] drop-shadow-[0_0_6px_rgba(111,227,238,0.35)]" />
+              <IconeDaGema tipo={doDetalhe.tipo} raridade={doDetalhe.raridade} className="w-[22cqw] h-[22cqw] drop-shadow-[0_0_6px_rgba(111,227,238,0.35)]" />
             </div>
             <div className="flex flex-col">
               <Info rotulo="Tipo">{doDetalhe.tipoNome}</Info>
@@ -357,6 +321,9 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
             {doDetalhe.raridade !== 'comum' && <PainelDeLapidacao key={`${doDetalhe.id}-${doDetalhe.secundarios.join('|')}`} gema={doDetalhe} character={character} ocupado={ocupado} aoLapidar={(t) => void lapidar(doDetalhe, t)} />}
             {erro && <p role="alert" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#FF8A8A] leading-snug`}>{erro}</p>}
             {aviso && <p role="status" className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#7BE08C] leading-snug`}>{aviso}</p>}
+            {!doDetalhe.engastadaEm && (
+              <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1] leading-snug`}>Para usar esta gema, engaste-a em uma arma na <Link href="/forja" className="text-[#6FE3EE] underline">Forja</Link> ou em uma peça em <Link href="/armaduras" className="text-[#6FE3EE] underline">Armaduras</Link> (aba Minhas, no quadro Encaixes).</p>
+            )}
             <CabecalhoDaSecao>Derreter</CabecalhoDaSecao>
             {doDetalhe.engastadaEm ? (
               <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1] leading-snug`}>Tire a gema do equipamento (na tela da arma ou da peça) antes de derretê-la.</p>

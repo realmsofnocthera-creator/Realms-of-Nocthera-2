@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ICONE_DA_GEMA, ICONE_DO_ENCAIXE_VAZIO } from '@/assets/gemasUi';
+import { iconeDaGema, ICONE_DO_ENCAIXE_VAZIO } from '@/assets/gemasUi';
 import { SlotDeArma, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import type { GemaTela } from '@/lib/gemasTela';
 import type { RaridadeArma } from '@/rules/armas';
@@ -11,16 +11,16 @@ const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
 /** A raridade da gema é a mesma sequência das armas, então a moldura do slot é a da própria raridade. */
 export const raridadeDoSlotDeGema = (g: Pick<GemaTela, 'raridade'>): RaridadeArma => g.raridade;
 
-export function IconeDaGema({ tipo, className }: { tipo: GemaTela['tipo']; className: string }) {
+export function IconeDaGema({ tipo, raridade, className }: { tipo: GemaTela['tipo']; raridade: GemaTela['raridade']; className: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={ICONE_DA_GEMA[tipo]} alt="" aria-hidden="true" draggable={false} className={`${className} object-contain`} style={pixel} />;
+  return <img src={iconeDaGema(tipo, raridade)} alt="" aria-hidden="true" draggable={false} className={`${className} object-contain`} style={pixel} />;
 }
 
 /** O slot de uma gema: moldura da raridade e a pedra do tipo dela. */
 export function SlotDeGema({ g, tamanho, destaque = false }: { g: GemaTela; tamanho: string; destaque?: boolean }) {
   return (
     <SlotDeArma raridade={raridadeDoSlotDeGema(g)} destaque={destaque} tamanho={tamanho}>
-      <IconeDaGema tipo={g.tipo} className="w-full h-full" />
+      <IconeDaGema tipo={g.tipo} raridade={g.raridade} className="w-full h-full" />
     </SlotDeArma>
   );
 }

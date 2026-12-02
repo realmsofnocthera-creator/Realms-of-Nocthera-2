@@ -1,12 +1,8 @@
-import type { EstadoDaGemaBruta, TipoDeGema } from '@/rules/gemas';
+import type { EstadoDaGemaBruta, RaridadeDeGema, TipoDeGema } from '@/rules/gemas';
 
 /** Arte PROVISÓRIA das gemas (02/12/2026, fonte em scripts/arte/gemas.px.js), para o Yuri trocar pela final. */
-export const ICONE_DA_GEMA: Readonly<Record<TipoDeGema, string>> = {
-  ofensiva: '/images/gemas/gema-ofensiva.webp',
-  defensiva: '/images/gemas/gema-defensiva.webp',
-  magica: '/images/gemas/gema-magica.webp',
-  suporte: '/images/gemas/gema-suporte.webp',
-};
+/** Um formato por tipo (ofensiva = cristal, defensiva = hexágono, mágica = gota, suporte = losango com cruz) e uma cor por raridade. */
+export const iconeDaGema = (tipo: TipoDeGema, raridade: RaridadeDeGema): string => `/images/gemas/gema-${tipo}-${raridade}.webp`;
 export const ICONE_DA_GEMA_BRUTA: Readonly<Record<EstadoDaGemaBruta, string>> = {
   danificada: '/images/gemas/gema-danificada.webp',
   bruta: '/images/gemas/gema-bruta.webp',
