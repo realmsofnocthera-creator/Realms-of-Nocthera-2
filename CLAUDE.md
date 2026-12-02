@@ -77,6 +77,8 @@ Cenas: `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0
 
 ### Arte provisória
 
+Do Grau II (02/12/2026), tudo provisório até o Yuri mandar a final: os 20 retratos e ícones dos monstros 10★–12★ (`scripts/arte/pixelar-monstros.cjs` + `instalar-monstros.py`, folhas do ElevenLabs em 3/4), os 3 mapas da 10★–12★ (`scripts/arte/animar-mapa.py`: capa pixelada + vídeo ambiente do ElevenLabs em ida e volta) e os 20 ícones das habilidades exclusivas (`scripts/arte/icones-exclusivas.py`, por código). Os monstros novos ainda não têm folhas de animação (ficam no retrato parado).
+
 As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau2.px.js`, com o Selo da Travessia e o
 ícone do menu do Grau II). Toda arte feita assim é **provisória** até o Yuri mandar a final: o `pxl-pixel-art` e o
 `codixel` vêm dos repositórios `pxl` e `codixel` da organização (MIT).

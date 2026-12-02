@@ -9,10 +9,10 @@ import { ESTRELAS_CACADA } from '@/rules/cacada';
 const publico = (c: string) => join(process.cwd(), 'public', c);
 
 describe('mapas da Caçada', () => {
-  // A 10★ (Grau II, 30/11/2026) ainda não tem mapa: a arte entra depois. Quando entrar, esvazie esta lista (o teste de baixo avisa).
-  const ESTRELAS_SEM_MAPA = [10, 11, 12];
+  // Todas as estrelas (1★ a 12★) têm mapa (os de 10★ a 12★ são provisórios, de 02/12/2026). Se uma estrela nova entrar sem mapa, ponha-a aqui (o teste de baixo avisa quando ele chegar).
+  const ESTRELAS_SEM_MAPA: number[] = [];
 
-  it('há um mapa para cada estrela, de 1★ a 9★ (a 10★, a 11★ e a 12★ esperam a arte)', () => {
+  it('há um mapa para cada estrela, de 1★ a 12★', () => {
     const comMapa = ESTRELAS_CACADA.map((e) => e.estrela).filter((e) => !ESTRELAS_SEM_MAPA.includes(e));
     expect(Object.keys(MAPAS_DA_CACADA).map(Number).sort((a, b) => a - b)).toEqual(comMapa);
     for (const e of comMapa) expect(CENARIO_ESTRELA[e]).toBe(MAPAS_DA_CACADA[e].imagem);
