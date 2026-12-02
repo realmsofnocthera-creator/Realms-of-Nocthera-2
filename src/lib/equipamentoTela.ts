@@ -158,8 +158,8 @@ export interface ResumoEquipamentoTela {
 
 const sinal = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 
-export function resumoDoEquipamento(c: Pick<CharacterDocument, 'armas' | 'armaduras' | 'equipamento' | 'bonusEquipamento' | 'mitigacaoEquipamento'>): ResumoEquipamentoTela {
-  const ficha = calcularFichaEquipamento(c.equipamento, c.armas, c.armaduras);
+export function resumoDoEquipamento(c: Pick<CharacterDocument, 'armas' | 'armaduras' | 'equipamento' | 'bonusEquipamento' | 'mitigacaoEquipamento'> & Partial<Pick<CharacterDocument, 'gemas'>>): ResumoEquipamentoTela {
+  const ficha = calcularFichaEquipamento(c.equipamento, c.armas, c.armaduras, [], undefined, c.gemas);
   const vazio = !ficha.arma && ficha.hpExtra === 0 && ficha.mitigacaoExtra === 0 && Object.keys(ficha.habilidades).length === 0 && ficha.atributos.agilidade === 0;
   const bonus = c.bonusEquipamento;
   const atributos = ATTRIBUTES.flatMap((a) => {

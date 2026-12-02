@@ -65,6 +65,10 @@ export function bonusDanoDeGemas(h: HabilidadesArmaduraAtivas | undefined, e: Es
   if (nv('gema-prisma-elemental') > 0 && e.golpeElemental) total += por([2, 4, 6], nv('gema-prisma-elemental'));
   if (nv('gema-olhar-do-abismo') > 0 && (e.estrelaDoAlvo ?? 0) >= 10) total += por([3, 6, 10], nv('gema-olhar-do-abismo'));
   total += bonusDeGema(h, 'dano-final');
+  if (e.golpeElemental) total += bonusDeGema(h, 'dano-elemental');
+  if (e.tipoDeAcao === 'especial') total += bonusDeGema(h, 'dano-da-habilidade-especial');
+  if (e.tipoDeAcao === 'ultimate') total += bonusDeGema(h, 'dano-da-ultimate');
+  if (abaixo(e.hpAlvo, e.hpMaxAlvo, 30)) total += bonusDeGema(h, 'dano-em-alvo-com-pouca-vida-abaixo-de-30');
   return total;
 }
 
@@ -125,6 +129,8 @@ export function reducaoRecebidaDeGemas(h: HabilidadesArmaduraAtivas | undefined,
   if (e.golpeElemental && nv('gema-escudo-prismatico') > 0) total += por([2, 4, 6], nv('gema-escudo-prismatico'));
   if (e.primeiroGolpeRecebido && nv('gema-veu-das-sombras') > 0) total += por([25, 40, 60], nv('gema-veu-das-sombras'));
   if (nv('gema-mestre-das-rodadas') > 0) total += Math.min(3, Math.max(0, e.rodadasSemDano)) * por([1, 2, 3], nv('gema-mestre-das-rodadas'));
+  if (e.ehDanoFisico) total += bonusDeGema(h, 'reducao-de-dano-fisico');
+  else total += bonusDeGema(h, 'reducao-de-dano-magico');
   return total;
 }
 
@@ -172,8 +178,8 @@ export function bonusChanceStatusDeGemas(h: HabilidadesArmaduraAtivas | undefine
 /** % a mais no dano do Veneno e da Queimadura que o personagem aplica (Veneno Abissal e Brasa Voraz). */
 export function bonusDanoDeStatusDeGemas(h: HabilidadesArmaduraAtivas | undefined): { veneno: number; queimadura: number } {
   return {
-    veneno: por([15, 30, 45], nivelDaGema(h, 'gema-veneno-abissal')),
-    queimadura: por([10, 20, 30], nivelDaGema(h, 'gema-brasa-voraz')),
+    veneno: por([15, 30, 45], nivelDaGema(h, 'gema-veneno-abissal')) + bonusDeGema(h, 'dano-dos-status-que-voce-aplica'),
+    queimadura: por([10, 20, 30], nivelDaGema(h, 'gema-brasa-voraz')) + bonusDeGema(h, 'dano-dos-status-que-voce-aplica'),
   };
 }
 

@@ -32,6 +32,8 @@ export interface ArmaduraPersonagem {
   reforjas: number;
   /** XP de armadura acumulado (no máximo 10.000, o nível 30). */
   xp: number;
+  /** Ids das gemas engastadas (só equipamento Mítico e Divino). */
+  gemas?: string[];
   criadaEm: string;
 }
 

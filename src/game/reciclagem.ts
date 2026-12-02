@@ -13,11 +13,12 @@ import type { ArmaduraPersonagem } from './armaduraForja';
  */
 export const PERCENTUAL_DA_RECICLAGEM = 30;
 
-export type MotivoBloqueioReciclagem = 'naoEncontrada' | 'equipada' | 'semReceita';
+export type MotivoBloqueioReciclagem = 'naoEncontrada' | 'equipada' | 'semReceita' | 'comGemas';
 
 export const MENSAGEM_BLOQUEIO_RECICLAGEM: Readonly<Record<MotivoBloqueioReciclagem, string>> = {
   naoEncontrada: 'Equipamento não encontrado.',
   equipada: 'Desequipe antes de reciclar: este item está equipado.',
+  comGemas: 'Tire as gemas do equipamento antes de reciclar.',
   semReceita: 'Este equipamento não tem receita para reciclar.',
 };
 
@@ -58,6 +59,7 @@ export function planejarReciclagemArma(
   const base = arma ? ARMAS_BASE_MAP[arma.baseId] : undefined;
   if (!arma || !base) return { ok: false, motivo: 'naoEncontrada' };
   if (estado.equipamento?.armaId === arma.id) return { ok: false, motivo: 'equipada' };
+  if (arma.gemas?.length) return { ok: false, motivo: 'comGemas' };
   const devolucao = devolucaoDaReceita(base.receita);
   if (Object.keys(devolucao).length === 0) return { ok: false, motivo: 'semReceita' };
   return { ok: true, inventario: somar(estado.inventario, devolucao), armas: estado.armas.filter((a) => a.id !== arma.id), arma, base, devolucao };
@@ -77,6 +79,7 @@ export function planejarReciclagemArmadura(
   const peca = armadura ? PECAS_ARMADURA_MAP[armadura.pecaId] : undefined;
   if (!armadura || !peca) return { ok: false, motivo: 'naoEncontrada' };
   if (Object.values(estado.equipamento?.armadura ?? {}).includes(armadura.id)) return { ok: false, motivo: 'equipada' };
+  if (armadura.gemas?.length) return { ok: false, motivo: 'comGemas' };
   const devolucao = devolucaoDaReceita(peca.receita);
   if (Object.keys(devolucao).length === 0) return { ok: false, motivo: 'semReceita' };
   return { ok: true, inventario: somar(estado.inventario, devolucao), armaduras: estado.armaduras.filter((a) => a.id !== armadura.id), armadura, peca, devolucao };

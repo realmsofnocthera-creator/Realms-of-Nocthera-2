@@ -104,6 +104,10 @@ import {
   MENSAGEM_BLOQUEIO_EQUIPAR,
   mitigacaoDoEquipamento,
 } from '@/game/equipamento';
+import { sortearDropsDeGema } from '@/game/gemasPersonagem';
+import { bonusDeGema } from '@/game/combate/gemasCombate';
+import type { GemaDoPersonagem, LojaDeGemasDoDia } from '@/game/gemasPersonagem';
+import type { ContadoresDePity } from '@/rules/gemas';
 import { HABILIDADES_ARMADURA_NO_MOTOR, bonusDiversoDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import {
@@ -254,6 +258,12 @@ export interface CharacterDocument {
   cartasDescobertas?: string[];
   poeiraDeAlma?: number;
   cacosDeAlma?: number;
+  /** Gemas purificadas (Grau II): as livres e as engastadas em armas e peças Míticas e Divinas (o encaixe guarda o id). */
+  gemas?: GemaDoPersonagem[];
+  /** Pity das gemas: quantas purificações seguidas sem Mítico e sem Divino (dois contadores independentes). */
+  pityDeGemas?: ContadoresDePity;
+  /** Loja de gemas: o dia (em Brasília) e quantas gemas brutas de cada estado já foram compradas nele. */
+  lojaDeGemas?: LojaDeGemasDoDia;
   /** Armas fabricadas na Forja. */
   armas?: ArmaPersonagem[];
   /** Peças de armadura fabricadas no Ferreiro. */
@@ -709,24 +719,30 @@ export function contarNoPatch(
 /** Atributos que valem em combate e nos derivados: os gravados, o Reforço de Habilidade e o equipamento equipado. */
 export function atributosEfetivos(
   char: Pick<CharacterDocument, 'atributos' | 'reforcoHabilidade'> &
-    Partial<Pick<CharacterDocument, 'equipamento' | 'armas' | 'armaduras' | 'emblemasItens' | 'emblemasEquipados' | 'cartasItens' | 'cartasEquipadas' | 'cartasDescobertas' | 'nivel' | 'colecionaveis' | 'maestrias'>>
+    Partial<Pick<CharacterDocument, 'equipamento' | 'armas' | 'armaduras' | 'emblemasItens' | 'emblemasEquipados' | 'cartasItens' | 'cartasEquipadas' | 'cartasDescobertas' | 'nivel' | 'colecionaveis' | 'maestrias' | 'gemas'>>
 ): Attributes {
   const comReforco = aplicarReforcoAtributos(char.atributos, char.reforcoHabilidade);
   const emblemas = emblemasEquipadosDe(char);
   const alma = bonusDeAlmaDe(char);
   if (!char.equipamento && emblemas.length === 0 && !alma) return comReforco;
-  return aplicarEquipamentoAosAtributos(comReforco, calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemas, alma));
+  return aplicarEquipamentoAosAtributos(comReforco, calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemas, alma, char.gemas));
+}
+
+/** Os bônus de XP, ouro e material raro das gemas engastadas (undefined se não há nenhum). */
+export function economiaDeGemasDe(char: CharacterDocument): { xp: number; ouro: number; materialRaro: number } | undefined {
+  if (!char.gemas?.length) return undefined;
+  return calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas).economiaDeGemas;
 }
 
 /** O Poder Total do personagem (o mesmo número que fica guardado para o Ranking e que a ficha mostra). */
 export function poderTotalDe(char: CharacterDocument): number {
-  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char));
+  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas);
   return calcularPoderTotal(atributosEfetivos(char)) + poderDasHabilidadesDeArmadura(ficha.habilidades);
 }
 
 /** Derivados calculados com o Reforço e o equipamento (atributos, HP e defesa) e a Ascensão (nível das passivas). */
 function derivadosComReforco(char: CharacterDocument) {
-  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char));
+  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas);
   const comReforco = aplicarReforcoAtributos(char.atributos, char.reforcoHabilidade);
   const efetivos = aplicarEquipamentoAosAtributos(comReforco, ficha);
   const derivados = calcularAtributosDerivados(efetivos, char.classeId, char.nivel, char);
@@ -1713,6 +1729,15 @@ function aplicarResultadoCombateEm(
     resultado.xpGanho += xpVip;
     resultado.ouroGanho += ouroVip;
     if (xpVip || ouroVip) mensagens.push(`VIP e Passe: +${xpVip} XP e +${ouroVip} de ouro.`);
+    // Gemas engastadas: bônus secundários "XP ganho" e "Ouro ganho"
+    const gemasNaLuta = economiaDeGemasDe(current);
+    if (gemasNaLuta) {
+      const xpGema = Math.floor((baseXp * gemasNaLuta.xp) / 100);
+      const ouroGema = Math.floor((baseOuro * gemasNaLuta.ouro) / 100);
+      resultado.xpGanho += xpGema;
+      resultado.ouroGanho += ouroGema;
+      if (xpGema || ouroGema) mensagens.push(`Gemas: +${xpGema} XP e +${ouroGema} de ouro.`);
+    }
   }
 
   if (resultado.vencedor === 'personagem') {
@@ -1833,7 +1858,7 @@ function temPercentuais(ficha: ReturnType<typeof calcularFichaEquipamento>): boo
 /** Monta o personagem para o combate: HP cheio, Sobreescudo e atributos com o Reforço de Habilidade e o equipamento. */
 export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
   // A ficha de combate do equipamento: o motor só lê o que está aqui (arma: dano, tipo, elemento e status)
-  const ficha = calcularFichaEquipamento(current.equipamento, current.armas, current.armaduras, emblemasEquipadosDe(current), bonusDeAlmaDe(current));
+  const ficha = calcularFichaEquipamento(current.equipamento, current.armas, current.armaduras, emblemasEquipadosDe(current), bonusDeAlmaDe(current), current.gemas);
   const arma = ficha.arma;
   const emblemasCombate = emblemasNoCombate(ficha.emblemas);
   // Habilidades de armadura que dependem do estado da luta (dano e crítico condicionais, Heroísmo)
@@ -1844,7 +1869,9 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
       ...(ficha.passivasDeConjunto ?? []).map((id): [string, number] => [id, 1]),
     ]
   );
-  const contraChefes = bonusDaMaestriaDeChefes(current.maestrias);
+  const contraChefesDaMaestria = bonusDaMaestriaDeChefes(current.maestrias);
+  // Gemas: bônus secundário "Dano contra chefes" (já limitado pelo teto do grupo)
+  const contraChefes = { ...contraChefesDaMaestria, danoPercentual: contraChefesDaMaestria.danoPercentual + bonusDeGema(habilidadesNoMotor, 'dano-contra-chefes') };
   const temContraChefes = contraChefes.danoPercentual > 0 || contraChefes.reducaoPercentual > 0;
   // Casca de Gravoskar: Sobreescudo extra no começo da luta (em % do HP máximo), que também sobe o teto dele
   const sobreescudoExtra =
@@ -2048,15 +2075,16 @@ export async function executarCacada(
       );
       const sorteio = sorteioDeDrops(opcoes.seed);
       drops = [
-        ...sortearDrops(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0)),
+        ...sortearDrops(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0) + (economiaDeGemasDe(current)?.materialRaro ?? 0)),
         ...sortearDropsExtras(
           dados.drops,
           dados.estrela,
           sorteio,
           bonusDiversoDeArmadura(combatentePersonagem.equipamento?.habilidadesArmadura)
         ),
-        ...sortearOrbesDaCacada(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0)),
+        ...sortearOrbesDaCacada(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0) + (economiaDeGemasDe(current)?.materialRaro ?? 0)),
         ...sortearSeloDoGrau2(dados.estrela, sorteio, current),
+        ...sortearDropsDeGema(dados.estrela, sorteio),
       ];
       if (dados.chave && !(current.cacadaChavesVencidas ?? []).includes(dados.estrela)) {
         chaveVencida = dados.estrela;

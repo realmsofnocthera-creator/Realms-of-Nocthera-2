@@ -3,6 +3,7 @@ import { getClassById } from '@/rules/classes';
 import { GAME_CONFIG } from '@/rules/config';
 import { Elemento, ModificadoresElementais } from '@/rules/elements';
 import { defDoMonstro, MonsterDefinition } from '@/rules/monsters';
+import { DADOS_CACADA_MAP } from '@/rules/cacada';
 import { getRaceById } from '@/rules/races';
 import {
   EFEITOS_STATUS,
@@ -4211,6 +4212,7 @@ export function montarCombatenteDoMonstro(monstro: MonsterDefinition): Combatent
     ...(monstro.mecanica ? { mecanicaChefe: criarEstadoMecanica(monstro.mecanica) } : {}),
     ...(monstro.chefe ? { chefe: true } : {}),
     categoriaCorporal: monstro.categoriaCorporal,
+    ...(DADOS_CACADA_MAP[monstro.id] ? { estrelaDoMonstro: DADOS_CACADA_MAP[monstro.id].estrela } : {}),
     fraquezasProprias: monstro.fraquezasProprias ? [...monstro.fraquezasProprias] : undefined,
     resistenciasProprias: monstro.resistenciasProprias
       ? [...monstro.resistenciasProprias]

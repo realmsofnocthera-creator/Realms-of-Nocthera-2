@@ -10,7 +10,7 @@ import {
 import { PECAS_ARMADURA_MAP } from '@/rules/armadurasCatalogo';
 import { ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { CATEGORIAS_ARMA_MAP, CUSTOMIZACAO, ModificadorArma, atributoDoDanoFixo, danoFixoDaArma } from '@/rules/armas';
-import type { Elemento } from '@/rules/elements';
+import { ELEMENTOS, type Elemento } from '@/rules/elements';
 import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
 import type { EfeitoStatus } from '@/rules/statusEffects';
 import { somarEfeitosEstaticos } from './habilidadesArmaduraEfeitos';
@@ -18,6 +18,8 @@ import { contarPecasDeConjunto, passivasAtivasDoMotor, PASSIVAS_COM_EFEITO_FIXO,
 import type { ArmaPersonagem } from './forja';
 import type { ArmaduraPersonagem } from './armaduraForja';
 import { atributosDosEmblemas, EmblemaItem } from './emblemas';
+import { bonusDeGema } from './combate/gemasCombate';
+import { gemasEquipadas, somarGemasNasHabilidades, type GemaDoPersonagem } from './gemasPersonagem';
 import { efeitosEstaticosDosEmblemas, efeitosVazios, EfeitosEstaticosDosEmblemas } from './emblemasEfeitos';
 
 /**
@@ -147,6 +149,10 @@ export interface FichaEquipamento {
   sobreescudoInicialPercentual?: number;
   /** Sobreescudo máximo a mais, em % do máximo do personagem (gema Couraça Abissal). */
   sobreescudoMaximoPercentual?: number;
+  /** Bônus de gema em % do total de um atributo (Força, Inteligência, Vitalidade, Vigor), aplicados depois dos pontos. */
+  percentuaisDeAtributo?: Partial<Record<AttributeName, number>>;
+  /** Bônus de gema na economia das lutas (já limitados pelos tetos): % de XP, % de ouro e % de chance de material raro. */
+  economiaDeGemas?: { xp: number; ouro: number; materialRaro: number };
   /** Ids de motor das passivas de conjunto Divino ativas que dependem do estado da luta (dano por elemento, status, cura e dano com pouca vida). */
   passivasDeConjunto?: string[];
   /** Efeitos fixos das habilidades dos emblemas equipados (o motor lê DEF, dano por elemento e redução de dano). */
@@ -176,7 +182,9 @@ export function calcularFichaEquipamento(
   /** Emblemas equipados: somam os atributos deles (as habilidades entram à parte). */
   emblemasEquipados: readonly EmblemaItem[] = [],
   /** Cartas da Alma equipadas e a coleção (7.8): atributos, percentuais e HP. */
-  alma?: BonusDeAlma
+  alma?: BonusDeAlma,
+  /** As gemas purificadas do personagem: só as engastadas no que está equipado entram na ficha. */
+  gemas: readonly GemaDoPersonagem[] = []
 ): FichaEquipamento {
   const ficha: FichaEquipamento = {
     atributos: zerarAtributos(),
@@ -230,6 +238,18 @@ export function calcularFichaEquipamento(
     conjuntosDasPecas.push(def.conjuntoId);
   }
   ficha.habilidades = somarHabilidades(pecasEquipadas, (id) => HABILIDADES_ARMADURA_MAP[id]?.nivelMaximo ?? 0);
+  // Gemas engastadas na arma e nas peças equipadas: a habilidade principal soma 1 nível e os secundários viram `bonus:<id>`
+  if (gemas.length > 0) {
+    const itens: { gemas?: string[] }[] = [];
+    for (const espaco of ESPACOS) {
+      const id = equipamento.armadura[espaco];
+      const peca = id ? armaduras.find((a) => a.id === id) : undefined;
+      if (peca) itens.push(peca);
+    }
+    const armaComGemas = equipamento.armaId ? armas.find((a) => a.id === equipamento.armaId) : undefined;
+    if (armaComGemas) itens.push(armaComGemas);
+    ficha.habilidades = somarGemasNasHabilidades(ficha.habilidades, gemasEquipadas(gemas, itens));
+  }
   const efeitos = somarEfeitosEstaticos(ficha.habilidades);
   ficha.mitigacaoExtra += efeitos.mitigacaoFixa;
   ficha.percentuais.defesa += efeitos.mitigacaoPercentual;
@@ -237,6 +257,7 @@ export function calcularFichaEquipamento(
   if (efeitos.sobreescudoInicialPercentual > 0) ficha.sobreescudoInicialPercentual = efeitos.sobreescudoInicialPercentual;
   if (efeitos.sobreescudoMaximoPercentual > 0) ficha.sobreescudoMaximoPercentual = efeitos.sobreescudoMaximoPercentual;
   ficha.hpPercentual += efeitos.hpPercentual;
+  aplicarBonusDeGemasNaFicha(ficha);
   for (const [el, v] of Object.entries(efeitos.resistenciaElemental) as [Elemento, number][]) {
     ficha.resistenciaElemental[el] = (ficha.resistenciaElemental[el] ?? 0) + v;
   }
@@ -294,10 +315,55 @@ export function calcularFichaEquipamento(
   return ficha;
 }
 
+const ATRIBUTO_DO_BONUS_EM_PONTOS: Readonly<Record<string, AttributeName>> = {
+  'forca-pontos': 'forca',
+  'agilidade-pontos': 'agilidade',
+  sorte: 'sorte',
+  'inteligencia-pontos': 'inteligencia',
+  arcano: 'arcano',
+  'vitalidade-pontos': 'vitalidade',
+  'vigor-pontos': 'vigor',
+};
+const ATRIBUTO_DO_BONUS_EM_PERCENTUAL: Readonly<Record<string, AttributeName>> = {
+  'forca-pct': 'forca',
+  'inteligencia-pct': 'inteligencia',
+  'vitalidade-pct': 'vitalidade',
+  'vigor-pct': 'vigor',
+};
+
+/**
+ * Os bônus secundários das gemas que a ficha soma (os de combate, como dano final e roubo de vida, o motor lê direto do
+ * mapa de habilidades). Os valores já passam pelos tetos do grupo "Gemas".
+ */
+function aplicarBonusDeGemasNaFicha(ficha: FichaEquipamento): void {
+  const g = (id: string) => bonusDeGema(ficha.habilidades, id);
+  for (const [id, attr] of Object.entries(ATRIBUTO_DO_BONUS_EM_PONTOS)) ficha.atributos[attr] += Math.floor(g(id));
+  ficha.hpExtra += Math.floor(g('hp-maximo-pontos'));
+  ficha.hpPercentual += g('hp-maximo-pct');
+  ficha.percentuais.danoFisico += g('dano-fisico');
+  ficha.percentuais.danoMagico += g('dano-magico');
+  ficha.percentuais.chanceEfeitos += g('chance-de-aplicar-status');
+  ficha.percentuais.agilidade += g('agilidade-pct');
+  const porAtributo: Partial<Record<AttributeName, number>> = {};
+  for (const [id, attr] of Object.entries(ATRIBUTO_DO_BONUS_EM_PERCENTUAL)) if (g(id) > 0) porAtributo[attr] = g(id);
+  if (Object.keys(porAtributo).length > 0) ficha.percentuaisDeAtributo = porAtributo;
+  const resistencia = g('resistencia-elemental-todos');
+  if (resistencia > 0) for (const el of ELEMENTOS) ficha.resistenciaElemental[el] = (ficha.resistenciaElemental[el] ?? 0) + resistencia;
+  const inicial = g('sobreescudo-no-comeco-da-luta');
+  if (inicial > 0) ficha.sobreescudoInicialPercentual = (ficha.sobreescudoInicialPercentual ?? 0) + inicial;
+  const maximo = g('sobreescudo-maximo');
+  if (maximo > 0) ficha.sobreescudoMaximoPercentual = (ficha.sobreescudoMaximoPercentual ?? 0) + maximo;
+  const economia = { xp: g('xp-ganho'), ouro: g('ouro-ganho'), materialRaro: g('chance-de-material-raro-sorte-do-cacador') };
+  if (economia.xp > 0 || economia.ouro > 0 || economia.materialRaro > 0) ficha.economiaDeGemas = economia;
+}
+
 /** Atributos com o equipamento: soma os pontos e depois aplica a % de Agilidade da categoria da arma (sobre o total). */
 export function aplicarEquipamentoAosAtributos(atributos: Attributes, ficha: FichaEquipamento): Attributes {
   const resultado = { ...atributos };
   for (const a of ATTRIBUTES) resultado[a] = atributos[a] + ficha.atributos[a];
+  for (const [attr, pct] of Object.entries(ficha.percentuaisDeAtributo ?? {}) as [AttributeName, number][]) {
+    resultado[attr] = Math.floor((resultado[attr] * (100 + pct)) / 100);
+  }
   if (ficha.percentuais.agilidade !== 0) {
     resultado.agilidade = Math.max(0, Math.floor((resultado.agilidade * (100 + ficha.percentuais.agilidade)) / 100));
   }

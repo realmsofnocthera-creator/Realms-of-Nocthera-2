@@ -161,16 +161,35 @@ export const CHANCE_DO_SELO_DE_FIXACAO_POR_ESTRELA: Readonly<Record<number, numb
 export const ID_DO_PO_PRISMATICO = 'po-prismatico';
 export const ID_DO_SELO_DE_FIXACAO = 'selo-de-fixacao';
 
+/** Itens da gema no inventário: a gema bruta de cada estado (empilha) e as duas moedas da Lapidação. */
+export const ID_DA_GEMA_BRUTA: Readonly<Record<EstadoDaGemaBruta, string>> = {
+  danificada: 'gema-bruta-danificada',
+  bruta: 'gema-bruta',
+  perfeita: 'gema-bruta-perfeita',
+};
+export const NOMES_DOS_ITENS_DE_GEMA: Readonly<Record<string, string>> = {
+  'gema-bruta-danificada': 'Gema bruta danificada',
+  'gema-bruta': 'Gema bruta',
+  'gema-bruta-perfeita': 'Gema bruta perfeita',
+  [ID_DO_PO_PRISMATICO]: 'Pó Prismático',
+  [ID_DO_SELO_DE_FIXACAO]: 'Selo de Fixação',
+};
+
+/** Quantas gemas purificadas o personagem guarda (o documento do Firestore tem tamanho máximo). Derreter libera espaço. */
+export const LIMITE_DE_GEMAS_GUARDADAS = 300;
+/** Quantas gemas se derretem de uma vez. */
+export const LIMITE_DE_GEMAS_AO_DERRETER = 100;
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Encaixes (só equipamento Mítico e Divino; decidido pelo Yuri)
 
-export const PECAS_COM_ENCAIXE = ['arma', 'elmo', 'peitoral', 'luvas', 'perneiras', 'grevas'] as const;
+export const PECAS_COM_ENCAIXE = ['arma', 'elmo', 'peitoral', 'luvas', 'perneiras', 'botas'] as const;
 export type PecaComEncaixe = (typeof PECAS_COM_ENCAIXE)[number];
 export type RaridadeComEncaixe = 'mitico' | 'divino';
 
 export const ENCAIXES_POR_PECA: Readonly<Record<RaridadeComEncaixe, Readonly<Record<PecaComEncaixe, number>>>> = {
-  mitico: { arma: 1, elmo: 1, peitoral: 2, luvas: 1, perneiras: 2, grevas: 1 },
-  divino: { arma: 2, elmo: 1, peitoral: 3, luvas: 1, perneiras: 2, grevas: 2 },
+  mitico: { arma: 1, elmo: 1, peitoral: 2, luvas: 1, perneiras: 2, botas: 1 },
+  divino: { arma: 2, elmo: 1, peitoral: 3, luvas: 1, perneiras: 2, botas: 2 },
 };
 
 /** Quantos encaixes uma peça tem. Épico, Lendário e abaixo não têm nenhum. */
@@ -276,6 +295,41 @@ export const TETOS_DO_GRUPO_GEMAS: Readonly<Record<string, number>> = {
   mitigacao: 10,
   'regeneracao-por-rodada': 4,
   'reflexo-de-dano': 20,
+  // Proposta do Claude (02/12/2026, a confirmar na G6): sem teto, 11 encaixes cheios de secundários somariam demais.
+  'dano-fisico': 25,
+  'dano-magico': 25,
+  'dano-elemental': 20,
+  'dano-contra-chefes': 20,
+  'dano-em-alvo-com-pouca-vida-abaixo-de-30': 20,
+  'dano-da-habilidade-especial': 25,
+  'dano-da-ultimate': 25,
+  'dano-dos-status-que-voce-aplica': 30,
+  'chance-de-aplicar-status': 20,
+  'penetracao-de-defesa': 25,
+  'penetracao-de-resistencia-magica': 25,
+  'reducao-de-dano-fisico': 25,
+  'reducao-de-dano-magico': 25,
+  'resistencia-elemental-todos': 20,
+  'resistencia-a-status': 30,
+  'reducao-de-dano-de-critico': 50,
+  'cura-recebida': 40,
+  'cura-ao-vencer-a-luta': 15,
+  'sobreescudo-maximo': 30,
+  'sobreescudo-no-comeco-da-luta': 30,
+  'chance-de-repetir-o-golpe-com-50-do-dano': 20,
+  'chance-de-1-rodada-nos-status-que-voce-aplica': 30,
+  'contador-da-especial-comeca-com-1': 50,
+  'chance-de-ignorar-o-primeiro-golpe-recebido': 30,
+  'reducao-da-recarga-da-habilidade-racial': 2,
+  'forca-pct': 15,
+  'inteligencia-pct': 15,
+  'vitalidade-pct': 15,
+  'vigor-pct': 15,
+  'agilidade-pct': 15,
+  'hp-maximo-pct': 20,
+  'xp-ganho': 20,
+  'ouro-ganho': 20,
+  'chance-de-material-raro-sorte-do-cacador': 20,
 };
 
 /** Prefixo das chaves dos bônus secundários no mapa de habilidades do combate (`bonus:<id>`, valor na unidade do bônus). */

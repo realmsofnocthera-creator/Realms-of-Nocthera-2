@@ -94,6 +94,16 @@ describe('dano das gemas (grupo "Gemas")', () => {
     expect(dano({ 'bonus:dano-final': 1.5 })).toBe(1.5);
     expect(dano({ 'bonus:dano-final': 40 })).toBe(12);
   });
+  it('bônus secundários de dano: elemental, Especial, Ultimate e alvo com pouca vida', () => {
+    expect(dano({ 'bonus:dano-elemental': 3 }, { golpeElemental: true })).toBe(3);
+    expect(dano({ 'bonus:dano-elemental': 3 })).toBe(0);
+    expect(dano({ 'bonus:dano-da-habilidade-especial': 4 }, { tipoDeAcao: 'especial' })).toBe(4);
+    expect(dano({ 'bonus:dano-da-habilidade-especial': 4 })).toBe(0);
+    expect(dano({ 'bonus:dano-da-ultimate': 4 }, { tipoDeAcao: 'ultimate' })).toBe(4);
+    expect(dano({ 'bonus:dano-em-alvo-com-pouca-vida-abaixo-de-30': 5 }, { hpAlvo: 299 })).toBe(5);
+    expect(dano({ 'bonus:dano-em-alvo-com-pouca-vida-abaixo-de-30': 5 }, { hpAlvo: 300 })).toBe(0);
+    expect(dano({ 'bonus:dano-elemental': 999 }, { golpeElemental: true })).toBe(20); // teto proposto
+  });
   it('sem gemas, nada muda', () => {
     expect(bonusDanoDeGemas(undefined, GOLPE)).toBe(0);
     expect(dano({})).toBe(0);
@@ -108,6 +118,12 @@ describe('defesa e sustento das gemas', () => {
     expect([1, 2, 3].map((n) => recebido({ 'gema-pele-de-obsidiana': n }, { ehDanoFisico: true }))).toEqual([3, 6, 10]);
     expect(recebido({ 'gema-pele-de-obsidiana': 3 })).toBe(0);
     expect([1, 2, 3].map((n) => recebido({ 'gema-escudo-prismatico': n }, { golpeElemental: true }))).toEqual([2, 4, 6]);
+  });
+  it('bônus secundários: redução de dano físico/mágico e dano dos status', () => {
+    expect(recebido({ 'bonus:reducao-de-dano-fisico': 4 }, { ehDanoFisico: true })).toBe(4);
+    expect(recebido({ 'bonus:reducao-de-dano-fisico': 4 })).toBe(0);
+    expect(recebido({ 'bonus:reducao-de-dano-magico': 4 })).toBe(4);
+    expect(bonusDanoDeStatusDeGemas({ 'bonus:dano-dos-status-que-voce-aplica': 7 })).toEqual({ veneno: 7, queimadura: 7 });
   });
   it('Véu das Sombras: o 1º golpe recebido cai 25/40/60%', () => {
     expect([1, 2, 3].map((n) => recebido({ 'gema-veu-das-sombras': n }, { primeiroGolpeRecebido: true }))).toEqual([25, 40, 60]);
