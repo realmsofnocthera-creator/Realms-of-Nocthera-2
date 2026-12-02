@@ -22,6 +22,14 @@ describe('Painel do Grau II', () => {
     expect(html).not.toContain('disabled=""'); // a única ação da tela está ligada
   });
 
+  it('a animação de quando o Grau II é liberado: não aparece sozinha e aparece na prévia, com texto e botão para fechar', () => {
+    expect(painel(heroi({ grau: 2, nivel: 31, inventario: {} }))).not.toContain('Você atravessou!');
+    const html = renderToStaticMarkup(<Grau2Panel character={heroi({ grau: 2, nivel: 31, inventario: {} })} idToken="t" onCharacterChange={() => {}} celebracaoInicial />);
+    expect(html).toContain('Você atravessou!');
+    expect(html).toContain('Continuar');
+    expect(html).toContain('prefers-reduced-motion');
+  });
+
   it('faltando selos: o botão fica desligado e diz o que falta', () => {
     const html = painel(heroi({ inventario: { [GRAU_2.SELO_ID]: 4 } }));
     expect(html).toContain('4 / 10');

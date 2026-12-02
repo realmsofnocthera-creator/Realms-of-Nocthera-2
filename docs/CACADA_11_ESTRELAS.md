@@ -1,7 +1,6 @@
 # Caçada 11★: os Soberanos do Vazio
 
-Versão de 30/11/2026. **Proposta do Claude, a confirmar pelo Yuri**: nomes, textos, habilidades e números são provisórios. Segue o
-`docs/CACADA_10_ESTRELAS.md`. Já está no jogo, **sem arte** (a arte vem depois: imagem em 3/4 no ElevenLabs e pixelagem leve), e **sem armas e
+Versão de 30/11/2026, revisada em 02/12/2026. **Aprovado pelo Yuri em 02/12/2026** (textos, nomes, elementos, habilidades e números; os números de força seguem sujeitos à calibragem por simulação). Segue `docs/CACADA_10_ESTRELAS.md`. Já está no jogo, com arte provisória (retrato e mapa), animação e ícone finais do Yuri, armas e armaduras Míticas.
 armaduras ainda** (decisão do Yuri: só no final).
 
 ## A estrela
@@ -54,14 +53,14 @@ armaduras ainda** (decisão do Yuri: só no final).
   dormir, e um grito derruba as câmaras. É o último dos Soberanos do caminho e o primeiro sinal de que o Vazio tem fundo.*
 - Habilidades: *Sussurro do Vazio* (a cada 3: ~120%, chance extra de Sono) · *Trono de Ventos* (a cada 4: 3 golpes de ~75%) · *Coroa de Tempestade* (a cada 6: ~230%, ignora ~35% da defesa).
 - Materiais: Manto de Farrapos do Vazio · Coroa Rachada do Vazio · Sopro do Rei Cego · Olho Cego do Soberano · Núcleo do Soberano do Vazio
-- Vencê-lo abre a 12★ (que ainda não existe).
+- Vencê-lo abre a 12★ (a 12★ já está no jogo).
 
 ## Bestiário
 Aurelhion em **Amaldiçoados** (a outra classe que estava vazia), Nhyssara em Insectoides, Veyranthor em Draconídeos e Valdrakhor em Primordiais.
 
 ## O livro da Caçada
-O livro tem 5 fitas de arte por ranque. O Ranque Alto agora passa de 5 estrelas, então ele mostra **5 fitas por vez** (6★ a 10★, depois 11★ a 15★), e
-**clicar na aba "Rank Alto" já aberta troca o grupo** (a aba mostra "6-10" ou "11-11"). É uma solução provisória sem arte nova: o Yuri decide se quer
+O livro tem 5 fitas de arte por ranque. O Ranque Alto agora passa de 5 estrelas, então ele mostra **5 fitas por vez** (6★ a 10★, depois 11★ a 12★), e
+**clicar na aba "Rank Alto" já aberta troca o grupo** (os botões mostram "6★–10★" e "11★–12★"). É uma solução provisória sem arte nova: o Yuri decide se quer
 setas, uma aba nova ("Rank Elevado") ou outro desenho.
 
 ## Equipamentos Míticos (01/12/2026)
@@ -70,5 +69,4 @@ Já no jogo, no mesmo padrão aprovado do Gravoskar (`docs/EXEMPLO_EQUIPAMENTOS_
 (só os 12★ evoluem).
 
 ## Pendências
-Arte dos monstros, das armas e dos ícones e mapa da arena (10★ e 11★), efeito das exclusivas no combate e calibragem por simulação.
-Cada uma tem uma lista explícita nos testes, que avisa quando for hora de esvaziar.
+Retrato e mapa finais (hoje provisórios), efeito das exclusivas no combate e calibragem por simulação. Cada uma tem lista explícita nos testes.

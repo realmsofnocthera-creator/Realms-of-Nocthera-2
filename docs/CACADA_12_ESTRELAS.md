@@ -1,7 +1,6 @@
 # Caçada 12★: os Divinos Caídos
 
-Versão de 01/12/2026 (atualizada no mesmo dia com as decisões do Yuri sobre o Divino e o endgame). **Proposta do Claude, a confirmar pelo Yuri**: nomes, textos, habilidades e números são provisórios. Já está no jogo, **sem arte**,
-**sem armas e sem armaduras** (decisão do Yuri: só no final). Segue `CACADA_10_ESTRELAS.md` e `CACADA_11_ESTRELAS.md`.
+Versão de 01/12/2026, revisada em 02/12/2026. **Aprovado pelo Yuri em 02/12/2026** (textos, nomes, elementos, habilidades e números; os números de força seguem sujeitos à calibragem por simulação). Já está no jogo, com arte provisória (retrato e mapa), animação e ícone finais do Yuri, armas e armaduras (Míticas e Divinas). Segue `CACADA_10_ESTRELAS.md` e `CACADA_11_ESTRELAS.md`.
 
 ## A estrela
 - **12★, Ranque Alto, nível mínimo 50.** Abre com o monstro-chave da 11★ (Valdrakhor). Monstros comuns nível 50, o monstro-chave 51.
@@ -12,7 +11,7 @@ Versão de 01/12/2026 (atualizada no mesmo dia com as decisões do Yuri sobre o 
 ## A raridade Divino (nova)
 - **Cor: branco-pérola `#FFF4D6`** (aprovada pelo Yuri em 01/12/2026), sempre com halo dourado e o selo "✦" ao lado do nome (a cor não é o único sinal).
 - Vale para **materiais e armas** (`RaridadeMaterial` ganhou `divino`; `RaridadeArma` herda). Só cai na 12★: **cada monstro solta 6 materiais**, do Comum
-  ao Divino. Chance **0,25%** por vitória (proposta, a confirmar; a Sorte do caçador soma, como nas outras).
+  ao Divino. Chance **0,25%** por vitória (aprovada;  a Sorte do caçador soma, como nas outras).
 - Números provisórios nas tabelas: armadura Divina com atributo sorteado de 45 a 60 e habilidades do conjunto no nível 13; cada material Divino vale
   120 pontos de pesquisa da guilda. **A arte própria da raridade (ícone de material, placa e moldura de slot) vem no final**: hoje o Divino usa a arte do Lendário.
 - Arte provisória do item-base: `scripts/arte/divino.px.js` (Essência do Serafim Caído).
@@ -21,7 +20,7 @@ Versão de 01/12/2026 (atualizada no mesmo dia com as decisões do Yuri sobre o 
 | Tema | Decisão |
 | --- | --- |
 | Armas | atributo sorteado de **151 a 220** pontos (Mítico: 101–150) |
-| Customização | o Divino também customiza, até **+40 pontos** (Mítico: +20), cada um por 20.000 de ouro e **1 Bilhete de customização divina**, que cai nos monstros 12★ (1% por vitória, **proposta, a confirmar**; o Mítico segue com o Bilhete de melhoria, 20 pontos) |
+| Customização | o Divino também customiza, até **+40 pontos** (Mítico: +20), cada um por 20.000 de ouro e **1 Bilhete de customização divina**, que cai nos monstros 12★ (1% por vitória, **aprovada**; o Mítico segue com o Bilhete de melhoria, 20 pontos) |
 | Armaduras | conjunto Divino com os números da proposta: 45 a 60 pontos sorteados por peça e 13 níveis de habilidade no conjunto |
 | Como se obtém | **evolui do Mítico**, com materiais mais difíceis (os materiais Divinos da 12★ entram na receita) |
 | Conjuntos | cada arma e armadura Míticas tem o seu próprio conjunto; dá para misturar conjuntos e juntar habilidades de conjuntos diferentes; o **bônus final do conjunto completo (as 6 peças)** é sempre o mais forte e é uma **passiva única**; o Divino também ganha **um encaixe de gema extra** |
@@ -45,7 +44,15 @@ conjunto inteiro (hoje o Mítico tem 12 níveis em 5 peças) ou por peça? (3) a
 - **Kragmoor:** fraco a gelo, resiste a fogo e terra, causa Sangramento. *Martelo da Forja* (a cada 3: ~200%, ignora ~40%) · *Carapaça Divina* (a cada 4: Sobreescudo de ~50%) · *Chuva de Brasas* (a cada 6: 3 golpes de ~85%).
 - **Ishvaleth:** fraco a fogo e sagrado, resiste a sombrio e gelo, causa Maldição. *Profecia Cobrada* (a cada 3: ~150%, cura ~25% do dano) · *Véu das Luas* (a cada 4: Sobreescudo de ~40%) · *Chuva de Luas* (a cada 5: 4 golpes de ~55%, chance extra de Maldição).
 - **Ozrakhael (chave):** fraco a sombrio, resiste a sagrado, causa Podridão Escarlate, **Enfurecido** abaixo de 50% de vida, imune a Sono, Paralisia e Congelamento. *Julgamento Final* (a cada 3: ~140%, cura ~30%) · *Coroa de Seis Sóis* (a cada 4: 4 golpes de ~65%) · *Queda dos Céus* (a cada 6: ~260%, ignora ~40%).
-- Vencê-lo abre a 13★ (ainda não existe).
+- Vencê-lo abriria a 13★, que ainda não existe: o Grau II termina aqui.
+
+### Números de combate da 12★ (conferidos no código em 02/12/2026)
+| Perfil | Monstros | Nível | Vida | Força | Agilidade | XP/vitória |
+| --- | --- | --- | --- | --- | --- | --- |
+| ágil | Seraphyel, Nyxarael, Zhallurex | 50 | 3.271 | 673 | 56 | 369 |
+| blindado | Kragmoor, Vhorgrim, Elythrael, Drazhkorath | 50 | 6.600 | 619 | 16 | 369 |
+| normal | Ishvaleth, Thyrmakar, Cryshanth, Morgaroth | 50 | 3.898 | 727 | 20 | 369 |
+| chave | Ozrakhael | 51 | 11.843 | 535 | 20 | 369 |
 
 ## O endgame: mais 8 monstros 12★ (decidido pelo Yuri em 01/12/2026)
 A 12★ passa a ter **12 monstros**: os 4 Divinos Caídos acima e **8 novos**, o monstro-chave Ozrakhael por último no livro (4 páginas de 3 monstros). Os 8 cobrem os sete elementos do
@@ -78,5 +85,4 @@ do caçador diz se estão certas. Quem decide é o Yuri.
 Seraphyel em Draconídeos, Kragmoor em Relictos, Ishvaleth em Amaldiçoados e Ozrakhael em Primordiais (os 8 novos estão na tabela do endgame).
 
 ## Pendências
-Arte dos monstros e mapa da arena (10★, 11★ e 12★), armas (12★: uma Mítica e uma **Divina** por monstro), armaduras (falta decidir se há conjunto Divino),
-arte da raridade Divino e calibragem por simulação. Cada uma tem lista explícita nos testes.
+Retrato e mapa finais (hoje provisórios), arte própria da raridade Divino (hoje usa a do Lendário), efeito das exclusivas e das passivas no combate e calibragem por simulação. Cada uma tem lista explícita nos testes.

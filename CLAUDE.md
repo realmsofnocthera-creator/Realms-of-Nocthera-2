@@ -72,7 +72,7 @@ npx next dev -p 3100 &                                   # deixe ligado; a 1ª v
 node scripts/previa/capturar.cjs <pasta> "livro?e=11" "grau2?estado=pronto" "mochila" "bestiario"
 ```
 
-Cenas: `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado`. Ao criar uma tela ou seção nova, acrescente a cena em
+Cenas: `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`. Ao criar uma tela ou seção nova, acrescente a cena em
 `Previa.tsx`. Confira o print antes de enviar, e mande-o ao Yuri (ou diga que a mudança não tem parte visual).
 
 ### Arte provisória
@@ -80,7 +80,7 @@ Cenas: `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0
 Do Grau II (02/12/2026), tudo provisório até o Yuri mandar a final: os 20 retratos e ícones dos monstros 10★–12★ (`scripts/arte/pixelar-monstros.cjs` + `instalar-monstros.py`, folhas do ElevenLabs em 3/4), os 3 mapas da 10★–12★ (capa do ElevenLabs pixelada + animação feita por código em `scripts/arte/animar-mapa.py`; **nunca gerar vídeo no ElevenLabs**, decisão do Yuri em 02/12/2026) e os 20 ícones das habilidades exclusivas (`scripts/arte/icones-exclusivas.py`, por código). As folhas de animação (parado: 8 quadros; ataque: 12) dos 20 monstros são **do Yuri** (02/12/2026), empacotadas por `scripts/monstros/empacotar-grau2.py` (não destrutivo; lê `<id>/idle`, `<id>/ataque` e `tempos.json`). **Nunca gerar vídeo no ElevenLabs.**
 
 As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau2.px.js`, com o Selo da Travessia e o
-ícone do menu do Grau II). Toda arte feita assim é **provisória** até o Yuri mandar a final: o `pxl-pixel-art` e o
+ícone do menu do Grau II, **aprovados como arte final pelo Yuri em 02/12/2026**). Fora esses dois, toda arte feita assim é **provisória** até o Yuri mandar a final: o `pxl-pixel-art` e o
 `codixel` vêm dos repositórios `pxl` e `codixel` da organização (MIT).
 
 ### Equipamentos do Grau II

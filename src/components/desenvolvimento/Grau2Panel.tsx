@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { CharacterDocument } from '@/server/characterService';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { ICONE_SELO_DA_TRAVESSIA } from '@/assets/grau2Ui';
@@ -16,6 +16,8 @@ interface Grau2PanelProps {
   idToken: string | null;
   onCharacterChange: (character: CharacterDocument) => void;
   className?: string;
+  /** Só para a prévia: abre já com a animação de quando o Grau II é liberado. */
+  celebracaoInicial?: boolean;
 }
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
@@ -40,20 +42,66 @@ function Requisito({ rotulo, valor, cumprido, progresso, dica, icone }: { rotulo
 }
 
 /**
+ * Animação de quando o Grau II é liberado (02/12/2026): o Selo da Travessia sobe de dentro de um clarão, raios giram atrás dele
+ * e brasas sobem. Só CSS (sem regra de jogo). Com `prefers-reduced-motion` fica o quadro final, parado. Fecha sozinha em 7 s (menos na prévia).
+ */
+function CelebracaoDoGrau2({ aoFechar, fechaSozinha }: { aoFechar: () => void; fechaSozinha: boolean }) {
+  const t = TEXTOS_DA_FICHA.grau2;
+  useEffect(() => {
+    if (!fechaSozinha) return;
+    const id = window.setTimeout(aoFechar, 7000);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fechaSozinha]);
+  const brasas = Array.from({ length: 18 }, (_, i) => ({ esq: 6 + ((i * 53) % 88), atraso: ((i * 37) % 30) / 10, dur: 2.6 + ((i * 17) % 18) / 10, tam: 0.8 + ((i * 7) % 5) / 4 }));
+  return (
+    <div role="dialog" aria-modal="true" aria-label={t.celebracaoTitulo} onClick={aoFechar} className="forja-palco !fixed inset-0 !z-[90] !items-center !justify-center overflow-hidden" style={{ backgroundColor: 'rgba(3,6,14,0.88)', left: 0, right: 0, animation: 'g2-fundo 0.6s ease-out both' }}>
+      <style>{`
+        @keyframes g2-fundo { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes g2-selo { 0% { transform: scale(0.2) translateY(30%); opacity: 0; filter: brightness(3) } 55% { transform: scale(1.18) translateY(0); opacity: 1; filter: brightness(1.8) } 100% { transform: scale(1); opacity: 1; filter: brightness(1) } }
+        @keyframes g2-raios { to { transform: rotate(360deg) } }
+        @keyframes g2-clarao { 0% { transform: scale(0); opacity: 0.95 } 100% { transform: scale(2.6); opacity: 0 } }
+        @keyframes g2-texto { 0%, 40% { opacity: 0; transform: translateY(2cqw) } 100% { opacity: 1; transform: translateY(0) } }
+        @keyframes g2-brasa { 0% { transform: translateY(0) scale(1); opacity: 0 } 15% { opacity: 1 } 100% { transform: translateY(-70cqw) scale(0.4); opacity: 0 } }
+        @media (prefers-reduced-motion: reduce) { .g2-anim, .g2-anim * { animation: none !important } }
+      `}</style>
+      <div className="g2-anim relative flex flex-col items-center gap-[3cqw] px-[4cqw] text-center">
+        <div className="relative flex items-center justify-center w-[46cqw] h-[46cqw]">
+          <div aria-hidden="true" className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle, #FFE7A8 0%, rgba(237,180,76,0.55) 35%, rgba(237,180,76,0) 70%)', animation: 'g2-clarao 1.4s ease-out 0.2s both' }} />
+          <div aria-hidden="true" className="absolute inset-[-30%]" style={{ background: 'repeating-conic-gradient(from 0deg, rgba(237,180,76,0.38) 0deg 8deg, rgba(237,180,76,0) 8deg 24deg)', WebkitMaskImage: 'radial-gradient(circle, #000 20%, transparent 68%)', maskImage: 'radial-gradient(circle, #000 20%, transparent 68%)', animation: 'g2-raios 18s linear infinite' }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ICONE_SELO_DA_TRAVESSIA} alt="" aria-hidden="true" draggable={false} className="relative w-[26cqw] h-[26cqw] object-contain pointer-events-none" style={{ ...pixel, animation: 'g2-selo 1.3s cubic-bezier(.2,.8,.2,1) 0.1s both' }} />
+        </div>
+        <h2 className="font-cinzel font-black uppercase text-[5cqw] leading-[1.25] text-[#EDB44C]" style={{ textShadow: CONTORNO_PIXEL, animation: 'g2-texto 1.8s ease-out both' }}>{t.celebracaoTitulo}</h2>
+        <p className="font-cinzel text-[2.6cqw] leading-snug text-[#F5F3E0] max-w-[70cqw]" style={{ animation: 'g2-texto 2.2s ease-out both' }}>{t.celebracaoTexto}</p>
+        <BotaoDoKit onClick={aoFechar} className="!text-[2.4cqw] px-[6cqw]">{t.celebracaoContinuar}</BotaoDoKit>
+        {brasas.map((b, i) => (
+          <span key={i} aria-hidden="true" className="absolute bottom-[-6cqw] rounded-full pointer-events-none" style={{ left: `${b.esq}%`, width: `${b.tam}cqw`, height: `${b.tam}cqw`, background: '#EDB44C', boxShadow: '0 0 1.2cqw #EDB44C', animation: `g2-brasa ${b.dur}s ease-out ${b.atraso}s infinite` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * Grau II (30/11/2026): o que falta para atravessar do nível 30 ao Grau II (nível 30, 10 Selos da Travessia e 40.000 de
  * ouro) e, depois de liberado, o estado do Grau II. A conta do que falta sai das mesmas regras do servidor
  * (`estadoDoGrau2`), mas quem decide é o servidor: o botão só chama `/api/character/grau-2`.
  */
-export function Grau2Panel({ character, idToken, onCharacterChange, className = '' }: Grau2PanelProps) {
+export function Grau2Panel({ character, idToken, onCharacterChange, className = '', celebracaoInicial = false }: Grau2PanelProps) {
   const t = TEXTOS_DA_FICHA.grau2;
   const estado = estadoDoGrau2(character);
   const { ocupado, feedback, chamar } = useAcaoDesenvolvimento(idToken, onCharacterChange);
   const [confirmando, setConfirmando] = useState(false);
+  const [celebrando, setCelebrando] = useState(celebracaoInicial);
   const liberado = estado.grau === 2;
 
   const aoConfirmar = async () => {
     const ok = await chamar('/api/character/grau-2', t.sucesso);
-    if (ok) setConfirmando(false);
+    if (ok) {
+      setConfirmando(false);
+      setCelebrando(true);
+    }
   };
 
   const iconeDoSelo = (
@@ -118,6 +166,8 @@ export function Grau2Panel({ character, idToken, onCharacterChange, className = 
           </div>
         </>
       )}
+
+      {celebrando && <CelebracaoDoGrau2 aoFechar={() => setCelebrando(false)} fechaSozinha={!celebracaoInicial} />}
 
       {confirmando && (
         <div role="dialog" aria-modal="true" aria-label={t.confirmarTitulo} className="forja-palco !fixed inset-0 !z-[80] !items-center !justify-center px-[4cqw]" style={{ backgroundColor: 'rgba(3,6,14,0.7)', left: 0, right: 0 }}>

@@ -1,7 +1,6 @@
 # Caçada 10★: os quatro Primordiais do Abismo
 
-Versão de 30/11/2026. **Proposta do Claude, a confirmar pelo Yuri**: nomes, textos, elementos, habilidades e números são
-provisórios. Valores de combate saem das fórmulas da estrela (HP e atributos) e se calibram por simulação depois.
+Versão de 30/11/2026, revisada em 02/12/2026. **Aprovado pelo Yuri em 02/12/2026** (textos, nomes, elementos, habilidades e números; os números de força seguem sujeitos à calibragem por simulação). Valores de combate saem das fórmulas da estrela (HP e atributos).
 
 ## O lugar da 10★ na história
 - **8★ Dragões Anciões** → **9★ Leviatãs e Soberanos** (Oryndrak, Reydras, Dravakhar, Urdumor) → **10★ os Primordiais**.
@@ -18,7 +17,7 @@ pode dropar uma gema aleatória (o sistema de gemas vem depois, não entra agora
 ---
 
 ## Os quatro monstros (reescritos a partir das referências do Yuri, 30/11/2026)
-O encaixe das imagens foi **aprovado pelo Yuri**. Elementos e nomes ainda são proposta.
+O encaixe das imagens, os elementos e os nomes estão **aprovados pelo Yuri**.
 
 ### 1. Gravoskar, Titã das Raízes Partidas (terra)
 - **Tipo:** Titã primordial · **Corpo:** rochoso · **Elemento:** terra · **Perfil:** blindado · **Fraco a:** vento · **Resiste a:** terra
@@ -78,7 +77,7 @@ O encaixe das imagens foi **aprovado pelo Yuri**. Elementos e nomes ainda são p
 | Serpe roxo-escura, boca e língua de brasa | serpe de brasas | **Nythralis**, trocada de gelo para fogo e sombrio alternados |
 | Massa de sombras com caveiras e muitos braços | colosso de trevas | **substitui o Solvaran**: sombrio |
 
-## Estado no jogo (30/11/2026): os 4 monstros já existem, sem arte
+## Estado no jogo (02/12/2026): os 4 monstros estão no jogo, com arte provisória e animação final
 Em `src/rules/cacada.ts` (monstros), `src/rules/materiais.ts` (20 materiais) e `src/rules/escalaMonstros.ts` (ajuste da 10★).
 - **A estrela:** 10★, no Ranque Alto, nível mínimo **31**. Abre pelo Grau II (não exige o monstro-chave da 9★, que não existe).
 - **XP:** 2,5% da base da Caçada (112 por vitória, **40 vitórias por nível**) e XP cheio por **8 níveis** acima do mínimo.
@@ -95,15 +94,12 @@ Em `src/rules/cacada.ts` (monstros), `src/rules/materiais.ts` (20 materiais) e `
 - **Bestiário:** Gravoskar em Relictos, Nythralis em Draconídeos, Morthalak em Leviatãs e Umbrakhaan em **Espectros** (a classe que
   estava vazia).
 - **Bilhete de melhoria** (customização das armas Míticas): agora cai dos monstros **9★ e 10★** (antes, só 9★), já que a 10★ tem armas Míticas.
-- **Pendências** (cada uma tem uma lista explícita nos testes, que avisa quando for hora de esvaziar): arte dos monstros, mapa da arena
-  da 10★, armas (2 Míticas por monstro), armaduras (1 conjunto Mítico) e a calibragem por simulação.
+- **Pendências:** retrato final dos monstros e mapa final da arena (hoje provisórios: ElevenLabs em 3/4 pixelado; a animação parado/ataque e o ícone do livro já são os finais do Yuri), efeito das exclusivas no combate e calibragem por simulação. Armas e armaduras Míticas já estão no jogo. Cada pendência tem lista explícita nos testes.
 
 ## O que cada monstro pede de arte
 Perspectiva **3/4** (a do jogo). Imagem gerada no ElevenLabs e pixelagem leve. Para cada monstro: folha de parado e de ataque
-(144 px de altura), retrato (cerca de 190 × 134), ícone de 64 × 64, e depois os ícones das armas (192 × 192 por categoria) e das
+(cerca de 170 px de altura), retrato (cerca de 270 × 150), ícone do livro (48 px, mostrado em 192 × 192), e depois os ícones das armas (192 × 192 por categoria) e das
 peças de armadura. A arena da 10★ também precisa de mapa.
 
 ## Falta decidir
-1. Nomes, lore e elementos: aprovar, trocar ou pedir variações.
-2. Armas (2 Míticas por monstro) e armaduras (1 conjunto Mítico), o próximo passo.
-3. A arte (ElevenLabs em 3/4) e a calibragem por simulação.
+Nada de texto: nomes, lore, elementos, armas e armaduras estão aprovados. Resta a arte final do retrato e do mapa e a calibragem por simulação.

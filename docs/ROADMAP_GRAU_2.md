@@ -18,21 +18,21 @@ golden master verde; tela nova carrega sob demanda.
 | Caçada 10★–12★ | 20 monstros no jogo (texto e números a aprovar), **arte provisória**: retratos, ícones (finais, do Yuri), animações parado/ataque (finais, do Yuri), 3 mapas animados por código. |
 | Equipamentos 10★–12★ | 40 armas (arte final aprovada), armaduras, conjuntos Míticos e Divinos, bônus de conjunto Divino em PvE, grupo e PvP. |
 | Habilidades exclusivas | 20 ícones feitos por código (provisórios); 106 ícones de habilidade no total. **Sem efeito no combate ainda** (exclusivas e passivas dos Míticos). |
-| Chefes | Provisórios do Grau I ainda no Chefe Mundial, semanal e Incursão. |
+| Chefes | 14 provisórios do Grau I (Chefe Semanal I–IV e Incursão I–X) ainda sem nome; o Chefe Mundial tem nomes, falta aparência e mecânica. |
 
 **Não existe ainda**: Gemas/Engastes, Árvore dos Caminhos, Runas, Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
 expansões dos modos atuais, Rito da Ascensão, marcos 35–60 de classe e a maior parte da qualidade de vida.
 
 ## 2. Fases (proposta)
 
-### Fase A — Fechar a abertura do Grau II (pequena, 1 semana)
+### Fase A — Fechar a abertura do Grau II (feita em 02/12/2026, falta só o item 4)
 Objetivo: um jogador de nível 30 consegue, de fato, entrar e jogar o conteúdo que já existe.
-1. **Tela de Liberação do Grau II** (painel em Desenvolvimento): requisitos, progresso dos selos, botão. Cena em `Previa.tsx`.
-2. **Arte final do Selo da Travessia** e do ícone do menu (hoje provisórios em `grau2.px.js`).
-3. **Estender `XP_BASE_DA_CACADA` até o nível 50** (risco da seção 12: sem isso o monstro 10★–12★ paga 1 XP).
-4. **Trocar os chefes provisórios do Grau I** (depende do Yuri mandar nomes e mecânicas).
-5. Revisão dos textos e números da 10★, 11★ e 12★ (`docs/CACADA_*`): sai de "a aprovar" para "aprovado".
-6. `npm run build` completo e teste de ponta a ponta da luta com os monstros animados (hoje só testado o empacotamento).
+1. **Tela de Liberação do Grau II**: feita (Desenvolvimento → Grau II: requisitos, progresso dos selos, botão e confirmação), agora com a **animação de liberação** (o Selo sobe de um clarão, raios e brasas; respeita `prefers-reduced-motion`). Cenas de prévia: `grau2?estado=faltam|pronto|liberado|animando`.
+2. **Arte final do Selo da Travessia e do ícone do menu**: aprovada pelo Yuri em 02/12/2026.
+3. **XP da Caçada até o nível 60**: já estava feito (`XP_BASE_DA_CACADA` tem os mesmos níveis da `XP_TABLE`; 10★ paga 112, 11★ 197 e 12★ 369 por vitória, conferido nos testes).
+4. **Trocar os chefes provisórios do Grau I**: pendente do Yuri. São **14 nomes "a confirmar"**: Chefe Semanal I a IV (`chefeSemanal.ts`) e Chefe de Incursão I a X (`incursao.ts`). Os 7 do Chefe Mundial já têm nome (falta aparência e mecânica).
+5. **Revisão dos textos e números da 10★, 11★ e 12★**: feita e aprovada em 02/12/2026 (números conferidos contra o código; textos de estado atualizados; tabela de números da 12★ acrescentada).
+6. **`npm run build` completo e luta de ponta a ponta**: build passou; a luta real (`/previa/luta?monstro=<id>&e=<estrela>`) roda o motor e mostra os monstros animados no combate, com o mapa da estrela.
 
 ### Fase B — Gemas e Engastes + Monstros Abissais + Lapidação (grande)
 Fonte: Monstros Abissais (modo 3 dentro da Caçada, Ranque Mestre). Mecânica: **Gemas e Engastes** (1–3 encaixes).
@@ -114,4 +114,4 @@ Sangrenta, Cerco na Fase F junto das Guildas).
 1. Confirmar a **ordem das fases** (sugestão: A → B → C → D → E → F → G).
 2. Quais **sistemas de apoio** da seção 4 entram, se algum.
 3. Se a **QoL 1–3** (velocidade, Central do Dia, Varredura) sobe para antes da Fase B.
-4. Os **chefes definitivos** (nomes e mecânicas) para fechar o Grau I.
+4. Os **14 chefes definitivos** (Chefe Semanal I–IV e Incursão I–X): nomes e mecânicas, para fechar o Grau I.

@@ -61,3 +61,18 @@ describe('monstros animados', () => {
     }
   });
 });
+
+describe('os 20 monstros 10★–12★ na luta (animações do Yuri, 02/12/2026)', () => {
+  const GRAU_2 = ['gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath', 'ozrakhael'];
+  it('todos têm animação de parado (8 quadros) e de ataque (12) com o impacto dentro do golpe', async () => {
+    const { ANIMACAO_DO_MONSTRO } = await import('@/lib/cacadaArte');
+    for (const id of GRAU_2) {
+      const a = ANIMACAO_DO_MONSTRO[id];
+      expect(a, id).toBeDefined();
+      expect(a.parado.quadros, id).toBe(8);
+      expect(a.ataque.quadros, id).toBe(12);
+      expect(a.impacto, id).toBeGreaterThan(0);
+      expect(a.impacto, id).toBeLessThan(a.ataque.ms.reduce((x, y) => x + y, 0));
+    }
+  });
+});

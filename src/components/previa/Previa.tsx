@@ -14,6 +14,9 @@ import { minhaPecaTela } from '@/lib/armaduraTela';
 import { detalheDaMinhaArma } from '@/lib/forjaTela';
 import { FichaEquipamentoPixel } from '@/components/ficha/FichaEquipamentoPixel';
 import { detalheDaArma } from '@/lib/forjaTela';
+import { CombateCacada } from '@/components/cacada/CombateCacada';
+import type { ResultadoCombate } from '@/game/combat';
+import type { MonsterDefinition } from '@/rules/monsters';
 import { GRAU_2 } from '@/rules/grau';
 import { estadoDoGrau2 } from '@/rules/grau';
 
@@ -46,7 +49,7 @@ function Moldura({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, string | undefined> }) {
+export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition } }) {
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
@@ -99,10 +102,14 @@ export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, 
     const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3 };
     return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;
   }
+  if (cena === 'luta' && luta) {
+    // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
+    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: 'cavaleiro' })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} semAbertura onFim={() => {}} /></Moldura>;
+  }
   if (cena === 'grau2') {
     const estado = opcoes.estado ?? 'pronto';
     const c = heroi(
-      estado === 'liberado' ? { grau: 2, nivel: 41, xpAtual: 5200, inventario: {} }
+      estado === 'liberado' || estado === 'animando' ? { grau: 2, nivel: 41, xpAtual: 5200, inventario: {} }
         : estado === 'faltam' ? { nivel: 30, ouro: 18000, inventario: { [GRAU_2.SELO_ID]: 4 } }
           : { nivel: 30, ouro: 52000, inventario: { [GRAU_2.SELO_ID]: 10 } }
     );
@@ -114,7 +121,7 @@ export function Previa({ cena, opcoes }: { cena: string; opcoes: Record<string, 
             <DesenvolvimentoMenu secaoAtiva="grau2" onSelectSecao={() => {}} pontosDisponiveis={0} nivel={c.nivel} grau2Pronto={estadoDoGrau2(c).podeLiberar} />
           </aside>
           <section style={{ flex: 1, minWidth: 0 }}>
-            <Grau2Panel character={c} idToken="previa" onCharacterChange={() => {}} />
+            <Grau2Panel character={c} idToken="previa" onCharacterChange={() => {}} celebracaoInicial={estado === 'animando'} />
           </section>
         </div>
       </Moldura>

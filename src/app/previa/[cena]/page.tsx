@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Previa } from '@/components/previa/Previa';
+import { resolverCombate, type Combatente } from '@/game/combat';
+import { MONSTROS_CACADA } from '@/rules/cacada';
 
 /**
  * Prévia das telas para tirar print (scripts/previa/capturar.cjs): renderiza a tela de verdade com um personagem de teste, sem login.
@@ -8,5 +10,13 @@ import { Previa } from '@/components/previa/Previa';
 export default async function PaginaDePrevia({ params, searchParams }: { params: Promise<{ cena: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   if (process.env.NODE_ENV === 'production') notFound();
   const { cena } = await params;
-  return <Previa cena={cena} opcoes={await searchParams} />;
+  const opcoes = await searchParams;
+  // a luta de verdade (o motor puro) de um herói de teste contra o monstro pedido: ?monstro=<id>, para ver a arte animada no combate
+  const monstro = cena === 'luta' ? MONSTROS_CACADA.find((m) => m.id === (opcoes.monstro ?? 'kragmoor')) : undefined;
+  if (cena === 'luta' && !monstro) notFound();
+  const heroiDeTeste: Combatente | null = monstro
+    ? { nome: 'Aria', hp: 60000, hpMax: 60000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 50, atributos: { vigor: 300, sorte: 20, forca: 900, vitalidade: 300, arcano: 0, inteligencia: 0, agilidade: 60 } }
+    : null;
+  const luta = monstro && heroiDeTeste ? { resultado: resolverCombate(heroiDeTeste, monstro, 7), monstro } : undefined;
+  return <Previa cena={cena} opcoes={opcoes} luta={luta} />;
 }
