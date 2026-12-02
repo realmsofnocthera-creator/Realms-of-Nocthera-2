@@ -85,9 +85,28 @@ import img_dominio_dos_ceus from './images/forja/habilidades/dominio-dos-ceus.we
 import img_tormenta_de_reydras from './images/forja/habilidades/tormenta-de-reydras.webp';
 import img_espinhos_de_dravakhar from './images/forja/habilidades/espinhos-de-dravakhar.webp';
 import img_manto_de_urdumor from './images/forja/habilidades/manto-de-urdumor.webp';
-
+import img_casca_de_gravoskar from './images/forja/habilidades/casca-de-gravoskar.webp';
+import img_brasa_de_nythralis from './images/forja/habilidades/brasa-de-nythralis.webp';
+import img_veu_de_umbrakhaan from './images/forja/habilidades/veu-de-umbrakhaan.webp';
+import img_fome_de_morthalak from './images/forja/habilidades/fome-de-morthalak.webp';
+import img_sentenca_de_aurelhion from './images/forja/habilidades/sentenca-de-aurelhion.webp';
+import img_teia_de_nhyssara from './images/forja/habilidades/teia-de-nhyssara.webp';
+import img_tempestade_de_veyranthor from './images/forja/habilidades/tempestade-de-veyranthor.webp';
+import img_coroa_de_valdrakhor from './images/forja/habilidades/coroa-de-valdrakhor.webp';
+import img_asas_de_seraphyel from './images/forja/habilidades/asas-de-seraphyel.webp';
+import img_forja_de_kragmoor from './images/forja/habilidades/forja-de-kragmoor.webp';
+import img_olhar_de_ishvaleth from './images/forja/habilidades/olhar-de-ishvaleth.webp';
+import img_mare_de_thyrmakar from './images/forja/habilidades/mare-de-thyrmakar.webp';
+import img_monte_de_vhorgrim from './images/forja/habilidades/monte-de-vhorgrim.webp';
+import img_veus_de_nyxarael from './images/forja/habilidades/veus-de-nyxarael.webp';
+import img_geada_de_cryshanth from './images/forja/habilidades/geada-de-cryshanth.webp';
+import img_instante_de_zhallurex from './images/forja/habilidades/instante-de-zhallurex.webp';
+import img_cobranca_de_morgaroth from './images/forja/habilidades/cobranca-de-morgaroth.webp';
+import img_coro_de_elythrael from './images/forja/habilidades/coro-de-elythrael.webp';
+import img_ruina_de_drazhkorath from './images/forja/habilidades/ruina-de-drazhkorath.webp';
+import img_julgamento_de_ozrakhael from './images/forja/habilidades/julgamento-de-ozrakhael.webp';
 /**
- * Os 86 ícones das habilidades de armadura (escudo colorido em pixel art; as 4 exclusivas dos monstros 9★ são maiores).
+ * Os 106 ícones das habilidades de armadura (escudo colorido em pixel art; as 4 exclusivas dos monstros 9★ são maiores; as 20 exclusivas da 10★ à 12★, de 02/12/2026, são provisórias, feitas por código em scripts/arte/icones-exclusivas.py).
  * A chave é o id da habilidade em `habilidadesArmadura.ts`.
  */
 const ICONES: Readonly<Record<string, string>> = {
@@ -177,6 +196,26 @@ const ICONES: Readonly<Record<string, string>> = {
   'tormenta-de-reydras': srcDaImagem(img_tormenta_de_reydras),
   'espinhos-de-dravakhar': srcDaImagem(img_espinhos_de_dravakhar),
   'manto-de-urdumor': srcDaImagem(img_manto_de_urdumor),
+  'casca-de-gravoskar': srcDaImagem(img_casca_de_gravoskar),
+  'brasa-de-nythralis': srcDaImagem(img_brasa_de_nythralis),
+  'veu-de-umbrakhaan': srcDaImagem(img_veu_de_umbrakhaan),
+  'fome-de-morthalak': srcDaImagem(img_fome_de_morthalak),
+  'sentenca-de-aurelhion': srcDaImagem(img_sentenca_de_aurelhion),
+  'teia-de-nhyssara': srcDaImagem(img_teia_de_nhyssara),
+  'tempestade-de-veyranthor': srcDaImagem(img_tempestade_de_veyranthor),
+  'coroa-de-valdrakhor': srcDaImagem(img_coroa_de_valdrakhor),
+  'asas-de-seraphyel': srcDaImagem(img_asas_de_seraphyel),
+  'forja-de-kragmoor': srcDaImagem(img_forja_de_kragmoor),
+  'olhar-de-ishvaleth': srcDaImagem(img_olhar_de_ishvaleth),
+  'mare-de-thyrmakar': srcDaImagem(img_mare_de_thyrmakar),
+  'monte-de-vhorgrim': srcDaImagem(img_monte_de_vhorgrim),
+  'veus-de-nyxarael': srcDaImagem(img_veus_de_nyxarael),
+  'geada-de-cryshanth': srcDaImagem(img_geada_de_cryshanth),
+  'instante-de-zhallurex': srcDaImagem(img_instante_de_zhallurex),
+  'cobranca-de-morgaroth': srcDaImagem(img_cobranca_de_morgaroth),
+  'coro-de-elythrael': srcDaImagem(img_coro_de_elythrael),
+  'ruina-de-drazhkorath': srcDaImagem(img_ruina_de_drazhkorath),
+  'julgamento-de-ozrakhael': srcDaImagem(img_julgamento_de_ozrakhael),
 };
 
 export function iconeDaHabilidade(id: string): string | null {
