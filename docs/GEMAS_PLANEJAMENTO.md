@@ -259,6 +259,7 @@ Com travas (multiplica Pó e ouro; os Selos são à parte):
 7. **Gema bruta não é vendável** entre jogadores.
 8. **Gemas como recompensa dos modos novos:** decidir quando formos construí-los.
 9. **As habilidades das gemas (inclusive as 30 de assinatura) valem em TODOS os modos**, nenhuma é exclusiva de um modo.
+10. **As 30 habilidades de assinatura só podem cair como habilidade principal**, nunca como atributo secundário (os secundários saem só da lista de 50 bônus).
 
 **Consequência da decisão 9 [a tratar na G2]:** Quebra-Barreira (22), Janela de Ouro (23) e Ruptura Elemental (24) dependiam da Barreira/Sobreescudo da Sombra do Apocalipse. Para valerem em qualquer modo, **proponho** redefini-las sem depender da Barreira: efeito igual contra **qualquer monstro com Sobreescudo/escudo** (quebra mais rápido) e, **contra alvo sem escudo**, um bônus fixo menor (ex.: Quebra-Barreira: +dano contra alvo com mais de 50% de vida). Os números entram como "proposta, a confirmar" quando formos implementar. Cada gema assinatura é então ativada **conforme o gancho dela existe no motor**, e não por modo.
 
