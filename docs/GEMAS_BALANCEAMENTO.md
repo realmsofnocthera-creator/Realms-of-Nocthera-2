@@ -1,0 +1,168 @@
+# Gemas: balanceamento por simulação (G6)
+
+Versão de 03/12/2026. **Todos os números abaixo vêm de simulação com semente fixa e de contas exatas sobre as tabelas do jogo** (`src/game/gemasSimulacao.ts`, travado por `src/game/__tests__/gemasSimulacao.test.ts`). Tudo que está marcado **[proposta]** é sugestão do Claude, **a confirmar pelo Yuri**; nada foi mudado nas regras por causa deste relatório.
+
+Como regerar os números: `RELATORIO_GEMAS=/caminho/saida.json npx vitest run src/game/__tests__/gemasSimulacao.test.ts`.
+
+## 1. Resumo (o que o Yuri precisa decidir)
+
+1. **O pity do Divino é barato demais com gema Danificada.** O contador conta toda rolagem, de qualquer estado. Com 400 gemas Danificadas (500 de ouro ou 10 Diamantes cada) sai um Divino garantido: **200 mil de ouro** ou **4.000 Diamantes**. Com a Bruta o custo esperado é 725 mil de ouro e com a Perfeita, 865 mil. Ou seja, o caminho mais barato para o Divino é o pior estado. **[proposta]** o pity avançar por estado (Danificada 0,25, Bruta 0,5, Perfeita 1) ou só contar a partir da Bruta.
+2. **Os bônus de "pontos" (Força, Agilidade, Sorte, Inteligência, Arcano, Vitalidade, Vigor, HP e Iniciativa) não têm teto.** Com 11 encaixes, só de Força daria até **528 pontos**; o personagem de nível 60 tem **187** pontos livres (10 iniciais + 3 por nível). E o caminho mais barato é o das gemas **Raras**, em que o bônus de pontos de categoria 1 é o mais provável (Força: 8,75% por slot): cerca de 11 relançamentos e **230 de Pó** por gema. **[proposta]** tetos novos para esses nove bônus (seção 5).
+3. **Os tetos que já existem estão todos folgados para quem quiser acumular**: 40 dos 41 bônus com teto chegam nele com 2 a 9 gemas Divinas cheias; só o de material raro não chega. Mas **perseguir um bônus específico custa muito** (seção 4): o teto só aparece de verdade nos bônus de categorias 1 e 2, que são baratos.
+4. **A Lapidação de gema Divina é cara de propósito e está em ordem de grandeza coerente**: um relançamento custa 1.700 de Pó, o que são 253 rolagens de gema Bruta derretidas (cerca de 506 mil de ouro só nas rolagens). Quem quiser *um* bônus de categoria 4 numa Divina gasta em média **18 relançamentos** (31 mil de Pó). **Não recomendo mudar** (decisão do Yuri de 02/12/2026: custo exponencial).
+5. A Mítica e a Divina caem **mais do que a tabela promete** por causa do pity (seção 2): é o comportamento esperado; a tela de Purificar já mostra a chance da tabela e o contador.
+
+## 2. Purificação: tabela, pity e a chance real
+
+200.000 rolagens seguidas por estado, o pity correndo de uma para a outra. O pity empurra para cima apenas o Mítico e o Divino (as outras raridades ficam dentro de 1 ponto percentual da tabela).
+
+| Estado | Comum | Raro | M. raro | Épico | Lendário | Mítico | Divino |
+|---|---|---|---|---|---|---|---|
+| **Danificada** tabela (%) | 65,00 | 22,00 | 9,00 | 2,90 | 1,00 | 0,10 | 0,00 |
+| Danificada com pity (%) | 64,31 | 21,80 | 8,90 | 2,90 | 0,98 | 0,85 | 0,25 |
+| **Bruta** tabela (%) | 40,00 | 30,00 | 17,00 | 9,00 | 3,50 | 0,45 | 0,05 |
+| Bruta com pity (%) | 39,74 | 29,67 | 16,85 | 8,89 | 3,46 | 1,11 | 0,28 |
+| **Perfeita** tabela (%) | 25,00 | 28,00 | 24,00 | 14,00 | 7,00 | 1,50 | 0,50 |
+| Perfeita com pity (%) | 24,96 | 27,92 | 23,81 | 13,99 | 6,99 | 1,75 | 0,58 |
+
+Leitura: o Mítico+ real é **1,10%** (Danificada), **1,39%** (Bruta) e **2,33%** (Perfeita) contra 0,10%, 0,50% e 2,00% da tabela; o Divino real é 0,25%, 0,28% e 0,58% contra 0%, 0,05% e 0,50%. **Na Danificada, o pity vira a maior parte do Mítico e todo o Divino.**
+
+| Estado | Rolagens até Mítico+ (exata) | Simulada | Maior espera | Rolagens até Divino (exata) | Simulada | Maior espera | Pity do Mítico (por 200 mil) | Pity do Divino |
+|---|---|---|---|---|---|---|---|---|
+| Danificada | 95,2 | 91,3 | 100 | 400,0 | 400,0 | 400 | 1.482 | 500 |
+| Bruta | 78,8 | 72,0 | 100 | 362,6 | 360,5 | 400 | 1.295 | 443 |
+| Perfeita | 43,4 | 43,0 | 100 | 173,1 | 172,9 | 400 | 565 | 144 |
+
+- "Exata" é a conta de espera com teto de pity: E = (1 − (1 − p)^N) / p. A do Mítico fica até 12% acima da simulada porque o pity do Divino também entrega um Mítico+ e interrompe a espera.
+- O pity **nunca falha**: a maior espera simulada foi 100 rolagens sem Mítico+ e 400 sem Divino, em 600 mil rolagens.
+
+## 3. Custo para chegar ao Mítico e ao Divino
+
+Esperança de custo, rolando só gemas de um estado e comprando na loja (20 por dia por estado), com o pity de 100 e 400.
+
+| Estado | Ouro por Mítico+ | Ouro por Divino | Diamantes por Mítico+ | Diamantes por Divino | Dias de loja por Divino |
+|---|---|---|---|---|---|
+| Danificada | 47.604 | 200.000 | 952 | 4.000 | 20,0 |
+| Bruta | 157.692 | 725.241 | 3.154 | 14.505 | 18,1 |
+| Perfeita | 216.845 | 865.342 | 10.842 | 43.267 | 8,7 |
+
+Duas leituras: (a) a Danificada é a mais barata em tudo, pelo pity, o que reforça a decisão 1; (b) o limite diário da loja (20 por estado) só atrasa quem quer o Divino só pela loja: de 9 a 20 dias.
+
+## 4. Derreter e Lapidar: a economia do Pó
+
+Pó só vem de derreter gema (decidido pelo Yuri). O Pó médio que uma rolagem rende se a gema for derretida na hora: **3,1** (Danificada), **6,7** (Bruta) e **12,3** (Perfeita).
+
+| Raridade | Secundários | Pó (sem trava) | Ouro (sem trava) | Pó (1 trava) | Ouro (1 trava) | Comuns derretidas por relançamento | Rolagens de gema Bruta por relançamento |
+|---|---|---|---|---|---|---|---|
+| Raro | 1 | 20 | 2.000 | 40 | 4.000 | 20 | 3,0 |
+| Muito raro | 1 | 40 | 4.000 | 80 | 8.000 | 40 | 6,0 |
+| Épico | 2 | 110 | 10.000 | 220 | 20.000 | 110 | 16,4 |
+| Lendário | 3 | 300 | 25.000 | 600 | 50.000 | 300 | 44,7 |
+| Mítico | 4 | 720 | 60.000 | 1.440 | 120.000 | 720 | 107,2 |
+| Divino | 5 | 1.700 | 150.000 | 3.400 | 300.000 | 1.700 | 253,2 |
+
+- Um relançamento de Raro vale 3 rolagens de Bruta; de Divino, 253. A curva é íngreme de propósito (o Divino é a meta final); os saltos que mais pesam são Lendário → Mítico (300 → 720) e Mítico → Divino (720 → 1.700).
+- **Derreter uma gema Divina rende 250 de Pó**, 14,7% do custo de um relançamento de Divina. Não há ciclo: derreter uma Divina para lapidar outra perde 85% do valor.
+- O ouro da Lapidação (150 mil na Divina, dobrando a cada trava) é pequeno perto do Pó; o gargalo é o Pó. Outro possível gargalo são os Selos de Fixação (11★ e 12★, 5% e 8% por vitória) para quem trava 3 ou 4 bônus (9 e 27 Selos).
+
+**Relançamentos para ver um bônus específico** (sem travas, um alvo só, nos secundários da gema):
+
+| Raridade | Força de pontos (cat. 1) | Dano final (cat. 4) |
+|---|---|---|
+| Raro | 11 relançamentos, 229 de Pó | não cai |
+| Muito raro | 14, 582 de Pó | não cai |
+| Épico | 11, 1.186 de Pó | 450, 49.528 de Pó |
+| Lendário | 12, 3.435 de Pó | 100, 30.100 de Pó |
+| Mítico | 17, 12.273 de Pó | 45, 32.671 de Pó |
+| Divino | não cai (0%) | 18, 31.288 de Pó |
+
+Ou seja, **o bônus mais barato por Pó é o de categoria 1 em gema Rara**, e é aí que a decisão 2 pega. O bônus de categoria 4 só vale a pena na Divina (e a Divina nunca traz categoria 1).
+
+## 5. Tetos dos bônus secundários
+
+O teto vale para a **soma** dos bônus de todas as gemas equipadas. A tabela mostra, para cada bônus com teto, quantas gemas **Divinas cheias** (valor máximo) bastam para bater nele e quanto a soma passaria dele se os 11 encaixes tivessem o bônus (o pior caso, só possível com muita Lapidação e muita sorte).
+
+| Bônus | Teto | Máximo por gema Divina | Gemas cheias para o teto | Soma máxima com 11 encaixes | Passa do teto em |
+|---|---|---|---|---|---|
+| reducao-da-recarga-da-habilidade-racial | 2 | 1 | 2 | 11,0 | 450% |
+| contador-da-especial-comeca-com-1 | 50 | 25 | 2 | 275,0 | 450% |
+| ouro-ganho | 20 | 9 | 3 | 99,0 | 395% |
+| xp-ganho | 20 | 9 | 3 | 99,0 | 395% |
+| dano-em-alvo-com-pouca-vida-abaixo-de-30 | 20 | 9 | 3 | 99,0 | 395% |
+| chance-de-1-rodada-nos-status-que-voce-aplica | 30 | 12 | 3 | 132,0 | 340% |
+| dano-da-habilidade-especial | 25 | 9 | 3 | 99,0 | 296% |
+| dano-da-ultimate | 25 | 9 | 3 | 99,0 | 296% |
+| dano-dos-status-que-voce-aplica | 30 | 10 | 3 | 110,0 | 267% |
+| sobreescudo-maximo | 30 | 10 | 3 | 110,0 | 267% |
+| resistencia-a-status | 30 | 10 | 3 | 110,0 | 267% |
+| cura-ao-vencer-a-luta | 15 | 5 | 3 | 55,0 | 267% |
+| chance-de-ignorar-o-primeiro-golpe-recebido | 30 | 10 | 3 | 110,0 | 267% |
+| mitigacao | 10 | 2,5 | 4 | 27,5 | 175% |
+| regeneracao-por-rodada | 4 | 1 | 4 | 11,0 | 175% |
+| reflexo-de-dano | 20 | 5 | 4 | 55,0 | 175% |
+| forca-pct | 15 | 3,5 | 5 | 38,5 | 157% |
+| inteligencia-pct | 15 | 3,5 | 5 | 38,5 | 157% |
+| vitalidade-pct | 15 | 3,5 | 5 | 38,5 | 157% |
+| vigor-pct | 15 | 3,5 | 5 | 38,5 | 157% |
+| agilidade-pct | 15 | 3,5 | 5 | 38,5 | 157% |
+| cura-recebida | 40 | 9 | 5 | 99,0 | 148% |
+| dano-critico | 40 | 9 | 5 | 99,0 | 148% |
+| roubo-de-vida | 8 | 1,8 | 5 | 19,8 | 148% |
+| hp-maximo-pct | 20 | 4 | 5 | 44,0 | 120% |
+| chance-de-aplicar-status | 20 | 4 | 5 | 44,0 | 120% |
+| dano-elemental | 20 | 4 | 5 | 44,0 | 120% |
+| dano-contra-chefes | 20 | 4 | 5 | 44,0 | 120% |
+| resistencia-elemental-todos | 20 | 4 | 5 | 44,0 | 120% |
+| reducao-de-dano-de-critico | 50 | 10 | 5 | 110,0 | 120% |
+| penetracao-de-defesa | 25 | 4,5 | 6 | 49,5 | 98% |
+| penetracao-de-resistencia-magica | 25 | 4,5 | 6 | 49,5 | 98% |
+| chance-de-critico | 15 | 2,5 | 6 | 27,5 | 83% |
+| dano-final | 12 | 2 | 6 | 22,0 | 83% |
+| reducao-de-dano-fisico | 25 | 4 | 7 | 44,0 | 76% |
+| reducao-de-dano-magico | 25 | 4 | 7 | 44,0 | 76% |
+| sobreescudo-no-comeco-da-luta | 30 | 4 | 8 | 44,0 | 47% |
+| chance-de-repetir-o-golpe-com-50-do-dano | 20 | 2,5 | 8 | 27,5 | 38% |
+| dano-fisico | 25 | 3 | 9 | 33,0 | 32% |
+| dano-magico | 25 | 3 | 9 | 33,0 | 32% |
+| chance-de-material-raro-sorte-do-cacador | 20 | 1 | 20 | 11,0 | -45% |
+
+- Os bônus de categoria 1 e 2 são os que realmente chegam ao teto (são baratos de perseguir); os de categoria 4 ficam muito longe na prática (seção 4).
+- O bônus de **material raro (Sorte do caçador)** tem teto 20 e máximo 1 por gema: a soma de 11 encaixes dá 11, nunca chega ao teto. **[proposta]** baixar o teto para 10 ou subir o valor por gema.
+- **Nenhum teto parece baixo demais**; o mais apertado é o da redução da recarga racial (teto 2, máximo 1 por gema) e é de propósito.
+
+### Bônus sem teto
+
+| Bônus (sem teto) | Máximo por gema Divina | Soma máxima com 11 encaixes |
+|---|---|---|
+| forca-pontos | 48 | 528 |
+| agilidade-pontos | 42 | 462 |
+| sorte | 34 | 374 |
+| inteligencia-pontos | 48 | 528 |
+| arcano | 48 | 528 |
+| vitalidade-pontos | 48 | 528 |
+| vigor-pontos | 48 | 528 |
+| hp-maximo-pontos | 600 | 6.600 |
+| iniciativa | 8 | 88 |
+
+Para comparar: o personagem de nível 60 tem **187 pontos livres**, fora o que vem de armas e peças.
+
+**[proposta]** teto de pontos para o grupo "Gemas" (a ordem de grandeza é "2,5 gemas Divinas cheias"): **Força, Inteligência, Arcano, Vitalidade, Vigor: 120**; **Agilidade: 100**; **Sorte: 80**; **HP máximo: 1.500**; **Iniciativa: 20**. Com isso o pior caso de Força vai de 528 para 120 (−77%), e o jogador ainda sente a gema (120 pontos são 64% dos pontos livres do nível 60). Sem o teto novo, 11 gemas Raras de Força (14 cada) já dariam **154 pontos** por cerca de 2.500 de Pó.
+
+## 6. O que eu recomendo fazer
+
+| # | Decisão | O que eu recomendo | Impacto |
+|---|---|---|---|
+| 1 | Pity contado por estado | Danificada 0,25, Bruta 0,5, Perfeita 1 (o pity de 100 e 400 passa a ser em "rolagens de Perfeita") | Divino pela Danificada passa de 200 mil para cerca de 800 mil de ouro; Bruta, cerca de 1,6 milhão; Perfeita igual |
+| 2 | Tetos para os 9 bônus de pontos | 120/100/80/1.500/20 (acima) | Fecha o caminho barato de empilhar Raras |
+| 3 | Teto de material raro | Baixar para 10 | Sem impacto de jogo; só coerência |
+| 4 | Custos da Lapidação e da Purificação | Manter | Já coerentes com as decisões do Yuri |
+| 5 | Tetos existentes | Manter | Todos folgados |
+
+Se o Yuri aprovar 1 e 2, a mudança são números em `src/rules/gemas.ts` e uma pequena regra de contagem em `sortearRaridadeDaPurificacao`, com o golden master regravado.
+
+## 7. Como o relatório foi feito
+
+- `simularPurificacoes`: 200.000 rolagens por estado (semente 2026), com a mesma função `purificarGema` do jogo e o pity correndo de uma rolagem para a outra.
+- `esperaExata`: conta direta sobre a tabela, para conferir a simulação (os testes exigem concordância de 5% no Divino e entre −12% e +3% no Mítico).
+- `custoPorMeta`, `tabelaDeLapidacao`, `chanceDeCadaBonus` e `tabelaDeTetos`: contas sobre as tabelas de `src/rules/gemas.ts`, sem sorteio.
+- É a simulação da **gema isolada**: não mede o poder de combate; isso é assunto da próxima rodada (luta simulada com os bônus no teto).

@@ -72,7 +72,7 @@ npx next dev -p 3100 &                                   # deixe ligado; a 1ª v
 node scripts/previa/capturar.cjs <pasta> "livro?e=11" "grau2?estado=pronto" "mochila" "bestiario"
 ```
 
-Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`. Ao criar uma tela ou seção nova, acrescente a cena em
+Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `gemas?aba=gemas` (com os filtros de tipo, raridade e habilidade), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`. Ao criar uma tela ou seção nova, acrescente a cena em
 `Previa.tsx`. Confira o print antes de enviar, e mande-o ao Yuri (ou diga que a mudança não tem parte visual).
 
 ### Arte provisória
@@ -102,6 +102,7 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
   ordem de construção.
 - `docs/GEMAS_E_HABILIDADES_EXCLUSIVAS.md` — as 30 habilidades que só existem como gema.
 - `docs/GEMAS_PLANEJAMENTO.md` — o planejamento completo das Gemas e Engastes (02/12/2026): decisões do Yuri (sorteio, 7 raridades, Purificação, Lapidação com Pó, encaixes 8/11), propostas do Claude (50 bônus, tabelas de chance, custos, fases) e as perguntas em aberto. `GEMAS_PROPOSTA.md` é o histórico anterior.
+- `docs/GEMAS_BALANCEAMENTO.md` — o balanceamento das gemas por simulação (03/12/2026, proposta a confirmar): chance real com pity, custo até o Mítico e o Divino, economia do Pó, tetos dos bônus e as decisões recomendadas. Código em `src/game/gemasSimulacao.ts`.
 - `docs/CACADA_10_ESTRELAS.md`, `docs/CACADA_11_ESTRELAS.md` e `docs/CACADA_12_ESTRELAS.md` — os monstros 10★ (Primordiais do Abismo), 11★ (Soberanos do Vazio) e 12★ (Divinos Caídos, com a raridade Divino em branco-pérola): já no jogo, sem arte,
   armas e armaduras; textos e números ainda para o Yuri aprovar.
 - `docs/CONJUNTOS_DE_EQUIPAMENTO.md` — os conjuntos Míticos e Divinos do Grau II: decisões do Yuri (6 peças, bônus escalonados, passiva única, gema extra) e o que falta decidir.
