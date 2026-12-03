@@ -110,5 +110,6 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 - `docs/EXEMPLO_EQUIPAMENTOS_GRAVOSKAR.md` — o conjunto de equipamentos Míticos do Gravoskar (10★), o modelo aprovado para os outros monstros; os 4 da 10★ já estão no jogo (sem arte e sem efeito das exclusivas no combate).
 - `docs/EXEMPLO_EQUIPAMENTOS_SERAPHYEL.md` — o conjunto Divino do Seraphyel (12★), o modelo aprovado: a Mítica, a Divina, a armadura só Divina e os bônus de conjunto; os 12 da 12★ já estão no jogo (sem arte e sem efeito de combate das exclusivas e das passivas).
 - `docs/ARTE_DAS_ARMAS_GRAU_2.md` — a arte FINAL das 40 armas do Grau II (aprovada pelo Yuri em 02/12/2026) (ElevenLabs + pixelagem com o codixel + aura nas que evoluem): como foi feita, onde está e a proveniência.
+- `docs/LABIRINTO_DAS_RAIZES.md` — a proposta do modo Labirinto das Raízes (03/12/2026, a confirmar): salas, bênçãos, dificuldade, recompensas e construção.
 - `docs/PODER_TOTAL.md` — o que conta no Poder Total e o Poder máximo hoje (03/12/2026, proposta a confirmar): pesos por bônus e simulação por classe.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.
