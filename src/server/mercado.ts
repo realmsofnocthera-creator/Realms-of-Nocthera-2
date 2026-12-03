@@ -42,7 +42,9 @@ import {
 } from '@/rules/mercado';
 import { SUBCLASSES } from '@/rules/subclasses';
 import { HABILIDADES_DE_GEMA } from '@/rules/gemasHabilidades';
-import { LIMITE_DE_GEMAS_GUARDADAS, NOMES_DOS_TIPOS_DE_GEMA, type TipoDeGema } from '@/rules/gemas';
+import { BONUS_DE_GEMA_MAP, intervaloDoBonus, LIMITE_DE_GEMAS_GUARDADAS, NOMES_DOS_TIPOS_DE_GEMA, type RaridadeDeGema, type TipoDeGema } from '@/rules/gemas';
+import { valorDoBonusEscrito } from '@/rules/gemasDescricoes';
+import { rotuloDoBonus } from '@/lib/gemasBonus';
 import { idsDeGemasEngastadas, type GemaDoPersonagem } from '@/game/gemasPersonagem';
 import { exigirEmailVerificado } from '@/server/auth';
 import { alterarSaldoEm, carregarPersonagem, contarNoPatch, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
@@ -346,7 +348,17 @@ export interface AnuncioNaTela {
   meu: boolean;
 }
 
-const naTela = (a: AnuncioDoMercado, uid: string): AnuncioNaTela => ({
+/** Nos anúncios de gema filtrados por um bônus: a linha dele com o valor e a faixa da raridade (Yuri, 03/12/2026). */
+function detalheDoBonusFiltrado(a: AnuncioDoMercado, bonusId: string | null): string {
+  if (!bonusId || a.item.tipo !== 'gema') return a.detalhe;
+  const s = a.item.gema.secundarios.find((x) => x.bonusId === bonusId);
+  const def = BONUS_DE_GEMA_MAP[bonusId];
+  if (!s || !def) return a.detalhe;
+  const [min, max] = intervaloDoBonus(def, a.item.gema.raridade as RaridadeDeGema);
+  return `${a.detalhe} · ${rotuloDoBonus(bonusId)} ${valorDoBonusEscrito(def.unidade, s.valor)} (faixa ${valorDoBonusEscrito(def.unidade, min)} a ${valorDoBonusEscrito(def.unidade, max)})`;
+}
+
+const naTela = (a: AnuncioDoMercado, uid: string, bonusId: string | null = null): AnuncioNaTela => ({
   id: a.id,
   vendedor: a.vendedorNome,
   categoria: a.categoria,
@@ -354,7 +366,7 @@ const naTela = (a: AnuncioDoMercado, uid: string): AnuncioNaTela => ({
   nomeDaRaridade: nomeDaRaridadeDoAnuncio(a.raridade),
   gemaTipo: a.item.tipo === 'gema' ? a.item.gema.tipo : undefined,
   nome: a.nome,
-  detalhe: a.detalhe,
+  detalhe: detalheDoBonusFiltrado(a, bonusId),
   quantidade: a.quantidade,
   moeda: a.moeda,
   preco: a.preco,
@@ -366,6 +378,8 @@ export interface FiltroDoMercado {
   categoria?: unknown;
   raridade?: unknown;
   busca?: unknown;
+  /** Só gemas: o id de um bônus secundário que a gema precisa ter. */
+  bonus?: unknown;
   ordem?: unknown;
   pagina?: unknown;
 }
@@ -403,13 +417,16 @@ export async function estadoDoMercado(uid: string, emailVerificado: boolean, fil
   }
   const busca = typeof filtro.busca === 'string' ? chaveDeBuscaDoMercado(filtro.busca).slice(0, 40) : '';
   const categoria = (CATEGORIAS_DO_MERCADO as readonly unknown[]).includes(filtro.categoria) ? filtro.categoria : null;
+  const bonusFiltro = typeof filtro.bonus === 'string' && BONUS_DE_GEMA_MAP[filtro.bonus] ? filtro.bonus : null;
   const raridadeFiltro = (RARIDADES_DOS_ANUNCIOS as readonly unknown[]).includes(filtro.raridade) ? filtro.raridade : null;
   const visiveis = todos
     .filter((a) => !anuncioExpirado(a, agora))
     .filter((a) => (!categoria || a.categoria === categoria) && (!raridadeFiltro || a.raridade === raridadeFiltro))
-    .filter((a) => !busca || chaveDeBuscaDoMercado(a.nome).includes(busca));
-  const ordem = filtro.ordem === 'maiorPreco' ? -1 : filtro.ordem === 'recentes' ? 0 : 1;
-  visiveis.sort((a, b) => (ordem === 0 ? b.criadoEm.localeCompare(a.criadoEm) : ordem * (precoPorUnidade(a) - precoPorUnidade(b))) || a.id.localeCompare(b.id));
+    .filter((a) => !busca || chaveDeBuscaDoMercado(a.nome).includes(busca))
+    .filter((a) => !bonusFiltro || (a.item.tipo === 'gema' && a.item.gema.secundarios.some((x) => x.bonusId === bonusFiltro)));
+  const valorDoBonus = (a: AnuncioDoMercado) => (a.item.tipo === 'gema' ? a.item.gema.secundarios.find((x) => x.bonusId === bonusFiltro)?.valor ?? 0 : 0);
+  const ordem = filtro.ordem === 'maiorPreco' ? -1 : filtro.ordem === 'recentes' || filtro.ordem === 'maiorBonus' ? 0 : 1;
+  visiveis.sort((a, b) => (filtro.ordem === 'maiorBonus' && bonusFiltro ? valorDoBonus(b) - valorDoBonus(a) : 0) || (ordem === 0 ? b.criadoEm.localeCompare(a.criadoEm) : ordem * (precoPorUnidade(a) - precoPorUnidade(b))) || a.id.localeCompare(b.id));
   const paginas = Math.max(1, Math.ceil(visiveis.length / ANUNCIOS_POR_PAGINA));
   const pagina = Math.min(paginas, Math.max(1, typeof filtro.pagina === 'number' ? Math.floor(filtro.pagina) : Number(filtro.pagina) || 1));
   const meusIds = new Set(char.anunciosNoMercado ?? []);
@@ -417,7 +434,7 @@ export async function estadoDoMercado(uid: string, emailVerificado: boolean, fil
     nivelNecessario: NIVEL_DO_MERCADO,
     podeNegociar: !motivoParaNaoNegociar(char, emailVerificado),
     motivo: motivoParaNaoNegociar(char, emailVerificado),
-    anuncios: visiveis.slice((pagina - 1) * ANUNCIOS_POR_PAGINA, pagina * ANUNCIOS_POR_PAGINA).map((a) => naTela(a, uid)),
+    anuncios: visiveis.slice((pagina - 1) * ANUNCIOS_POR_PAGINA, pagina * ANUNCIOS_POR_PAGINA).map((a) => naTela(a, uid, bonusFiltro)),
     total: visiveis.length,
     pagina,
     paginas,

@@ -234,3 +234,7 @@ Por monstro (todas as classes juntas):
 1. **Aceitar o degrau do sorteio médio (+15 a +25 pontos de vitória no endgame)?** Eu acho saudável: dá motivo para farmar gemas sem tornar o 10★ trivial.
 2. **Vigiar a build defensiva do Cavaleiro.** Se quiser segurar, a saída mais simples é baixar os picos de Mitigação (2%) e das Reduções de dano (5%), ou deixar as três na mesma categoria de raridade do Divino com pico menor. Não mexi em nada.
 3. **Pico de Dano final (2,4%) e Dano crítico (8%) estão bem:** 11 gemas dão +26% de dano final e +88% de dano crítico no teto teórico, mas o jogador só chega perto disso com milhares de lapidações.
+
+### 8.5 Conferência do teto de redução de dano (03/12/2026)
+
+As reduções de dano das gemas (físico e mágico) entram na mesma soma das outras reduções e o motor limita o total em 80% (`limitarReducaoDanoPercentual`, nos dois caminhos: o do Cavaleiro e o dos demais). **Mitigação** não é uma redução de dano: é +% sobre a defesa (22% no pico das 11 gemas), então não passa por esse teto. Conclusão: o teto de 80% segura a build defensiva; os 100% do Cavaleiro no pico vêm de defesa, HP e Sobreescudo somados, não de redução sem limite. Nada a mudar agora; os picos de Mitigação e Reduções ficam como estão até o Yuri decidir.

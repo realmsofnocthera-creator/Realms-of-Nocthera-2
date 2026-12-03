@@ -10,7 +10,8 @@ import { LeilaoPainel } from '@/components/mercado/LeilaoPainel';
 import { CATEGORIAS_DO_MERCADO, NOME_DA_CATEGORIA, RARIDADES_DOS_ANUNCIOS, nomeDaRaridadeDoAnuncio, type CategoriaDoMercado, type MoedaDoMercado } from '@/rules/mercado';
 import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
 import { iconeDaGema } from '@/assets/gemasUi';
-import type { RaridadeDeGema, TipoDeGema } from '@/rules/gemas';
+import { BONUS_DE_GEMA_ATIVOS, type RaridadeDeGema, type TipoDeGema } from '@/rules/gemas';
+import { rotuloDoBonus } from '@/lib/gemasBonus';
 import { TEXTOS_DAS_TELAS as TT } from '@/rules/textosDasTelasSociais';
 import type { AnuncioNaTela, EstadoDoMercado, ItemVendavel } from '@/server/mercado';
 
@@ -22,6 +23,7 @@ interface Filtro {
   categoria: string;
   raridade: string;
   busca: string;
+  bonus: string;
   ordem: string;
   pagina: number;
 }
@@ -29,7 +31,7 @@ interface Filtro {
 async function chamar(tokenFresco: Token, filtro: Filtro | null, corpo?: unknown): Promise<{ ok: boolean; dados: Record<string, unknown> }> {
   try {
     const token = await tokenFresco();
-    const q = filtro ? `?${new URLSearchParams({ ...(filtro.categoria ? { categoria: filtro.categoria } : {}), ...(filtro.raridade ? { raridade: filtro.raridade } : {}), ...(filtro.busca ? { busca: filtro.busca } : {}), ordem: filtro.ordem, pagina: String(filtro.pagina) })}` : '';
+    const q = filtro ? `?${new URLSearchParams({ ...(filtro.categoria ? { categoria: filtro.categoria } : {}), ...(filtro.raridade ? { raridade: filtro.raridade } : {}), ...(filtro.busca ? { busca: filtro.busca } : {}), ...(filtro.bonus ? { bonus: filtro.bonus } : {}), ordem: filtro.ordem, pagina: String(filtro.pagina) })}` : '';
     const res = await fetch(`/api/mercado${q}`, {
       method: corpo ? 'POST' : 'GET',
       headers: { Authorization: `Bearer ${token ?? ''}`, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
@@ -89,7 +91,7 @@ export function MercadoScreen({ tokenFresco }: { tokenFresco: Token }) {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('aba') === 'leilao') setAba('leilao');
   }, []);
-  const [filtro, setFiltro] = useState<Filtro>({ categoria: '', raridade: '', busca: '', ordem: 'menorPreco', pagina: 1 });
+  const [filtro, setFiltro] = useState<Filtro>({ categoria: '', raridade: '', busca: '', bonus: '', ordem: 'menorPreco', pagina: 1 });
   const [busca, setBusca] = useState('');
 
   const carregar = useCallback(async () => {
@@ -162,8 +164,15 @@ export function MercadoScreen({ tokenFresco }: { tokenFresco: Token }) {
                     <option value="menorPreco">{T.menorPreco}</option>
                     <option value="maiorPreco">{T.maiorPreco}</option>
                     <option value="recentes">{T.recentes}</option>
+                    {filtro.bonus && <option value="maiorBonus">{T.maiorBonus}</option>}
                   </select>
                 </div>
+                {filtro.categoria === 'gema' && (
+                  <select aria-label={T.bonus} value={filtro.bonus} onChange={(e) => setFiltro((f) => ({ ...f, bonus: e.target.value, ordem: e.target.value ? f.ordem : f.ordem === 'maiorBonus' ? 'menorPreco' : f.ordem, pagina: 1 }))} className="font-cinzel shrink-0" style={CAMPO}>
+                    <option value="">{T.qualquerBonus}</option>
+                    {BONUS_DE_GEMA_ATIVOS.map((b) => <option key={b.id} value={b.id}>{rotuloDoBonus(b.id)}</option>)}
+                  </select>
+                )}
                 {estado.anuncios.length === 0 ? (
                   <p className="font-cinzel font-bold text-center" style={{ fontSize: u(7.4), color: CREME, textShadow: SOMBRA_DO_TEXTO, marginTop: u(20) }}>{T.nenhumAnuncio}</p>
                 ) : estado.anuncios.map((a) => (

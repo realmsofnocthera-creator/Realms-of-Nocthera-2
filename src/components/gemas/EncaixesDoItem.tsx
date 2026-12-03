@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { BotaoDoKit, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import type { CharacterDocument } from '@/server/characterService';
 import type { ReferenciaDeItem } from '@/game/gemasPersonagem';
+import { compararEngaste, type LinhaDeComparacao } from '@/lib/gemasBonus';
 import { encaixesDaTela, type GemaTela } from '@/lib/gemasTela';
 import { chamarGemas } from './chamarGemas';
 import { EncaixeVazio, SlotDeGema, TextoDaGema } from './pecasDeGema';
@@ -13,7 +14,8 @@ import { useDialogo } from './useDialogo';
 type Escolha = { tipo: 'livre' } | { tipo: 'gema'; gema: GemaTela };
 
 /** O pop-up de escolha: as gemas livres para pôr num encaixe, ou os detalhes da gema que já está lá (com o botão de tirar). */
-function PopupDoEncaixe({ escolha, livres, ocupado, erro, aoFechar, aoEngastar, aoTirar }: {
+function PopupDoEncaixe({ escolha, livres, comparacoes, ocupado, erro, aoFechar, aoEngastar, aoTirar }: {
+  comparacoes: Readonly<Record<string, LinhaDeComparacao[]>>;
   escolha: Escolha;
   erro: string | null;
   livres: GemaTela[];
@@ -53,7 +55,7 @@ function PopupDoEncaixe({ escolha, livres, ocupado, erro, aoFechar, aoEngastar, 
                 <li key={g.id}>
                   <button type="button" disabled={ocupado} onClick={() => aoEngastar(g)} aria-label={`Engastar ${g.habilidadeNome}, ${g.raridadeNome}`} className="w-full flex items-start gap-[2cqw] text-left p-[1.2cqw] border border-[#1F3550] bg-[#080C16]/80 enabled:cursor-pointer enabled:hover:border-[#3A8FB0] disabled:opacity-50 min-h-[14cqw]">
                     <SlotDeGema g={g} tamanho="12cqw" />
-                    <TextoDaGema g={g} />
+                    <TextoDaGema g={g} comparar={comparacoes[g.id]} />
                   </button>
                 </li>
               ))}
@@ -89,6 +91,8 @@ export function EncaixesDoItem({ character, item, aoMudarPersonagem, tokenFresco
   const { total, encaixes, livres } = encaixesDaTela(character, item);
   if (total === 0) return null;
   const cheios = encaixes.filter((e) => e.gema).length;
+  // O que cada gema livre muda na soma dos bônus das gemas já em uso (Yuri, 03/12/2026: comparar antes de engastar)
+  const comparacoes = Object.fromEntries(livres.map((g) => [g.id, compararEngaste(character, character.gemas?.find((x) => x.id === g.id) ?? { secundarios: [] })]));
 
   const executar = async (rota: string, gema: GemaTela) => {
     if (ocupado) return;
@@ -138,6 +142,7 @@ export function EncaixesDoItem({ character, item, aoMudarPersonagem, tokenFresco
         <PopupDoEncaixe
           escolha={escolha}
           livres={livres}
+          comparacoes={comparacoes}
           ocupado={ocupado}
           erro={erro}
           aoFechar={() => setEscolha(null)}

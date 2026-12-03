@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
         categoria: q.get('categoria') ?? undefined,
         raridade: q.get('raridade') ?? undefined,
         busca: q.get('busca') ?? undefined,
+        bonus: q.get('bonus') ?? undefined,
         ordem: q.get('ordem') ?? undefined,
         pagina: q.get('pagina') ?? undefined,
       })

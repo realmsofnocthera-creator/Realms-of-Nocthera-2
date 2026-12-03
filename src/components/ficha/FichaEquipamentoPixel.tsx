@@ -26,6 +26,7 @@ import {
 import { BotaoDoKit, BotaoRedondo, PainelDaForja } from '@/components/forja/KitDaForja';
 import { EncaixesDoItem } from '@/components/gemas/EncaixesDoItem';
 import { encaixesDaTela } from '@/lib/gemasTela';
+import { somaDosBonusEquipados } from '@/lib/gemasBonus';
 import { IconeDePeca } from '@/components/forja/IconeDoMaterial';
 import { IconeCategoria } from '@/components/forja/IconeDeCategoria';
 
@@ -240,6 +241,7 @@ function StatusDetalhado({ character, aoFechar }: { character: CharacterDocument
     const a = (character.armas ?? []).find((x) => x.id === character.equipamento?.armaId);
     return a ? armaParaTela(a, true) : null;
   }, [character]);
+  const bonusDeGemas = useMemo(() => somaDosBonusEquipados(character), [character]);
   const iconeDoAtributo = (nome: string) => Object.entries({ vigor: 'Vigor', sorte: 'Sorte', forca: 'Força', vitalidade: 'Vitalidade', arcano: 'Arcano', inteligencia: 'Inteligência', agilidade: 'Agilidade' }).find(([, n]) => n === nome)?.[0] as keyof typeof ATTRIBUTE_ICONS | undefined;
   return (
     <PopupComMoldura moldura="status" largura={80} titulo={t.titulo} rotulo={TEXTOS_DA_FICHA.equipamentos.menu} aoFechar={aoFechar}>
@@ -262,6 +264,12 @@ function StatusDetalhado({ character, aoFechar }: { character: CharacterDocument
             return <LinhaDoStatus key={a.nome} rotulo={a.nome} valor={a.valor} icone={chave ? ATTRIBUTE_ICONS[chave] : undefined} cor="#EDB44C" />;
           })}
           {resumo.percentuais.map((p) => <LinhaDoStatus key={p.rotulo} rotulo={p.rotulo} valor={p.valor} cor="#9BF0B2" />)}
+          {bonusDeGemas.length > 0 && (
+            <>
+              <Secao>Bônus das gemas</Secao>
+              {bonusDeGemas.map((b) => <LinhaDoStatus key={b.bonusId} rotulo={`${b.nome}${b.gemas > 1 ? ` (${b.gemas} gemas)` : ''}`} valor={b.texto} cor="#7BE08C" />)}
+            </>
+          )}
         </>
       )}
     </PopupComMoldura>

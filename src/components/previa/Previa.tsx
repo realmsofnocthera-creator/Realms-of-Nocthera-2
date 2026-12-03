@@ -35,10 +35,14 @@ function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
 
 /** Gemas de teste: uma de cada tipo e raridade, para ver a grade, o detalhe e os encaixes. */
 const GEMAS_DE_TESTE = [
-  { id: 'g1', tipo: 'ofensiva', raridade: 'divino', habilidadeId: 'gema-garra-rasgante', secundarios: [{ bonusId: 'dano-fisico', valor: 3 }, { bonusId: 'dano-elemental', valor: 2.5 }, { bonusId: 'dano-da-habilidade-especial', valor: 8 }], criadaEm: '2026-12-02T00:00:00.000Z' },
-  { id: 'g2', tipo: 'defensiva', raridade: 'mitico', habilidadeId: 'gema-couraca-abissal', secundarios: [{ bonusId: 'dano-fisico', valor: 1.2 }, { bonusId: 'dano-magico', valor: 1 }], criadaEm: '2026-12-02T00:00:00.000Z' },
-  { id: 'g3', tipo: 'magica', raridade: 'epico', habilidadeId: 'gema-veneno-abissal', secundarios: [{ bonusId: 'dano-magico', valor: 0.8 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  // Divina: valor máximo de Dano final (pulsa), meio de Dano físico e mínimo de Dano da Especial (branco)
+  { id: 'g1', tipo: 'ofensiva', raridade: 'divino', habilidadeId: 'gema-garra-rasgante', secundarios: [{ bonusId: 'dano-final', valor: 2.4 }, { bonusId: 'dano-fisico', valor: 3 }, { bonusId: 'dano-da-habilidade-especial', valor: 3.5 }, { bonusId: 'dano-critico', valor: 5 }, { bonusId: 'forca-pontos', valor: 21 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g2', tipo: 'defensiva', raridade: 'mitico', habilidadeId: 'gema-couraca-abissal', secundarios: [{ bonusId: 'dano-fisico', valor: 1.2 }, { bonusId: 'dano-magico', valor: 3.5 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g3', tipo: 'magica', raridade: 'epico', habilidadeId: 'gema-veneno-abissal', secundarios: [{ bonusId: 'dano-magico', valor: 0.8 }, { bonusId: 'dano-final', valor: 1.2 }], criadaEm: '2026-12-02T00:00:00.000Z' },
   { id: 'g4', tipo: 'ofensiva', raridade: 'comum', habilidadeId: 'olho-critico', secundarios: [], criadaEm: '2026-12-02T00:00:00.000Z' },
+  // Muito rara: pior valor (branco) e valor máximo (azul)
+  { id: 'g5', tipo: 'ofensiva', raridade: 'muitoRaro', habilidadeId: 'gema-pressa-fatal', secundarios: [{ bonusId: 'dano-fisico', valor: 1 }, { bonusId: 'dano-magico', valor: 2 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g6', tipo: 'magica', raridade: 'lendario', habilidadeId: 'gema-prisma-elemental', secundarios: [{ bonusId: 'dano-fisico', valor: 2 }, { bonusId: 'dano-magico', valor: 4 }, { bonusId: 'dano-elemental', valor: 2.5 }], criadaEm: '2026-12-02T00:00:00.000Z' },
 ];
 
 function Livro({ estrela, nivel }: { estrela: number; nivel: number }) {

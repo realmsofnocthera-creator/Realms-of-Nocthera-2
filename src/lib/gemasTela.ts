@@ -5,7 +5,6 @@ import { custoDeLapidacao } from '@/game/gemas';
 import { encaixesDoItem, idsDeGemasEngastadas, type GemaDoPersonagem, type ReferenciaDeItem } from '@/game/gemasPersonagem';
 import { ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { PECAS_ARMADURA_MAP } from '@/rules/armadurasCatalogo';
-import { COR_RARIDADE } from '@/lib/cacadaTela';
 import {
   CUSTO_DE_PURIFICACAO_EM_OURO,
   ESTADOS_DA_GEMA_BRUTA,
@@ -28,6 +27,7 @@ import {
 import { HABILIDADES_DE_GEMA } from '@/rules/gemasHabilidades';
 import { efeitoDaHabilidadeDeGema, linhaDoBonus } from '@/rules/gemasDescricoes';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
+import { bonusDaGemaParaTela, COR_DO_MELHOR_BONUS, posicaoNaFaixa, rotuloDoBonus, type BonusDaGemaTela } from '@/lib/gemasBonus';
 
 /** Lógica das telas de Gemas e de Engastes (sem React): o que mostrar, em que ordem e quanto custa. */
 
@@ -45,6 +45,12 @@ export interface GemaTela {
   /** O efeito da habilidade principal (a gema vale 1 nível). */
   efeito: string;
   secundarios: string[];
+  /** Os mesmos bônus com a cor do valor dentro da faixa da raridade (Yuri, 03/12/2026). */
+  bonus: BonusDaGemaTela[];
+  /** Média da posição dos bônus na faixa (0 a 1): quão perto do máximo a gema está. Sem bônus: 0. */
+  qualidade: number;
+  /** O valor de cada bônus secundário (para ordenar e filtrar). */
+  valores: Record<string, number>;
   /** Onde está engastada ("Elmo de Oryndrak"), ou null se está livre. */
   engastadaEm: string | null;
 }
@@ -75,11 +81,14 @@ export function gemaParaTela(g: GemaDoPersonagem, onde: ReadonlyMap<string, stri
     tipoNome: NOMES_DOS_TIPOS_DE_GEMA[g.tipo],
     raridade: g.raridade,
     raridadeNome: NOMES_DAS_RARIDADES_DE_GEMA[g.raridade],
-    cor: COR_RARIDADE[g.raridade === 'mitico' ? 'divino' : g.raridade] ?? '#C7D8E8',
+    cor: COR_DO_MELHOR_BONUS[g.raridade] ?? '#C7D8E8',
     habilidadeId: g.habilidadeId,
     habilidadeNome: hab?.nome ?? g.habilidadeId,
     efeito: efeitoDaHabilidadeDeGema(g.habilidadeId, 1),
     secundarios: g.secundarios.map((s) => linhaDoBonus(s.bonusId, s.valor)),
+    bonus: g.secundarios.map((s) => bonusDaGemaParaTela(g.raridade, s.bonusId, s.valor, linhaDoBonus(s.bonusId, s.valor))),
+    qualidade: g.secundarios.length ? g.secundarios.reduce((a, x) => a + posicaoNaFaixa(x.bonusId, g.raridade, x.valor), 0) / g.secundarios.length : 0,
+    valores: Object.fromEntries(g.secundarios.map((x) => [x.bonusId, x.valor])),
     engastadaEm: onde.get(g.id) ?? null,
   };
 }
@@ -92,15 +101,24 @@ export interface FiltrosDeGemas {
   tipo?: GemaDoPersonagem['tipo'];
   raridade?: RaridadeDeGema;
   habilidadeId?: string;
+  /** Só as gemas que têm este bônus secundário. */
+  bonusId?: string;
+  /** A ordem: raridade (padrão), qualidade dos bônus (perto do máximo da faixa) ou o valor do bônus filtrado. */
+  ordem?: 'raridade' | 'qualidade' | 'bonus';
 }
 
 export function gemasDaTela(c: Pick<CharacterDocument, 'gemas' | 'armas' | 'armaduras'>, filtro: FiltroDeGemas = 'todas', filtros: FiltrosDeGemas = {}): GemaTela[] {
   const onde = ondeEstaCadaGema(c);
   return (c.gemas ?? [])
-    .filter((g) => (!filtros.tipo || g.tipo === filtros.tipo) && (!filtros.raridade || g.raridade === filtros.raridade) && (!filtros.habilidadeId || g.habilidadeId === filtros.habilidadeId))
+    .filter((g) => (!filtros.tipo || g.tipo === filtros.tipo) && (!filtros.raridade || g.raridade === filtros.raridade) && (!filtros.habilidadeId || g.habilidadeId === filtros.habilidadeId) && (!filtros.bonusId || g.secundarios.some((x) => x.bonusId === filtros.bonusId)))
     .map((g) => ({ g, tela: gemaParaTela(g, onde) }))
     .filter(({ tela }) => (filtro === 'livres' ? !tela.engastadaEm : filtro === 'engastadas' ? !!tela.engastadaEm : true))
-    .sort((a, b) => ORDEM_DA_RARIDADE[b.g.raridade] - ORDEM_DA_RARIDADE[a.g.raridade] || a.tela.habilidadeNome.localeCompare(b.tela.habilidadeNome, 'pt-BR'))
+    .sort((a, b) => {
+      const porRaridade = ORDEM_DA_RARIDADE[b.g.raridade] - ORDEM_DA_RARIDADE[a.g.raridade] || a.tela.habilidadeNome.localeCompare(b.tela.habilidadeNome, 'pt-BR');
+      if (filtros.ordem === 'qualidade') return b.tela.qualidade - a.tela.qualidade || porRaridade;
+      if (filtros.ordem === 'bonus' && filtros.bonusId) return (b.tela.valores[filtros.bonusId] ?? 0) - (a.tela.valores[filtros.bonusId] ?? 0) || porRaridade;
+      return porRaridade;
+    })
     .map(({ tela }) => tela);
 }
 
@@ -220,3 +238,12 @@ export function lojaDeGemasDaTela(c: Pick<CharacterDocument, 'lojaDeGemas'>, ago
 }
 
 export const secundariosDaRaridade = (r: RaridadeDeGema): number => SECUNDARIOS_POR_RARIDADE[r];
+
+/** Os bônus que o personagem tem em gemas (para o filtro por bônus), por nome, com quantas gemas de cada. */
+export function bonusDasGemas(c: Pick<CharacterDocument, 'gemas'>): { id: string; nome: string; quantidade: number }[] {
+  const conta = new Map<string, number>();
+  for (const g of c.gemas ?? []) for (const s of g.secundarios) conta.set(s.bonusId, (conta.get(s.bonusId) ?? 0) + 1);
+  return [...conta.entries()]
+    .map(([id, quantidade]) => ({ id, nome: rotuloDoBonus(id), quantidade }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}

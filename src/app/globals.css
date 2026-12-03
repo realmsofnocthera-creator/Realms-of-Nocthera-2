@@ -507,3 +507,13 @@
 
 /* O palco da Forja: largura fixa (até 640 px) e tudo em cqw, para a tela ficar igual à referência no celular e no modo computador. */
 .forja-palco { container-type: inline-size; position: relative; z-index: 10; width: min(100vw, 640px); height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+
+/* Gemas: o bônus no valor máximo da faixa Divina pulsa em branco-pérola (Yuri, 03/12/2026). Sem animação com movimento reduzido. */
+@keyframes gema-perola-pulsante {
+  0%, 100% { text-shadow: 0 0 0.4cqw #FFF4D6, 0 0 1cqw rgba(255, 244, 214, 0.35); filter: brightness(1); }
+  50% { text-shadow: 0 0 0.8cqw #FFFFFF, 0 0 2.2cqw rgba(255, 244, 214, 0.9); filter: brightness(1.25); }
+}
+.gema-bonus-perola { animation: gema-perola-pulsante 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gema-bonus-perola { animation: none; text-shadow: 0 0 1cqw rgba(255, 244, 214, 0.8); }
+}

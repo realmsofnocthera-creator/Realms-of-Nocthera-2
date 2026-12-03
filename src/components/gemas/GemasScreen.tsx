@@ -14,6 +14,7 @@ import {
   custosDeLapidacao,
   gemasDaTela,
   habilidadesDasGemas,
+  bonusDasGemas,
   type FiltrosDeGemas,
   pityDaTela,
   purificacaoDaTela,
@@ -22,8 +23,10 @@ import {
 } from '@/lib/gemasTela';
 import { ID_DO_PO_PRISMATICO, ID_DO_SELO_DE_FIXACAO, LIMITE_DE_GEMAS_GUARDADAS, NOMES_DAS_RARIDADES_DE_GEMA, NOMES_DOS_TIPOS_DE_GEMA, RARIDADES_DE_GEMA, TIPOS_DE_GEMA, type EstadoDaGemaBruta } from '@/rules/gemas';
 import { formatarCompacto } from '@/rules/numerosCompactos';
+import { chancesDaLapidacao } from '@/lib/gemasBonus';
+import { alternarFavorita, gravarFavoritas, lerFavoritas, podeDerreterEmLote } from '@/lib/gemasFavoritas';
 import { chamarGemas } from './chamarGemas';
-import { IconeDaGema, SlotDeGema, TextoDaGema } from './pecasDeGema';
+import { IconeDaGema, LinhaDeBonus, SlotDeGema, TextoDaGema } from './pecasDeGema';
 import { useDialogo } from './useDialogo';
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
@@ -53,16 +56,54 @@ function Popup({ titulo, aoFechar, children }: { titulo: string; aoFechar: () =>
   );
 }
 
+const pct = (x: number): string => `${(x * 100).toLocaleString('pt-BR', { maximumFractionDigits: x < 0.1 ? 2 : 1 })}%`;
+
+/** O "?" da Lapidação: a chance real de cada bônus cair num encaixe livre, a faixa dele nesta raridade e a chance dos valores. */
+function PopupDeChances({ raridade, nomeDaRaridade, travados, aoFechar }: { raridade: GemaTela['raridade']; nomeDaRaridade: string; travados: string[]; aoFechar: () => void }) {
+  // Os bônus travados ficam na gema; os outros saem do sorteio. O sorteio acontece com os travados já na gema.
+  const linhas = useMemo(() => chancesDaLapidacao(raridade, travados.length ? travados : []), [raridade, travados]);
+  const porCategoria = [1, 2, 3, 4].map((c) => ({ c, itens: linhas.filter((l) => l.categoria === c), soma: linhas.filter((l) => l.categoria === c).reduce((a, l) => a + l.chance, 0) })).filter((g) => g.itens.length > 0);
+  const NOME_DA_CATEGORIA: Record<number, string> = { 1: 'Atributos (pontos)', 2: 'Percentuais e utilidade', 3: 'Combate', 4: 'Raros' };
+  return (
+    <Popup titulo="Chances da Lapidação" aoFechar={aoFechar}>
+      <div className="flex flex-col gap-[1.4cqw]">
+        <h2 className="font-cinzel font-extrabold uppercase text-[3cqw] text-[#E7C46A] text-center">Chances reais</h2>
+        <p className={`${TEXTO_PIXEL} text-[2.2cqw] leading-snug text-[#9CC4E0]`}>Gema {nomeDaRaridade}. Cada encaixe livre sorteia primeiro o grupo e depois um bônus do grupo, sem repetir os que já estão na gema{travados.length ? ` (os ${travados.length} travados)` : ''}. A faixa é o menor e o maior valor desta raridade; o valor máximo sai com 1% de chance.</p>
+        {porCategoria.map((g) => (
+          <div key={g.c} className="flex flex-col gap-[0.6cqw]">
+            <span className="font-cinzel font-extrabold uppercase text-[2.1cqw] text-[#C9B27A]">{NOME_DA_CATEGORIA[g.c]} · {pct(g.soma)} do sorteio</span>
+            <ul className="flex flex-col">
+              {g.itens.map((l) => (
+                <li key={l.bonusId} className="grid grid-cols-[1fr_auto] gap-x-[2cqw] py-[0.5cqw] border-b border-dashed border-[#2B3F5C]">
+                  <span className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#E9DDC0] leading-tight`}>{l.nome}</span>
+                  <span className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#6FE3EE] tabular-nums text-right`}>{pct(l.chance)}</span>
+                  <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-[#8FB3D1] leading-tight col-span-2`}>Faixa {l.min} a {l.max} · máximo {pct(l.chanceDoMaximo)} · metade de cima {pct(l.chanceDeFicarNaMetadeDeCima)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {porCategoria.length === 0 && <p className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#8FB3D1]`}>Esta raridade não tem bônus.</p>}
+      </div>
+    </Popup>
+  );
+}
+
 /** Lapidar: escolher quais bônus travar (cada trava dobra o custo e pede Selos de Fixação) e relançar o resto. */
 function PainelDeLapidacao({ gema, character, ocupado, aoLapidar }: { gema: GemaTela; character: CharacterDocument; ocupado: boolean; aoLapidar: (travados: number[]) => void }) {
   const [travados, setTravados] = useState<number[]>([]);
+  const [ajuda, setAjuda] = useState(false);
   const custos = custosDeLapidacao(character, { raridade: gema.raridade, secundarios: gema.secundarios.map((s) => ({ bonusId: s, valor: 0 })) });
   const custo = custos[travados.length];
   if (!custo) return <p className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#8FB3D1]`}>Esta gema não tem bônus para lapidar.</p>;
   const alternar = (i: number) => setTravados((t) => (t.includes(i) ? t.filter((x) => x !== i) : t.length < custos.length - 1 ? [...t, i] : t));
   return (
     <div className="flex flex-col gap-[1.2cqw]">
-      <CabecalhoDaSecao>Lapidar</CabecalhoDaSecao>
+      <div className="flex items-center justify-between gap-[2cqw]">
+        <CabecalhoDaSecao>Lapidar</CabecalhoDaSecao>
+        <button type="button" onClick={() => setAjuda(true)} aria-label="Ver as chances reais de cada bônus e de cada valor" title="Chances reais" className="w-[7.5cqw] h-[7.5cqw] shrink-0 rounded-full border border-[#6FE3EE] bg-[#0A2A36] font-cinzel font-extrabold text-[3.4cqw] text-[#DFF3FF] cursor-pointer active:translate-y-px">?</button>
+      </div>
+      {ajuda && <PopupDeChances raridade={gema.raridade} nomeDaRaridade={gema.raridadeNome} travados={travados.map((i) => gema.bonus[i]?.bonusId).filter((x): x is string => !!x)} aoFechar={() => setAjuda(false)} />}
       <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#9CC4E0] leading-snug`}>Os bônus que você <strong className="text-[#E7C46A]">não travar</strong> são sorteados de novo. A habilidade principal, o tipo e a raridade nunca mudam. Dá para travar até {custos.length - 1}.</p>
       <ul className="flex flex-col gap-[0.8cqw]">
         {gema.secundarios.map((s, i) => {
@@ -70,7 +111,7 @@ function PainelDeLapidacao({ gema, character, ocupado, aoLapidar }: { gema: Gema
           return (
             <li key={`${s}-${i}`}>
               <button type="button" aria-pressed={on} onClick={() => alternar(i)} className={`w-full flex items-center justify-between gap-[2cqw] px-[1.6cqw] min-h-[7.5cqw] border text-left cursor-pointer ${on ? 'border-[#E7C46A] bg-[#2A2310]' : 'border-[#1F3550] bg-[#080C16]/80'}`}>
-                <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#7BE08C] leading-snug`}>{s}</span>
+                <span className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug ${gema.bonus[i]?.pulsa ? 'gema-bonus-perola' : ''}`} style={{ color: gema.bonus[i]?.cor }}>{s}{gema.bonus[i]?.maximo ? ' ✦' : ''}</span>
                 <span className="font-cinzel font-extrabold uppercase text-[2cqw] shrink-0" style={{ color: on ? '#E7C46A' : '#7C8AA0' }}>{on ? 'Travado' : 'Livre'}</span>
               </button>
             </li>
@@ -123,10 +164,18 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [favoritas, setFavoritas] = useState<string[]>([]);
+  const [selecionando, setSelecionando] = useState(false);
+  const [marcadas, setMarcadas] = useState<string[]>([]);
+  const [confirmaLote, setConfirmaLote] = useState(false);
+
+  useEffect(() => setFavoritas(lerFavoritas()), []);
+  const favoritar = (id: string) => setFavoritas((f) => { const n = alternarFavorita(f, id); gravarFavoritas(n); return n; });
 
   const todas = useMemo(() => gemasDaTela(character, 'todas'), [character]);
   const lista = useMemo(() => gemasDaTela(character, filtro, filtros), [character, filtro, filtros]);
   const habilidades = useMemo(() => habilidadesDasGemas(character), [character]);
+  const bonusDisponiveis = useMemo(() => bonusDasGemas(character), [character]);
   const doDetalhe = todas.find((g) => g.id === aberta) ?? null;
   const paraLapidar = todas.filter((g) => g.raridade !== 'comum');
   const gemaDaLapidacao = paraLapidar.find((g) => g.id === lapidando) ?? null;
@@ -162,6 +211,21 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
     executar('/api/gemas/derreter', { ids: [g.id] }, (r) => {
       setAberta(null);
       return `${g.habilidadeNome} derretida: +${r.po ?? 0} de Pó Prismático.`;
+    });
+  const marcadasValidas = marcadas.filter((id) => { const g = todas.find((x) => x.id === id); return !!g && podeDerreterEmLote(g, favoritas); });
+  const poDoLote = marcadasValidas.reduce((a, id) => { const g = todas.find((x) => x.id === id); return a + (g ? poAoDerreter({ raridade: g.raridade }) : 0); }, 0);
+  const alternarMarca = (g: GemaTela) => {
+    if (!podeDerreterEmLote(g, favoritas)) { setAviso(null); setErro(g.engastadaEm ? 'Gema engastada não derrete: tire-a do equipamento antes.' : 'Gema favorita não derrete: tire a estrela antes.'); return; }
+    setErro(null);
+    setMarcadas((m) => (m.includes(g.id) ? m.filter((x) => x !== g.id) : [...m, g.id]));
+  };
+  const marcarPorRaridade = (ate: GemaTela['raridade'][]) => { setErro(null); setMarcadas(todas.filter((g) => ate.includes(g.raridade) && podeDerreterEmLote(g, favoritas)).map((g) => g.id)); };
+  const sairDoLote = () => { setSelecionando(false); setMarcadas([]); setConfirmaLote(false); };
+  const derreterLote = () =>
+    executar('/api/gemas/derreter', { ids: marcadasValidas }, (r) => {
+      const n = marcadasValidas.length;
+      sairDoLote();
+      return `${n} ${n === 1 ? 'gema derretida' : 'gemas derretidas'}: +${r.po ?? 0} de Pó Prismático.`;
     });
   const lapidar = (g: GemaTela, travados: number[]) => {
     const antes = g.secundarios;
@@ -272,16 +336,53 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                     {habilidades.map((h) => <option key={h.id} value={h.id}>{`${h.nome} (${h.quantidade})`}</option>)}
                   </select>
                 </div>
+                <div role="group" aria-label="Filtrar por bônus e ordenar" className="grid grid-cols-2 gap-[1cqw]">
+                  <select aria-label="Bônus" value={filtros.bonusId ?? ''} onChange={(e) => setFiltros((f) => ({ ...f, bonusId: e.target.value || undefined, ordem: e.target.value ? 'bonus' : f.ordem === 'bonus' ? undefined : f.ordem }))} className="font-cinzel font-bold text-[2.2cqw] min-h-[7.5cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 min-w-0">
+                    <option value="">Bônus: todos</option>
+                    {bonusDisponiveis.map((b) => <option key={b.id} value={b.id}>{`${b.nome} (${b.quantidade})`}</option>)}
+                  </select>
+                  <select aria-label="Ordem" value={filtros.ordem ?? 'raridade'} onChange={(e) => setFiltros((f) => ({ ...f, ordem: e.target.value as FiltrosDeGemas['ordem'] }))} className="font-cinzel font-bold text-[2.2cqw] min-h-[7.5cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 min-w-0">
+                    <option value="raridade">Ordem: raridade</option>
+                    <option value="qualidade">Ordem: melhores bônus</option>
+                    {filtros.bonusId && <option value="bonus">Ordem: maior valor do bônus</option>}
+                  </select>
+                </div>
+                <div className="flex flex-wrap items-center gap-[1cqw]">
+                  <button type="button" aria-pressed={selecionando} onClick={() => (selecionando ? sairDoLote() : setSelecionando(true))} className={`font-cinzel font-extrabold uppercase text-[2.1cqw] px-[2cqw] min-h-[7cqw] border cursor-pointer ${selecionando ? 'border-[#E7C46A] text-[#E7C46A] bg-[#2A2310]' : 'border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80'}`}>{selecionando ? 'Cancelar seleção' : 'Selecionar para derreter'}</button>
+                  {selecionando && (
+                    <>
+                      <button type="button" onClick={() => marcarPorRaridade(['comum'])} className="font-cinzel font-bold text-[2cqw] px-[1.6cqw] min-h-[7cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 cursor-pointer">Comuns livres</button>
+                      <button type="button" onClick={() => marcarPorRaridade(['comum', 'raro'])} className="font-cinzel font-bold text-[2cqw] px-[1.6cqw] min-h-[7cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 cursor-pointer">Até Raras</button>
+                      <button type="button" onClick={() => setMarcadas([])} className="font-cinzel font-bold text-[2cqw] px-[1.6cqw] min-h-[7cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 cursor-pointer">Limpar</button>
+                    </>
+                  )}
+                </div>
+                {selecionando && (
+                  <div role="status" className="flex flex-col gap-[1cqw] border border-[#E7C46A]/60 bg-[#2A2310]/50 p-[1.4cqw]">
+                    <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#F5F3E0]`}>{marcadasValidas.length} {marcadasValidas.length === 1 ? 'gema marcada' : 'gemas marcadas'} · +{poDoLote} de Pó Prismático. Engastadas e favoritas ★ não entram.</span>
+                    {confirmaLote ? (
+                      <div className="grid grid-cols-2 gap-[1cqw]">
+                        <BotaoDoKit disabled={ocupado || marcadasValidas.length === 0} onClick={() => void derreterLote()} className="w-full min-h-[8cqw]">{ocupado ? 'Derretendo...' : `Derreter ${marcadasValidas.length}`}</BotaoDoKit>
+                        <BotaoDoKit onClick={() => setConfirmaLote(false)} className="w-full min-h-[8cqw]">Voltar</BotaoDoKit>
+                      </div>
+                    ) : (
+                      <BotaoDoKit disabled={marcadasValidas.length === 0} onClick={() => setConfirmaLote(true)} className="w-full min-h-[8cqw]">Derreter marcadas (+{poDoLote})</BotaoDoKit>
+                    )}
+                    {confirmaLote && <p role="alert" className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#E7C46A] leading-snug`}>As gemas marcadas somem para sempre.</p>}
+                  </div>
+                )}
                 <ul className="grid gap-[1cqw]" style={{ gridTemplateColumns: `repeat(${COLUNAS}, 1fr)`, justifyItems: 'center' }}>
                   {Array.from({ length: celulas }, (_, n) => {
                     const g = lista[n];
                     if (!g) return <li key={`v${n}`} aria-hidden="true" className="w-[15cqw] h-[15cqw] border border-[#1F3550] bg-[#080C16]/70" />;
                     return (
                       <li key={g.id} className="relative">
-                        <button type="button" onClick={() => { setAberta(g.id); setErro(null); setAviso(null); }} aria-pressed={aberta === g.id} aria-label={`${g.habilidadeNome}, ${g.raridadeNome}${g.engastadaEm ? ', engastada' : ''}. Ver detalhes`} className="block cursor-pointer active:translate-y-px">
-                          <SlotDeGema g={g} tamanho="15cqw" destaque={aberta === g.id} />
+                        <button type="button" onClick={() => (selecionando ? alternarMarca(g) : (setAberta(g.id), setErro(null), setAviso(null)))} aria-pressed={selecionando ? marcadas.includes(g.id) : aberta === g.id} aria-label={`${selecionando ? (marcadas.includes(g.id) ? 'Desmarcar ' : 'Marcar ') : ''}${g.habilidadeNome}, ${g.raridadeNome}${g.engastadaEm ? ', engastada' : ''}${favoritas.includes(g.id) ? ', favorita' : ''}${selecionando ? '' : '. Ver detalhes'}`} className="block cursor-pointer active:translate-y-px">
+                          <SlotDeGema g={g} tamanho="15cqw" destaque={selecionando ? marcadas.includes(g.id) : aberta === g.id} />
                         </button>
                         {g.engastadaEm && <span aria-hidden="true" className="absolute top-[0.6cqw] left-[0.8cqw] w-[2.6cqw] h-[2.6cqw] bg-[#6FE3EE] shadow-[0_0_0_1px_#05070D]" />}
+                        {favoritas.includes(g.id) && <span aria-hidden="true" className="absolute top-[0.2cqw] right-[0.8cqw] text-[3cqw] leading-none text-[#E7C46A] [text-shadow:0_0_2px_#05070D]">★</span>}
+                        {selecionando && marcadas.includes(g.id) && <span aria-hidden="true" className="absolute bottom-[0.6cqw] right-[0.8cqw] text-[3.2cqw] leading-none text-[#7BE08C] [text-shadow:0_0_2px_#05070D]">✔</span>}
                       </li>
                     );
                   })}
@@ -375,10 +476,11 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
               <>
                 <CabecalhoDaSecao>Bônus</CabecalhoDaSecao>
                 <ul className="flex flex-col">
-                  {doDetalhe.secundarios.map((s, i) => <li key={`${s}-${i}`} className={`${TEXTO_PIXEL} text-[2.4cqw] leading-snug text-[#7BE08C]`}>{s}</li>)}
+                  {doDetalhe.bonus.map((b, i) => <LinhaDeBonus key={`${b.texto}-${i}`} b={b} className="text-[2.4cqw]" />)}
                 </ul>
               </>
             )}
+            <BotaoDoKit onClick={() => favoritar(doDetalhe.id)} aria-pressed={favoritas.includes(doDetalhe.id)} className="w-full min-h-[8cqw]">{favoritas.includes(doDetalhe.id) ? '★ Favorita (tocar para tirar)' : '☆ Favoritar (protege de derreter em lote)'}</BotaoDoKit>
             {doDetalhe.raridade !== 'comum' && (
               <BotaoDoKit onClick={() => { setLapidando(doDetalhe.id); setResultado(null); setAberta(null); setAba('lapidar'); }} className="w-full min-h-[8cqw]">Lapidar esta gema</BotaoDoKit>
             )}

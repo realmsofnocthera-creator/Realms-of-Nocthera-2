@@ -314,6 +314,26 @@ describe('Gemas no Mercado (G5)', () => {
     expect(comprador.diamantes).toBe(70);
   });
 
+  it('filtra as gemas pelo bônus, ordena pelo maior valor e mostra o valor com a faixa', async () => {
+    await updateCharacter('u1', {
+      gemas: [
+        { ...gema('g1', 'divino'), secundarios: [{ bonusId: 'dano-final', valor: 1 }] },
+        { ...gema('g3', 'divino'), secundarios: [{ bonusId: 'dano-final', valor: 2.4 }] },
+        { ...gema('g4', 'divino'), secundarios: [{ bonusId: 'roubo-de-vida', valor: 1 }] },
+      ] as never,
+      armas: [arma('w2')] as never,
+      equipamento: { armaId: 'w2', armadura: {} },
+    });
+    for (const id of ['g1', 'g3', 'g4']) await anunciar('u1', { tipo: 'gema', id }, 'ouro', 100);
+    const todas = await estadoDoMercado('u2', true, { categoria: 'gema' }, T0);
+    expect(todas.anuncios).toHaveLength(3);
+    const so = await estadoDoMercado('u2', true, { categoria: 'gema', bonus: 'dano-final', ordem: 'maiorBonus' }, T0);
+    expect(so.anuncios).toHaveLength(2);
+    expect(so.anuncios[0].detalhe).toMatch(/Dano final \+2,4% \(faixa .* a \+2,4%\)/);
+    expect(so.anuncios[1].detalhe).toMatch(/Dano final \+1%/);
+    expect((await estadoDoMercado('u2', true, { categoria: 'gema', bonus: 'bonus-que-nao-existe' }, T0)).anuncios).toHaveLength(3);
+  });
+
   it('gema engastada, e arma ou peça com gema engastada, não se vendem', async () => {
     expect((await erro(anunciar('u1', { tipo: 'gema', id: 'g2' }, 'ouro', 100)))?.message).toMatch(/Tire a gema do encaixe/);
     expect((await erro(anunciar('u1', { tipo: 'arma', id: 'w1' }, 'ouro', 100)))?.message).toMatch(/Tire as gemas dos encaixes/);
