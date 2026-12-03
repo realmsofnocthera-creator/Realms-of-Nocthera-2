@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { LIMITE_DIARIO_DA_LOJA_DE_GEMAS, SECUNDARIOS_POR_RARIDADE, CHANCE_DO_SECUNDARIO_POR_RARIDADE, ESTADOS_DA_GEMA_BRUTA, RARIDADES_DE_GEMA } from '@/rules/gemas';
-import { chanceDeCadaBonus, custoPorMeta, esperaExata, poEsperadoPorRolagem, simularPurificacoes, tabelaDeLapidacao, tabelaDeTetos, totalDeEncaixes } from '@/game/gemasSimulacao';
+import { chanceDeCadaBonus, custoPorMeta, esperaExata, poEsperadoPorRolagem, simularPurificacoes, tabelaDeLapidacao, tabelaDeFaixas, totalDeEncaixes } from '@/game/gemasSimulacao';
 
 const ROLAGENS = 200_000;
 
@@ -39,10 +39,19 @@ describe('simulação de balanceamento das gemas (G6)', () => {
     expect(b).toBeLessThan(p);
   });
 
-  it('nenhum bônus passa do teto só com os 8 encaixes Míticos sem que o relatório saiba', () => {
+  it('a tabela de faixas: sobe com a raridade, a média da Divina fica abaixo do pico', () => {
     expect(totalDeEncaixes('mitico')).toBe(8);
     expect(totalDeEncaixes('divino')).toBe(11);
-    for (const l of tabelaDeTetos()) expect(l.maxPorGemaDivina).toBeGreaterThan(0);
+    const linhas = tabelaDeFaixas();
+    expect(linhas).toHaveLength(50);
+    for (const l of linhas) {
+      for (let i = 1; i < l.faixas.length; i++) {
+        expect(l.faixas[i][0]).toBeGreaterThanOrEqual(l.faixas[i - 1][0]);
+        expect(l.faixas[i][1]).toBeGreaterThanOrEqual(l.faixas[i - 1][1]);
+      }
+      expect(l.mediaDaDivina).toBeLessThan(l.faixas[6][1]);
+      expect(l.mediaDaDivina).toBeGreaterThanOrEqual(l.faixas[6][0]);
+    }
   });
 
   // Relatório: `RELATORIO_GEMAS=/caminho/saida.json npx vitest run src/game/__tests__/gemasSimulacao.test.ts`
@@ -58,7 +67,7 @@ describe('simulação de balanceamento das gemas (G6)', () => {
         const lista = chanceDeCadaBonus(CHANCE_DO_SECUNDARIO_POR_RARIDADE[r]);
         return { raridade: r, minimo: Math.min(...lista.map((x) => x.chance)), maximo: Math.max(...lista.map((x) => x.chance)), lista };
       }),
-      tetos: tabelaDeTetos(),
+      faixas: tabelaDeFaixas(),
     };
     writeFileSync(process.env.RELATORIO_GEMAS as string, JSON.stringify(saida, null, 2));
   });

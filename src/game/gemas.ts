@@ -12,6 +12,7 @@ import {
   SECUNDARIOS_POR_RARIDADE,
   SELOS_POR_TRAVAS,
   TIPOS_DE_GEMA,
+  CHANCE_DO_VALOR_MAXIMO_DA_FAIXA,
   intervaloDoBonus,
   multiplicadorDeTravas,
   type CategoriaDeDesejo,
@@ -148,11 +149,39 @@ export function sortearHabilidadePrincipal(
   return candidatas[Math.min(candidatas.length - 1, Math.floor(sorteio() * candidatas.length))];
 }
 
-function sortearValorDoBonus(bonus: DefinicaoDeBonusDeGema, raridade: Exclude<RaridadeDeGema, 'comum'>, sorteio: Sorteio): number {
+/**
+ * Pesos dos `n` valores de uma faixa, do menor ao maior: queda geométrica (peso r^i), com r ajustado para o valor mais alto
+ * sair com `CHANCE_DO_VALOR_MAXIMO_DA_FAIXA` (1%, decidido pelo Yuri em 03/12/2026). Com 1 valor só, ele sai sempre.
+ */
+const CACHE_DOS_PESOS = new Map<number, readonly number[]>();
+export function pesosDosValoresDaFaixa(n: number): readonly number[] {
+  if (n <= 1) return [1];
+  const guardado = CACHE_DOS_PESOS.get(n);
+  if (guardado) return guardado;
+  let lo = 0.0001;
+  let hi = 0.9999;
+  for (let k = 0; k < 80; k++) {
+    const r = (lo + hi) / 2;
+    const ultimo = r ** (n - 1) / ((1 - r ** n) / (1 - r));
+    if (ultimo > CHANCE_DO_VALOR_MAXIMO_DA_FAIXA) hi = r;
+    else lo = r;
+  }
+  const r = (lo + hi) / 2;
+  const pesos = Array.from({ length: n }, (_, i) => r ** i);
+  CACHE_DOS_PESOS.set(n, pesos);
+  return pesos;
+}
+
+/** Os valores possíveis da faixa do bônus na raridade, do menor ao maior. */
+export function valoresDaFaixa(bonus: DefinicaoDeBonusDeGema, raridade: RaridadeDeGema): number[] {
   const [min, max] = intervaloDoBonus(bonus, raridade);
-  const bruto = min + sorteio() * (max - min);
-  const quantizado = Math.round(bruto / bonus.passo) * bonus.passo;
-  return Math.min(max, Math.max(min, Math.round(quantizado * 100) / 100));
+  const n = Math.round((max - min) / bonus.passo) + 1;
+  return Array.from({ length: n }, (_, i) => Math.round((min + i * bonus.passo) * 10000) / 10000);
+}
+
+function sortearValorDoBonus(bonus: DefinicaoDeBonusDeGema, raridade: Exclude<RaridadeDeGema, 'comum'>, sorteio: Sorteio): number {
+  const valores = valoresDaFaixa(bonus, raridade);
+  return valores[escolherPorPeso(pesosDosValoresDaFaixa(valores.length), sorteio)];
 }
 
 /**

@@ -25,9 +25,6 @@ import {
   PITY_ZERADO,
   PRECO_DA_GEMA_BRUTA_EM_DIAMANTES,
   PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR,
-  TETO_DOS_BONUS_DE_PONTOS,
-  tetoDePontosDaRaridade,
-  type RaridadeDeGema,
   QUANTIDADES_DE_PURIFICACAO,
   quantidadeDeEncaixes,
   type ContadoresDePity,
@@ -347,32 +344,15 @@ function nivelMaximoDaHabilidadeDeGema(id: string): number {
  * Soma as gemas engastadas no mapa de habilidades da ficha: cada gema dá 1 nível da habilidade principal (junto com as
  * das peças, até o máximo) e os bônus secundários entram como `bonus:<id>` (soma dos valores).
  */
-export function somarGemasNasHabilidades(
-  habilidades: Record<string, number>,
-  gemas: readonly (Pick<Gema, 'habilidadeId' | 'secundarios'> & { raridade?: RaridadeDeGema })[],
-): Record<string, number> {
+export function somarGemasNasHabilidades(habilidades: Record<string, number>, gemas: readonly Pick<Gema, 'habilidadeId' | 'secundarios'>[]): Record<string, number> {
   const total = { ...habilidades };
-  // Bônus de pontos têm teto por raridade da gema (Yuri, 03/12/2026): soma-se por raridade, limita-se cada uma e depois junta.
-  const pontosPorRaridade: Record<string, Partial<Record<RaridadeDeGema, number>>> = {};
   for (const g of gemas) {
     const max = nivelMaximoDaHabilidadeDeGema(g.habilidadeId);
     if (max > 0) total[g.habilidadeId] = Math.min(max, (total[g.habilidadeId] ?? 0) + 1);
     for (const s of g.secundarios) {
       const chave = PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + s.bonusId;
-      if (TETO_DOS_BONUS_DE_PONTOS[s.bonusId] !== undefined) {
-        const r = g.raridade ?? 'divino';
-        const porRaridade = (pontosPorRaridade[chave] ??= {});
-        porRaridade[r] = (porRaridade[r] ?? 0) + s.valor;
-        continue;
-      }
       total[chave] = Math.round(((total[chave] ?? 0) + s.valor) * 10000) / 10000;
     }
-  }
-  for (const [chave, porRaridade] of Object.entries(pontosPorRaridade)) {
-    const id = chave.slice(PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR.length);
-    let soma = 0;
-    for (const [r, v] of Object.entries(porRaridade) as [RaridadeDeGema, number][]) soma += Math.min(v, tetoDePontosDaRaridade(id, r) ?? v);
-    total[chave] = Math.round((total[chave] ?? 0) * 10000) / 10000 + Math.round(soma * 10000) / 10000;
   }
   return total;
 }

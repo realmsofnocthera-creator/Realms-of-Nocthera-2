@@ -151,7 +151,7 @@ export interface FichaEquipamento {
   sobreescudoMaximoPercentual?: number;
   /** Bônus de gema em % do total de um atributo (Força, Inteligência, Vitalidade, Vigor), aplicados depois dos pontos. */
   percentuaisDeAtributo?: Partial<Record<AttributeName, number>>;
-  /** Bônus de gema na economia das lutas (já limitados pelos tetos): % de XP, % de ouro e % de chance de material raro. */
+  /** Bônus de gema na economia das lutas (sem teto de gema): % de XP, % de ouro e % de chance de material raro. */
   economiaDeGemas?: { xp: number; ouro: number; materialRaro: number };
   /** Ids de motor das passivas de conjunto Divino ativas que dependem do estado da luta (dano por elemento, status, cura e dano com pouca vida). */
   passivasDeConjunto?: string[];
@@ -333,7 +333,7 @@ const ATRIBUTO_DO_BONUS_EM_PERCENTUAL: Readonly<Record<string, AttributeName>> =
 
 /**
  * Os bônus secundários das gemas que a ficha soma (os de combate, como dano final e roubo de vida, o motor lê direto do
- * mapa de habilidades). Os valores já passam pelos tetos do grupo "Gemas".
+ * mapa de habilidades). Sem teto de gema (Yuri, 03/12/2026).
  */
 function aplicarBonusDeGemasNaFicha(ficha: FichaEquipamento): void {
   const g = (id: string) => bonusDeGema(ficha.habilidades, id);

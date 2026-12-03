@@ -210,64 +210,63 @@ export interface DefinicaoDeBonusDeGema {
   unidade: UnidadeDoBonus;
   /** Menor passo do valor sorteado. */
   passo: number;
-  /** [mínimo, máximo] sorteado na gema Rara e na Divina; as raridades do meio interpolam em 6 passos. */
-  raro: readonly [number, number];
-  divino: readonly [number, number];
+  /** O valor máximo da gema Divina (o pico). A faixa de cada raridade sai dele (ver `intervaloDoBonus`). Sem teto de soma. */
+  pico: number;
   /** 'ja': o motor já aplica; 'gancho': precisa de gancho novo no motor (só entra no sorteio depois dele). */
   motor: 'ja' | 'gancho';
 }
 
 export const BONUS_DE_GEMA: readonly DefinicaoDeBonusDeGema[] = [
-  { id: 'forca-pontos', nome: 'Força', categoria: 1, unidade: 'pontos', passo: 1, raro: [8, 14], divino: [36, 48], motor: 'ja' },
-  { id: 'agilidade-pontos', nome: 'Agilidade', categoria: 1, unidade: 'pontos', passo: 1, raro: [8, 14], divino: [30, 42], motor: 'ja' },
-  { id: 'sorte', nome: 'Sorte', categoria: 1, unidade: 'pontos', passo: 1, raro: [6, 10], divino: [24, 34], motor: 'ja' },
-  { id: 'inteligencia-pontos', nome: 'Inteligência', categoria: 1, unidade: 'pontos', passo: 1, raro: [8, 14], divino: [36, 48], motor: 'ja' },
-  { id: 'arcano', nome: 'Arcano', categoria: 1, unidade: 'pontos', passo: 1, raro: [8, 14], divino: [36, 48], motor: 'ja' },
-  { id: 'vitalidade-pontos', nome: 'Vitalidade', categoria: 1, unidade: 'pontos', passo: 1, raro: [8, 14], divino: [36, 48], motor: 'ja' },
-  { id: 'vigor-pontos', nome: 'Vigor', categoria: 1, unidade: 'pontos', passo: 1, raro: [8, 14], divino: [36, 48], motor: 'ja' },
-  { id: 'hp-maximo-pontos', nome: 'HP máximo', categoria: 1, unidade: 'pontos', passo: 1, raro: [60, 110], divino: [420, 600], motor: 'ja' },
-  { id: 'forca-pct', nome: 'Força', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 3.5], motor: 'ja' },
-  { id: 'inteligencia-pct', nome: 'Inteligência', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 3.5], motor: 'ja' },
-  { id: 'vitalidade-pct', nome: 'Vitalidade', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 3.5], motor: 'ja' },
-  { id: 'vigor-pct', nome: 'Vigor', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 3.5], motor: 'ja' },
-  { id: 'agilidade-pct', nome: 'Agilidade', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 3.5], motor: 'ja' },
-  { id: 'hp-maximo-pct', nome: 'HP máximo', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'dano-fisico', nome: 'Dano físico', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2, 3], motor: 'ja' },
-  { id: 'dano-magico', nome: 'Dano mágico', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2, 3], motor: 'ja' },
-  { id: 'chance-de-critico', nome: 'Chance de crítico', categoria: 2, unidade: 'pontosPercentuais', passo: 0.05, raro: [0.3, 0.6], divino: [1.5, 2.5], motor: 'ja' },
-  { id: 'chance-de-aplicar-status', nome: 'Chance de aplicar status', categoria: 2, unidade: 'pontosPercentuais', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'dano-elemental', nome: 'Dano elemental', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'cura-recebida', nome: 'Cura recebida', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'sobreescudo-no-comeco-da-luta', nome: 'Sobreescudo no começo da luta', categoria: 2, unidade: 'percentualDoHp', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'ouro-ganho', nome: 'Ouro ganho', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'xp-ganho', nome: 'XP ganho', categoria: 2, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'iniciativa', nome: 'Iniciativa', categoria: 2, unidade: 'pontos', passo: 1, raro: [1, 2], divino: [5, 8], motor: 'ja' },
-  { id: 'dano-critico', nome: 'Dano crítico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'penetracao-de-defesa', nome: 'Penetração de defesa', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 4.5], motor: 'ja' },
-  { id: 'penetracao-de-resistencia-magica', nome: 'Penetração de resistência mágica', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 4.5], motor: 'ja' },
-  { id: 'dano-contra-chefes', nome: 'Dano contra chefes', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'dano-em-alvo-com-pouca-vida-abaixo-de-30', nome: 'Dano em alvo com pouca vida (abaixo de 30%)', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'dano-da-habilidade-especial', nome: 'Dano da Habilidade Especial', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'dano-da-ultimate', nome: 'Dano da Ultimate', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 9], motor: 'ja' },
-  { id: 'dano-dos-status-que-voce-aplica', nome: 'Dano dos status que você aplica', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
-  { id: 'mitigacao', nome: 'Mitigação', categoria: 3, unidade: 'percentual', passo: 0.05, raro: [0.3, 0.6], divino: [1.5, 2.5], motor: 'ja' },
-  { id: 'sobreescudo-maximo', nome: 'Sobreescudo máximo', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
-  { id: 'reducao-de-dano-fisico', nome: 'Redução de dano físico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'reducao-de-dano-magico', nome: 'Redução de dano mágico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'resistencia-elemental-todos', nome: 'Resistência elemental (todos)', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [2.5, 4], motor: 'ja' },
-  { id: 'resistencia-a-status', nome: 'Resistência a status', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
-  { id: 'reducao-de-dano-de-critico', nome: 'Redução de dano de crítico', categoria: 3, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
-  { id: 'cura-ao-vencer-a-luta', nome: 'Cura ao vencer a luta', categoria: 3, unidade: 'percentualDoHp', passo: 0.1, raro: [0.5, 1], divino: [3, 5], motor: 'ja' },
-  { id: 'reducao-da-recarga-da-habilidade-racial', nome: 'Redução da recarga da habilidade racial', categoria: 3, unidade: 'rodadas', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'ja' },
-  { id: 'dano-final', nome: 'Dano final', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.3, 0.5], divino: [1.2, 2], motor: 'ja' },
-  { id: 'roubo-de-vida', nome: 'Roubo de vida', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.2, 0.4], divino: [1, 1.8], motor: 'ja' },
-  { id: 'regeneracao-por-rodada', nome: 'Regeneração por rodada', categoria: 4, unidade: 'percentualDoHp', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'ja' },
-  { id: 'reflexo-de-dano', nome: 'Reflexo de dano', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [0.5, 1], divino: [3, 5], motor: 'ja' },
-  { id: 'chance-de-repetir-o-golpe-com-50-do-dano', nome: 'Chance de repetir o golpe com 50% do dano', categoria: 4, unidade: 'percentual', passo: 0.05, raro: [0.3, 0.6], divino: [1.5, 2.5], motor: 'ja' },
-  { id: 'chance-de-1-rodada-nos-status-que-voce-aplica', nome: 'Chance de +1 rodada nos status que você aplica', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [8, 12], motor: 'ja' },
-  { id: 'contador-da-especial-comeca-com-1', nome: 'Contador da Especial começa com +1', categoria: 4, unidade: 'chance', passo: 0.1, raro: [2, 4], divino: [15, 25], motor: 'ja' },
-  { id: 'chance-de-material-raro-sorte-do-cacador', nome: 'Chance de material raro (Sorte do caçador)', categoria: 4, unidade: 'pontosPercentuais', passo: 0.05, raro: [0.1, 0.2], divino: [0.6, 1], motor: 'ja' },
-  { id: 'chance-de-ignorar-o-primeiro-golpe-recebido', nome: 'Chance de ignorar o primeiro golpe recebido', categoria: 4, unidade: 'percentual', passo: 0.1, raro: [1, 2], divino: [6, 10], motor: 'ja' },
+  { id: 'forca-pontos', nome: 'Força', categoria: 1, unidade: 'pontos', passo: 1, pico: 20, motor: 'ja' },
+  { id: 'agilidade-pontos', nome: 'Agilidade', categoria: 1, unidade: 'pontos', passo: 1, pico: 18, motor: 'ja' },
+  { id: 'sorte', nome: 'Sorte', categoria: 1, unidade: 'pontos', passo: 1, pico: 14, motor: 'ja' },
+  { id: 'inteligencia-pontos', nome: 'Inteligência', categoria: 1, unidade: 'pontos', passo: 1, pico: 20, motor: 'ja' },
+  { id: 'arcano', nome: 'Arcano', categoria: 1, unidade: 'pontos', passo: 1, pico: 20, motor: 'ja' },
+  { id: 'vitalidade-pontos', nome: 'Vitalidade', categoria: 1, unidade: 'pontos', passo: 1, pico: 20, motor: 'ja' },
+  { id: 'vigor-pontos', nome: 'Vigor', categoria: 1, unidade: 'pontos', passo: 1, pico: 20, motor: 'ja' },
+  { id: 'hp-maximo-pontos', nome: 'HP máximo', categoria: 1, unidade: 'pontos', passo: 1, pico: 100, motor: 'ja' },
+  { id: 'forca-pct', nome: 'Força', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 3, motor: 'ja' },
+  { id: 'inteligencia-pct', nome: 'Inteligência', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 3, motor: 'ja' },
+  { id: 'vitalidade-pct', nome: 'Vitalidade', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 3, motor: 'ja' },
+  { id: 'vigor-pct', nome: 'Vigor', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 3, motor: 'ja' },
+  { id: 'agilidade-pct', nome: 'Agilidade', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 3, motor: 'ja' },
+  { id: 'hp-maximo-pct', nome: 'HP máximo', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'dano-fisico', nome: 'Dano físico', categoria: 2, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'dano-magico', nome: 'Dano mágico', categoria: 2, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'chance-de-critico', nome: 'Chance de crítico', categoria: 2, unidade: 'pontosPercentuais', passo: 0.05, pico: 3, motor: 'ja' },
+  { id: 'chance-de-aplicar-status', nome: 'Chance de aplicar status', categoria: 2, unidade: 'pontosPercentuais', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'dano-elemental', nome: 'Dano elemental', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'cura-recebida', nome: 'Cura recebida', categoria: 2, unidade: 'percentual', passo: 0.1, pico: 8, motor: 'ja' },
+  { id: 'sobreescudo-no-comeco-da-luta', nome: 'Sobreescudo no começo da luta', categoria: 2, unidade: 'percentualDoHp', passo: 0.1, pico: 6, motor: 'ja' },
+  { id: 'ouro-ganho', nome: 'Ouro ganho', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'xp-ganho', nome: 'XP ganho', categoria: 2, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'iniciativa', nome: 'Iniciativa', categoria: 2, unidade: 'pontos', passo: 1, pico: 3, motor: 'ja' },
+  { id: 'dano-critico', nome: 'Dano crítico', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 8, motor: 'ja' },
+  { id: 'penetracao-de-defesa', nome: 'Penetração de defesa', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'penetracao-de-resistencia-magica', nome: 'Penetração de resistência mágica', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'dano-contra-chefes', nome: 'Dano contra chefes', categoria: 3, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'dano-em-alvo-com-pouca-vida-abaixo-de-30', nome: 'Dano em alvo com pouca vida (abaixo de 30%)', categoria: 3, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'dano-da-habilidade-especial', nome: 'Dano da Habilidade Especial', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'dano-da-ultimate', nome: 'Dano da Ultimate', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'dano-dos-status-que-voce-aplica', nome: 'Dano dos status que você aplica', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 6, motor: 'ja' },
+  { id: 'mitigacao', nome: 'Mitigação', categoria: 3, unidade: 'percentual', passo: 0.05, pico: 2, motor: 'ja' },
+  { id: 'sobreescudo-maximo', nome: 'Sobreescudo máximo', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 6, motor: 'ja' },
+  { id: 'reducao-de-dano-fisico', nome: 'Redução de dano físico', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'reducao-de-dano-magico', nome: 'Redução de dano mágico', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 5, motor: 'ja' },
+  { id: 'resistencia-elemental-todos', nome: 'Resistência elemental (todos)', categoria: 3, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'resistencia-a-status', nome: 'Resistência a status', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 6, motor: 'ja' },
+  { id: 'reducao-de-dano-de-critico', nome: 'Redução de dano de crítico', categoria: 3, unidade: 'percentual', passo: 0.1, pico: 8, motor: 'ja' },
+  { id: 'cura-ao-vencer-a-luta', nome: 'Cura ao vencer a luta', categoria: 3, unidade: 'percentualDoHp', passo: 0.05, pico: 3, motor: 'ja' },
+  { id: 'reducao-da-recarga-da-habilidade-racial', nome: 'Redução da recarga da habilidade racial', categoria: 3, unidade: 'rodadas', passo: 0.05, pico: 0.4, motor: 'ja' },
+  { id: 'dano-final', nome: 'Dano final', categoria: 4, unidade: 'percentual', passo: 0.05, pico: 2.4, motor: 'ja' },
+  { id: 'roubo-de-vida', nome: 'Roubo de vida', categoria: 4, unidade: 'percentual', passo: 0.05, pico: 1.6, motor: 'ja' },
+  { id: 'regeneracao-por-rodada', nome: 'Regeneração por rodada', categoria: 4, unidade: 'percentualDoHp', passo: 0.05, pico: 0.8, motor: 'ja' },
+  { id: 'reflexo-de-dano', nome: 'Reflexo de dano', categoria: 4, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'chance-de-repetir-o-golpe-com-50-do-dano', nome: 'Chance de repetir o golpe com 50% do dano', categoria: 4, unidade: 'percentual', passo: 0.05, pico: 4, motor: 'ja' },
+  { id: 'chance-de-1-rodada-nos-status-que-voce-aplica', nome: 'Chance de +1 rodada nos status que você aplica', categoria: 4, unidade: 'percentual', passo: 0.1, pico: 6, motor: 'ja' },
+  { id: 'contador-da-especial-comeca-com-1', nome: 'Contador da Especial começa com +1', categoria: 4, unidade: 'chance', passo: 0.1, pico: 8, motor: 'ja' },
+  { id: 'chance-de-material-raro-sorte-do-cacador', nome: 'Chance de material raro (Sorte do caçador)', categoria: 4, unidade: 'pontosPercentuais', passo: 0.05, pico: 2, motor: 'ja' },
+  { id: 'chance-de-ignorar-o-primeiro-golpe-recebido', nome: 'Chance de ignorar o primeiro golpe recebido', categoria: 4, unidade: 'percentual', passo: 0.1, pico: 6, motor: 'ja' },
 ];
 
 export const BONUS_DE_GEMA_MAP: Readonly<Record<string, DefinicaoDeBonusDeGema>> = Object.fromEntries(BONUS_DE_GEMA.map((b) => [b.id, b]));
@@ -275,90 +274,36 @@ export const BONUS_DE_GEMA_MAP: Readonly<Record<string, DefinicaoDeBonusDeGema>>
 /** Bônus que já entram no sorteio (o motor os aplica). Os de gancho entram um a um, com o golden master verde. */
 export const BONUS_DE_GEMA_ATIVOS: readonly DefinicaoDeBonusDeGema[] = BONUS_DE_GEMA.filter((b) => b.motor === 'ja');
 
-/** Intervalo [mínimo, máximo] sorteado para o bônus numa gema da raridade (interpolação linear de Raro a Divino). */
-export function intervaloDoBonus(bonus: DefinicaoDeBonusDeGema, raridade: Exclude<RaridadeDeGema, 'comum'>): readonly [number, number] {
-  const i = RARIDADES_DE_GEMA.indexOf(raridade) - 1; // Raro = 0 … Divino = 5
-  const f = i / 5;
-  const arredonda = (v: number) => Math.round(v * 100) / 100;
-  return [arredonda(bonus.raro[0] + (bonus.divino[0] - bonus.raro[0]) * f), arredonda(bonus.raro[1] + (bonus.divino[1] - bonus.raro[1]) * f)];
-}
-
 /**
- * Teto dos bônus de pontos, por raridade da gema (decidido pelo Yuri em 03/12/2026: "teto por raridade"; a regra de
- * 1,5 gema cheia é proposta do Claude, a confirmar). As gemas de uma raridade só somam, por bônus, até 1,5 vez o máximo
- * que UMA gema dessa raridade pode dar: empilhar gemas Raras baratas não passa de 1,5 Rara, e o teto cresce com a raridade
- * junto com o valor da gema. O teto total do bônus é a soma das raridades (Força: 21 + 32 + 41 + 52 + 62 + 72 = 280, quase
- * impossível de juntar: a Divina nem sorteia bônus de pontos e a Mítica quase não).
+ * Faixa de cada raridade em proporção do pico da gema Divina (decidido pelo Yuri em 03/12/2026, a partir do exemplo da Força:
+ * Comum 2–5, Raro 4–8, Muito raro 7–12, Épico 9–16, Lendário 13–23, Mítico 17–28, Divino 21–35). Sem teto de soma.
  */
-export const FATOR_DO_TETO_DE_PONTOS_POR_RARIDADE = 1.5;
-
-/** Os bônus de pontos (valem pontos, não percentual) que passam pelo teto por raridade. */
-export const BONUS_DE_PONTOS_COM_TETO_POR_RARIDADE: readonly string[] = ['forca-pontos', 'agilidade-pontos', 'sorte', 'inteligencia-pontos', 'arcano', 'vitalidade-pontos', 'vigor-pontos', 'hp-maximo-pontos', 'iniciativa'];
-
-/** Quanto as gemas de uma raridade podem somar de um bônus de pontos (null se o bônus não tem teto por raridade). */
-export function tetoDePontosDaRaridade(bonusId: string, raridade: RaridadeDeGema): number | null {
-  if (!BONUS_DE_PONTOS_COM_TETO_POR_RARIDADE.includes(bonusId)) return null;
-  const bonus = BONUS_DE_GEMA_MAP[bonusId];
-  if (!bonus || raridade === 'comum') return 0;
-  const [, maximo] = intervaloDoBonus(bonus, raridade);
-  return Math.round(maximo * FATOR_DO_TETO_DE_PONTOS_POR_RARIDADE * 100) / 100;
-}
-
-/** O teto da soma de todas as raridades de um bônus de pontos. */
-export const TETO_DOS_BONUS_DE_PONTOS: Readonly<Record<string, number>> = Object.fromEntries(
-  BONUS_DE_PONTOS_COM_TETO_POR_RARIDADE.map((id) => [id, Math.round(RARIDADES_DE_GEMA.reduce((soma, r) => soma + (tetoDePontosDaRaridade(id, r) ?? 0), 0) * 100) / 100]),
-);
-
-/**
- * Tetos do grupo "Gemas" (aprovados pelo Yuri em 02/12/2026 como ponto de partida; o ajuste fino é a fase G6). Valem para a
- * soma dos bônus secundários de todas as gemas equipadas; a unidade é a do bônus (% ou pontos percentuais).
- */
-export const TETOS_DO_GRUPO_GEMAS: Readonly<Record<string, number>> = {
-  ...TETO_DOS_BONUS_DE_PONTOS,
-  'dano-final': 12,
-  'dano-critico': 40,
-  'chance-de-critico': 15,
-  'roubo-de-vida': 8,
-  mitigacao: 10,
-  'regeneracao-por-rodada': 4,
-  'reflexo-de-dano': 20,
-  // Proposta do Claude (02/12/2026, a confirmar na G6): sem teto, 11 encaixes cheios de secundários somariam demais.
-  'dano-fisico': 25,
-  'dano-magico': 25,
-  'dano-elemental': 20,
-  'dano-contra-chefes': 20,
-  'dano-em-alvo-com-pouca-vida-abaixo-de-30': 20,
-  'dano-da-habilidade-especial': 25,
-  'dano-da-ultimate': 25,
-  'dano-dos-status-que-voce-aplica': 30,
-  'chance-de-aplicar-status': 20,
-  'penetracao-de-defesa': 25,
-  'penetracao-de-resistencia-magica': 25,
-  'reducao-de-dano-fisico': 25,
-  'reducao-de-dano-magico': 25,
-  'resistencia-elemental-todos': 20,
-  'resistencia-a-status': 30,
-  'reducao-de-dano-de-critico': 50,
-  'cura-recebida': 40,
-  'cura-ao-vencer-a-luta': 15,
-  'sobreescudo-maximo': 30,
-  'sobreescudo-no-comeco-da-luta': 30,
-  'chance-de-repetir-o-golpe-com-50-do-dano': 20,
-  'chance-de-1-rodada-nos-status-que-voce-aplica': 30,
-  'contador-da-especial-comeca-com-1': 50,
-  'chance-de-ignorar-o-primeiro-golpe-recebido': 30,
-  'reducao-da-recarga-da-habilidade-racial': 2,
-  'forca-pct': 15,
-  'inteligencia-pct': 15,
-  'vitalidade-pct': 15,
-  'vigor-pct': 15,
-  'agilidade-pct': 15,
-  'hp-maximo-pct': 20,
-  'xp-ganho': 20,
-  'ouro-ganho': 20,
-  // Baixado de 20 para 10 (aprovado pelo Yuri em 03/12/2026): o máximo por gema é 1, então 11 encaixes nunca chegavam a 20.
-  'chance-de-material-raro-sorte-do-cacador': 10,
+export const FAIXA_DA_RARIDADE_EM_PROPORCAO_DO_PICO: Readonly<Record<RaridadeDeGema, readonly [number, number]>> = {
+  comum: [2 / 35, 5 / 35],
+  raro: [4 / 35, 8 / 35],
+  muitoRaro: [7 / 35, 12 / 35],
+  epico: [9 / 35, 16 / 35],
+  lendario: [13 / 35, 23 / 35],
+  mitico: [17 / 35, 28 / 35],
+  divino: [21 / 35, 1],
 };
+
+/** Valor sorteado do bônus: o máximo da faixa da Divina sai com 1% de chance, em todas as raridades (Yuri, 03/12/2026). */
+export const CHANCE_DO_VALOR_MAXIMO_DA_FAIXA = 0.01;
+
+/** Intervalo [mínimo, máximo] sorteado para o bônus numa gema da raridade, arredondado ao passo do bônus. */
+export function intervaloDoBonus(bonus: DefinicaoDeBonusDeGema, raridade: RaridadeDeGema): readonly [number, number] {
+  const [pMin, pMax] = FAIXA_DA_RARIDADE_EM_PROPORCAO_DO_PICO[raridade];
+  const q = (v: number) => Math.round(Math.round(v / bonus.passo) * bonus.passo * 10000) / 10000;
+  let min = q(bonus.pico * pMin);
+  let max = q(bonus.pico * pMax);
+  if (bonus.unidade === 'pontos') {
+    min = Math.max(1, min);
+    if (max <= min) max = min + 1;
+  }
+  if (max <= min) max = Math.round((min + bonus.passo) * 10000) / 10000;
+  return [min, max];
+}
 
 /** Prefixo das chaves dos bônus secundários no mapa de habilidades do combate (`bonus:<id>`, valor na unidade do bônus). */
 export const PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR = 'bonus:';

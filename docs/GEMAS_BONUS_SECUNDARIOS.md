@@ -1,6 +1,6 @@
 # Bônus secundários das gemas: faixas por raridade (sem teto)
 
-Versão 2 de 03/12/2026 (com a **nerfada grande** pedida pelo Yuri), **proposta a confirmar**. Substitui os tetos do grupo "Gemas" (e o teto por raridade dos bônus de pontos) pela regra abaixo. Nada disso está no jogo ainda. A versão 1 tinha picos altos demais (por exemplo, 30 de Dano crítico por gema e 330% de soma no pico); esta versão volta aos números mais próximos dos primeiros planos.
+Versão 2 de 03/12/2026 (com a **nerfada grande** pedida pelo Yuri). **Aprovada pelo Yuri em 03/12/2026 e já no jogo** (`intervaloDoBonus` em `src/rules/gemas.ts`; o sorteio com pico de 1% em `src/game/gemas.ts`). Substitui os tetos do grupo "Gemas" (e o teto por raridade dos bônus de pontos) pela regra abaixo. A versão 1 tinha picos altos demais (por exemplo, 30 de Dano crítico por gema e 330% de soma no pico); esta versão volta aos números mais próximos dos primeiros planos.
 
 ## 1. A regra (decidida pelo Yuri em 03/12/2026)
 
@@ -109,14 +109,14 @@ Cada gema Raro a Divino tem de 1 a 5 desses bônus (1, 1, 2, 3, 4 e 5 por rarida
 | Chance de material raro (Sorte do caçador) | p.p. | 0,1 a 0,3 | 0,25 a 0,45 | 0,4 a 0,7 | 0,5 a 0,9 | 0,75 a 1,3 | 0,95 a 1,6 | 1,2 a 2 | 1,41 | 22 |
 | Chance de ignorar o primeiro golpe recebido | % | 0,3 a 0,9 | 0,7 a 1,4 | 1,2 a 2,1 | 1,5 a 2,7 | 2,2 a 3,9 | 2,9 a 4,8 | 3,6 a 6 | 4,34 | 66 |
 
-## 5. O que precisa de decisão do Yuri
+## 5. Decisões do Yuri (03/12/2026)
 
-1. **Comum.** A Comum tem **0 secundários** hoje. Quer que passe a ter 1 secundário?
-2. **Os picos.** Se algum bônus parecer forte ou fraco, o Yuri passa o pico da Divina dele e as outras faixas saem sozinhas. Os mais "pesados" no pior caso (11 gemas no pico) são: HP máximo 1.100 de HP, Força 220 pontos, Cura recebida 88%, Dano crítico 88%, Redução de dano de crítico 88%, Contador da Especial 88%.
-3. **Pico de 1% para todas as raridades?** Ou outro número por raridade?
-4. **Gemas já sorteadas.** Foram sorteadas na escala antiga. Proponho **reescalar o valor de cada bônus para a faixa nova**, mantendo a posição relativa dentro da faixa.
-5. **Limites naturais.** A redução de dano continua limitada a 80% pela regra do jogo, e as chances nunca passam de 100%. Isso não é teto de gema, é limite lógico.
-6. **Poder de combate.** Antes de ligar, faço uma luta simulada com 11 gemas Divinas de média e de pico e refaço o relatório de balanceamento.
+1. **Comum:** continua **sem bônus secundário** (a faixa dela na tabela fica só como referência).
+2. **Pico de 1%** em todas as raridades.
+3. **Os picos** da tabela estão aprovados ("estão ótimos").
+4. **Gemas já sorteadas:** em aberto (veja a pergunta no chat).
+5. **Limites naturais** continuam: a redução de dano soma no máximo 80% (regra do jogo) e chances não passam de 100%.
+6. **Antes de lançar:** luta simulada com 11 gemas Divinas (média e pico) e novo relatório de balanceamento.
 
 ## 6. Chance de cada categoria por raridade (não muda)
 

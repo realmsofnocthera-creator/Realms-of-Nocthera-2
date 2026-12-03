@@ -1,6 +1,6 @@
 # Gemas: balanceamento por simulação (G6)
 
-Versão de 03/12/2026. **Todos os números abaixo vêm de simulação com semente fixa e de contas exatas sobre as tabelas do jogo** (`src/game/gemasSimulacao.ts`, travado por `src/game/__tests__/gemasSimulacao.test.ts`). Tudo que está marcado **[proposta]** é sugestão do Claude, **a confirmar pelo Yuri**; nada foi mudado nas regras por causa deste relatório.
+Versão de 03/12/2026. **Atenção: as seções de tetos (0, 1 e 5) ficaram superadas: em 03/12/2026 o Yuri tirou todos os tetos de gema e adotou faixas por raridade; veja `docs/GEMAS_BONUS_SECUNDARIOS.md`.** **Todos os números abaixo vêm de simulação com semente fixa e de contas exatas sobre as tabelas do jogo** (`src/game/gemasSimulacao.ts`, travado por `src/game/__tests__/gemasSimulacao.test.ts`). Tudo que está marcado **[proposta]** é sugestão do Claude, **a confirmar pelo Yuri**; nada foi mudado nas regras por causa deste relatório.
 
 Como regerar os números: `RELATORIO_GEMAS=/caminho/saida.json npx vitest run src/game/__tests__/gemasSimulacao.test.ts`.
 

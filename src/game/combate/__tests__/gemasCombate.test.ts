@@ -90,9 +90,9 @@ describe('dano das gemas (grupo "Gemas")', () => {
     expect(niveis('gema-olhar-do-abismo', { estrelaDoAlvo: 9 })).toEqual([0, 0, 0]);
     expect(niveis('gema-olhar-do-abismo')).toEqual([0, 0, 0]);
   });
-  it('Dano final (secundário) soma e respeita o teto de +12% do grupo', () => {
+  it('Dano final (secundário) soma sem teto de gema (Yuri, 03/12/2026)', () => {
     expect(dano({ 'bonus:dano-final': 1.5 })).toBe(1.5);
-    expect(dano({ 'bonus:dano-final': 40 })).toBe(12);
+    expect(dano({ 'bonus:dano-final': 40 })).toBe(40);
   });
   it('bônus secundários de dano: elemental, Especial, Ultimate e alvo com pouca vida', () => {
     expect(dano({ 'bonus:dano-elemental': 3 }, { golpeElemental: true })).toBe(3);
@@ -102,7 +102,7 @@ describe('dano das gemas (grupo "Gemas")', () => {
     expect(dano({ 'bonus:dano-da-ultimate': 4 }, { tipoDeAcao: 'ultimate' })).toBe(4);
     expect(dano({ 'bonus:dano-em-alvo-com-pouca-vida-abaixo-de-30': 5 }, { hpAlvo: 299 })).toBe(5);
     expect(dano({ 'bonus:dano-em-alvo-com-pouca-vida-abaixo-de-30': 5 }, { hpAlvo: 300 })).toBe(0);
-    expect(dano({ 'bonus:dano-elemental': 999 }, { golpeElemental: true })).toBe(20); // teto proposto
+    expect(dano({ 'bonus:dano-elemental': 999 }, { golpeElemental: true })).toBe(999); // sem teto de gema
   });
   it('sem gemas, nada muda', () => {
     expect(bonusDanoDeGemas(undefined, GOLPE)).toBe(0);
@@ -148,7 +148,7 @@ describe('defesa e sustento das gemas', () => {
   it('Floresta Eterna: regenera 0,5/1/1,5% por rodada (soma com o bônus secundário)', () => {
     expect([1, 2, 3].map((n) => regeneracaoDeGemas({ 'gema-floresta-eterna': n }))).toEqual([0.5, 1, 1.5]);
     expect(regeneracaoDeGemas({ 'gema-floresta-eterna': 2, 'bonus:regeneracao-por-rodada': 0.6 })).toBeCloseTo(1.6);
-    expect(regeneracaoDeGemas({ 'bonus:regeneracao-por-rodada': 99 })).toBe(4); // teto do grupo
+    expect(regeneracaoDeGemas({ 'bonus:regeneracao-por-rodada': 99 })).toBe(99); // sem teto de gema
   });
   it('Raiz Profunda: imune a Sono, Paralisia e Congelamento nas 1/2/3 primeiras rodadas', () => {
     expect(imunidadeInicialDeGemas({ 'gema-raiz-profunda': 1 }, 'sono', 1)).toBe(100);
@@ -209,7 +209,7 @@ describe('contadores, recarga e bônus secundários', () => {
     expect(chanceDeIgnorarPrimeiroGolpeDeGemas({ 'bonus:chance-de-ignorar-o-primeiro-golpe-recebido': 8 })).toBe(8);
     expect(criticoComReducaoDeGemas(2, 50)).toBe(1.5);
     expect(criticoComReducaoDeGemas(1, 50)).toBe(1);
-    expect(bonusDeGema({ 'bonus:roubo-de-vida': 30 }, 'roubo-de-vida')).toBe(8); // teto do grupo
+    expect(bonusDeGema({ 'bonus:roubo-de-vida': 30 }, 'roubo-de-vida')).toBe(30); // sem teto de gema
   });
 });
 
@@ -254,11 +254,11 @@ describe('as gemas no motor de combate', () => {
     expect(golpeDoHeroi({ 'gema-pressa-fatal': 3 }, 5).danoBruto).toBe(golpeDoHeroi({}, 5).danoBruto);
   });
 
-  it('o bônus secundário Dano final aumenta o dano e o teto de +12% segura o excesso', () => {
+  it('o bônus secundário Dano final aumenta o dano, sem teto de gema', () => {
     const base = golpeDoHeroi({}).danoBruto;
-    const comTeto = golpeDoHeroi({ 'bonus:dano-final': 12 }).danoBruto;
-    expect(comTeto).toBeGreaterThan(base);
-    expect(golpeDoHeroi({ 'bonus:dano-final': 500 }).danoBruto).toBe(comTeto);
+    const pouco = golpeDoHeroi({ 'bonus:dano-final': 12 }).danoBruto;
+    expect(pouco).toBeGreaterThan(base);
+    expect(golpeDoHeroi({ 'bonus:dano-final': 50 }).danoBruto).toBeGreaterThan(pouco);
   });
 
   it('Penetração de defesa faz o golpe físico causar mais dano efetivo contra um alvo com defesa', () => {

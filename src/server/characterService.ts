@@ -1870,7 +1870,7 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
     ]
   );
   const contraChefesDaMaestria = bonusDaMaestriaDeChefes(current.maestrias);
-  // Gemas: bônus secundário "Dano contra chefes" (já limitado pelo teto do grupo)
+  // Gemas: bônus secundário "Dano contra chefes" (sem teto de gema)
   const contraChefes = { ...contraChefesDaMaestria, danoPercentual: contraChefesDaMaestria.danoPercentual + bonusDeGema(habilidadesNoMotor, 'dano-contra-chefes') };
   const temContraChefes = contraChefes.danoPercentual > 0 || contraChefes.reducaoPercentual > 0;
   // Casca de Gravoskar: Sobreescudo extra no começo da luta (em % do HP máximo), que também sobe o teto dele

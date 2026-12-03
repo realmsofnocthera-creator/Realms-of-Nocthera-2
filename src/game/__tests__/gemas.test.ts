@@ -12,6 +12,8 @@ import {
   sortearRaridadeDaPurificacao,
   sortearSecundarios,
   validarTravas,
+  valoresDaFaixa,
+  pesosDosValoresDaFaixa,
   type Gema,
 } from '@/game/gemas';
 import { BONUS_DE_GEMA_ATIVOS, BONUS_DE_GEMA_MAP, CUSTO_DE_LAPIDACAO, PITY_DA_GEMA, PITY_ZERADO, SECUNDARIOS_POR_RARIDADE, TIPOS_DE_GEMA, intervaloDoBonus, type DefinicaoDeBonusDeGema } from '@/rules/gemas';
@@ -31,8 +33,7 @@ const BONUS_COMPLETO: DefinicaoDeBonusDeGema[] = ([1, 2, 3, 4] as const).flatMap
     categoria,
     unidade: 'percentual' as const,
     passo: 0.1,
-    raro: [1, 2] as const,
-    divino: [6, 9] as const,
+    pico: 9,
     motor: 'ja' as const,
   })),
 );
@@ -259,15 +260,36 @@ describe('atributos secundários', () => {
     expect((100 * t4) / total).toBeLessThan(11);
   });
 
-  it('o valor máximo da Divina fica no intervalo Divino', () => {
+  it('o valor da Divina fica na faixa da Divina (de 60% a 100% do pico)', () => {
     const sorteio = criarSorteioDaSemente(31);
     for (let i = 0; i < 500; i++) {
       for (const s of sortearSecundarios('divino', 5, sorteio)) {
         const def = BONUS_DE_GEMA_MAP[s.bonusId];
-        expect(s.valor).toBeGreaterThanOrEqual(def.divino[0]);
-        expect(s.valor).toBeLessThanOrEqual(def.divino[1]);
+        expect(s.valor).toBeGreaterThanOrEqual(def.pico * 0.55);
+        expect(s.valor).toBeLessThanOrEqual(def.pico + 1e-9);
       }
     }
+  });
+
+  it('o valor mais alto da faixa sai com 1% e os valores baixos são os mais comuns (Yuri, 03/12/2026)', () => {
+    const forca = BONUS_DE_GEMA_MAP['forca-pontos'];
+    const valores = valoresDaFaixa(forca, 'divino');
+    const pesos = pesosDosValoresDaFaixa(valores.length);
+    const soma = pesos.reduce((a, b) => a + b, 0);
+    expect(pesos[pesos.length - 1] / soma).toBeCloseTo(0.01, 4);
+    for (let i = 1; i < pesos.length; i++) expect(pesos[i]).toBeLessThan(pesos[i - 1]);
+    // vale para qualquer tamanho de faixa
+    for (const n of [2, 3, 4, 7, 15, 40]) {
+      const p = pesosDosValoresDaFaixa(n);
+      expect(p[n - 1] / p.reduce((a, b) => a + b, 0)).toBeCloseTo(0.01, 4);
+    }
+    // e no sorteio de verdade: perto de 1% de picos em 200 mil valores
+    const sorteio = criarSorteioDaSemente(77);
+    let picos = 0;
+    const N = 200000;
+    for (let i = 0; i < N; i++) if (sortearSecundarios('divino', 1, sorteio, [], [forca])[0].valor === valores[valores.length - 1]) picos++;
+    expect(picos / N).toBeGreaterThan(0.008);
+    expect(picos / N).toBeLessThan(0.012);
   });
 });
 

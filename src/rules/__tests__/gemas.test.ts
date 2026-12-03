@@ -3,6 +3,7 @@ import { HABILIDADES_ARMADURA, HABILIDADES_ARMADURA_MAP } from '@/rules/habilida
 import {
   BONUS_DE_GEMA,
   BONUS_DE_GEMA_ATIVOS,
+  BONUS_DE_GEMA_MAP,
   CHANCE_DA_HABILIDADE_POR_RARIDADE,
   CHANCE_DA_RARIDADE_NA_PURIFICACAO,
   CHANCE_DO_SECUNDARIO_POR_RARIDADE,
@@ -76,11 +77,16 @@ describe('os 50 bônus secundários', () => {
     for (const c of [1, 2, 3, 4]) expect(BONUS_DE_GEMA_ATIVOS.some((b) => b.categoria === c)).toBe(true);
   });
 
-  it('o intervalo vai do Raro ao Divino e só cresce com a raridade', () => {
+  it('a faixa da Força segue o exemplo do Yuri (proporção do pico) e o máximo da Divina é o pico', () => {
+    const forca = { ...BONUS_DE_GEMA_MAP['forca-pontos'], pico: 35 };
+    const faixas = (['comum', 'raro', 'muitoRaro', 'epico', 'lendario', 'mitico', 'divino'] as const).map((r) => intervaloDoBonus(forca, r));
+    expect(faixas).toEqual([[2, 5], [4, 8], [7, 12], [9, 16], [13, 23], [17, 28], [21, 35]]);
+  });
+
+  it('o intervalo só cresce com a raridade e o máximo da Divina é o pico', () => {
     for (const b of BONUS_DE_GEMA) {
-      expect(intervaloDoBonus(b, 'raro')).toEqual([b.raro[0], b.raro[1]]);
-      expect(intervaloDoBonus(b, 'divino')).toEqual([b.divino[0], b.divino[1]]);
-      const ordem: Exclude<RaridadeDeGema, 'comum'>[] = ['raro', 'muitoRaro', 'epico', 'lendario', 'mitico', 'divino'];
+      expect(intervaloDoBonus(b, 'divino')[1]).toBe(b.pico);
+      const ordem: RaridadeDeGema[] = ['comum', 'raro', 'muitoRaro', 'epico', 'lendario', 'mitico', 'divino'];
       for (let i = 1; i < ordem.length; i++) {
         const [a0, a1] = intervaloDoBonus(b, ordem[i - 1]);
         const [b0, b1] = intervaloDoBonus(b, ordem[i]);

@@ -11,13 +11,12 @@ import {
   PO_AO_DERRETER,
   PRECO_DA_GEMA_BRUTA_EM_DIAMANTES,
   RARIDADES_DE_GEMA,
-  TETOS_DO_GRUPO_GEMAS,
   intervaloDoBonus,
   type ContadoresDePity,
   type EstadoDaGemaBruta,
   type RaridadeDeGema,
 } from '@/rules/gemas';
-import { criarSorteioDaSemente, purificarGema } from '@/game/gemas';
+import { criarSorteioDaSemente, pesosDosValoresDaFaixa, purificarGema, valoresDaFaixa } from '@/game/gemas';
 
 /**
  * Simulação de balanceamento das Gemas (G6, 03/12/2026). Funções puras e determinísticas (semente fixa): servem ao relatório
@@ -199,34 +198,30 @@ export function chanceDeCadaBonus(pesosPorCategoria: readonly number[]): { id: s
   });
 }
 
-export interface LinhaDeTeto {
+export interface LinhaDeFaixa {
   bonusId: string;
   nome: string;
-  teto: number | null;
-  /** Maior valor numa só gema Divina. */
-  maxPorGemaDivina: number;
-  /** Quantas gemas Divinas cheias (valor máximo) precisam do bônus para bater o teto. */
-  gemasParaOTeto: number | null;
-  /** Valor se TODOS os encaixes Divinos (11) tivessem esse bônus no máximo, e quanto isso passa do teto (%). */
-  somaComOnzeEncaixes: number;
-  excessoPct: number | null;
+  /** Faixa [mínimo, máximo] de cada raridade, na ordem de `RARIDADES_DE_GEMA`. */
+  faixas: (readonly [number, number])[];
+  /** Valor médio sorteado numa gema Divina (queda geométrica, pico com 1%). */
+  mediaDaDivina: number;
+  /** Soma do bônus nos 11 encaixes Divinos se todos saíssem no pico (o pior caso; não há teto). */
+  onzeNoPico: number;
 }
 
-/** Para cada bônus ativo: o teto atual, o valor máximo por gema e quantas gemas seriam precisas para bater o teto. */
-export function tabelaDeTetos(): LinhaDeTeto[] {
-  const encaixes = PECAS_COM_ENCAIXE.reduce((s, p) => s + ENCAIXES_POR_PECA.divino[p], 0);
+/** Para cada bônus ativo: a faixa de cada raridade, a média da Divina e o pior caso de 11 gemas no pico. */
+export function tabelaDeFaixas(): LinhaDeFaixa[] {
+  const encaixes = totalDeEncaixes('divino');
   return BONUS_DE_GEMA_ATIVOS.map((b) => {
-    const max = intervaloDoBonus(b, 'divino')[1];
-    const teto = TETOS_DO_GRUPO_GEMAS[b.id] ?? null;
-    const soma = max * encaixes;
+    const valores = valoresDaFaixa(b, 'divino');
+    const pesos = pesosDosValoresDaFaixa(valores.length);
+    const soma = pesos.reduce((a, p) => a + p, 0);
     return {
       bonusId: b.id,
       nome: b.nome,
-      teto,
-      maxPorGemaDivina: max,
-      gemasParaOTeto: teto === null ? null : Math.ceil(teto / max),
-      somaComOnzeEncaixes: soma,
-      excessoPct: teto === null ? null : (soma / teto - 1) * 100,
+      faixas: RARIDADES_DE_GEMA.map((r) => intervaloDoBonus(b, r)),
+      mediaDaDivina: valores.reduce((a, v, i) => a + v * pesos[i], 0) / soma,
+      onzeNoPico: b.pico * encaixes,
     };
   });
 }

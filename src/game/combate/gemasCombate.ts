@@ -1,23 +1,21 @@
-import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR, TETOS_DO_GRUPO_GEMAS } from '@/rules/gemas';
+import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import { IDS_DAS_GEMAS_DE_ASSINATURA } from '@/rules/gemasHabilidades';
 import type { HabilidadesArmaduraAtivas } from './habilidadesArmaduraCombate';
 
 /**
  * Efeitos das gemas no combate (Grau II). O motor lê o mesmo mapa das habilidades de armadura (`HabilidadesArmaduraAtivas`):
  * as 30 gemas de assinatura entram com o id `gema-...` (nível 1 a 3 = quantas gemas iguais estão engastadas) e os bônus
- * secundários com `bonus:<id>` (a soma, na unidade do bônus, já limitada pelos tetos do grupo Gemas). Valem em todos os
+ * secundários com `bonus:<id>` (a soma, na unidade do bônus, sem teto de gema). Valem em todos os
  * modos de jogo (decisão do Yuri, 02/12/2026). Os números por nível vêm de `docs/GEMAS_E_HABILIDADES_EXCLUSIVAS.md` (propostas).
- * Os bônus de dano das gemas formam um grupo à parte do da regra 1.2.2 (o do grupo "Gemas", com teto próprio).
+ * Os bônus de dano das gemas formam um grupo à parte do da regra 1.2.2.
  */
 
 const por = (valores: readonly number[], nivel: number): number => valores[Math.min(nivel, valores.length) - 1] ?? 0;
 const abaixo = (hp: number, hpMax: number, limitePercentual: number) => hpMax > 0 && hp * 100 < hpMax * limitePercentual;
 
-/** Valor (já limitado pelo teto) do bônus secundário de gema, ou 0. */
+/** Soma do bônus secundário de gema, ou 0. Sem teto de gema (decidido pelo Yuri em 03/12/2026): os limites são os do jogo. */
 export function bonusDeGema(h: HabilidadesArmaduraAtivas | undefined, bonusId: string): number {
-  const v = h?.[PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + bonusId] ?? 0;
-  const teto = TETOS_DO_GRUPO_GEMAS[bonusId];
-  return teto === undefined ? v : Math.min(teto, v);
+  return h?.[PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + bonusId] ?? 0;
 }
 
 /** Nível da gema de assinatura (0 se não tem). */
