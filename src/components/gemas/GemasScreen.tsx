@@ -227,6 +227,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                     <span className={`${TEXTO_PIXEL} text-[2.8cqw] font-bold text-[#F5F3E0] tabular-nums`}>{pity.divino} {pity.divino === 1 ? 'purificação' : 'purificações'}</span>
                   </div>
                 </div>
+                <p className={`${TEXTO_PIXEL} text-[2cqw] leading-snug text-[#8FB3D1]`}>A gema Danificada não dá Divino e por isso não conta para o Divino garantido (conta para o Mítico).</p>
                 {pur.linhas.map((l) => (
                   <div key={l.estado} className="flex flex-col gap-[1cqw] border border-[#1F3550] bg-[#080C16]/80 p-[1.6cqw]">
                     <div className="flex items-center gap-[1.6cqw]">

@@ -78,7 +78,7 @@ describe('pity (dois contadores independentes)', () => {
     let pity = { ...PITY_ZERADO };
     const raridades: string[] = [];
     for (let i = 1; i <= 400; i++) {
-      const r = sortearRaridadeDaPurificacao('danificada', pity, sempreComum);
+      const r = sortearRaridadeDaPurificacao('perfeita', pity, sempreComum);
       pity = r.pity;
       raridades.push(r.raridade);
     }
@@ -88,6 +88,16 @@ describe('pity (dois contadores independentes)', () => {
     expect(raridades[299]).toBe('mitico');
     expect(raridades[399]).toBe('divino'); // 100 e 400 vencem juntos: a Divina tem prioridade
     expect(pity).toEqual(PITY_ZERADO);
+  });
+
+  it('a gema Danificada não dá Divino: não avança o contador do Divino nem recebe a garantia (Yuri, 03/12/2026)', () => {
+    let pity = { ...PITY_ZERADO };
+    for (let i = 0; i < 500; i++) pity = sortearRaridadeDaPurificacao('danificada', pity, sempreComum).pity;
+    expect(pity.semDivino).toBe(0); // 500 Danificadas e o contador do Divino não saiu do lugar
+    const quase = sortearRaridadeDaPurificacao('danificada', { semMitico: 0, semDivino: PITY_DA_GEMA.divino }, sempreComum);
+    expect(quase.raridade).toBe('comum'); // nem com o contador cheio a Danificada vira Divino
+    const b = sortearRaridadeDaPurificacao('bruta', { semMitico: 0, semDivino: PITY_DA_GEMA.divino - 1 }, sempreComum);
+    expect(b.raridade).toBe('divino');
   });
 
   it('uma Mítica por sorte zera só o contador do Mítico; a Divina zera os dois', () => {
@@ -118,7 +128,7 @@ describe('pity (dois contadores independentes)', () => {
     expect(pity.semMitico).toBe(30);
   });
 
-  it('a média de rolagens por Mítica+ e por Divina fica perto do planejado (≈80 e ≈370)', () => {
+  it('a média de rolagens por Mítica+ e por Divina fica perto do planejado (≈80 e ≈490, com a Danificada fora do pity do Divino)', () => {
     const sorteio = criarSorteioDaSemente(7);
     let pity = { ...PITY_ZERADO };
     let miticas = 0;
@@ -133,8 +143,8 @@ describe('pity (dois contadores independentes)', () => {
     }
     expect(n / miticas).toBeGreaterThan(70);
     expect(n / miticas).toBeLessThan(95);
-    expect(n / divinas).toBeGreaterThan(300);
-    expect(n / divinas).toBeLessThan(420);
+    expect(n / divinas).toBeGreaterThan(400);
+    expect(n / divinas).toBeLessThan(560);
   });
 });
 

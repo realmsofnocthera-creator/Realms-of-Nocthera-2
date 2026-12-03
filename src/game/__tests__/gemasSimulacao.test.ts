@@ -14,21 +14,22 @@ describe('simulação de balanceamento das gemas (G6)', () => {
       for (let i = 0; i < 5; i++) expect(Math.abs(r.observadoPct[i] - r.tabelaPct[i])).toBeLessThan(1.5);
       // o pity nunca deixa passar mais de 100 rolagens sem Mítico+ nem mais de 400 sem Divino
       expect(r.maiorEsperaPorMitico).toBeLessThanOrEqual(100);
-      expect(r.maiorEsperaPorDivino).toBeLessThanOrEqual(400);
+      if (estado !== 'danificada') expect(r.maiorEsperaPorDivino).toBeLessThanOrEqual(400);
       // a média simulada bate com a conta exata
       const e = esperaExata(estado);
       // o Mítico simulado fica até 12% abaixo da conta exata: o pity do Divino também entrega um Mítico+ e corta a espera
       expect(r.mediaAteMiticoOuMais / e.rolagensAteMiticoOuMais - 1).toBeGreaterThan(-0.12);
       expect(r.mediaAteMiticoOuMais / e.rolagensAteMiticoOuMais - 1).toBeLessThan(0.03);
-      expect(Math.abs(r.mediaAteDivino / e.rolagensAteDivino - 1)).toBeLessThan(0.05);
+      if (estado === 'danificada') expect(r.contagem[6]).toBe(0);
+      else expect(Math.abs(r.mediaAteDivino / e.rolagensAteDivino - 1)).toBeLessThan(0.05);
     }
   });
 
-  it('a conta exata: sem pity a perfeita demora 1/0,02 e a danificada nunca vê Divino de sorteio', () => {
+  it('a conta exata: sem pity a perfeita demora 1/0,02 e a danificada nunca dá Divino', () => {
     expect(esperaExata('perfeita').chanceMiticoOuMais).toBeCloseTo(0.02, 10);
     expect(esperaExata('perfeita').rolagensSemPityMitico).toBeCloseTo(50, 6);
     expect(esperaExata('danificada').chanceDivino).toBe(0);
-    expect(esperaExata('danificada').rolagensAteDivino).toBe(400); // só o pity entrega
+    expect(esperaExata('danificada').rolagensAteDivino).toBe(Number.POSITIVE_INFINITY);
     expect(esperaExata('bruta').rolagensAteMiticoOuMais).toBeLessThan(100);
   });
 

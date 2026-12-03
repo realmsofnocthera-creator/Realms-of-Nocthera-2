@@ -107,16 +107,18 @@ export interface ResultadoDaRaridade {
 /**
  * Sorteia a raridade de uma rolagem e atualiza os dois contadores do pity (decidido pelo Yuri): Mítico (ou melhor) a cada
  * 100 rolagens sem Mítico+; Divino a cada 400 sem Divino. A Divina tem prioridade. Sair Mítico+ zera o contador do Mítico;
- * sair Divino zera os dois.
+ * sair Divino zera os dois. A gema Danificada não dá Divino na tabela, então ela **não avança** o contador do Divino nem
+ * recebe a garantia dele (decidido pelo Yuri em 03/12/2026); o contador do Mítico avança em todas.
  */
 export function sortearRaridadeDaPurificacao(estado: EstadoDaGemaBruta, pityAtual: ContadoresDePity, sorteio: Sorteio): ResultadoDaRaridade {
   const semMitico = pityAtual.semMitico + 1;
-  const semDivino = pityAtual.semDivino + 1;
+  const podeDivino = estado !== 'danificada';
+  const semDivino = pityAtual.semDivino + (podeDivino ? 1 : 0);
   const iMitico = RARIDADES_DE_GEMA.indexOf('mitico');
   const iDivino = RARIDADES_DE_GEMA.indexOf('divino');
   let indice = escolherPorPeso(CHANCE_DA_RARIDADE_NA_PURIFICACAO[estado], sorteio);
   let garantida = false;
-  if (semDivino >= PITY_DA_GEMA.divino && indice < iDivino) {
+  if (podeDivino && semDivino >= PITY_DA_GEMA.divino && indice < iDivino) {
     indice = iDivino;
     garantida = true;
   } else if (semMitico >= PITY_DA_GEMA.mitico && indice < iMitico) {

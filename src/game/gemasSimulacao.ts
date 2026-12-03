@@ -116,7 +116,8 @@ export function esperaExata(estado: EstadoDaGemaBruta): EsperaExata {
     chanceMiticoOuMais: pM,
     chanceDivino: pD,
     rolagensAteMiticoOuMais: comTeto(pM, PITY_DA_GEMA.mitico),
-    rolagensAteDivino: comTeto(pD, PITY_DA_GEMA.divino),
+    // Danificada: sem Divino na tabela e sem contador do Divino (decidido pelo Yuri em 03/12/2026), nunca vem Divino.
+    rolagensAteDivino: estado === 'danificada' ? Number.POSITIVE_INFINITY : comTeto(pD, PITY_DA_GEMA.divino),
     rolagensSemPityMitico: pM > 0 ? 1 / pM : Number.POSITIVE_INFINITY,
     rolagensSemPityDivino: pD > 0 ? 1 / pD : Number.POSITIVE_INFINITY,
   };

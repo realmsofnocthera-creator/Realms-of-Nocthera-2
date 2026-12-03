@@ -6,9 +6,9 @@ Como regerar os números: `RELATORIO_GEMAS=/caminho/saida.json npx vitest run sr
 
 ## 1. Resumo (o que o Yuri precisa decidir)
 
-1. **O pity do Divino é barato demais com gema Danificada.** O contador conta toda rolagem, de qualquer estado. Com 400 gemas Danificadas (500 de ouro ou 10 Diamantes cada) sai um Divino garantido: **200 mil de ouro** ou **4.000 Diamantes**. Com a Bruta o custo esperado é 725 mil de ouro e com a Perfeita, 865 mil. Ou seja, o caminho mais barato para o Divino é o pior estado. **[proposta]** o pity avançar por estado (Danificada 0,25, Bruta 0,5, Perfeita 1) ou só contar a partir da Bruta.
+1. **[Decidido pelo Yuri em 03/12/2026, já no jogo]** a gema **Danificada não dá Divino**, então ela **não avança** o contador do Divino nem recebe a garantia dele; ela continua contando para o Mítico. Antes, 400 Danificadas (200 mil de ouro ou 4.000 Diamantes) davam um Divino garantido, o caminho mais barato. Agora o Divino só vem da Bruta (média de 363 rolagens) e da Perfeita (média de 173).
 2. **Os bônus de "pontos" (Força, Agilidade, Sorte, Inteligência, Arcano, Vitalidade, Vigor, HP e Iniciativa) não têm teto.** Com 11 encaixes, só de Força daria até **528 pontos**; o personagem de nível 60 tem **187** pontos livres (10 iniciais + 3 por nível). E o caminho mais barato é o das gemas **Raras**, em que o bônus de pontos de categoria 1 é o mais provável (Força: 8,75% por slot): cerca de 11 relançamentos e **230 de Pó** por gema. **[proposta]** tetos novos para esses nove bônus (seção 5).
-3. **Os tetos que já existem estão todos folgados para quem quiser acumular**: 40 dos 41 bônus com teto chegam nele com 2 a 9 gemas Divinas cheias; só o de material raro não chega. Mas **perseguir um bônus específico custa muito** (seção 4): o teto só aparece de verdade nos bônus de categorias 1 e 2, que são baratos.
+3. **Os tetos que já existem estão todos folgados para quem quiser acumular**: os 41 bônus com teto, exceto o de material raro, chegam nele com 2 a 9 gemas Divinas cheias. Mas **perseguir um bônus específico custa muito** (seção 4): o teto só aparece de verdade nos bônus de categorias 1 e 2, que são baratos.
 4. **A Lapidação de gema Divina é cara de propósito e está em ordem de grandeza coerente**: um relançamento custa 1.700 de Pó, o que são 253 rolagens de gema Bruta derretidas (cerca de 506 mil de ouro só nas rolagens). Quem quiser *um* bônus de categoria 4 numa Divina gasta em média **18 relançamentos** (31 mil de Pó). **Não recomendo mudar** (decisão do Yuri de 02/12/2026: custo exponencial).
 5. A Mítica e a Divina caem **mais do que a tabela promete** por causa do pity (seção 2): é o comportamento esperado; a tela de Purificar já mostra a chance da tabela e o contador.
 
@@ -19,22 +19,22 @@ Como regerar os números: `RELATORIO_GEMAS=/caminho/saida.json npx vitest run sr
 | Estado | Comum | Raro | M. raro | Épico | Lendário | Mítico | Divino |
 |---|---|---|---|---|---|---|---|
 | **Danificada** tabela (%) | 65,00 | 22,00 | 9,00 | 2,90 | 1,00 | 0,10 | 0,00 |
-| Danificada com pity (%) | 64,31 | 21,80 | 8,90 | 2,90 | 0,98 | 0,85 | 0,25 |
+| Danificada com pity (%) | 64,41 | 21,72 | 8,93 | 2,89 | 1,00 | 1,05 | 0,00 |
 | **Bruta** tabela (%) | 40,00 | 30,00 | 17,00 | 9,00 | 3,50 | 0,45 | 0,05 |
 | Bruta com pity (%) | 39,74 | 29,67 | 16,85 | 8,89 | 3,46 | 1,11 | 0,28 |
 | **Perfeita** tabela (%) | 25,00 | 28,00 | 24,00 | 14,00 | 7,00 | 1,50 | 0,50 |
 | Perfeita com pity (%) | 24,96 | 27,92 | 23,81 | 13,99 | 6,99 | 1,75 | 0,58 |
 
-Leitura: o Mítico+ real é **1,10%** (Danificada), **1,39%** (Bruta) e **2,33%** (Perfeita) contra 0,10%, 0,50% e 2,00% da tabela; o Divino real é 0,25%, 0,28% e 0,58% contra 0%, 0,05% e 0,50%. **Na Danificada, o pity vira a maior parte do Mítico e todo o Divino.**
+Leitura: o pity levanta o Mítico+ da Danificada, da Bruta e da Perfeita para cerca de 1,1%, 1,4% e 2,3% (a tabela diz 0,1%, 0,5% e 2,0%). O Divino da Danificada fica em 0%; o da Bruta e o da Perfeita sobe um pouco acima da tabela por causa do pity de 400.
 
-| Estado | Rolagens até Mítico+ (exata) | Simulada | Maior espera | Rolagens até Divino (exata) | Simulada | Maior espera | Pity do Mítico (por 200 mil) | Pity do Divino |
-|---|---|---|---|---|---|---|---|---|
-| Danificada | 95,2 | 91,3 | 100 | 400,0 | 400,0 | 400 | 1.482 | 500 |
-| Bruta | 78,8 | 72,0 | 100 | 362,6 | 360,5 | 400 | 1.295 | 443 |
-| Perfeita | 43,4 | 43,0 | 100 | 173,1 | 172,9 | 400 | 565 | 144 |
+| Estado | Rolagens até Mítico+ (exata) | Simulada | Maior espera | Rolagens até Divino (exata) | Simulada | Maior espera |
+|---|---|---|---|---|---|---|
+| Danificada | 95,2 | 95,3 | 100 | nunca | nunca | — |
+| Bruta | 78,8 | 72,0 | 100 | 362,6 | 360,5 | 400 |
+| Perfeita | 43,4 | 43,0 | 100 | 173,1 | 172,9 | 400 |
 
 - "Exata" é a conta de espera com teto de pity: E = (1 − (1 − p)^N) / p. A do Mítico fica até 12% acima da simulada porque o pity do Divino também entrega um Mítico+ e interrompe a espera.
-- O pity **nunca falha**: a maior espera simulada foi 100 rolagens sem Mítico+ e 400 sem Divino, em 600 mil rolagens.
+- O pity **nunca falha**: a maior espera simulada foi 100 rolagens sem Mítico+ e, para o Divino, 400 rolagens de Bruta ou Perfeita.
 
 ## 3. Custo para chegar ao Mítico e ao Divino
 
@@ -42,11 +42,11 @@ Esperança de custo, rolando só gemas de um estado e comprando na loja (20 por 
 
 | Estado | Ouro por Mítico+ | Ouro por Divino | Diamantes por Mítico+ | Diamantes por Divino | Dias de loja por Divino |
 |---|---|---|---|---|---|
-| Danificada | 47.604 | 200.000 | 952 | 4.000 | 20,0 |
+| Danificada | 47.604 | não dá Divino | 952 | — | — |
 | Bruta | 157.692 | 725.241 | 3.154 | 14.505 | 18,1 |
 | Perfeita | 216.845 | 865.342 | 10.842 | 43.267 | 8,7 |
 
-Duas leituras: (a) a Danificada é a mais barata em tudo, pelo pity, o que reforça a decisão 1; (b) o limite diário da loja (20 por estado) só atrasa quem quer o Divino só pela loja: de 9 a 20 dias.
+Leitura: o limite diário da loja (20 por estado) só atrasa quem quer o Divino só pela loja: cerca de 9 dias na Perfeita e 18 na Bruta. A Danificada serve para Mítico e para ganhar Pó, não para Divino.
 
 ## 4. Derreter e Lapidar: a economia do Pó
 
@@ -152,13 +152,13 @@ Para comparar: o personagem de nível 60 tem **187 pontos livres**, fora o que v
 
 | # | Decisão | O que eu recomendo | Impacto |
 |---|---|---|---|
-| 1 | Pity contado por estado | Danificada 0,25, Bruta 0,5, Perfeita 1 (o pity de 100 e 400 passa a ser em "rolagens de Perfeita") | Divino pela Danificada passa de 200 mil para cerca de 800 mil de ouro; Bruta, cerca de 1,6 milhão; Perfeita igual |
+| 1 | Danificada fora do pity do Divino | **Feito (03/12/2026)** | O Divino só vem da Bruta e da Perfeita |
 | 2 | Tetos para os 9 bônus de pontos | 120/100/80/1.500/20 (acima) | Fecha o caminho barato de empilhar Raras |
 | 3 | Teto de material raro | Baixar para 10 | Sem impacto de jogo; só coerência |
 | 4 | Custos da Lapidação e da Purificação | Manter | Já coerentes com as decisões do Yuri |
 | 5 | Tetos existentes | Manter | Todos folgados |
 
-Se o Yuri aprovar 1 e 2, a mudança são números em `src/rules/gemas.ts` e uma pequena regra de contagem em `sortearRaridadeDaPurificacao`, com o golden master regravado.
+As decisões 2 e 3 são só números em `src/rules/gemas.ts`.
 
 ## 7. Como o relatório foi feito
 
