@@ -207,16 +207,15 @@ describe('categoria sem opção', () => {
     expect(reajustarPesosPorCategoria([70, 30, 0, 0], [false, true, true, true])).toEqual([0, 100, 0, 0]);
   });
 
-  it('com os catálogos de hoje, a Divina de Suporte tem 25% de T4 e a Defensiva (sem T4) nunca a tem', () => {
+  it('com os catálogos de hoje (T4 promovidas em 03/12/2026), a Divina tem 25% de T4 em todos os tipos', () => {
     const sorteio = criarSorteioDaSemente(37);
     const n = 40000;
-    let suporteT4 = 0;
-    for (let i = 0; i < n; i++) {
-      if (sortearHabilidadePrincipal('divino', 'suporte', sorteio).categoria === 4) suporteT4++;
-      expect(sortearHabilidadePrincipal('divino', 'defensiva', sorteio).categoria).toBeLessThan(4);
+    for (const tipo of ['suporte', 'defensiva', 'magica', 'ofensiva'] as const) {
+      let t4 = 0;
+      for (let i = 0; i < n; i++) if (sortearHabilidadePrincipal('divino', tipo, sorteio).categoria === 4) t4++;
+      expect((100 * t4) / n).toBeGreaterThan(23.5);
+      expect((100 * t4) / n).toBeLessThan(26.5);
     }
-    expect((100 * suporteT4) / n).toBeGreaterThan(23.5);
-    expect((100 * suporteT4) / n).toBeLessThan(26.5);
   });
 });
 
