@@ -103,6 +103,7 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 - `docs/GEMAS_E_HABILIDADES_EXCLUSIVAS.md` — as 30 habilidades que só existem como gema.
 - `docs/GEMAS_PLANEJAMENTO.md` — o planejamento completo das Gemas e Engastes (02/12/2026): decisões do Yuri (sorteio, 7 raridades, Purificação, Lapidação com Pó, encaixes 8/11), propostas do Claude (50 bônus, tabelas de chance, custos, fases) e as perguntas em aberto. `GEMAS_PROPOSTA.md` é o histórico anterior.
 - `docs/GEMAS_BALANCEAMENTO.md` — o balanceamento das gemas por simulação (03/12/2026, proposta a confirmar): chance real com pity, custo até o Mítico e o Divino, economia do Pó, tetos dos bônus e as decisões recomendadas. Código em `src/game/gemasSimulacao.ts`.
+- `docs/GEMAS_BONUS_SECUNDARIOS.md` — a lista completa dos 50 bônus secundários com a faixa de cada raridade, sem teto (03/12/2026, proposta a confirmar): regra do Yuri, sorteio do valor (pico com 1%) e as decisões em aberto.
 - `docs/CACADA_10_ESTRELAS.md`, `docs/CACADA_11_ESTRELAS.md` e `docs/CACADA_12_ESTRELAS.md` — os monstros 10★ (Primordiais do Abismo), 11★ (Soberanos do Vazio) e 12★ (Divinos Caídos, com a raridade Divino em branco-pérola): já no jogo, sem arte,
   armas e armaduras; textos e números ainda para o Yuri aprovar.
 - `docs/CONJUNTOS_DE_EQUIPAMENTO.md` — os conjuntos Míticos e Divinos do Grau II: decisões do Yuri (6 peças, bônus escalonados, passiva única, gema extra) e o que falta decidir.
