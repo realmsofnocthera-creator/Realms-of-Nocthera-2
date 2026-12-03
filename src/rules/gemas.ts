@@ -284,10 +284,37 @@ export function intervaloDoBonus(bonus: DefinicaoDeBonusDeGema, raridade: Exclud
 }
 
 /**
+ * Teto dos bônus de pontos, por raridade da gema (decidido pelo Yuri em 03/12/2026: "teto por raridade"; a regra de
+ * 1,5 gema cheia é proposta do Claude, a confirmar). As gemas de uma raridade só somam, por bônus, até 1,5 vez o máximo
+ * que UMA gema dessa raridade pode dar: empilhar gemas Raras baratas não passa de 1,5 Rara, e o teto cresce com a raridade
+ * junto com o valor da gema. O teto total do bônus é a soma das raridades (Força: 21 + 32 + 41 + 52 + 62 + 72 = 280, quase
+ * impossível de juntar: a Divina nem sorteia bônus de pontos e a Mítica quase não).
+ */
+export const FATOR_DO_TETO_DE_PONTOS_POR_RARIDADE = 1.5;
+
+/** Os bônus de pontos (valem pontos, não percentual) que passam pelo teto por raridade. */
+export const BONUS_DE_PONTOS_COM_TETO_POR_RARIDADE: readonly string[] = ['forca-pontos', 'agilidade-pontos', 'sorte', 'inteligencia-pontos', 'arcano', 'vitalidade-pontos', 'vigor-pontos', 'hp-maximo-pontos', 'iniciativa'];
+
+/** Quanto as gemas de uma raridade podem somar de um bônus de pontos (null se o bônus não tem teto por raridade). */
+export function tetoDePontosDaRaridade(bonusId: string, raridade: RaridadeDeGema): number | null {
+  if (!BONUS_DE_PONTOS_COM_TETO_POR_RARIDADE.includes(bonusId)) return null;
+  const bonus = BONUS_DE_GEMA_MAP[bonusId];
+  if (!bonus || raridade === 'comum') return 0;
+  const [, maximo] = intervaloDoBonus(bonus, raridade);
+  return Math.round(maximo * FATOR_DO_TETO_DE_PONTOS_POR_RARIDADE * 100) / 100;
+}
+
+/** O teto da soma de todas as raridades de um bônus de pontos. */
+export const TETO_DOS_BONUS_DE_PONTOS: Readonly<Record<string, number>> = Object.fromEntries(
+  BONUS_DE_PONTOS_COM_TETO_POR_RARIDADE.map((id) => [id, Math.round(RARIDADES_DE_GEMA.reduce((soma, r) => soma + (tetoDePontosDaRaridade(id, r) ?? 0), 0) * 100) / 100]),
+);
+
+/**
  * Tetos do grupo "Gemas" (aprovados pelo Yuri em 02/12/2026 como ponto de partida; o ajuste fino é a fase G6). Valem para a
  * soma dos bônus secundários de todas as gemas equipadas; a unidade é a do bônus (% ou pontos percentuais).
  */
 export const TETOS_DO_GRUPO_GEMAS: Readonly<Record<string, number>> = {
+  ...TETO_DOS_BONUS_DE_PONTOS,
   'dano-final': 12,
   'dano-critico': 40,
   'chance-de-critico': 15,
@@ -329,7 +356,8 @@ export const TETOS_DO_GRUPO_GEMAS: Readonly<Record<string, number>> = {
   'hp-maximo-pct': 20,
   'xp-ganho': 20,
   'ouro-ganho': 20,
-  'chance-de-material-raro-sorte-do-cacador': 20,
+  // Baixado de 20 para 10 (aprovado pelo Yuri em 03/12/2026): o máximo por gema é 1, então 11 encaixes nunca chegavam a 20.
+  'chance-de-material-raro-sorte-do-cacador': 10,
 };
 
 /** Prefixo das chaves dos bônus secundários no mapa de habilidades do combate (`bonus:<id>`, valor na unidade do bônus). */

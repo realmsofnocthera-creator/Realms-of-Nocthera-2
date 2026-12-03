@@ -206,8 +206,8 @@ describe('gemas na ficha', () => {
     const com = calcularFichaEquipamento(equipamento, armas, armaduras, [], undefined, gemas);
     expect(com.habilidades['gema-pressa-fatal']).toBe(2);
     expect(com.habilidades['gema-derradeiro']).toBeUndefined();
-    expect(com.atributos.forca - sem.atributos.forca).toBe(80);
-    expect(com.hpExtra - sem.hpExtra).toBe(1000);
+    expect(com.atributos.forca - sem.atributos.forca).toBe(72); // 2 Divinas de 40 Força, mas a Divina só soma até 72
+    expect(com.hpExtra - sem.hpExtra).toBe(900); // 2 Divinas de 500 de HP, mas a Divina só soma até 900
     expect(com.percentuais.danoFisico - sem.percentuais.danoFisico).toBe(6);
     expect(com.habilidades['bonus:dano-final']).toBe(4);
     expect(com.percentuaisDeAtributo?.forca).toBe(6);
@@ -227,6 +227,19 @@ describe('gemas na ficha', () => {
     const g = gema('e1', { secundarios: [{ bonusId: 'xp-ganho', valor: 9 }, { bonusId: 'ouro-ganho', valor: 9 }, { bonusId: 'chance-de-material-raro-sorte-do-cacador', valor: 9 }] });
     const f = calcularFichaEquipamento({ armaId: 'a1', armadura: {} }, [{ ...ARMA_MITICA, gemas: ['e1'] }], [], [], undefined, [g]);
     expect(f.economiaDeGemas).toEqual({ xp: 9, ouro: 9, materialRaro: 9 });
+  });
+
+  it('bônus de pontos: teto por raridade da gema, 1,5 gema cheia (Yuri, 03/12/2026)', () => {
+    const forca = (raridade: string, valor: number) => ({ habilidadeId: 'gema-pressa-fatal', raridade, secundarios: [{ bonusId: 'forca-pontos', valor }] }) as never;
+    const f = (gs: never[]) => somarGemasNasHabilidades({}, gs)['bonus:forca-pontos'];
+    // 11 Raras de 14 de Força: só a parte da Rara (21 = 1,5 × 14) vale; antes dava 154
+    expect(f(Array.from({ length: 11 }, () => forca('raro', 14)))).toBe(21);
+    // as raridades somam entre si, cada uma até a sua parte: Rara 21 + Épica 27 (inteira) + Divina 72
+    expect(f([forca('raro', 14), forca('raro', 14), forca('epico', 27), forca('divino', 48), forca('divino', 48)])).toBe(21 + 27 + 72);
+    // abaixo da parte, o valor é inteiro
+    expect(f([forca('mitico', 20)])).toBe(20);
+    // o teto de tudo junto é a soma das partes (279 na Força)
+    expect(f(['raro', 'muitoRaro', 'epico', 'lendario', 'mitico', 'divino'].map((r) => forca(r, 999)))).toBe(279);
   });
 
   it('as habilidades de gema das peças e as das gemas se somam até o nível máximo', () => {

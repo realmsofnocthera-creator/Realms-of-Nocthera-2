@@ -4,7 +4,15 @@ Versão de 03/12/2026. **Todos os números abaixo vêm de simulação com sement
 
 Como regerar os números: `RELATORIO_GEMAS=/caminho/saida.json npx vitest run src/game/__tests__/gemasSimulacao.test.ts`.
 
-## 1. Resumo (o que o Yuri precisa decidir)
+## 0. Decisões do Yuri (03/12/2026), já no jogo
+
+1. A gema **Danificada não avança o pity do Divino** (e não recebe a garantia dele).
+2. **Teto por raridade nos bônus de pontos** (Força, Agilidade, Sorte, Inteligência, Arcano, Vitalidade, Vigor, HP máximo e Iniciativa): as gemas de cada raridade só somam, por bônus, até **1,5 vez o máximo que uma gema daquela raridade pode dar** (a regra de 1,5 é proposta do Claude, a confirmar). Força, por exemplo: Rara 21, Muito rara 31,2, Épica 41,4, Lendária 51,6, Mítica 61,8, Divina 72 (soma 279, mas a Divina nem sorteia pontos e a Mítica quase não). Onze Raras de Força, que davam 154 pontos, agora dão **21**.
+3. **Teto de material raro (Sorte do caçador) baixado de 20 para 10.**
+
+Código: `tetoDePontosDaRaridade` em `src/rules/gemas.ts` e `somarGemasNasHabilidades` em `src/game/gemasPersonagem.ts`.
+
+## 1. Resumo (o que o Yuri precisava decidir; as decisões 1 a 3 acima já foram tomadas)
 
 1. **[Decidido pelo Yuri em 03/12/2026, já no jogo]** a gema **Danificada não dá Divino**, então ela **não avança** o contador do Divino nem recebe a garantia dele; ela continua contando para o Mítico. Antes, 400 Danificadas (200 mil de ouro ou 4.000 Diamantes) davam um Divino garantido, o caminho mais barato. Agora o Divino só vem da Bruta (média de 363 rolagens) e da Perfeita (média de 173).
 2. **Os bônus de "pontos" (Força, Agilidade, Sorte, Inteligência, Arcano, Vitalidade, Vigor, HP e Iniciativa) não têm teto.** Com 11 encaixes, só de Força daria até **528 pontos**; o personagem de nível 60 tem **187** pontos livres (10 iniciais + 3 por nível). E o caminho mais barato é o das gemas **Raras**, em que o bônus de pontos de categoria 1 é o mais provável (Força: 8,75% por slot): cerca de 11 relançamentos e **230 de Pó** por gema. **[proposta]** tetos novos para esses nove bônus (seção 5).
@@ -127,7 +135,7 @@ O teto vale para a **soma** dos bônus de todas as gemas equipadas. A tabela mos
 | chance-de-material-raro-sorte-do-cacador | 20 | 1 | 20 | 11,0 | -45% |
 
 - Os bônus de categoria 1 e 2 são os que realmente chegam ao teto (são baratos de perseguir); os de categoria 4 ficam muito longe na prática (seção 4).
-- O bônus de **material raro (Sorte do caçador)** tem teto 20 e máximo 1 por gema: a soma de 11 encaixes dá 11, nunca chega ao teto. **[proposta]** baixar o teto para 10 ou subir o valor por gema.
+- O bônus de **material raro (Sorte do caçador)** tem teto 20 e máximo 1 por gema: a soma de 11 encaixes dá 11, nunca chega ao teto. (Já baixado para 10 em 03/12/2026.)
 - **Nenhum teto parece baixo demais**; o mais apertado é o da redução da recarga racial (teto 2, máximo 1 por gema) e é de propósito.
 
 ### Bônus sem teto
@@ -146,15 +154,15 @@ O teto vale para a **soma** dos bônus de todas as gemas equipadas. A tabela mos
 
 Para comparar: o personagem de nível 60 tem **187 pontos livres**, fora o que vem de armas e peças.
 
-**[proposta]** teto de pontos para o grupo "Gemas" (a ordem de grandeza é "2,5 gemas Divinas cheias"): **Força, Inteligência, Arcano, Vitalidade, Vigor: 120**; **Agilidade: 100**; **Sorte: 80**; **HP máximo: 1.500**; **Iniciativa: 20**. Com isso o pior caso de Força vai de 528 para 120 (−77%), e o jogador ainda sente a gema (120 pontos são 64% dos pontos livres do nível 60). Sem o teto novo, 11 gemas Raras de Força (14 cada) já dariam **154 pontos** por cerca de 2.500 de Pó.
+**[Decidido em 03/12/2026]** o teto é por raridade da gema, 1,5 gema cheia (seção 0); a proposta anterior de um teto único (120, 100, 80, 1.500 e 20) foi trocada por ela.
 
 ## 6. O que eu recomendo fazer
 
 | # | Decisão | O que eu recomendo | Impacto |
 |---|---|---|---|
 | 1 | Danificada fora do pity do Divino | **Feito (03/12/2026)** | O Divino só vem da Bruta e da Perfeita |
-| 2 | Tetos para os 9 bônus de pontos | 120/100/80/1.500/20 (acima) | Fecha o caminho barato de empilhar Raras |
-| 3 | Teto de material raro | Baixar para 10 | Sem impacto de jogo; só coerência |
+| 2 | Tetos dos 9 bônus de pontos | **Feito (03/12/2026)**: teto por raridade, 1,5 gema cheia | Fecha o caminho barato de empilhar Raras |
+| 3 | Teto de material raro | **Feito (03/12/2026)**: 20 → 10 | Só coerência |
 | 4 | Custos da Lapidação e da Purificação | Manter | Já coerentes com as decisões do Yuri |
 | 5 | Tetos existentes | Manter | Todos folgados |
 
