@@ -31,6 +31,7 @@ import {
 import { MATERIAIS } from '@/rules/materiais';
 import { MATERIAIS_MUNDO } from '@/rules/materiaisArmas';
 import type { CategoriaDoMercado, ItemDoAnuncio, MoedaDoMercado, RaridadeDoMercado } from '@/rules/mercado';
+import { nomeDaRaridadeDoAnuncio } from '@/rules/mercado';
 import { sorteadorDaSemente } from '@/server/almas';
 import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { comMensagem, novaMensagem } from '@/server/correio';
@@ -252,7 +253,7 @@ export async function estadoDoLeilao(uid: string, agora = new Date()): Promise<E
       nome: i.nome,
       categoria: i.categoria,
       raridade: i.raridade,
-      nomeDaRaridade: EMBLEMA_RARIDADE_MAP[i.raridade]?.nome ?? i.raridade,
+      nomeDaRaridade: nomeDaRaridadeDoAnuncio(i.raridade),
       detalhe: i.detalhe,
       quantidade: i.quantidade,
       moeda: i.moeda,

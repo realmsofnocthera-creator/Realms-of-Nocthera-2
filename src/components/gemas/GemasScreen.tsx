@@ -13,12 +13,14 @@ import { poAoDerreter } from '@/game/gemas';
 import {
   custosDeLapidacao,
   gemasDaTela,
+  habilidadesDasGemas,
+  type FiltrosDeGemas,
   pityDaTela,
   purificacaoDaTela,
   type FiltroDeGemas,
   type GemaTela,
 } from '@/lib/gemasTela';
-import { ID_DO_PO_PRISMATICO, ID_DO_SELO_DE_FIXACAO, LIMITE_DE_GEMAS_GUARDADAS, type EstadoDaGemaBruta } from '@/rules/gemas';
+import { ID_DO_PO_PRISMATICO, ID_DO_SELO_DE_FIXACAO, LIMITE_DE_GEMAS_GUARDADAS, NOMES_DAS_RARIDADES_DE_GEMA, NOMES_DOS_TIPOS_DE_GEMA, RARIDADES_DE_GEMA, TIPOS_DE_GEMA, type EstadoDaGemaBruta } from '@/rules/gemas';
 import { formatarCompacto } from '@/rules/numerosCompactos';
 import { chamarGemas } from './chamarGemas';
 import { IconeDaGema, SlotDeGema, TextoDaGema } from './pecasDeGema';
@@ -112,6 +114,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
 }) {
   const [aba, setAba] = useState<Aba>(abaInicial);
   const [filtro, setFiltro] = useState<FiltroDeGemas>('todas');
+  const [filtros, setFiltros] = useState<FiltrosDeGemas>({});
   const [aberta, setAberta] = useState<string | null>(gemaAbertaInicial);
   const [novas, setNovas] = useState<string[] | null>(novasIniciais);
   const [lapidando, setLapidando] = useState<string | null>(lapidandoInicial);
@@ -122,7 +125,8 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
   const [aviso, setAviso] = useState<string | null>(null);
 
   const todas = useMemo(() => gemasDaTela(character, 'todas'), [character]);
-  const lista = useMemo(() => gemasDaTela(character, filtro), [character, filtro]);
+  const lista = useMemo(() => gemasDaTela(character, filtro, filtros), [character, filtro, filtros]);
+  const habilidades = useMemo(() => habilidadesDasGemas(character), [character]);
   const doDetalhe = todas.find((g) => g.id === aberta) ?? null;
   const paraLapidar = todas.filter((g) => g.raridade !== 'comum');
   const gemaDaLapidacao = paraLapidar.find((g) => g.id === lapidando) ?? null;
@@ -252,6 +256,20 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                   {([['todas', `Todas (${todas.length})`], ['livres', `Livres (${livres})`], ['engastadas', `Engastadas (${todas.length - livres})`]] as const).map(([id, nome]) => (
                     <button key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)} className={`font-cinzel font-extrabold uppercase text-[2.2cqw] min-h-[7.5cqw] border cursor-pointer ${filtro === id ? 'border-[#6FE3EE] text-[#DFF3FF] bg-[#0A2A36]' : 'border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80'}`}>{nome}</button>
                   ))}
+                </div>
+                <div role="group" aria-label="Filtrar por tipo, raridade e habilidade" className="grid grid-cols-3 gap-[1cqw]">
+                  <select aria-label="Tipo" value={filtros.tipo ?? ''} onChange={(e) => setFiltros((f) => ({ ...f, tipo: (e.target.value || undefined) as FiltrosDeGemas['tipo'] }))} className="font-cinzel font-bold text-[2.2cqw] min-h-[7.5cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 min-w-0">
+                    <option value="">Tipo: todos</option>
+                    {TIPOS_DE_GEMA.map((t) => <option key={t} value={t}>{NOMES_DOS_TIPOS_DE_GEMA[t]}</option>)}
+                  </select>
+                  <select aria-label="Raridade" value={filtros.raridade ?? ''} onChange={(e) => setFiltros((f) => ({ ...f, raridade: (e.target.value || undefined) as FiltrosDeGemas['raridade'] }))} className="font-cinzel font-bold text-[2.2cqw] min-h-[7.5cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 min-w-0">
+                    <option value="">Raridade: todas</option>
+                    {[...RARIDADES_DE_GEMA].reverse().map((r) => <option key={r} value={r}>{NOMES_DAS_RARIDADES_DE_GEMA[r]}</option>)}
+                  </select>
+                  <select aria-label="Habilidade" value={filtros.habilidadeId ?? ''} onChange={(e) => setFiltros((f) => ({ ...f, habilidadeId: e.target.value || undefined }))} className="font-cinzel font-bold text-[2.2cqw] min-h-[7.5cqw] border border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80 min-w-0">
+                    <option value="">Habilidade: todas</option>
+                    {habilidades.map((h) => <option key={h.id} value={h.id}>{`${h.nome} (${h.quantidade})`}</option>)}
+                  </select>
                 </div>
                 <ul className="grid gap-[1cqw]" style={{ gridTemplateColumns: `repeat(${COLUNAS}, 1fr)`, justifyItems: 'center' }}>
                   {Array.from({ length: celulas }, (_, n) => {

@@ -40,6 +40,7 @@ export interface GemaTela {
   raridade: RaridadeDeGema;
   raridadeNome: string;
   cor: string;
+  habilidadeId: string;
   habilidadeNome: string;
   /** O efeito da habilidade principal (a gema vale 1 nível). */
   efeito: string;
@@ -75,6 +76,7 @@ export function gemaParaTela(g: GemaDoPersonagem, onde: ReadonlyMap<string, stri
     raridade: g.raridade,
     raridadeNome: NOMES_DAS_RARIDADES_DE_GEMA[g.raridade],
     cor: COR_RARIDADE[g.raridade === 'mitico' ? 'divino' : g.raridade] ?? '#C7D8E8',
+    habilidadeId: g.habilidadeId,
     habilidadeNome: hab?.nome ?? g.habilidadeId,
     efeito: efeitoDaHabilidadeDeGema(g.habilidadeId, 1),
     secundarios: g.secundarios.map((s) => linhaDoBonus(s.bonusId, s.valor)),
@@ -85,14 +87,30 @@ export function gemaParaTela(g: GemaDoPersonagem, onde: ReadonlyMap<string, stri
 export type FiltroDeGemas = 'todas' | 'livres' | 'engastadas';
 
 /** As gemas do personagem, da mais rara para a mais comum (e por nome da habilidade), com o filtro. */
-export function gemasDaTela(c: Pick<CharacterDocument, 'gemas' | 'armas' | 'armaduras'>, filtro: FiltroDeGemas = 'todas', tipo?: GemaDoPersonagem['tipo']): GemaTela[] {
+/** Os filtros da lista de gemas (G5, 03/12/2026): cada um é opcional e eles se combinam. */
+export interface FiltrosDeGemas {
+  tipo?: GemaDoPersonagem['tipo'];
+  raridade?: RaridadeDeGema;
+  habilidadeId?: string;
+}
+
+export function gemasDaTela(c: Pick<CharacterDocument, 'gemas' | 'armas' | 'armaduras'>, filtro: FiltroDeGemas = 'todas', filtros: FiltrosDeGemas = {}): GemaTela[] {
   const onde = ondeEstaCadaGema(c);
   return (c.gemas ?? [])
-    .filter((g) => (tipo ? g.tipo === tipo : true))
+    .filter((g) => (!filtros.tipo || g.tipo === filtros.tipo) && (!filtros.raridade || g.raridade === filtros.raridade) && (!filtros.habilidadeId || g.habilidadeId === filtros.habilidadeId))
     .map((g) => ({ g, tela: gemaParaTela(g, onde) }))
     .filter(({ tela }) => (filtro === 'livres' ? !tela.engastadaEm : filtro === 'engastadas' ? !!tela.engastadaEm : true))
     .sort((a, b) => ORDEM_DA_RARIDADE[b.g.raridade] - ORDEM_DA_RARIDADE[a.g.raridade] || a.tela.habilidadeNome.localeCompare(b.tela.habilidadeNome, 'pt-BR'))
     .map(({ tela }) => tela);
+}
+
+/** As habilidades que o personagem tem em gemas (para o filtro por habilidade), em ordem alfabética, com quantas gemas de cada. */
+export function habilidadesDasGemas(c: Pick<CharacterDocument, 'gemas'>): { id: string; nome: string; quantidade: number }[] {
+  const conta = new Map<string, number>();
+  for (const g of c.gemas ?? []) conta.set(g.habilidadeId, (conta.get(g.habilidadeId) ?? 0) + 1);
+  return [...conta.entries()]
+    .map(([id, quantidade]) => ({ id, nome: HABILIDADES_DE_GEMA.find((h) => h.id === id)?.nome ?? id, quantidade }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
 export interface LinhaDePurificacao {

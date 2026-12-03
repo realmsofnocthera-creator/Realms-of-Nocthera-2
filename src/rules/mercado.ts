@@ -10,6 +10,8 @@ export const NIVEL_DO_MERCADO = 10;
 export const ANUNCIOS_ATIVOS_MAXIMOS = 20;
 export const DIAS_DO_ANUNCIO = 7;
 export const DURACAO_DO_ANUNCIO_MS = DIAS_DO_ANUNCIO * 24 * 60 * 60 * 1000;
+import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
+
 /** Só um limite técnico (o Yuri não quis preço máximo contra abuso). */
 export const PRECO_MAXIMO = 1_000_000_000;
 export const ANUNCIOS_POR_PAGINA = 30;
@@ -17,7 +19,7 @@ export const ANUNCIOS_POR_PAGINA = 30;
 export const MOEDAS_DO_MERCADO = ['ouro', 'diamantes'] as const;
 export type MoedaDoMercado = (typeof MOEDAS_DO_MERCADO)[number];
 
-export const CATEGORIAS_DO_MERCADO = ['material', 'carta', 'emblema', 'arma', 'armadura', 'recurso'] as const;
+export const CATEGORIAS_DO_MERCADO = ['material', 'carta', 'emblema', 'arma', 'armadura', 'gema', 'recurso'] as const;
 export type CategoriaDoMercado = (typeof CATEGORIAS_DO_MERCADO)[number];
 
 export const NOME_DA_CATEGORIA: Readonly<Record<CategoriaDoMercado, string>> = {
@@ -26,11 +28,33 @@ export const NOME_DA_CATEGORIA: Readonly<Record<CategoriaDoMercado, string>> = {
   emblema: 'Emblemas',
   arma: 'Armas',
   armadura: 'Armaduras',
+  gema: 'Gemas',
   recurso: 'Recursos',
 };
 
 export const RARIDADES_DO_MERCADO = ['comum', 'raro', 'muitoRaro', 'epico', 'lendario', 'mitico'] as const;
 export type RaridadeDoMercado = (typeof RARIDADES_DO_MERCADO)[number];
+/**
+ * A raridade de um anúncio da Troca: a do Mercado mais o `divino` (03/12/2026). Sem ele as armas, peças e gemas Divinas
+ * apareciam como Comuns. A Loja e o Leilão continuam com `RaridadeDoMercado` (não vendem itens Divinos).
+ */
+export const RARIDADES_DOS_ANUNCIOS = [...RARIDADES_DO_MERCADO, 'divino'] as const;
+export type RaridadeDoAnuncio = (typeof RARIDADES_DOS_ANUNCIOS)[number];
+/** O nome da raridade na tela (o `divino` não está na tabela dos emblemas). */
+export const nomeDaRaridadeDoAnuncio = (r: string): string => (r === 'divino' ? 'Divino' : EMBLEMA_RARIDADE_MAP[r as keyof typeof EMBLEMA_RARIDADE_MAP]?.nome ?? r);
+
+/**
+ * Só a gema purificada se vende (decidido pelo Yuri em 02/12/2026): a gema bruta não. A gema engastada tem de ser
+ * tirada do equipamento antes, e uma arma ou peça com gema engastada também não se vende (tire as gemas antes).
+ */
+export interface GemaDoAnuncio {
+  id: string;
+  tipo: string;
+  raridade: string;
+  habilidadeId: string;
+  secundarios: { bonusId: string; valor: number }[];
+  criadaEm: string;
+}
 
 /**
  * Recursos que podem ser vendidos em quantidade: selos de busca, os saldos da Expedição e dos colecionáveis e os
@@ -93,7 +117,8 @@ export type ItemDoAnuncio =
   | { tipo: 'carta'; carta: { id: string; tipo: string; efeitos: unknown[]; despertar: number } }
   | { tipo: 'emblema'; emblema: { id: string; tipo: string; estrelas: number } }
   | { tipo: 'arma'; arma: Record<string, unknown> & { id: string; baseId: string } }
-  | { tipo: 'armadura'; armadura: Record<string, unknown> & { id: string; pecaId: string } };
+  | { tipo: 'armadura'; armadura: Record<string, unknown> & { id: string; pecaId: string } }
+  | { tipo: 'gema'; gema: GemaDoAnuncio };
 
 /** mercado/{id}: um anúncio ativo (vendido, cancelado ou devolvido, o documento é apagado). */
 export interface AnuncioDoMercado {
@@ -102,7 +127,7 @@ export interface AnuncioDoMercado {
   vendedorNome: string;
   item: ItemDoAnuncio;
   categoria: CategoriaDoMercado;
-  raridade: RaridadeDoMercado;
+  raridade: RaridadeDoAnuncio;
   /** O nome do item, para a tela e a busca. */
   nome: string;
   /** Uma linha de detalhe (atributo da arma, estrelas do emblema...). */
@@ -165,7 +190,7 @@ export function anuncioDoDocumento(id: string, bruto: unknown): AnuncioDoMercado
     vendedorNome: texto(o.vendedorNome),
     item,
     categoria: o.categoria as CategoriaDoMercado,
-    raridade: (RARIDADES_DO_MERCADO as readonly string[]).includes(String(o.raridade)) ? (o.raridade as RaridadeDoMercado) : 'comum',
+    raridade: (RARIDADES_DOS_ANUNCIOS as readonly string[]).includes(String(o.raridade)) ? (o.raridade as RaridadeDoAnuncio) : 'comum',
     nome: texto(o.nome),
     detalhe: texto(o.detalhe),
     quantidade: typeof o.quantidade === 'number' && o.quantidade > 0 ? Math.floor(o.quantidade) : 1,

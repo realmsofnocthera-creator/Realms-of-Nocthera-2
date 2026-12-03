@@ -264,3 +264,69 @@ describe('Mochila cheia de armas (7.2)', () => {
     expect((await erro(agirNoCorreio('c1', 'resgatar', { id: msg.id }, T0)))?.message).toMatch(/armas estão cheias/);
   });
 });
+
+describe('Gemas no Mercado (G5)', () => {
+  const gema = (id: string, raridade = 'epico') => ({
+    id,
+    criadaEm: T0.toISOString(),
+    tipo: 'ofensiva',
+    raridade,
+    habilidadeId: 'gema-pressa-fatal',
+    secundarios: [{ bonusId: 'dano-final', valor: 2 }],
+  });
+
+  beforeEach(async () => {
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'test';
+    resetCharacterStore();
+    limparCacheRevogacao();
+    limparCacheDeSancoes();
+    limparCacheDeSistemas();
+    limparCacheDoCorreio();
+    limparCacheDoMercado();
+    for (const [uid, nome] of [['u1', 'Vendedor'], ['u2', 'Comprador']]) await createCharacter(uid, { nome, racaId: 'elfo', classeId: 'cavaleiro', pontos: PONTOS });
+    await updateCharacter('u1', {
+      nivel: 20,
+      gemas: [gema('g1'), gema('g2', 'divino')] as never,
+      armas: [{ ...arma('w1'), gemas: ['g2'] }, arma('w2')] as never,
+      equipamento: { armaId: 'w2', armadura: {} },
+    });
+    await updateCharacter('u2', { nivel: 15, diamantes: 100 });
+  });
+
+  it('só a gema livre aparece para vender, com o tipo para a tela desenhar a pedra', async () => {
+    const e = await estadoDoMercado('u1', true, {}, T0);
+    const g = e.vendaveis.filter((v) => v.ref.tipo === 'gema');
+    expect(g.map((v) => v.ref.id)).toEqual(['g1']);
+    expect(g[0]).toMatchObject({ categoria: 'gema', gemaTipo: 'ofensiva', nomeDaRaridade: 'Épico' });
+  });
+
+  it('vender e comprar: a gema muda de dono inteira, e a raridade Divino não vira Comum', async () => {
+    await updateCharacter('u1', { gemas: [gema('g1', 'divino')] as never, armas: [arma('w1')] as never });
+    await anunciar('u1', { tipo: 'gema', id: 'g1' }, 'diamantes', 30);
+    expect((await getCharacterByUid('u1'))!.gemas).toEqual([]);
+    const a = await primeiroAnuncio('u2');
+    expect(a).toMatchObject({ categoria: 'gema', raridade: 'divino', nomeDaRaridade: 'Divino', gemaTipo: 'ofensiva', moeda: 'diamantes', preco: 30 });
+    expect((await estadoDoMercado('u2', true, { raridade: 'divino' }, T0)).anuncios).toHaveLength(1);
+    expect((await estadoDoMercado('u2', true, { raridade: 'comum' }, T0)).anuncios).toHaveLength(0);
+    await agirNoMercado('u2', true, 'comprar', { id: a.id }, T0);
+    const comprador = (await getCharacterByUid('u2'))!;
+    expect(comprador.gemas).toEqual([expect.objectContaining({ id: 'g1', raridade: 'divino', habilidadeId: 'gema-pressa-fatal', secundarios: [{ bonusId: 'dano-final', valor: 2 }] })]);
+    expect(comprador.diamantes).toBe(70);
+  });
+
+  it('gema engastada, e arma ou peça com gema engastada, não se vendem', async () => {
+    expect((await erro(anunciar('u1', { tipo: 'gema', id: 'g2' }, 'ouro', 100)))?.message).toMatch(/Tire a gema do encaixe/);
+    expect((await erro(anunciar('u1', { tipo: 'arma', id: 'w1' }, 'ouro', 100)))?.message).toMatch(/Tire as gemas dos encaixes/);
+    expect((await getCharacterByUid('u1'))!.gemas).toHaveLength(2);
+  });
+
+  it('comprador com 300 gemas guardadas não compra; cancelar devolve a gema mesmo assim', async () => {
+    await anunciar('u1', { tipo: 'gema', id: 'g1' }, 'ouro', 100);
+    const a = await primeiroAnuncio('u2');
+    await updateCharacter('u2', { ouro: 1000, gemas: Array.from({ length: 300 }, (_, i) => gema(`m${i}`)) as never });
+    expect((await erro(agirNoMercado('u2', true, 'comprar', { id: a.id }, T0)))?.message).toMatch(/300 gemas/);
+    expect((await getCharacterByUid('u2'))!.ouro).toBe(1000);
+    await agirNoMercado('u1', true, 'cancelar', { id: a.id }, T0);
+    expect((await getCharacterByUid('u1'))!.gemas!.map((g) => g.id).sort()).toEqual(['g1', 'g2']);
+  });
+});
