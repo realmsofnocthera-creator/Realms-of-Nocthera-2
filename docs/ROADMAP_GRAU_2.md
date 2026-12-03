@@ -1,6 +1,6 @@
 # Roadmap do Grau II (níveis 31–60)
 
-Escrito em 02/12/2026 a partir de `ANALISE_E_GRAU_2.md`, `GRAU_2_MODOS_E_MECANICAS.md`, `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`,
+Escrito em 02/12/2026 (atualizado em 03/12/2026: Gemas e Poder Total) a partir de `ANALISE_E_GRAU_2.md`, `GRAU_2_MODOS_E_MECANICAS.md`, `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`,
 `CONJUNTOS_DE_EQUIPAMENTO.md` e do que já está no código. **A ordem, os tamanhos e tudo marcado "proposta" são sugestão do
 Claude, a confirmar pelo Yuri.** As decisões já tomadas pelo Yuri estão nos documentos citados e não mudam aqui.
 
@@ -19,8 +19,10 @@ golden master verde; tela nova carrega sob demanda.
 | Equipamentos 10★–12★ | 40 armas (arte final aprovada), armaduras, conjuntos Míticos e Divinos, bônus de conjunto Divino em PvE, grupo e PvP. |
 | Habilidades exclusivas | 20 ícones feitos por código (provisórios); 106 ícones de habilidade no total. As 20 exclusivas dos conjuntos **já valem no combate** (`exclusivasDoGrauII.test.ts`). |
 | Chefes | Os 14 do Grau I aprovados como estão; o Chefe Mundial tem nomes, falta aparência e mecânica. |
+| Gemas e Engastes | **No código (03/12/2026, ainda sem merge no `main`; nenhum jogador sorteou nada)**: sorteio e Purificação com pity, 7 raridades, Lapidação, encaixes 8/11, 50 bônus secundários (28 na ficha, 14 ganchos no motor, 30 habilidades de assinatura), Loja, drops, Mercado e Mochila com filtros, comparar ao engastar, favoritas e derreter em lote, cores por posição na faixa, simulação de combate com 11 gemas Divinas (`GEMAS_BALANCEAMENTO.md` seção 8). |
+| Poder Total | **Todo bônus dá Poder (03/12/2026, proposta a confirmar)**: HP e Defesa das peças, percentuais, gemas, emblemas e conjunto Divino; máximo simulado de 2.416 a 2.447 (`PODER_TOTAL.md`). |
 
-**Não existe ainda**: Gemas/Engastes, Árvore dos Caminhos, Runas, Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
+**Não existe ainda**: Árvore dos Caminhos, Runas, Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
 expansões dos modos atuais, Rito da Ascensão, marcos 35–60 de classe e a maior parte da qualidade de vida.
 
 ## 2. Fases (proposta)
@@ -36,7 +38,7 @@ Objetivo: um jogador de nível 30 consegue, de fato, entrar e jogar o conteúdo 
 
 ### Fase B — Gemas e Engastes (redefinida em 02/12/2026; detalhes em `docs/GEMAS_PLANEJAMENTO.md`)
 **Sem Monstros Abissais nem afixos** (decisão do Yuri; os 5 modos novos continuam). Toda gema vem de sorteio: gema bruta dos 20 monstros 10★–12★ (1 por vitória) ou da Loja, **Purificação** (gacha 1x/10x/50x com pity), **Lapidação** com Pó Prismático e Selo de Fixação, encaixes 8 (Mítico) e 11 (Divino).
-Fases G0 (perguntas e classificação: aprovadas em 02/12/2026), G1 (regras e sorteio), G2 (encaixes e ficha), G3 (drop, Loja, Purificação, pity), G4 (Derreter e Lapidar), G5 (Mercado e Mochila), G6 (balanceamento geral).
+**Estado (03/12/2026): G0 a G6 feitas no código.** Falta: arte final dos ícones, textos das 30 gemas, as 7 habilidades de coleta (bloqueadas), gemas como recompensa dos modos novos e o merge. Fases G0 (perguntas e classificação: aprovadas em 02/12/2026), G1 (regras e sorteio), G2 (encaixes e ficha), G3 (drop, Loja, Purificação, pity), G4 (Derreter e Lapidar), G5 (Mercado e Mochila), G6 (balanceamento geral).
 
 ### Fase C — Árvore dos Caminhos + Labirinto das Raízes
 > **Correção (02/12/2026):** os modos novos **continuam** (Labirinto, Poço, Salão, Sombra do Apocalipse e Portais); só saem os Monstros Abissais e os afixos. As Fases C a E voltam com a fonte original, exceto o que dependia de Abissais.
