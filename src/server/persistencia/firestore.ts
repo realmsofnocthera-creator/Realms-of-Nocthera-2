@@ -411,6 +411,9 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(typeof data.torreAndar === 'number' && data.torreAndar > 0 ? { torreAndar: Math.floor(data.torreAndar) } : {}),
     ...(typeof data.poderTotal === 'number' && data.poderTotal > 0 ? { poderTotal: Math.floor(data.poderTotal) } : {}),
     ...campanhaDoDocumento(data.campanha),
+    ...(data.labirinto && typeof data.labirinto === 'object' && typeof (data.labirinto as Record<string, unknown>).dia === 'string'
+      ? { labirinto: data.labirinto as NonNullable<CharacterDocument['labirinto']> }
+      : {}),
     ...(Array.isArray(data.batalhaSangrentaVencidas)
       ? { batalhaSangrentaVencidas: (data.batalhaSangrentaVencidas as unknown[]).filter((v): v is string => typeof v === 'string') }
       : {}),
@@ -529,6 +532,7 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     inventario: char.inventario ?? {},
     cacadaChavesVencidas: char.cacadaChavesVencidas ?? [],
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),
+    ...(char.labirinto ? { labirinto: char.labirinto } : {}),
     ...(char.batalhaSangrentaVencidas ? { batalhaSangrentaVencidas: char.batalhaSangrentaVencidas } : {}),
     ...(char.torreAndar ? { torreAndar: char.torreAndar } : {}),
     // Poder Total: campo derivado a cada gravação, só para o banco poder ordenar o Ranking

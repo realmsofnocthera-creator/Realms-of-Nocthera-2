@@ -1,3 +1,4 @@
+import { ITENS_DO_LABIRINTO } from '@/rules/labirinto';
 import type { CharacterDocument } from '@/server/characterService';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP, type TipoMaterialMundo } from '@/rules/materiaisArmas';
@@ -84,6 +85,9 @@ function paraItem(id: string, quantidade: number): ItemMochila | null {
   }
   if (id === GRAU_2.SELO_ID) {
     return { id, quantidade, categoria: 'especiais', nome: GRAU_2.SELO_NOME, cor: COR_ESPECIAL, subtitulo: `Libera o Grau II (${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro)` };
+  }
+  if (ITENS_DO_LABIRINTO[id]) {
+    return { id, quantidade, categoria: 'especiais', nome: ITENS_DO_LABIRINTO[id].nome, cor: COR_ESPECIAL, subtitulo: 'Labirinto das Raízes · Árvore dos Caminhos' };
   }
   const bruta = estadoDaGemaBrutaDoItem(id);
   if (bruta) {
@@ -245,6 +249,9 @@ export function detalheDoItem(id: string): DetalheItem | null {
   } else if (id === ID_DO_SELO_DE_FIXACAO) {
     linhas.push({ rotulo: 'Efeito', valor: 'Trava bônus secundários na Lapidação: 1 trava custa 1 selo, 2 custam 3, 3 custam 9 e 4 custam 27' });
     linhas.push({ rotulo: 'Chance', valor: '5% por vitória contra monstros 11★ e 8% contra 12★' });
+  } else if (ITENS_DO_LABIRINTO[id]) {
+    linhas.push({ rotulo: 'Efeito', valor: ITENS_DO_LABIRINTO[id].descricao });
+    linhas.push({ rotulo: 'Onde conseguir', valor: 'Só no Labirinto das Raízes (e no Infernal)' });
   } else if (id === GRAU_2.SELO_ID) {
     linhas.push({ rotulo: 'Efeito', valor: `Com ${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro você libera o Grau II` });
     linhas.push({ rotulo: 'Chance', valor: `${GRAU_2.CHANCE_DO_DROP_PERCENTUAL}% por vitória contra monstros ${GRAU_2.ESTRELA_DO_DROP}★` });

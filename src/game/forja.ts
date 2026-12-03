@@ -1,3 +1,4 @@
+import { ITENS_DO_LABIRINTO } from '@/rules/labirinto';
 import { NOMES_DOS_ITENS_DE_GEMA } from '@/rules/gemas';
 import { ATTRIBUTES, AttributeName } from '@/rules/attributes';
 import {
@@ -72,6 +73,7 @@ export function nomeDoItem(id: string): string {
   if (id === BILHETE_DIVINO.id) return BILHETE_DIVINO.nome;
   if (id === GRAU_2.SELO_ID) return GRAU_2.SELO_NOME;
   if (NOMES_DOS_ITENS_DE_GEMA[id]) return NOMES_DOS_ITENS_DE_GEMA[id];
+  if (ITENS_DO_LABIRINTO[id]) return ITENS_DO_LABIRINTO[id].nome;
   return MATERIAIS_MAP[id]?.nome ?? MATERIAIS_MUNDO_MAP[id]?.nome ?? ORBES_ARMADURA_MAP[id]?.nome ?? id;
 }
 

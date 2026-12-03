@@ -1,5 +1,8 @@
 # Gemas: as 30 habilidades exclusivas
 
+> **Decisão do Yuri (03/12/2026):** nenhum modo dá gema exclusiva. As seções "4 gemas" de cada modo abaixo (Labirinto, Poço e os outros) **não valem mais** como recompensa de modo; as gemas continuam só pelo sorteio (gema bruta, Loja e Purificação). Fica aqui como histórico.
+
+
 > **Atualização de 02/12/2026:** as 30 continuam valendo como **habilidades principais possíveis**, mas **entram no gacha** (Purificação) como todas as outras. As fontes por Monstro Abissal descritas abaixo **ficaram obsoletas** (os Abissais saíram; os modos novos continuam e podem dar itens). Ver `docs/GEMAS_PLANEJAMENTO.md`.
 
 Versão de 30/11/2026. Parte de `docs/GRAU_2_MODOS_E_MECANICAS.md` (seção 3). Todas as habilidades têm **nível
