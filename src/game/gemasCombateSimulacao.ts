@@ -76,7 +76,7 @@ const CONJUNTO: Record<Equipamento, { monstroId: string; raridade: 'mitico' | 'd
 /** Pontos do atributo sorteado: meio da faixa da peça; arma Mítica 125 (faixa 101–150) e Divina 175 (proposta). */
 const PONTOS_DA_ARMA: Record<'mitico' | 'divino', number> = { mitico: 125, divino: 175 };
 
-function equipamentoReal(classeId: string, tipo: Equipamento) {
+export function equipamentoDaSimulacao(classeId: string, tipo: Equipamento) {
   const { monstroId, raridade } = CONJUNTO[tipo];
   const faixa = FAIXA_SORTEIO_ARMADURA[raridade];
   const armaduras: ArmaduraPersonagem[] = PECAS_ARMADURA.filter((p) => p.monstroId === monstroId && p.raridade === raridade).map((p) => ({
@@ -107,6 +107,20 @@ function equipamentoReal(classeId: string, tipo: Equipamento) {
   return { equipamento, armas: [arma], armaduras };
 }
 
+/** Os 190 pontos do nível 60 distribuídos pelos pesos da classe. */
+export function pontosBaseDaClasse(classeId: string): Attributes {
+  const pesos = PESOS[classeId];
+  const totalPesos = Object.values(pesos).reduce((a, v) => a + (v ?? 0), 0);
+  const base: Attributes = { ...ZERO };
+  for (const a of ATTRIBUTES) base[a] = Math.round(((pesos[a] ?? 0) / totalPesos) * (10 + 3 * 60));
+  return base;
+}
+
+/** Os bônus das 11 gemas Divinas do build da classe, todos no pico. */
+export function somasDeBonusNoPico(classeId: string): Record<string, number> {
+  return somasDeBonus(classeId, 'buildNoPico', 1);
+}
+
 /** O combatente de nível 60 com o equipamento real do conjunto e as gemas somadas do cenário. */
 export function combatenteComGemas(classeId: string, cenario: Cenario, semente: number, tipo: Equipamento = 'divino12'): Combatente {
   const pesos = PESOS[classeId];
@@ -114,7 +128,7 @@ export function combatenteComGemas(classeId: string, cenario: Cenario, semente: 
   const pontos = 10 + 3 * 60;
   const base: Attributes = { ...ZERO };
   for (const a of ATTRIBUTES) base[a] = Math.round(((pesos[a] ?? 0) / totalPesos) * pontos);
-  const eq = equipamentoReal(classeId, tipo);
+  const eq = equipamentoDaSimulacao(classeId, tipo);
   const ficha = calcularFichaEquipamento(eq.equipamento, eq.armas, eq.armaduras);
   for (const [id, v] of Object.entries(somasDeBonus(classeId, cenario, semente))) ficha.habilidades[PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + id] = v;
   aplicarBonusDeGemasNaFicha(ficha);

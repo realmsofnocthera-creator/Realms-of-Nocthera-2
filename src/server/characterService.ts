@@ -1,3 +1,4 @@
+import { poderDosBonus } from '@/game/poderDosBonus';
 import { poderDasHabilidadesDeArmadura } from '@/rules/poderTotal';
 import type { AceiteLegal } from '@/rules/termos';
 import { bonusDasCartas, bonusVazio, type BonusDeAlma } from '@/game/almas';
@@ -737,7 +738,7 @@ export function economiaDeGemasDe(char: CharacterDocument): { xp: number; ouro: 
 /** O Poder Total do personagem (o mesmo número que fica guardado para o Ranking e que a ficha mostra). */
 export function poderTotalDe(char: CharacterDocument): number {
   const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas);
-  return calcularPoderTotal(atributosEfetivos(char)) + poderDasHabilidadesDeArmadura(ficha.habilidades);
+  return calcularPoderTotal(atributosEfetivos(char)) + poderDasHabilidadesDeArmadura(ficha.habilidades) + poderDosBonus(ficha, mitigacaoDoEquipamento(ficha));
 }
 
 /** Derivados calculados com o Reforço e o equipamento (atributos, HP e defesa) e a Ascensão (nível das passivas). */
@@ -752,7 +753,7 @@ function derivadosComReforco(char: CharacterDocument) {
     bonusReforco: bonusReforcoEmAtributos(char.atributos, char.reforcoHabilidade),
     bonusEquipamento,
     mitigacaoEquipamento: mitigacaoDoEquipamento(ficha),
-    poderTotal: calcularPoderTotal(efetivos) + poderDasHabilidadesDeArmadura(ficha.habilidades),
+    poderTotal: calcularPoderTotal(efetivos) + poderDasHabilidadesDeArmadura(ficha.habilidades) + poderDosBonus(ficha, mitigacaoDoEquipamento(ficha)),
     ...derivados,
     // HP: o Vigor e a Vida das peças; o Reforço de Vida (habilidade de armadura) soma % sobre o total
     hpMax: Math.floor(((derivados.hpMax + ficha.hpExtra) * (100 + ficha.hpPercentual)) / 100),

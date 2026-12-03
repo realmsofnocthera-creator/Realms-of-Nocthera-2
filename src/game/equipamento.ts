@@ -155,6 +155,8 @@ export interface FichaEquipamento {
   economiaDeGemas?: { xp: number; ouro: number; materialRaro: number };
   /** Ids de motor das passivas de conjunto Divino ativas que dependem do estado da luta (dano por elemento, status, cura e dano com pouca vida). */
   passivasDeConjunto?: string[];
+  /** Todas as passivas de conjunto Divino ativas (também as que o motor lê por outro caminho): entram no Poder Total. */
+  passivasDeConjuntoAtivas?: string[];
   /** Efeitos fixos das habilidades dos emblemas equipados (o motor lê DEF, dano por elemento e redução de dano). */
   emblemas: EfeitosEstaticosDosEmblemas;
 }
@@ -299,7 +301,9 @@ export function calcularFichaEquipamento(
   // Bônus de conjunto Divino (só o Divino tem): as 5 peças de armadura e a arma Divina do mesmo monstro contam como as 6 peças do conjunto
   const contagem = contarPecasDeConjunto(conjuntosDasPecas, base?.raridade === 'divino' ? base.monstroId : undefined);
   const noMotor: string[] = [];
+  const ativas: string[] = [];
   for (const id of passivasAtivasDoMotor(contagem)) {
+    ativas.push(id);
     if (PASSIVAS_PERIODICAS[id]) noMotor.push(id);
     const fx = PASSIVAS_COM_EFEITO_FIXO[id];
     if (!fx) continue;
@@ -311,6 +315,7 @@ export function calcularFichaEquipamento(
     if (fx.danoElemental || fx.statusPontos || fx.danoComPoucaVida || fx.rouboDeVida) noMotor.push(id);
   }
   if (noMotor.length > 0) ficha.passivasDeConjunto = noMotor;
+  if (ativas.length > 0) ficha.passivasDeConjuntoAtivas = ativas;
 
   return ficha;
 }
