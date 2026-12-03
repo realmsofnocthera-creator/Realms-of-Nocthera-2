@@ -335,7 +335,7 @@ const ATRIBUTO_DO_BONUS_EM_PERCENTUAL: Readonly<Record<string, AttributeName>> =
  * Os bônus secundários das gemas que a ficha soma (os de combate, como dano final e roubo de vida, o motor lê direto do
  * mapa de habilidades). Sem teto de gema (Yuri, 03/12/2026).
  */
-function aplicarBonusDeGemasNaFicha(ficha: FichaEquipamento): void {
+export function aplicarBonusDeGemasNaFicha(ficha: FichaEquipamento): void {
   const g = (id: string) => bonusDeGema(ficha.habilidades, id);
   for (const [id, attr] of Object.entries(ATRIBUTO_DO_BONUS_EM_PONTOS)) ficha.atributos[attr] += Math.floor(g(id));
   ficha.hpExtra += Math.floor(g('hp-maximo-pontos'));

@@ -173,4 +173,64 @@ As decisões 2 e 3 são só números em `src/rules/gemas.ts`.
 - `simularPurificacoes`: 200.000 rolagens por estado (semente 2026), com a mesma função `purificarGema` do jogo e o pity correndo de uma rolagem para a outra.
 - `esperaExata`: conta direta sobre a tabela, para conferir a simulação (os testes exigem concordância de 5% no Divino e entre −12% e +3% no Mítico).
 - `custoPorMeta`, `tabelaDeLapidacao`, `chanceDeCadaBonus` e `tabelaDeTetos`: contas sobre as tabelas de `src/rules/gemas.ts`, sem sorteio.
-- É a simulação da **gema isolada**: não mede o poder de combate; isso é assunto da próxima rodada (luta simulada com os bônus no teto).
+- A seção 2 a 7 é a simulação da **gema isolada**; o poder de combate (11 gemas Divinas) está na seção 8, com `gemasCombateSimulacao.ts`.
+
+## 8. Luta simulada com 11 gemas Divinas (03/12/2026, proposta a confirmar)
+
+Pergunta: com os tetos de gema fora, as 11 gemas Divinas deixam o combate quebrado? Resolvi o combate de verdade (`resolverCombate`, o mesmo motor do jogo) de personagens de nível 60 contra os 9 monstros 10★–12★ de amostra (3 por estrela), 20 sementes por par, e comparei quatro cenários. O código está em `src/game/gemasCombateSimulacao.ts`; para regerar: `RELATORIO_COMBATE_GEMAS=saida.json npx vitest run src/game/__tests__/gemasCombateSimulacao.test.ts`.
+
+**Os cenários**
+- **Sem gemas:** só o equipamento.
+- **Sorteio médio:** 11 gemas Divinas rolando 5 bônus cada pelas regras reais (categorias do Divino 0/20/70/10, valor com pico de 1%). É o que a maioria dos jogadores de fim de jogo teria. Uma rodada diferente de sorteio por semente.
+- **Build na média:** as 11 gemas com os 5 melhores bônus da classe (Dano final, Dano crítico, Dano físico ou mágico, Penetração e o atributo; o Cavaleiro usa Mitigação, Reduções de dano, Dano final e Regeneração), todos no valor médio da faixa Divina. Exige o jogador lapidar muito.
+- **Build no pico:** o mesmo, com tudo no valor máximo (1% de chance em cada bônus de cada gema, então na prática é o teto teórico).
+
+**Personagem:** nível 60, 190 pontos livres na distribuição da classe (a do golden master), equipamento real do catálogo com a arma e as 5 peças no meio da faixa de pontos, HP e Sobreescudo pelas fórmulas do jogo. Não entram: habilidades de assinatura das gemas, nível de Ascensão, emblemas, Cartas da Alma, maestrias e Raça (por isso o ponto de partida sem gemas é conservador; o que importa é a diferença entre os cenários).
+
+### 8.1 Equipamento Divino 12★ (Seraphyel), vitórias e duração da luta
+
+| Classe | Sem gemas | Sorteio médio | Build na média | Build no pico |
+| --- | --- | --- | --- | --- |
+| Bárbaro | 12% (2.8 rod.) | 36% (3.1 rod.) | 54% (2.4 rod.) | 69% (2.2 rod.) |
+| Cavaleiro (build defensiva) | 8% (3.5 rod.) | 30% (4.2 rod.) | 85% (6.8 rod.) | 100% (7.0 rod.) |
+| Feiticeiro | 25% (2.3 rod.) | 49% (2.5 rod.) | 63% (2.0 rod.) | 86% (1.9 rod.) |
+| Bandido | 11% (2.4 rod.) | 27% (2.7 rod.) | 44% (2.2 rod.) | 66% (2.0 rod.) |
+| Profeta | 14% (2.8 rod.) | 29% (3.0 rod.) | 56% (2.2 rod.) | 72% (1.8 rod.) |
+| Samurai | 11% (2.5 rod.) | 24% (2.8 rod.) | 47% (2.3 rod.) | 56% (2.2 rod.) |
+
+Por monstro (todas as classes juntas):
+
+| Monstro | Sem gemas | Sorteio médio | Build na média | Build no pico |
+| --- | --- | --- | --- | --- |
+| gravoskar | 7% | 28% | 76% | 97% |
+| nythralis | 31% | 74% | 94% | 100% |
+| umbrakhaan | 51% | 84% | 88% | 94% |
+| aurelhion | 0% | 7% | 42% | 59% |
+| nhyssara | 25% | 49% | 77% | 83% |
+| veyranthor | 5% | 26% | 51% | 75% |
+| seraphyel | 0% | 3% | 21% | 48% |
+| kragmoor | 0% | 1% | 8% | 39% |
+| ishvaleth | 4% | 22% | 65% | 77% |
+
+### 8.2 Equipamento Mítico 10★ (Gravoskar), o conjunto de entrada do Grau II
+
+| Classe | Sem gemas | Sorteio médio | Build na média | Build no pico |
+| --- | --- | --- | --- | --- |
+| Bárbaro | 0% (2.2 rod.) | 1% (2.5 rod.) | 8% (2.2 rod.) | 27% (2.1 rod.) |
+| Cavaleiro (build defensiva) | 0% (2.6 rod.) | 1% (3.2 rod.) | 39% (7.9 rod.) | 81% (11.5 rod.) |
+| Feiticeiro | 0% (1.9 rod.) | 4% (2.1 rod.) | 7% (1.8 rod.) | 33% (1.8 rod.) |
+| Bandido | 0% (1.9 rod.) | 0% (2.2 rod.) | 10% (1.9 rod.) | 22% (1.9 rod.) |
+| Profeta | 1% (2.3 rod.) | 3% (2.6 rod.) | 18% (2.2 rod.) | 28% (2.1 rod.) |
+| Samurai | 0% (2.0 rod.) | 0% (2.3 rod.) | 8% (2.0 rod.) | 19% (2.0 rod.) |
+
+### 8.3 O que os números dizem
+
+- **As gemas são um degrau grande, mas não quebram o jogo.** Com o sorteio médio, a taxa de vitória do equipamento Divino sobe de uns 12% para uns 30% (o Feiticeiro vai de 25% para 49%). Para chegar a 60%–70% o jogador precisa montar uma build e lapidar bastante; o pico teórico (tudo no máximo, 1% por valor) leva só o Cavaleiro defensivo a 100%, e as classes de dano ficam entre 56% e 86%. Nenhuma build, nem no pico, zera os chefes mais difíceis (Seraphyel 48%, Kragmoor 39%).
+- **Quem mais se beneficia é a build defensiva do Cavaleiro**: de 8% para 85% na média e 100% no pico, e a luta dura o dobro (7 rodadas). Mitigação, Redução de dano físico e mágico e Regeneração somam sem teto de gema, e o Cavaleiro já tem muita Vitalidade. É o ponto a vigiar: o teto de 80% de redução de dano do jogo (`TETO_REDUCAO_DANO_PERCENTUAL`) é o que segura isso. Recomendo conferir se ele está sendo atingido no pico antes de aprovar os picos de Redução e Mitigação.
+- **Com equipamento Mítico 10★ as gemas sozinhas não bastam:** sorteio médio dá 0%–4%, e só uma build no pico leva as classes de dano a 19%–33%. O Mítico precisa do equipamento e do nível, não da gema; isso é o esperado (a gema é refinamento de fim de jogo, e as gemas Divinas só chegam depois de muito gacha).
+- **As lutas são curtas (2 a 4 rodadas) mesmo com gemas**, então bônus de duração (Regeneração por rodada, Reflexo) valem menos que Dano final, Dano crítico e Penetração. Isso já é assim hoje; as gemas só confirmam.
+
+### 8.4 Decisões que isso deixa para o Yuri
+1. **Aceitar o degrau do sorteio médio (+15 a +25 pontos de vitória no endgame)?** Eu acho saudável: dá motivo para farmar gemas sem tornar o 10★ trivial.
+2. **Vigiar a build defensiva do Cavaleiro.** Se quiser segurar, a saída mais simples é baixar os picos de Mitigação (2%) e das Reduções de dano (5%), ou deixar as três na mesma categoria de raridade do Divino com pico menor. Não mexi em nada.
+3. **Pico de Dano final (2,4%) e Dano crítico (8%) estão bem:** 11 gemas dão +26% de dano final e +88% de dano crítico no teto teórico, mas o jogador só chega perto disso com milhares de lapidações.
