@@ -209,6 +209,8 @@ export interface RegistroDoLabirinto {
   usadas: Partial<Record<DificuldadeDoLabirinto, number>>;
   extras: Partial<Record<DificuldadeDoLabirinto, number>>;
   vencidas: DificuldadeDoLabirinto[];
+  /** O andar mais fundo já alcançado em cada dificuldade (vale para o Ranking; não zera na virada do dia). */
+  melhor?: Partial<Record<DificuldadeDoLabirinto, number>>;
   corrida?: EstadoDaCorrida;
 }
 

@@ -5,7 +5,8 @@ export type ProvacaoId =
   | 'chefe-mundial'
   | 'batalha-sangrenta'
   | 'torre-celestial'
-  | 'guerreiro';
+  | 'guerreiro'
+  | 'labirinto';
 
 export type ProvacaoAssetKey =
   | 'provacao-teste-equipe'
@@ -13,7 +14,8 @@ export type ProvacaoAssetKey =
   | 'provacao-chefe-mundial'
   | 'provacao-batalha-sangrenta'
   | 'provacao-torre-celestial'
-  | 'provacao-guerreiro';
+  | 'provacao-guerreiro'
+  | 'provacao-labirinto';
 
 export interface ProvacaoDefinition {
   id: ProvacaoId;
@@ -65,5 +67,12 @@ export const PROVACOES: readonly ProvacaoDefinition[] = [
     nome: 'Provação do Guerreiro',
     nivelRequerido: 12,
     assetKey: 'provacao-guerreiro',
+  },
+  {
+    // Grau II (03/12/2026): arte do card enviada pelo Yuri
+    id: 'labirinto',
+    nome: 'Labirinto das Raízes',
+    nivelRequerido: 31,
+    assetKey: 'provacao-labirinto',
   },
 ] as const;

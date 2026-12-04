@@ -13,6 +13,11 @@
 - **[Yuri]** **Não há gemas exclusivas** deste modo nem de nenhum outro; só as gemas que já existem.
 - **[Yuri]** Por andar vencido: Gemas Brutas e Pó Prismático em pequenas quantidades. O baú do Guardião dá **só** o item do modo.
 - **[Yuri]** O Cavaleiro como piloto da Árvore: aprovado, mas só no futuro.
+- **[Yuri, 04/12/2026]** O Infernal abre só depois de vencer o Normal uma vez.
+- **[Yuri, 04/12/2026]** Tentativa extra: 20 Diamantes, até 3 por dia por dificuldade.
+- **[Yuri, 04/12/2026]** Ranking do Labirinto: sim. Valor = melhor andar do Normal + melhor andar do Infernal (máx. 45), guardado por dificuldade e sem zerar na virada do dia (proposta do Claude para o cálculo, a confirmar).
+- **[Yuri, 04/12/2026]** Gema Bruta e Pó por andar: ficam como estão (20% a 40%).
+- **[Yuri, 04/12/2026]** Card da provação enviado e instalado (livro, landing e tela de Provações; abre no nível 31; capítulo novo no tutorial).
 
 ## O que foi feito (proposta nos números)
 - **Entrada:** Grau II e nível 31. **1 corrida grátis por dia e por dificuldade**; a extra custa 20 Diamantes (até 3 por dia). O Infernal abre ao vencer o normal uma vez (proposta). Dia pelo horário de Brasília.
@@ -35,15 +40,9 @@ Estratégia do jogador simulado: cura quando o HP cai, pega altar, luta o resto.
 Leitura: o normal é feito para o Divino completo e o Infernal é o desafio do fim de jogo. Quem tem só o Mítico chega à metade do normal. Os números de escala (`escala`, `AJUSTE_DO_MONSTRO`) estão em `src/rules/labirinto.ts` e a simulação em `src/game/labirintoSimulacao.ts` (`RELATORIO_LABIRINTO=arquivo.json npx vitest run src/game/__tests__/labirintoSimulacao.test.ts`).
 
 ## Pendente
-- Arte própria (mapa, portas, Guardião) e entrada no Hub (hoje a tela abre por `/labirinto`).
+- Arte própria (mapa, portas, Guardião, ícones dos 4 itens e das bênçãos) e entrada no Hub (hoje a tela abre por `/labirinto` e pelo livro das Provações).
 - Textos das bênçãos e do mundo são rascunho.
 - Sala de Evento (do rascunho antigo) ficou de fora; relíquias das elites também.
-- Ranking do Labirinto (não decidido) e a tentativa extra por VIP (o campo existe, falta a regra do VIP).
+- A tentativa extra por VIP (o campo existe, falta a regra do VIP).
 - Os itens ainda não têm uso até a Árvore dos Caminhos.
-
-## Perguntas
-1. O Infernal abre só depois de vencer o normal uma vez. Pode ser assim?
-2. A tentativa extra custa 20 Diamantes, até 3 por dia por dificuldade. Confirma?
-3. Quer ranking (sala mais funda) neste modo?
-4. Quanto de Gema Bruta e Pó por andar você acha justo (hoje 20% a 40%)?
-
+- Ícone do Labirinto na aba do Ranking é provisório (usa o card).

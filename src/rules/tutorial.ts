@@ -178,6 +178,15 @@ export const CAPITULOS_DO_TUTORIAL: readonly CapituloDoTutorial[] = [
       { rota: '/teste-equipe', titulo: 'A Alma', texto: 'As cartas vão para a aba Alma da sua ficha: equipe-as para ganhar efeitos. Com isso, você conhece todo o jogo. Boa jornada, herói!' },
     ],
   },
+  {
+    id: 'labirinto',
+    nivel: 31,
+    nome: 'Labirinto das Raízes',
+    passos: [
+      ...abrirProvacao('labirinto', 'Labirinto das Raízes', 'O Labirinto das Raízes é uma corrida diária: andares sorteados, bênçãos e um guardião no fim.'),
+      { rota: '/labirinto', titulo: 'Labirinto das Raízes', texto: 'Escolha uma porta por andar, pegue bênçãos no altar e chegue ao Guardião. Vença o Normal uma vez para abrir o Infernal. A vida não volta entre os andares.' },
+    ],
+  },
 ];
 
 export const CAPITULO_MAP: Readonly<Record<string, CapituloDoTutorial>> = mapaDeEntradas(CAPITULOS_DO_TUTORIAL.map((c) => [c.id, c]));

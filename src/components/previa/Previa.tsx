@@ -11,6 +11,7 @@ import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
 import { GemasScreen } from '@/components/gemas/GemasScreen';
 import { ResgateScreen } from '@/components/resgate/ResgateScreen';
 import { FerreiroScreen } from '@/components/forja/FerreiroScreen';
+import { ProvacoesScreen } from '@/components/provacoes/ProvacoesScreen';
 import { MochilaScreen } from '@/components/mochila/MochilaScreen';
 import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
 import { PainelDaArma, PainelDaMinhaArma } from '@/components/forja/PainelDaArma';
@@ -130,6 +131,7 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
       </Moldura>
     );
   }
+  if (cena === 'provacoes') return <ProvacoesScreen personagem={heroi({ nivel: Number(opcoes.nivel ?? 45), grau: 2 })} />;
   if (cena === 'mochila') {
     const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3 };
     return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;

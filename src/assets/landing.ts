@@ -98,4 +98,5 @@ export const CENAS_DAS_PROVACOES: Readonly<Record<string, string>> = {
   'torre-celestial': `${PASTA}prov-torre-celestial.webp`,
   'teste-equipe': `${PASTA}prov-teste-equipe.webp`,
   guerreiro: `${PASTA}prov-guerreiro.webp`,
+  labirinto: `${PASTA}prov-labirinto.webp`,
 };

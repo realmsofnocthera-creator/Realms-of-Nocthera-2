@@ -15,11 +15,11 @@ function arquivos(dir: string): string[] {
 }
 
 describe('tutorial: os capítulos', () => {
-  it('vão do nível 1 ao 25, com ids únicos e cada passo com título e texto', () => {
+  it('vão do nível 1 ao 31, com ids únicos e cada passo com título e texto', () => {
     const ids = CAPITULOS_DO_TUTORIAL.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(Math.min(...CAPITULOS_DO_TUTORIAL.map((c) => c.nivel))).toBe(1);
-    expect(Math.max(...CAPITULOS_DO_TUTORIAL.map((c) => c.nivel))).toBe(25);
+    expect(Math.max(...CAPITULOS_DO_TUTORIAL.map((c) => c.nivel))).toBe(31);
     for (const c of CAPITULOS_DO_TUTORIAL) {
       expect(c.passos.length, c.id).toBeGreaterThan(0);
       for (const p of c.passos) {

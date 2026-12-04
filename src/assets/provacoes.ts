@@ -5,6 +5,7 @@ import provacaoChefeMundialImg from './images/provacoes/provacao-chefe-mundial.w
 import provacaoBatalhaSangrentaImg from './images/provacoes/provacao-batalha-sangrenta.webp';
 import provacaoTorreCelestialImg from './images/provacoes/provacao-torre-celestial.webp';
 import provacaoGuerreiroImg from './images/provacoes/provacao-guerreiro.webp';
+import provacaoLabirintoImg from './images/provacoes/provacao-labirinto.webp';
 import { srcDaImagem } from '@/assets/srcDaImagem';
 
 export const PROVACOES_IMAGES: Record<ProvacaoAssetKey, string> = {
@@ -14,4 +15,5 @@ export const PROVACOES_IMAGES: Record<ProvacaoAssetKey, string> = {
   'provacao-batalha-sangrenta': srcDaImagem(provacaoBatalhaSangrentaImg),
   'provacao-torre-celestial': srcDaImagem(provacaoTorreCelestialImg),
   'provacao-guerreiro': srcDaImagem(provacaoGuerreiroImg),
+  'provacao-labirinto': srcDaImagem(provacaoLabirintoImg),
 };

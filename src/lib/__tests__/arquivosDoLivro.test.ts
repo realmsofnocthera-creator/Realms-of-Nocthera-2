@@ -49,8 +49,8 @@ describe('Arquivos de arte do livro das Provações', () => {
     expect((await ler('etiqueta.webp')).largura).toBe(64);
   });
 
-  it('as 7 cartas das provações existem com o tamanho declarado', async () => {
-    const nomes: Record<string, string> = { cacada: 'cacada', 'torre-celestial': 'torre-celestial', guerreiro: 'guerreiro', expedicao: 'expedicao', 'chefe-mundial': 'chefe-mundial', 'batalha-sangrenta': 'batalha-sangrenta', 'teste-equipe': 'teste-equipe' };
+  it('as 8 cartas das provações existem com o tamanho declarado', async () => {
+    const nomes: Record<string, string> = { cacada: 'cacada', 'torre-celestial': 'torre-celestial', guerreiro: 'guerreiro', expedicao: 'expedicao', 'chefe-mundial': 'chefe-mundial', 'batalha-sangrenta': 'batalha-sangrenta', 'teste-equipe': 'teste-equipe', labirinto: 'labirinto' };
     expect(Object.keys(CARTAS_DAS_PROVACOES).sort()).toEqual(Object.keys(nomes).sort());
     for (const [id, arquivo] of Object.entries(nomes)) {
       const img = await ler(`carta-${arquivo}.webp`);

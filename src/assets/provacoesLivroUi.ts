@@ -16,6 +16,7 @@ import imgCartaExpedicao from './images/provacoes/livro/carta-expedicao.webp';
 import imgCartaChefe from './images/provacoes/livro/carta-chefe-mundial.webp';
 import imgCartaBatalha from './images/provacoes/livro/carta-batalha-sangrenta.webp';
 import imgCartaEquipe from './images/provacoes/livro/carta-teste-equipe.webp';
+import imgCartaLabirinto from './images/provacoes/livro/carta-labirinto.webp';
 
 /**
  * O livro das Provações (arte do Yuri): o livro aberto sem fundo (480 x 312, pixel art) e a folha com os 8 quadros da
@@ -59,4 +60,5 @@ export const CARTAS_DAS_PROVACOES: Readonly<Record<ProvacaoId, { src: string; la
   'chefe-mundial': { src: srcDaImagem(imgCartaChefe), largura: 384, altura: 216 },
   'batalha-sangrenta': { src: srcDaImagem(imgCartaBatalha), largura: 384, altura: 216 },
   'teste-equipe': { src: srcDaImagem(imgCartaEquipe), largura: 384, altura: 216 },
+  labirinto: { src: srcDaImagem(imgCartaLabirinto), largura: 384, altura: 216 },
 };

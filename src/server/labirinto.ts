@@ -66,7 +66,7 @@ function registroDoDia(c: CharacterDocument, agora: Date): RegistroDoLabirinto {
   const r = c.labirinto;
   if (!r) return { dia, usadas: {}, extras: {}, vencidas: [] };
   if (r.dia === dia) return r;
-  return { dia, usadas: {}, extras: {}, vencidas: r.vencidas ?? [], ...(r.corrida && r.corrida.fase !== 'fim' ? { corrida: r.corrida } : {}) };
+  return { dia, usadas: {}, extras: {}, vencidas: r.vencidas ?? [], ...(r.melhor ? { melhor: r.melhor } : {}), ...(r.corrida && r.corrida.fase !== 'fim' ? { corrida: r.corrida } : {}) };
 }
 
 export function tentativasDoDia(r: RegistroDoLabirinto): Record<DificuldadeDoLabirinto, TentativasDoLabirinto> {
@@ -159,7 +159,10 @@ export async function agirNoLabirinto(uid: string, pedido: { andar: unknown; aca
     }
     const venceuAgora = passo.estado.fase === 'fim' && passo.estado.resultado === 'vitoria';
     const vencidas = venceuAgora && !r.vencidas.includes(passo.estado.dificuldade) ? [...r.vencidas, passo.estado.dificuldade] : r.vencidas;
-    const registro: RegistroDoLabirinto = { ...r, vencidas, corrida: passo.estado };
+    const dif = passo.estado.dificuldade;
+    const alcancado = venceuAgora ? DEFINICOES_DO_LABIRINTO_MAP[dif].andares : passo.estado.andar;
+    const melhor = alcancado > (r.melhor?.[dif] ?? 0) ? { ...r.melhor, [dif]: alcancado } : r.melhor;
+    const registro: RegistroDoLabirinto = { ...r, vencidas, ...(melhor ? { melhor } : {}), corrida: passo.estado };
     c = salvarPersonagem(ctx, c, { inventario, labirinto: registro });
     return resposta(c, registro, { resultado, luta: passo.luta ? { monstro: passo.luta.monstro, hpInicial: corrida.hp, tipo: passo.luta.tipo, andar: passo.luta.andar } : undefined, ganhosDoPasso: passo.ganhosDoPasso, mensagens: passo.mensagens });
   });

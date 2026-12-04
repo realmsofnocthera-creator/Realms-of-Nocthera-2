@@ -21,6 +21,8 @@ describe('regras do social', () => {
     expect(valorNoRanking(c, 'batalha')).toBe(2);
     expect(valorNoRanking(c, 'guerreiro')).toBeUndefined();
     expect(valorNoRanking({ nivel: 1, torreAndar: 12 }, 'torre')).toBe(12);
+    expect(valorNoRanking(c, 'labirinto')).toBeUndefined();
+    expect(valorNoRanking({ nivel: 1, labirinto: { melhor: { normal: 9, infernal: 12 } } }, 'labirinto')).toBe(21);
   });
 
   it('ordena do maior para o menor, tira escondidos e empata na mesma posição', () => {
