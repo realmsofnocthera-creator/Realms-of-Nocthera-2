@@ -1,6 +1,9 @@
 /** Textos do Labirinto das Raízes (rascunho do Claude, a aprovar pelo Yuri). */
 export const TEXTOS_DO_LABIRINTO = {
   titulo: 'Labirinto das Raízes',
+  guardiao: 'Guardião',
+  nosAndares: 'Nos andares',
+  noGuardiao: 'No Guardião',
   abertura: 'Uma floresta-catacumba que cresce para baixo. Cada porta esconde uma sala; o que você perde de vida não volta sozinho.',
   carregando: 'Carregando o Labirinto...',
   sessaoExpirada: 'Sessão expirada. Entre de novo.',

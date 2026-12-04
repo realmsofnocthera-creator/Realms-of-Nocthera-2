@@ -3,7 +3,7 @@
  * tempos: ver quem aparece, quanto custa e como se esconde em server/social.ts. Cada jogador escolhe se aparece no
  * Ranking e na Busca (padrão: aparece).
  */
-export const CRITERIOS_DE_RANKING = ['poder', 'nivel', 'torre', 'batalha', 'guerreiro', 'labirinto'] as const;
+export const CRITERIOS_DE_RANKING = ['poder', 'nivel', 'torre', 'batalha', 'guerreiro'] as const;
 export type CriterioDeRanking = (typeof CRITERIOS_DE_RANKING)[number];
 
 export const NOME_DO_RANKING: Readonly<Record<CriterioDeRanking, string>> = {
@@ -12,7 +12,6 @@ export const NOME_DO_RANKING: Readonly<Record<CriterioDeRanking, string>> = {
   torre: 'Torre Celestial',
   batalha: 'Batalha Sangrenta',
   guerreiro: 'Guerreiro',
-  labirinto: 'Labirinto das Raízes',
 };
 
 export const EXPLICACAO_DO_RANKING: Readonly<Record<CriterioDeRanking, string>> = {
@@ -21,7 +20,6 @@ export const EXPLICACAO_DO_RANKING: Readonly<Record<CriterioDeRanking, string>> 
   torre: 'O andar mais alto já vencido na Torre Celestial.',
   batalha: 'Quantas dificuldades da Batalha Sangrenta já foram vencidas.',
   guerreiro: 'Quantas dificuldades da Provação do Guerreiro já foram vencidas.',
-  labirinto: 'O andar mais fundo já alcançado no Labirinto das Raízes (o melhor do Normal somado ao melhor do Infernal).',
 };
 
 /** A unidade do valor, para escrever ao lado do número ("12 andares"). */
@@ -31,18 +29,16 @@ export const UNIDADE_DO_RANKING: Readonly<Record<CriterioDeRanking, readonly [st
   torre: ['andar', 'andares'],
   batalha: ['dificuldade', 'dificuldades'],
   guerreiro: ['dificuldade', 'dificuldades'],
-  labirinto: ['andar', 'andares'],
 };
 
 /** Cada ranking ordena por um campo do documento do personagem (os últimos são contadores e o Poder Total, guardados junto a cada gravação). */
-export type CampoDoRanking = 'nivel' | 'torreAndar' | 'vitoriasBatalha' | 'vitoriasGuerreiro' | 'andaresLabirinto' | 'poderTotal';
+export type CampoDoRanking = 'nivel' | 'torreAndar' | 'vitoriasBatalha' | 'vitoriasGuerreiro' | 'poderTotal';
 export const CAMPO_DO_RANKING: Readonly<Record<CriterioDeRanking, CampoDoRanking>> = {
   poder: 'poderTotal',
   nivel: 'nivel',
   torre: 'torreAndar',
   batalha: 'vitoriasBatalha',
   guerreiro: 'vitoriasGuerreiro',
-  labirinto: 'andaresLabirinto',
 };
 
 export const TAMANHO_DO_RANKING = 100;
@@ -96,14 +92,9 @@ export interface ResumoDePersonagem {
   uid?: string;
 }
 
-/** O ranking do Labirinto: o melhor andar do Normal somado ao do Infernal (decidido pelo Yuri em 04/12/2026). */
-export function andaresDoLabirinto(l?: { melhor?: Partial<Record<'normal' | 'infernal', number>> }): number {
-  return (l?.melhor?.normal ?? 0) + (l?.melhor?.infernal ?? 0);
-}
-
 /** O valor do personagem em cada ranking, ou undefined se ele não entra (ainda não venceu nada ali). */
 export function valorNoRanking(
-  c: { nivel: number; torreAndar?: number; batalhaSangrentaVencidas?: readonly string[]; guerreiroVencidas?: readonly number[]; labirinto?: { melhor?: Partial<Record<'normal' | 'infernal', number>> } },
+  c: { nivel: number; torreAndar?: number; batalhaSangrentaVencidas?: readonly string[]; guerreiroVencidas?: readonly number[] },
   criterio: CriterioDeRanking
 ): number | undefined {
   switch (criterio) {
@@ -115,8 +106,6 @@ export function valorNoRanking(
       return c.batalhaSangrentaVencidas?.length ? c.batalhaSangrentaVencidas.length : undefined;
     case 'guerreiro':
       return c.guerreiroVencidas?.length ? c.guerreiroVencidas.length : undefined;
-    case 'labirinto':
-      return andaresDoLabirinto(c.labirinto) || undefined;
   }
 }
 

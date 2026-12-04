@@ -1,6 +1,8 @@
 'use client';
 
 import { LabirintoScreen } from '@/components/labirinto/LabirintoScreen';
+import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
+import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
 import type { CharacterDocument } from '@/server/characterService';
@@ -133,12 +135,12 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
   }
   if (cena === 'provacoes') return <ProvacoesScreen personagem={heroi({ nivel: Number(opcoes.nivel ?? 45), grau: 2 })} />;
   if (cena === 'mochila') {
-    const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3 };
+    const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3, 'fragmento-de-raizes': 12, 'nucleo-de-raizes': 1, 'seiva-abissal': 7, 'amago-da-arvore-morta': 1 };
     return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;
   }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
-    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: 'cavaleiro' })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} semAbertura onFim={() => {}} /></Moldura>;
+    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: 'cavaleiro' })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
   }
   if (cena === 'labirinto') {
     // o Labirinto das Raízes sem login: o estado da corrida vem montado aqui (estado=inicio|portas|altar|mercador|fim, d=normal|infernal)
@@ -150,7 +152,8 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
       : estado === 'altar' ? { ...base, andar: 5, fase: 'altar' as const, portas: [], hp: 9100, resina: 3, oferta: [{ id: 'seiva-amarga', raridade: 'lendaria' as const }, { id: 'raiz-faminta', raridade: 'rara' as const }, { id: 'casca-dupla', raridade: 'comum' as const }], bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }] }
         : estado === 'mercador' ? { ...base, andar: 8, fase: 'mercador' as const, portas: [], hp: 6200, resina: 4, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }, { id: 'veu-de-musgo', raridade: 'comum' as const }] }
           : estado === 'fim' ? { ...base, andar: 11, fase: 'fim' as const, portas: [], hp: 0, resultado: 'derrota' as const, andaresVencidos: 10, ganhos: { 'fragmento-de-raizes': 12, 'gema-bruta': 2, 'po-prismatico': 3 } }
-            : { ...base, andar: 6, hp: 8800, resina: 2, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }], portas: ['luta', 'fonte', 'altar'] as ('luta' | 'fonte' | 'altar')[] };
+            : estado === 'portas2' ? { ...base, andar: dif === 'infernal' ? 30 : 15, hp: 5400, resina: 5, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }, { id: 'garra-de-raiz', raridade: 'lendaria' as const }, { id: 'broto-persistente', raridade: 'comum' as const }], portas: ['chefe'] as 'chefe'[] }
+            : { ...base, andar: 6, hp: 8800, resina: 2, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }], portas: ['luta', 'elite', 'fonte'] as ('luta' | 'elite' | 'fonte')[] };
     const dados = { character: c, corrida, tentativas: { normal: { gratis: 1, usadas: corrida ? 1 : 0, extrasCompradas: 0, extrasPossiveis: 3, custoDaExtra: 20 }, infernal: { gratis: 1, usadas: 0, extrasCompradas: 0, extrasPossiveis: 3, custoDaExtra: 20 } }, vencidas: ['normal' as const], mensagens: [] };
     return <LabirintoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} />;
   }

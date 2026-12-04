@@ -15,7 +15,7 @@ import type { EntradaDeRevisao } from '@/rules/integridade';
 import type { AnuncioDoMercado } from '@/rules/mercado';
 import type { LeilaoDoDia } from '@/rules/leilao';
 import type { SancaoDocumento } from '@/rules/sancoes';
-import { andaresDoLabirinto, chaveDeBusca, type CampoDoRanking, type CriterioDeRanking, type RankingGuardado, type ResumoDePersonagem } from '@/rules/social';
+import { chaveDeBusca, type CampoDoRanking, type CriterioDeRanking, type RankingGuardado, type ResumoDePersonagem } from '@/rules/social';
 import type { ConfiguracaoDeSistemas } from '@/rules/sistemas';
 import { chaveDoNomeDaGuilda, type GuildaDocumento } from '@/rules/guilda';
 import type { EntradaDoChefeSemanal } from '@/rules/chefeSemanal';
@@ -113,8 +113,6 @@ function valorDoCampo(c: CharacterDocument, campo: CampoDoRanking): number {
       return c.batalhaSangrentaVencidas?.length ?? 0;
     case 'vitoriasGuerreiro':
       return c.guerreiroVencidas?.length ?? 0;
-    case 'andaresLabirinto':
-      return andaresDoLabirinto(c.labirinto);
     case 'poderTotal':
       return c.poderTotal ?? 0;
   }

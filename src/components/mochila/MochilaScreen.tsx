@@ -7,6 +7,7 @@ import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { ICONE_BILHETE } from '@/assets/forjaItens';
 import { ICONE_SELO_DA_TRAVESSIA } from '@/assets/grau2Ui';
 import { GRAU_2 } from '@/rules/grau';
+import { ICONE_DO_ITEM_DO_LABIRINTO } from '@/assets/labirintoUi';
 import { ICONE_DA_GEMA_BRUTA, ICONE_DO_PO_PRISMATICO, ICONE_DO_SELO_DE_FIXACAO } from '@/assets/gemasUi';
 import { ID_DO_PO_PRISMATICO, ID_DO_SELO_DE_FIXACAO } from '@/rules/gemas';
 import { HUD_ICONS } from '@/assets/hud';
@@ -54,7 +55,7 @@ function IconeDoItem({ item, className }: { item: ItemMochila; className: string
   if (item.categoria === 'especiais') {
     // eslint-disable-next-line @next/next/no-img-element
     const bruta = estadoDaGemaBrutaDoItem(item.id);
-    const fonte = bruta ? ICONE_DA_GEMA_BRUTA[bruta] : item.id === ID_DO_PO_PRISMATICO ? ICONE_DO_PO_PRISMATICO : item.id === ID_DO_SELO_DE_FIXACAO ? ICONE_DO_SELO_DE_FIXACAO : item.id === GRAU_2.SELO_ID ? ICONE_SELO_DA_TRAVESSIA : ICONE_BILHETE;
+    const fonte = bruta ? ICONE_DA_GEMA_BRUTA[bruta] : item.id === ID_DO_PO_PRISMATICO ? ICONE_DO_PO_PRISMATICO : item.id === ID_DO_SELO_DE_FIXACAO ? ICONE_DO_SELO_DE_FIXACAO : item.id === GRAU_2.SELO_ID ? ICONE_SELO_DA_TRAVESSIA : ICONE_DO_ITEM_DO_LABIRINTO[item.id] ?? ICONE_BILHETE;
     return <img src={fonte} alt="" aria-hidden="true" draggable={false} className={`${className} object-contain`} style={pixel} />;
   }
   return <IconeDoMaterial id={item.id} nome={item.nome} cor={item.cor} className={className} tamanhoDaInicial="3.6cqw" />;

@@ -72,12 +72,19 @@ npx next dev -p 3100 &                                   # deixe ligado; a 1ª v
 node scripts/previa/capturar.cjs <pasta> "livro?e=11" "grau2?estado=pronto" "mochila" "bestiario"
 ```
 
-Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `gemas?aba=gemas` (com os filtros de tipo, raridade e habilidade), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`, `labirinto?estado=inicio|portas|altar|mercador|fim[&d=infernal]`. Ao criar uma tela ou seção nova, acrescente a cena em
+Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `gemas?aba=gemas` (com os filtros de tipo, raridade e habilidade), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`, `labirinto?estado=inicio|portas|portas2|altar|mercador|fim[&d=infernal]`, `provacoes[?nivel=N]`, `luta?monstro=<id>` (inclui `besta-das-raizes` e `viuva-alada`, no mapa do Labirinto). Ao criar uma tela ou seção nova, acrescente a cena em
 `Previa.tsx`. Confira o print antes de enviar, e mande-o ao Yuri (ou diga que a mudança não tem parte visual).
 
-### Arte provisória
+### Arte do Grau II e arte provisória
 
-Do Grau II (02/12/2026), tudo provisório até o Yuri mandar a final: os 20 retratos e ícones dos monstros 10★–12★ (`scripts/arte/pixelar-monstros.cjs` + `instalar-monstros.py`, folhas do ElevenLabs em 3/4), os 3 mapas da 10★–12★ (capa do ElevenLabs pixelada + animação feita por código em `scripts/arte/animar-mapa.py`; **nunca gerar vídeo no ElevenLabs**, decisão do Yuri em 02/12/2026) e os 20 ícones das habilidades exclusivas (`scripts/arte/icones-exclusivas.py`, por código). As folhas de animação (parado: 8 quadros; ataque: 12) dos 20 monstros são **do Yuri** (02/12/2026), empacotadas por `scripts/monstros/empacotar-grau2.py` (não destrutivo; lê `<id>/idle`, `<id>/ataque` e `tempos.json`). **Nunca gerar vídeo no ElevenLabs.**
+**Atualização de 04/12/2026:** o Yuri deu como **prontas** as artes do Grau II listadas no parágrafo seguinte (retratos, ícones e mapas
+10★–12★, ícones das exclusivas, gemas, armaduras); não estão mais na lista do que falta. O Labirinto das Raízes tem os **mapas** (Normal e
+Infernal, vídeo) e os dois **Guardiões** (Besta das Raízes e Viúva Alada, parado e ataque) **do Yuri** (`scripts/labirinto/empacotar-chefes.py`,
+`src/assets/mapasDoLabirinto.ts`); os 18 ícones do modo (portas, os 4 itens e as 8 bênçãos) são do Claude, **provisórios**
+(`scripts/arte/labirinto.px.js` + `instalar-labirinto.py`). O Labirinto **não tem ranking** e não tem ícone no Hub: os modos novos
+ficam nas Provações (decidido pelo Yuri em 04/12/2026).
+
+Histórico (02/12/2026), feitas como provisórias: os 20 retratos e ícones dos monstros 10★–12★ (`scripts/arte/pixelar-monstros.cjs` + `instalar-monstros.py`, folhas do ElevenLabs em 3/4), os 3 mapas da 10★–12★ (capa do ElevenLabs pixelada + animação feita por código em `scripts/arte/animar-mapa.py`; **nunca gerar vídeo no ElevenLabs**, decisão do Yuri em 02/12/2026) e os 20 ícones das habilidades exclusivas (`scripts/arte/icones-exclusivas.py`, por código). As folhas de animação (parado: 8 quadros; ataque: 12) dos 20 monstros são **do Yuri** (02/12/2026), empacotadas por `scripts/monstros/empacotar-grau2.py` (não destrutivo; lê `<id>/idle`, `<id>/ataque` e `tempos.json`). **Nunca gerar vídeo no ElevenLabs.**
 
 As fontes da arte feita pelo Claude ficam em `scripts/arte/*.px.js` (hoje: `grau2.px.js`, com o Selo da Travessia e o
 ícone do menu do Grau II, **aprovados como arte final pelo Yuri em 02/12/2026**). Fora esses dois, toda arte feita assim é **provisória** (inclui `gemas.px.js`: ícones das 4 gemas, das gemas brutas, do Pó Prismático, do Selo de Fixação e do encaixe vazio, 02/12/2026) até o Yuri mandar a final: o `pxl-pixel-art` e o
@@ -110,6 +117,6 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 - `docs/EXEMPLO_EQUIPAMENTOS_GRAVOSKAR.md` — o conjunto de equipamentos Míticos do Gravoskar (10★), o modelo aprovado para os outros monstros; os 4 da 10★ já estão no jogo (sem arte e sem efeito das exclusivas no combate).
 - `docs/EXEMPLO_EQUIPAMENTOS_SERAPHYEL.md` — o conjunto Divino do Seraphyel (12★), o modelo aprovado: a Mítica, a Divina, a armadura só Divina e os bônus de conjunto; os 12 da 12★ já estão no jogo (sem arte e sem efeito de combate das exclusivas e das passivas).
 - `docs/ARTE_DAS_ARMAS_GRAU_2.md` — a arte FINAL das 40 armas do Grau II (aprovada pelo Yuri em 02/12/2026) (ElevenLabs + pixelagem com o codixel + aura nas que evoluem): como foi feita, onde está e a proveniência.
-- `docs/LABIRINTO_DAS_RAIZES.md` — o modo Labirinto das Raízes (03/12/2026): decisões do Yuri (normal 15 andares e Infernal 30, itens, corrida diária, sem gemas exclusivas), o que já está no código, balanceamento e pendências.
+- `docs/LABIRINTO_DAS_RAIZES.md` — o modo Labirinto das Raízes (03/12/2026): decisões do Yuri (normal 15 andares e Infernal 30, itens, corrida diária, sem gemas exclusivas), o que já está no código, balanceamento e pendências; sem ranking; mapas e Guardiões do Yuri (04/12).
 - `docs/PODER_TOTAL.md` — o que conta no Poder Total e o Poder máximo hoje (03/12/2026, proposta a confirmar): pesos por bônus e simulação por classe.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.

@@ -24,7 +24,7 @@ import { ehTipoDeConteudo } from '@/rules/conteudo';
 import type { ProgressoDaCampanha } from '@/game/campanha';
 import { comprimirMapa, descomprimirMapa } from '@/rules/mapaComprimido';
 import type { MissoesDoJogador } from '@/game/missoes';
-import { andaresDoLabirinto, chaveDeBusca, type CampoDoRanking, type CriterioDeRanking, type RankingGuardado, type ResumoDePersonagem } from '@/rules/social';
+import { chaveDeBusca, type CampoDoRanking, type CriterioDeRanking, type RankingGuardado, type ResumoDePersonagem } from '@/rules/social';
 import { contratosDoDocumento } from '@/game/contratos';
 import { entradaDoDocumento, participacoesDoDocumento, type EntradaDoChefeSemanal } from '@/rules/chefeSemanal';
 import { chavesDoDocumento, partyDoDocumento, type PartyDocumento } from '@/rules/testeEquipe';
@@ -618,7 +618,6 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     nomeBusca: chaveDeBusca(char.nome),
     ...(char.batalhaSangrentaVencidas?.length ? { vitoriasBatalha: char.batalhaSangrentaVencidas.length } : {}),
     ...(char.guerreiroVencidas?.length ? { vitoriasGuerreiro: char.guerreiroVencidas.length } : {}),
-    ...(andaresDoLabirinto(char.labirinto) > 0 ? { andaresLabirinto: andaresDoLabirinto(char.labirinto) } : {}),
     hpMax: char.hpMax,
     sobreescudoMax: char.sobreescudoMax,
     criadoEm: char.criadoEm,

@@ -11,6 +11,7 @@ import chefesManifesto from '@/assets/chefesManifesto.json';
 import batalhaChefesManifesto from '@/assets/batalhaChefesManifesto.json';
 import guerreiroChefesManifesto from '@/assets/guerreiroChefesManifesto.json';
 import guardioesManifesto from '@/assets/guardioesManifesto.json';
+import labirintoChefesManifesto from '@/assets/labirintoChefesManifesto.json';
 
 export interface SpriteLuta {
   src: string;
@@ -232,5 +233,7 @@ export const ANIMACAO_DO_MONSTRO: Readonly<Record<string, AnimacaoDoMonstro>> = 
   // os 10 chefes da Provação do Guerreiro (`guerreiroChefesManifesto.json`, `scripts/guerreiro/empacotarChefes.py`)
   // os 3 guardiões do Teste de Equipe (`guardioesManifesto.json`, `scripts/teste-equipe/guardioes.py`)
   ...Object.keys(guardioesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, guardioesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/teste-equipe/guardioes')]),
+  // os 2 Guardiões do Labirinto das Raízes (`labirintoChefesManifesto.json`, `scripts/labirinto/empacotar-chefes.py`)
+  ...Object.keys(labirintoChefesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, labirintoChefesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/labirinto/chefes')]),
   ...Object.keys(guerreiroChefesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, guerreiroChefesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/guerreiro/chefes')]),
 ]);

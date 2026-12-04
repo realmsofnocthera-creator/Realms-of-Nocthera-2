@@ -36,9 +36,9 @@ export const ID_AMAGO_DA_ARVORE_MORTA = 'amago-da-arvore-morta';
 
 export const ITENS_DO_LABIRINTO: Readonly<Record<string, { nome: string; descricao: string }>> = {
   [ID_FRAGMENTO_DE_RAIZES]: { nome: 'Fragmento de Raízes', descricao: 'Cai nos andares do Labirinto das Raízes. Será usado na Árvore dos Caminhos.' },
-  [ID_NUCLEO_DE_RAIZES]: { nome: 'Núcleo de Raízes', descricao: 'Cai do Guardião das Raízes. Será usado na Árvore dos Caminhos.' },
+  [ID_NUCLEO_DE_RAIZES]: { nome: 'Núcleo de Raízes', descricao: 'Cai da Besta das Raízes, a Guardiã do Labirinto. Será usado na Árvore dos Caminhos.' },
   [ID_SEIVA_ABISSAL]: { nome: 'Seiva Abissal', descricao: 'Cai nos andares do Labirinto das Raízes Infernal. Será usada na Árvore dos Caminhos.' },
-  [ID_AMAGO_DA_ARVORE_MORTA]: { nome: 'Âmago da Árvore Morta', descricao: 'Cai do chefe do 30º andar do Labirinto Infernal. Será usado na Árvore dos Caminhos.' },
+  [ID_AMAGO_DA_ARVORE_MORTA]: { nome: 'Âmago da Árvore Morta', descricao: 'Cai da Viúva Alada, a Guardiã do 30º andar do Labirinto Infernal. Será usado na Árvore dos Caminhos.' },
 };
 
 export const DEFINICOES_DO_LABIRINTO: readonly DefinicaoDoLabirinto[] = [
@@ -146,9 +146,12 @@ export const BENCAOS_DAS_RAIZES_MAP: Readonly<Record<string, DefinicaoDeBencao>>
 
 export const BENCAOS_NA_OFERTA = 3;
 
-/** O Guardião (chefe novo): é feito sobre o chefe-chave 12★ e tem nome próprio em cada dificuldade. Arte e texto provisórios. */
+/**
+ * Os Guardiões (chefes novos, um por dificuldade; arte e animações do Yuri em 04/12/2026): a Besta das Raízes no fim do
+ * Normal e a Viúva Alada no fim do Infernal. Os números saem do chefe-chave 12★ (BASE_DO_GUARDIAO), escalados para o andar.
+ */
 export const GUARDIAO = {
-  normal: { id: 'guardiao-das-raizes', nome: 'Guardião das Raízes' },
-  infernal: { id: 'guardiao-da-arvore-morta', nome: 'Guardião da Árvore Morta' },
+  normal: { id: 'besta-das-raizes', nome: 'Besta das Raízes' },
+  infernal: { id: 'viuva-alada', nome: 'Viúva Alada' },
 } as const;
 export const BASE_DO_GUARDIAO = 'seraphyel';

@@ -6,7 +6,6 @@ import imgNivel from './images/ranking/icone-nivel.webp';
 import imgTorre from './images/ranking/icone-torre.webp';
 import imgBatalha from './images/ranking/icone-batalha.webp';
 import imgGuerreiro from './images/ranking/icone-guerreiro.webp';
-import imgLabirinto from './images/provacoes/livro/carta-labirinto.webp';
 import type { CriterioDeRanking } from '@/rules/social';
 
 /** O pódio do Ranking (três pedestais com estandartes azuis e dourado). */
@@ -30,8 +29,6 @@ export const ABAS_DO_RANKING: readonly DefinicaoDaAbaDoRanking[] = [
   { id: 'torre', nome: 'Torre Celestial', curto: 'Torre', icone: srcDaImagem(imgTorre) },
   { id: 'batalha', nome: 'Batalha Sangrenta', curto: 'Batalha', icone: srcDaImagem(imgBatalha) },
   { id: 'guerreiro', nome: 'Guerreiro', curto: 'Guerreiro', icone: srcDaImagem(imgGuerreiro) },
-  // ícone provisório: a carta da provação até o Yuri mandar o emblema
-  { id: 'labirinto', nome: 'Labirinto das Raízes', curto: 'Labirinto', icone: srcDaImagem(imgLabirinto) },
 ];
 
 /** A medalha de cada lugar do pódio (1º ouro, 2º prata, 3º bronze). */

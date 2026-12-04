@@ -13,6 +13,11 @@ import { BONUS_DE_GEMA_MAP } from '@/rules/gemas';
 import { TEXTOS_DO_LABIRINTO as T } from '@/rules/textosDoLabirinto';
 import { nomeDoItem } from '@/game/forja';
 import { NOCTHERA_THEME } from '@/theme/theme';
+import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
+import { ANIMACAO_DO_GUARDIAO, ICONE_DA_SALA, ICONE_DO_ITEM_DO_LABIRINTO, iconeDaBencao } from '@/assets/labirintoUi';
+import { MapaDaCacada } from '@/components/cacada/MapaDaCacada';
+import { SpriteAnimado } from '@/components/cena/SpriteAnimado';
+import { GUARDIAO } from '@/rules/labirinto';
 
 interface LabirintoScreenProps {
   character: CharacterDocument;
@@ -23,11 +28,17 @@ interface LabirintoScreenProps {
 }
 
 const COR_RARIDADE = { comum: '#cfd4dc', rara: '#5aa7ff', lendaria: '#f3c769' } as const;
-const ICONE_DA_SALA: Record<string, string> = { luta: '⚔', elite: '☠', fonte: '✚', altar: '❖', mercador: '⚖', chefe: '♛' };
+const PIXEL: React.CSSProperties = { imageRendering: 'pixelated' };
+const PAINEL = 'rgba(14, 10, 20, 0.82)';
+
+function Icone({ src, tamanho = 34, alt = '' }: { src: string; tamanho?: number; alt?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} aria-hidden={alt ? undefined : true} width={tamanho} height={tamanho} draggable={false} style={PIXEL} />;
+}
 
 /**
  * Labirinto das Raízes: o jogador escolhe a porta, o servidor resolve tudo (lutas, bênçãos, itens). A tela só mostra o estado
- * e manda a ação. Visual provisório (sem arte própria ainda): usa a luta animada da Caçada.
+ * e manda a ação. Mapas e Guardiões: arte do Yuri (04/12/2026); ícones das portas, itens e bênçãos: provisórios (labirintoUi).
  */
 export function LabirintoScreen({ character, onCharacterChange, tokenFresco, estadoInicial }: LabirintoScreenProps) {
   const [dados, setDados] = useState<RespostaDoLabirinto | null>(estadoInicial ?? null);
@@ -95,6 +106,7 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
         hpInicialJogador={resposta.luta!.hpInicial}
         titulo={`${T.andar(resposta.luta!.andar, DEFINICOES_DO_LABIRINTO.find((d) => d.id === resposta.corrida?.dificuldade)?.andares ?? 0)} · ${monstro.nome}`}
         estrela={DADOS_CACADA_MAP[monstro.id]?.estrela ?? 12}
+        mapa={MAPAS_DO_LABIRINTO[resposta.corrida?.dificuldade ?? 'normal']}
         onFim={() => {
           aplicar(resposta);
           setLuta(null);
@@ -107,9 +119,14 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
   const emAndamento = !!corrida && corrida.fase !== 'fim';
 
   return (
-    <main className="min-h-screen px-4 py-6 flex flex-col items-center gap-4" style={{ backgroundColor: colors.background.primary, color: colors.text.primary }}>
-      <header className="w-full max-w-xl flex items-center justify-between">
-        <Link href="/hub" className="text-sm underline" style={{ color: colors.text.secondary }}>{T.voltar}</Link>
+    <main className="relative min-h-screen px-4 py-6 flex flex-col items-center gap-4 overflow-hidden" style={{ backgroundColor: colors.background.primary, color: colors.text.primary }}>
+      {/* o mapa da dificuldade (o Normal na escolha), cobrindo a tela, com um véu para o texto ler bem */}
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none">
+        <MapaDaCacada estrela={0} mapa={MAPAS_DO_LABIRINTO[emAndamento ? corrida!.dificuldade : 'normal']} style={{ inset: 0, width: '100%', height: '100%' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(8,6,12,0.55) 0%, rgba(8,6,12,0.35) 45%, rgba(8,6,12,0.7) 100%)' }} />
+      </div>
+      <header className="relative w-full max-w-xl flex items-center justify-between rounded px-3 py-2" style={{ backgroundColor: PAINEL }}>
+        <Link href="/provacoes" className="text-sm underline" style={{ color: colors.text.secondary }}>{T.voltar}</Link>
         <h1 className="font-cinzel text-xl tracking-wider">{T.titulo}</h1>
         <span className="w-12" />
       </header>
@@ -117,8 +134,8 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
       {!dados && <p className="text-sm">{T.carregando}</p>}
 
       {dados && !emAndamento && (
-        <section className="w-full max-w-xl flex flex-col gap-3">
-          <p className="text-sm" style={{ color: colors.text.secondary }}>{T.abertura}</p>
+        <section className="relative w-full max-w-xl flex flex-col gap-3">
+          <p className="text-sm rounded px-3 py-2" style={{ color: colors.text.secondary, backgroundColor: PAINEL }}>{T.abertura}</p>
           {corrida && corrida.fase === 'fim' && <ResumoDaCorrida corrida={corrida} />}
           {DEFINICOES_DO_LABIRINTO.map((def) => {
             const t = dados.tentativas[def.id];
@@ -126,14 +143,19 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
             const semGratis = t.usadas >= t.gratis + t.extrasCompradas;
             const podeExtra = semGratis && t.extrasCompradas < t.extrasPossiveis;
             return (
-              <div key={def.id} className="rounded border p-3 flex flex-col gap-2" style={{ borderColor: colors.border?.default ?? '#3a3a4a' }}>
+              <div key={def.id} className="rounded border p-3 flex flex-col gap-2" style={{ borderColor: def.id === 'infernal' ? '#8a1a14' : '#4f8a3a', backgroundColor: PAINEL }}>
                 <div className="flex items-center justify-between">
                   <h2 className="font-cinzel text-lg">{def.nome}</h2>
                   <span className="text-xs">{def.andares} andares</span>
                 </div>
-                <p className="text-xs" style={{ color: colors.text.secondary }}>
-                  {def.id === 'normal' ? 'Andares: Fragmento de Raízes · Chefe final: Núcleo de Raízes.' : 'Andares: Seiva Abissal · Chefe do 30º: Âmago da Árvore Morta.'}
-                </p>
+                <div className="flex items-center gap-3">
+                  <Guardiao dificuldade={def.id} trancado={trancado} />
+                  <div className="flex flex-col gap-1 text-xs" style={{ color: colors.text.secondary }}>
+                    <span>{T.guardiao}: <b style={{ color: colors.text.primary }}>{GUARDIAO[def.id].nome}</b></span>
+                    <span className="flex items-center gap-1"><Icone src={ICONE_DO_ITEM_DO_LABIRINTO[def.id === 'normal' ? 'fragmento-de-raizes' : 'seiva-abissal']} tamanho={24} />{T.nosAndares}: {ITENS_DO_LABIRINTO[def.id === 'normal' ? 'fragmento-de-raizes' : 'seiva-abissal'].nome}</span>
+                    <span className="flex items-center gap-1"><Icone src={ICONE_DO_ITEM_DO_LABIRINTO[def.id === 'normal' ? 'nucleo-de-raizes' : 'amago-da-arvore-morta']} tamanho={24} />{T.noGuardiao}: {ITENS_DO_LABIRINTO[def.id === 'normal' ? 'nucleo-de-raizes' : 'amago-da-arvore-morta'].nome}</span>
+                  </div>
+                </div>
                 <p className="text-xs">{trancado ? T.infernalTrancado : semGratis ? T.tentativaUsada : T.tentativaGratis}</p>
                 <button
                   type="button"
@@ -155,14 +177,25 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
   );
 }
 
+/** O Guardião da dificuldade, parado (animado), no cartão de escolha; apagado enquanto a dificuldade está trancada. */
+function Guardiao({ dificuldade, trancado }: { dificuldade: DificuldadeDoLabirinto; trancado: boolean }) {
+  const anim = ANIMACAO_DO_GUARDIAO(dificuldade);
+  if (!anim) return null;
+  return (
+    <div className="shrink-0" style={{ height: 96, aspectRatio: String(anim.proporcao), filter: trancado ? 'grayscale(1) brightness(0.45)' : undefined }}>
+      <SpriteAnimado parado={anim.parado} ataque={anim.ataque} golpe={null} espelhado rotulo={GUARDIAO[dificuldade].nome} />
+    </div>
+  );
+}
+
 function ResumoDaCorrida({ corrida }: { corrida: EstadoDaCorrida }) {
   const texto = corrida.resultado === 'vitoria' ? T.vitoria : corrida.resultado === 'desistiu' ? T.desistiu : T.derrota;
   return (
-    <div className="rounded border p-3 text-sm" style={{ borderColor: '#F3C769' }}>
+    <div className="rounded border p-3 text-sm" style={{ borderColor: '#F3C769', backgroundColor: PAINEL }}>
       <p className="font-bold">{texto} ({corrida.andaresVencidos} andares)</p>
       <p className="mt-1">{T.ganhou}:</p>
-      <ul className="list-disc ml-5">
-        {Object.entries(corrida.ganhos).map(([id, q]) => <li key={id}>{q}× {ITENS_DO_LABIRINTO[id]?.nome ?? nomeDoItem(id)}</li>)}
+      <ul className="ml-1 flex flex-col gap-1">
+        {Object.entries(corrida.ganhos).map(([id, q]) => <li key={id} className="flex items-center gap-1">{ICONE_DO_ITEM_DO_LABIRINTO[id] && <Icone src={ICONE_DO_ITEM_DO_LABIRINTO[id]} tamanho={24} />}{q}× {ITENS_DO_LABIRINTO[id]?.nome ?? nomeDoItem(id)}</li>)}
         {Object.keys(corrida.ganhos).length === 0 && <li>—</li>}
       </ul>
     </div>
@@ -173,27 +206,28 @@ function Corrida({ corrida, ocupado, agir }: { corrida: EstadoDaCorrida; ocupado
   const def = DEFINICOES_DO_LABIRINTO.find((d) => d.id === corrida.dificuldade)!;
   const pct = Math.max(0, Math.min(100, Math.round((corrida.hp / Math.max(1, corrida.hpMax)) * 100)));
   return (
-    <section className="w-full max-w-xl flex flex-col gap-3">
-      <div className="rounded border p-3 flex flex-col gap-2" style={{ borderColor: '#3a3a4a' }}>
+    <section className="relative w-full max-w-xl flex flex-col gap-3">
+      <div className="rounded border p-3 flex flex-col gap-2" style={{ borderColor: '#3a3a4a', backgroundColor: PAINEL }}>
         <div className="flex justify-between text-sm"><span className="font-cinzel">{def.nome}</span><span>{T.andar(corrida.andar, def.andares)}</span></div>
         <div role="progressbar" aria-label={T.vida} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-3 rounded bg-black/50 overflow-hidden">
           <div className="h-full" style={{ width: `${pct}%`, backgroundColor: pct > 50 ? '#3fae5a' : pct > 25 ? '#d9a441' : '#c0392b' }} />
         </div>
         <div className="flex justify-between text-xs"><span>{T.vida}: {corrida.hp}/{corrida.hpMax}</span><span>{T.resina}: {corrida.resina}</span></div>
-        <div className="text-xs">
-          {T.bencaos}: {corrida.bencaos.length === 0 ? T.nenhumaBencao : corrida.bencaos.map((b, i) => (
-            <span key={i} className="mr-2" style={{ color: COR_RARIDADE[b.raridade] }}>{BENCAOS_DAS_RAIZES_MAP[b.id]?.nome} ({NOME_DA_RARIDADE_DA_BENCAO[b.raridade]})</span>
+        <div className="text-xs flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>{T.bencaos}:</span>
+          {corrida.bencaos.length === 0 ? T.nenhumaBencao : corrida.bencaos.map((b, i) => (
+            <span key={i} className="inline-flex items-center gap-1" style={{ color: COR_RARIDADE[b.raridade] }}><Icone src={iconeDaBencao(b.id)} tamanho={20} />{BENCAOS_DAS_RAIZES_MAP[b.id]?.nome} ({NOME_DA_RARIDADE_DA_BENCAO[b.raridade]})</span>
           ))}
         </div>
       </div>
 
       {corrida.fase === 'portas' && (
         <div className="flex flex-col gap-2">
-          <h2 className="font-cinzel text-base">{T.escolhaAPorta}</h2>
+          <h2 className="font-cinzel text-base rounded px-2 py-1 self-start" style={{ backgroundColor: PAINEL }}>{T.escolhaAPorta}</h2>
           <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${corrida.portas.length}, minmax(0, 1fr))` }}>
             {corrida.portas.map((tipo, i) => (
-              <button key={i} type="button" disabled={ocupado} onClick={() => agir({ tipo: 'porta', indice: i })} className="rounded border p-4 flex flex-col items-center gap-1 disabled:opacity-40" style={{ borderColor: tipo === 'chefe' ? '#F3C769' : '#3a3a4a', backgroundColor: '#1c1830' }}>
-                <span aria-hidden="true" className="text-2xl">{ICONE_DA_SALA[tipo]}</span>
+              <button key={i} type="button" disabled={ocupado} onClick={() => agir({ tipo: 'porta', indice: i })} className="rounded border p-4 flex flex-col items-center gap-1 disabled:opacity-40" style={{ borderColor: tipo === 'chefe' ? '#F3C769' : tipo === 'elite' ? '#c0392b' : '#5a4a3a', backgroundColor: PAINEL }}>
+                <Icone src={ICONE_DA_SALA[tipo]} tamanho={51} />
                 <span className="text-sm">{NOME_DA_SALA[tipo]}</span>
               </button>
             ))}
@@ -203,13 +237,16 @@ function Corrida({ corrida, ocupado, agir }: { corrida: EstadoDaCorrida; ocupado
 
       {corrida.fase === 'altar' && corrida.oferta && (
         <div className="flex flex-col gap-2">
-          <h2 className="font-cinzel text-base">{T.escolhaABencao}</h2>
+          <h2 className="font-cinzel text-base rounded px-2 py-1 self-start" style={{ backgroundColor: PAINEL }}>{T.escolhaABencao}</h2>
           {corrida.oferta.map((b, i) => {
             const d = BENCAOS_DAS_RAIZES_MAP[b.id];
             return (
-              <button key={i} type="button" disabled={ocupado} onClick={() => agir({ tipo: 'bencao', indice: i })} className="rounded border p-3 text-left disabled:opacity-40" style={{ borderColor: COR_RARIDADE[b.raridade], backgroundColor: '#1c1830' }}>
-                <span className="font-bold" style={{ color: COR_RARIDADE[b.raridade] }}>{d.nome} · {NOME_DA_RARIDADE_DA_BENCAO[b.raridade]}</span>
-                <span className="block text-xs">{d.descricao} (+{valorDaBencao(b)}% {BONUS_DE_GEMA_MAP[d.bonusId].nome})</span>
+              <button key={i} type="button" disabled={ocupado} onClick={() => agir({ tipo: 'bencao', indice: i })} className="rounded border p-3 text-left flex items-center gap-3 disabled:opacity-40" style={{ borderColor: COR_RARIDADE[b.raridade], backgroundColor: PAINEL }}>
+                <Icone src={iconeDaBencao(b.id)} tamanho={51} />
+                <span className="flex flex-col">
+                  <span className="font-bold" style={{ color: COR_RARIDADE[b.raridade] }}>{d.nome} · {NOME_DA_RARIDADE_DA_BENCAO[b.raridade]}</span>
+                  <span className="block text-xs">{d.descricao} (+{valorDaBencao(b)}% {BONUS_DE_GEMA_MAP[d.bonusId].nome})</span>
+                </span>
               </button>
             );
           })}
@@ -218,8 +255,8 @@ function Corrida({ corrida, ocupado, agir }: { corrida: EstadoDaCorrida; ocupado
       )}
 
       {corrida.fase === 'mercador' && (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm">{T.mercador}</p>
+        <div className="flex flex-col gap-2 rounded p-3" style={{ backgroundColor: PAINEL }}>
+          <p className="text-sm flex items-center gap-2"><Icone src={ICONE_DA_SALA.mercador} tamanho={34} />{T.mercador}</p>
           <button type="button" disabled={ocupado || corrida.resina < PRECOS_DO_MERCADOR.cura} onClick={() => agir({ tipo: 'comprar', oferta: 'cura' })} className="rounded border px-3 py-2 text-sm disabled:opacity-40" style={{ borderColor: '#3a3a4a' }}>{T.comprarCura(PRECOS_DO_MERCADOR.cura)}</button>
           <button type="button" disabled={ocupado || corrida.resina < PRECOS_DO_MERCADOR.bencao} onClick={() => agir({ tipo: 'comprar', oferta: 'bencao' })} className="rounded border px-3 py-2 text-sm disabled:opacity-40" style={{ borderColor: '#3a3a4a' }}>{T.comprarBencao(PRECOS_DO_MERCADOR.bencao)}</button>
           <button type="button" disabled={ocupado} onClick={() => agir({ tipo: 'sair' })} className="rounded border px-3 py-2 text-sm disabled:opacity-40" style={{ borderColor: '#3a3a4a' }}>{T.sairDoMercador}</button>

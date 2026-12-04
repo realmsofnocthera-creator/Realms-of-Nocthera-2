@@ -58,8 +58,8 @@ describe('Labirinto das Raízes (regras puras)', () => {
     const a = monstroDoAndar(123, 7, 'normal', 'luta');
     expect(monstroDoAndar(123, 7, 'normal', 'luta')).toEqual(a);
     expect(monstroDoAndar(123, 7, 'normal', 'elite').hp).toBeGreaterThan(0);
-    expect(guardiaoDoLabirinto('normal').nome).toBe('Guardião das Raízes');
-    expect(guardiaoDoLabirinto('infernal').nome).toBe('Guardião da Árvore Morta');
+    expect(guardiaoDoLabirinto('normal').nome).toBe('Besta das Raízes');
+    expect(guardiaoDoLabirinto('infernal').nome).toBe('Viúva Alada');
     expect(guardiaoDoLabirinto('infernal').hp).toBeGreaterThan(guardiaoDoLabirinto('normal').hp);
   });
 

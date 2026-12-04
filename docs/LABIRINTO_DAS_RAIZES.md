@@ -15,7 +15,10 @@
 - **[Yuri]** O Cavaleiro como piloto da Árvore: aprovado, mas só no futuro.
 - **[Yuri, 04/12/2026]** O Infernal abre só depois de vencer o Normal uma vez.
 - **[Yuri, 04/12/2026]** Tentativa extra: 20 Diamantes, até 3 por dia por dificuldade.
-- **[Yuri, 04/12/2026]** Ranking do Labirinto: sim. Valor = melhor andar do Normal + melhor andar do Infernal (máx. 45), guardado por dificuldade e sem zerar na virada do dia (proposta do Claude para o cálculo, a confirmar).
+- **[Yuri, 04/12/2026]** **Sem ranking** neste modo (chegou a ser feito e foi retirado). O jogo só guarda o melhor andar de cada dificuldade como recorde pessoal.
+- **[Yuri, 04/12/2026]** Sem ícone no Hub: os modos novos ficam nas Provações.
+- **[Yuri, 04/12/2026]** Arte do Yuri instalada: os 2 mapas (Normal e Infernal, vídeo de 4 s, `src/assets/mapasDoLabirinto.ts`) e os 2 Guardiões com parado (8 quadros) e ataque (12): a **Besta das Raízes** no fim do Normal e a **Viúva Alada** no fim do Infernal (`scripts/labirinto/empacotar-chefes.py`). Os números dos Guardiões continuam saindo do Seraphyel (12★), escalados para o andar.
+- Ícones do modo (provisórios, pixel art do Claude, `scripts/arte/labirinto.px.js`): 6 portas (luta, elite, fonte/descanso, altar, mercador, Guardião), os 4 itens e as 8 bênçãos; aparecem na tela do modo e na Mochila.
 - **[Yuri, 04/12/2026]** Gema Bruta e Pó por andar: ficam como estão (20% a 40%).
 - **[Yuri, 04/12/2026]** Card da provação enviado e instalado (livro, landing e tela de Provações; abre no nível 31; capítulo novo no tutorial).
 
@@ -40,9 +43,8 @@ Estratégia do jogador simulado: cura quando o HP cai, pega altar, luta o resto.
 Leitura: o normal é feito para o Divino completo e o Infernal é o desafio do fim de jogo. Quem tem só o Mítico chega à metade do normal. Os números de escala (`escala`, `AJUSTE_DO_MONSTRO`) estão em `src/rules/labirinto.ts` e a simulação em `src/game/labirintoSimulacao.ts` (`RELATORIO_LABIRINTO=arquivo.json npx vitest run src/game/__tests__/labirintoSimulacao.test.ts`).
 
 ## Pendente
-- Arte própria (mapa, portas, Guardião, ícones dos 4 itens e das bênçãos) e entrada no Hub (hoje a tela abre por `/labirinto` e pelo livro das Provações).
+- Arte final dos 18 ícones (hoje provisórios), se o Yuri quiser trocar.
 - Textos das bênçãos e do mundo são rascunho.
 - Sala de Evento (do rascunho antigo) ficou de fora; relíquias das elites também.
 - A tentativa extra por VIP (o campo existe, falta a regra do VIP).
 - Os itens ainda não têm uso até a Árvore dos Caminhos.
-- Ícone do Labirinto na aba do Ranking é provisório (usa o card).
