@@ -1,3 +1,4 @@
+import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR } from '@/game/combate/arvoreCombate';
 import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import {
   CAMINHOS_DA_ARVORE_MAP,
@@ -192,7 +193,7 @@ export function planejarRedistribuir(estado: EstadoDaArvore): PlanoDaArvore<Resu
 
 /**
  * Os bônus dos nós abertos, no formato do motor: `bonus:<id>` com a soma dos valores (os mesmos ids das gemas, então o combate
- * e o Poder já os entendem). Na Escolha vale só a opção escolhida. Os ganchos (Modificadores, Pedra, condicionais) não entram aqui.
+ * e o Poder já os entendem). Na Escolha vale só a opção escolhida. Os ganchos entram como `arvore:<gancho>` com o número do nó.
  */
 export function bonusDaArvore(bruto: unknown, classeId: string | undefined): Record<string, number> {
   if (!bruto || !classeId) return {};
@@ -204,9 +205,13 @@ export function bonusDaArvore(bruto: unknown, classeId: string | undefined): Rec
     const { no } = achado;
     const efeitos = no.tipo === 'escolha' ? [no.efeitos[arvore.escolhas[no.id] ?? 0]] : no.efeitos;
     for (const e of efeitos) {
-      if (e.tipo !== 'bonus' || (no.tipo !== 'menor' && no.tipo !== 'notavel' && no.tipo !== 'escolha')) continue;
-      const chave = PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + e.bonusId;
-      total[chave] = Math.round(((total[chave] ?? 0) + valorDoBonusNoNo(e.bonusId, no.tipo)) * 10000) / 10000;
+      if (e.tipo === 'gancho') {
+        const chave = PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR + e.gancho;
+        total[chave] = Math.round(((total[chave] ?? 0) + (e.valor ?? 1)) * 10000) / 10000;
+      } else if (no.tipo === 'menor' || no.tipo === 'notavel' || no.tipo === 'escolha') {
+        const chave = PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + e.bonusId;
+        total[chave] = Math.round(((total[chave] ?? 0) + valorDoBonusNoNo(e.bonusId, no.tipo)) * 10000) / 10000;
+      }
     }
   }
   return total;

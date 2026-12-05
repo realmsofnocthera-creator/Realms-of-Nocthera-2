@@ -3429,6 +3429,10 @@ function turnoDeCombateInterno(
         contraFraqueza: reacaoElemental === 'fraqueza' || reacaoTipoDano === 'fraqueza',
         golpeElemental: elementoGolpe !== undefined,
         estrelaDoAlvo: defensor.estrelaDoMonstro,
+        hpAtacante: hpAtacanteAtual,
+        hpMaxAtacante: atacante.hpMax,
+        atacanteComSobreescudo: atacante.sobreescudo > 0,
+        alvoSobStatus: (defensor.statusAtivos?.length ?? 0) > 0 || condicoesDoAlvo(defensor).length > 0,
       });
       if (bonusDanoGemas > 0) {
         const aplicarGemas = (v: number): number => Math.floor((v * (100 + bonusDanoGemas)) / 100);
@@ -3531,6 +3535,9 @@ function turnoDeCombateInterno(
           golpeElemental: elementoGolpe !== undefined,
           primeiroGolpeRecebido: opcoesTurno?.primeiroGolpeRecebido === true,
           rodadasSemDano: Math.max(0, numeroTurno - 1 - (defensor.gemasNaLuta?.ultimaRodadaDanoRecebido ?? 0)),
+          hp: hpAtual,
+          hpMax: defensor.hpMax,
+          comSobreescudo: sobreescudoAtual > 0,
         }) +
         (ehDanoFisico
           ? resistenciaRacialDefensor?.danoFisicoPercentual ?? 0

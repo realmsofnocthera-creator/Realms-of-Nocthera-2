@@ -1,6 +1,7 @@
 import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import { IDS_DAS_GEMAS_DE_ASSINATURA } from '@/rules/gemasHabilidades';
 import type { HabilidadesArmaduraAtivas } from './habilidadesArmaduraCombate';
+import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR, bonusDanoDaArvore, reducaoRecebidaDaArvore } from './arvoreCombate';
 
 /**
  * Efeitos das gemas no combate (Grau II). O motor lê o mesmo mapa das habilidades de armadura (`HabilidadesArmaduraAtivas`):
@@ -23,7 +24,7 @@ export const nivelDaGema = (h: HabilidadesArmaduraAtivas | undefined, id: string
 
 /** O motor aplica estes ids (as 30 gemas de assinatura e os bônus secundários). */
 export const ehHabilidadeOuBonusDeGemaNoMotor = (id: string): boolean =>
-  id.startsWith(PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR) || IDS_DAS_GEMAS_DE_ASSINATURA.has(id);
+  id.startsWith(PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR) || id.startsWith(PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR) || IDS_DAS_GEMAS_DE_ASSINATURA.has(id);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Dano de quem ataca
@@ -45,6 +46,11 @@ export interface EstadoDoGolpeDeGema {
   golpeElemental: boolean;
   /** Estrela do monstro-alvo, se for da Caçada (Olhar do Abismo). */
   estrelaDoAlvo?: number;
+  /** Estado de quem ataca e do alvo, para os nós condicionais da Árvore dos Caminhos. */
+  hpAtacante?: number;
+  hpMaxAtacante?: number;
+  atacanteComSobreescudo?: boolean;
+  alvoSobStatus?: boolean;
 }
 
 /** % de dano somado ao golpe pelas gemas (grupo "Gemas"): Pressa Fatal, Ritmo Furioso, Misericórdia, Concentração, etc. */
@@ -67,6 +73,7 @@ export function bonusDanoDeGemas(h: HabilidadesArmaduraAtivas | undefined, e: Es
   if (e.tipoDeAcao === 'especial') total += bonusDeGema(h, 'dano-da-habilidade-especial');
   if (e.tipoDeAcao === 'ultimate') total += bonusDeGema(h, 'dano-da-ultimate');
   if (abaixo(e.hpAlvo, e.hpMaxAlvo, 30)) total += bonusDeGema(h, 'dano-em-alvo-com-pouca-vida-abaixo-de-30');
+  total += bonusDanoDaArvore(h, e);
   return total;
 }
 
@@ -116,6 +123,10 @@ export interface EstadoDoGolpeRecebidoDeGema {
   primeiroGolpeRecebido: boolean;
   /** Rodadas seguidas, até agora, sem sofrer dano (Mestre das Rodadas). */
   rodadasSemDano: number;
+  /** HP de quem recebe o golpe e se ele tem Sobreescudo (nós condicionais da Árvore dos Caminhos). */
+  hp?: number;
+  hpMax?: number;
+  comSobreescudo?: boolean;
 }
 
 /** % a menos de dano recebido (soma com as outras reduções, teto de 80% da regra 1.2.2). */
@@ -129,6 +140,7 @@ export function reducaoRecebidaDeGemas(h: HabilidadesArmaduraAtivas | undefined,
   if (nv('gema-mestre-das-rodadas') > 0) total += Math.min(3, Math.max(0, e.rodadasSemDano)) * por([1, 2, 3], nv('gema-mestre-das-rodadas'));
   if (e.ehDanoFisico) total += bonusDeGema(h, 'reducao-de-dano-fisico');
   else total += bonusDeGema(h, 'reducao-de-dano-magico');
+  total += reducaoRecebidaDaArvore(h, { hp: e.hp ?? 0, hpMax: e.hpMax ?? 0, comSobreescudo: e.comSobreescudo === true });
   return total;
 }
 

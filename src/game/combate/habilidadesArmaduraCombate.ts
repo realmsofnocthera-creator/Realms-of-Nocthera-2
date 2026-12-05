@@ -1,3 +1,4 @@
+import { curaPorRodadaDaArvore } from './arvoreCombate';
 import { BONUS_ELEMENTO_ARMA_PERCENTUAL } from '@/rules/armas';
 import type { Elemento } from '@/rules/elements';
 import { EFEITOS_STATUS, EfeitoStatus } from '@/rules/statusEffects';
@@ -465,7 +466,7 @@ export function curaPorCriticoDeArmadura(h: HabilidadesArmaduraAtivas | undefine
 /** Velocidade de Regeneração (1% a 3%) e Regeneração Veloz (3% com o HP abaixo de 50%): % do HP máximo por rodada. */
 export function regeneracaoPorRodadaDeArmadura(h: HabilidadesArmaduraAtivas | undefined, hp: number, hpMax: number): number {
   if (!h) return 0;
-  return regeneracaoDeGemas(h) + ((h['velocidade-de-regeneracao'] ?? 0) > 0 ? por([1, 2, 3], h['velocidade-de-regeneracao']) : 0)
+  return regeneracaoDeGemas(h) + curaPorRodadaDaArvore(h, hp, hpMax) + ((h['velocidade-de-regeneracao'] ?? 0) > 0 ? por([1, 2, 3], h['velocidade-de-regeneracao']) : 0)
     + ((h['regeneracao-veloz'] ?? 0) > 0 && abaixo(hp, hpMax, 50) ? 3 : 0);
 }
 
