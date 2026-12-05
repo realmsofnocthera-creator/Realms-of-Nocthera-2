@@ -26,7 +26,7 @@ import { CombateCacada } from '@/components/cacada/CombateCacada';
 import type { ResultadoCombate } from '@/game/combat';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { GRAU_2 } from '@/rules/grau';
-import { ArvoreScreen } from '@/components/arvore/ArvoreScreen';
+import { ArvorePanel } from '@/components/arvore/ArvorePanel';
 import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
 
@@ -69,6 +69,12 @@ function Moldura({ children }: { children: React.ReactNode }) {
       <div className="forja-palco" style={{ height: 'auto', padding: '4cqw 2cqw', gap: '2cqw' }}>{children}</div>
     </div>
   );
+}
+
+/** A Árvore da prévia com o personagem em estado local: o servidor não existe aqui, então abrir o nó só funciona se a rota for simulada no teste. */
+function ArvoreDaPrevia({ inicial, caminhoInicial, noInicial }: { inicial: CharacterDocument; caminhoInicial: number; noInicial?: string }) {
+  const [c, setC] = useState(inicial);
+  return <ArvorePanel character={c} idToken="previa" onCharacterChange={setC} caminhoInicial={caminhoInicial} noInicial={noInicial} />;
 }
 
 export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition } }) {
@@ -194,7 +200,19 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     });
     const i = Number(opcoes.caminho ?? 0);
     const noInicial = opcoes.no !== undefined ? caminhos[i]?.nos[Number(opcoes.no)]?.id : undefined;
-    return <ArvoreScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} caminhoInicial={i} noInicial={noInicial} />;
+    return (
+      <Moldura>
+        {/* o mesmo desenho da tela de Desenvolvimento: o menu na coluna da esquerda e a Árvore (abaixo de Maestrias) ao lado */}
+        <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>
+          <aside style={{ width: '19cqw', flexShrink: 0 }}>
+            <DesenvolvimentoMenu secaoAtiva="arvore" onSelectSecao={() => {}} pontosDisponiveis={0} nivel={c.nivel} />
+          </aside>
+          <section style={{ flex: 1, minWidth: 0 }}>
+            <ArvoreDaPrevia inicial={c} caminhoInicial={i} noInicial={noInicial} />
+          </section>
+        </div>
+      </Moldura>
+    );
   }
   return <p style={{ color: '#fff', padding: 24 }}>Cena desconhecida: {cena}</p>;
 }

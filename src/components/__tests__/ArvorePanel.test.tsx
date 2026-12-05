@@ -1,15 +1,15 @@
 import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ArvoreScreen } from '@/components/arvore/ArvoreScreen';
+import { ArvorePanel } from '@/components/arvore/ArvorePanel';
 import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import type { CharacterDocument } from '@/server/characterService';
 
 const heroi = (extra: Record<string, unknown> = {}) =>
   ({ uid: 'u1', nome: 'Aria', classeId: 'cavaleiro', nivel: 40, inventario: { 'fragmento-de-raizes': 50 }, arvore: { nos: [], escolhas: {} }, ...extra }) as unknown as CharacterDocument;
-const tela = (c: CharacterDocument, noInicial?: string) => renderToStaticMarkup(<ArvoreScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} noInicial={noInicial} />);
+const tela = (c: CharacterDocument, noInicial?: string) => renderToStaticMarkup(<ArvorePanel character={c} idToken="t" onCharacterChange={() => {}} noInicial={noInicial} />);
 
-describe('Tela da Árvore dos Caminhos', () => {
+describe('Painel da Árvore dos Caminhos', () => {
   it('mostra os 3 Caminhos, os pontos, os 27 nós e o botão de refazer', () => {
     const html = tela(heroi());
     expect(html).toContain('Estandarte');

@@ -15,8 +15,8 @@ describe('DESENVOLVIMENTO_MENU', () => {
       'melhorarHabilidade',
       'avancoHabilidade',
       'maestrias',
-      'grau2',
       'arvore',
+      'grau2',
     ]);
   });
 

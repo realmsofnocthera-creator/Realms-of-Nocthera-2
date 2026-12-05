@@ -52,20 +52,20 @@ export const DESENVOLVIMENTO_MENU: readonly DesenvolvimentoMenuItem[] = [
     disponivel: true,
   },
   {
+    // Árvore dos Caminhos (05/12/2026): abre no nível 31, logo abaixo de Maestrias (pedido do Yuri)
+    id: 'arvore',
+    label: 'Árvore',
+    icone: ICONE_DA_ARVORE,
+    disponivel: true,
+    nivelMinimo: NIVEL_QUE_ABRE_A_ARVORE,
+  },
+  {
     // Grau II (30/11/2026): aparece no nível 20, quando o jogador já caça nos 9★ e precisa saber para onde vai
     id: 'grau2',
     label: 'Grau II',
     icone: DESENVOLVIMENTO_ASSETS.iconeGrau2,
     disponivel: true,
     nivelMinimo: 20,
-  },
-  {
-    // Árvore dos Caminhos (05/12/2026): abre no nível 31; a tela própria fica em /arvore
-    id: 'arvore',
-    label: 'Árvore',
-    icone: ICONE_DA_ARVORE,
-    disponivel: true,
-    nivelMinimo: NIVEL_QUE_ABRE_A_ARVORE,
   },
 ] as const;
 

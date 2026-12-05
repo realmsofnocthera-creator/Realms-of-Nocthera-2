@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { ICONE_DO_ITEM_DO_LABIRINTO } from '@/assets/labirintoUi';
 import { COR_DO_CAMINHO, MOLDURA_DO_NO, TAMANHO_DO_NO, iconeDoGlifo } from '@/assets/arvoreUi';
-import { Abas, BarraDeTitulo, BotaoDoKit, FundoDaForja, PainelDaForja, PalcoDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
+import { Abas, BotaoDoKit, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import { PopupDoKit } from '@/components/forja/PopupDoKit';
 import { arvoreDaTela, type CaminhoNaTela, type NoNaTela } from '@/lib/arvoreTela';
 import { ID_DA_MOEDA, NOME_DA_MOEDA, NOS_POR_LINHA, type MoedaDaArvore } from '@/rules/arvoreDosCaminhos';
@@ -14,10 +13,11 @@ import { formatarCompacto } from '@/rules/numerosCompactos';
 import type { CharacterDocument } from '@/server/characterService';
 import { chamarArvore } from './chamarArvore';
 
-interface ArvoreScreenProps {
+interface ArvorePanelProps {
   character: CharacterDocument;
+  idToken: string | null;
   onCharacterChange: (c: CharacterDocument) => void;
-  tokenFresco: () => Promise<string | null>;
+  className?: string;
   /** Só para a prévia: o Caminho e o nó que já abrem na tela. */
   caminhoInicial?: number;
   noInicial?: string;
@@ -27,7 +27,7 @@ const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
 const MOEDAS: readonly MoedaDaArvore[] = ['fragmento', 'nucleo', 'seiva', 'amago'];
 /** Altura de cada linha da Árvore (cqw) e a largura útil do painel que o desenho das ligações assume. */
 const ALTURA_DA_LINHA = 22;
-const LARGURA_UTIL = 86;
+const LARGURA_UTIL = 66;
 const CENTRO_DA_COLUNA = [17, 50, 83] as const;
 const nomeCurto = (nome: string) => nome.replace(/^Caminho d[aeo]s? /, '');
 
@@ -97,10 +97,10 @@ function NoDoCaminho({ n, cor, aoAbrir }: { n: NoNaTela; cor: string; aoAbrir: (
       onClick={aoAbrir}
       aria-label={`${n.no.nome}, ${n.tipoNome}, linha ${n.no.linha}: ${T.estado[n.estado]}`}
       className="absolute flex flex-col items-center cursor-pointer active:scale-95 transition-transform"
-      style={{ left: `${CENTRO_DA_COLUNA[n.no.coluna]}%`, top: `${topo}cqw`, width: '27cqw', transform: 'translate(-50%, -50%)' }}
+      style={{ left: `${CENTRO_DA_COLUNA[n.no.coluna]}%`, top: `${topo}cqw`, width: '21cqw', transform: 'translate(-50%, -50%)' }}
     >
       <FiguraDoNo n={n} cor={cor} tamanho={tamanho} />
-      <span className={`${TEXTO_PIXEL} mt-[0.6cqw] text-[1.9cqw] leading-[1.15] text-center line-clamp-2 ${n.estado === 'aberto' ? 'text-[#F5F3E0]' : n.estado === 'linhaFechada' ? 'text-[#5E6A82]' : 'text-[#9CC4E0]'}`}>{n.no.nome}</span>
+      <span className={`${TEXTO_PIXEL} mt-[0.6cqw] text-[1.7cqw] leading-[1.15] text-center line-clamp-2 ${n.estado === 'aberto' ? 'text-[#F5F3E0]' : n.estado === 'linhaFechada' ? 'text-[#5E6A82]' : 'text-[#9CC4E0]'}`}>{n.no.nome}</span>
     </button>
   );
 }
@@ -210,7 +210,8 @@ function DetalheDoNo({ n, caminho, cor, pontosLivres, ocupado, erro, aoFechar, a
  * (texto da passiva, ícone, efeitos e o botão de desbloquear com os materiais). Só apresentação: o servidor cobra, confere e grava
  * (`/api/arvore/abrir` e `/api/arvore/redistribuir`). Arte dos nós: provisória (scripts/arte/arvore.px.js).
  */
-export function ArvoreScreen({ character, onCharacterChange, tokenFresco, caminhoInicial = 0, noInicial }: ArvoreScreenProps) {
+export function ArvorePanel({ character, idToken, onCharacterChange, className = '', caminhoInicial = 0, noInicial }: ArvorePanelProps) {
+  const tokenFresco = async () => idToken;
   const arvore = useMemo(() => arvoreDaTela(character), [character]);
   const [indice, setIndice] = useState(caminhoInicial);
   const [noAberto, setNoAberto] = useState<string | null>(noInicial ?? null);
@@ -258,26 +259,17 @@ export function ArvoreScreen({ character, onCharacterChange, tokenFresco, caminh
   };
 
   return (
-    <main className="fixed inset-0 overflow-hidden select-none bg-[#05070D] text-[#F5F3E0]">
+    <section aria-label={T.titulo} className={`flex flex-col gap-[1.6cqw] text-[#F5F3E0] ${className}`}>
       <style>{ESTILOS}</style>
-      <FundoDaForja />
-      <PalcoDaForja>
-        <header className="flex items-center gap-[1.4cqw] px-[3.4cqw] pt-[3.4cqw]">
-          <Link href="/desenvolvimento" aria-label={T.voltar} className="w-[9cqw] h-[9cqw] shrink-0 cursor-pointer active:translate-y-px">
-            <Img src={KIT_DA_FORJA.voltar} className="w-full h-full object-contain" />
-          </Link>
-          <BarraDeTitulo titulo={T.tituloCurto} className="w-[66cqw]" />
-        </header>
-
         {!arvore.disponivel ? (
-          <div className="px-[3.4cqw] pt-[3cqw]">
-            <PainelDaForja as="section" aria-label={T.titulo}>
+          <div>
+            <PainelDaForja as="div">
               <p role="status" className={`${TEXTO_PIXEL} text-[2.8cqw] leading-snug text-[#9CC4E0] text-center py-[4cqw]`}>{arvore.motivo === 'nivelBaixo' ? T.nivelBaixo : T.classeSemArvore}</p>
             </PainelDaForja>
           </div>
         ) : (
           <>
-            <section aria-label="Saldos" className="grid grid-cols-5 gap-[1cqw] px-[3.4cqw] pt-[2.4cqw]">
+            <section aria-label="Saldos" className="grid grid-cols-5 gap-[0.8cqw]">
               <div aria-label={T.pontosRotulo(arvore.pontosLivres, arvore.pontosTotais)} className="pilula-pixel flex flex-col items-center justify-center py-[0.8cqw] min-w-0 leading-none">
                 <span className={`${TEXTO_PIXEL} text-[3cqw] font-bold tabular-nums ${arvore.pontosLivres > 0 ? 'text-[#6FE3EE]' : 'text-[#F5F3E0]'}`}>{arvore.pontosLivres}<span className="text-[2cqw] text-[#8FB3D1]">/{arvore.pontosTotais}</span></span>
                 <span className="font-cinzel font-bold text-[1.7cqw] text-[#C9B27A] mt-[0.5cqw]">{T.pontos}</span>
@@ -293,12 +285,12 @@ export function ArvoreScreen({ character, onCharacterChange, tokenFresco, caminh
               })}
             </section>
 
-            <div className="px-[3.4cqw] pt-[2cqw]">
+            <div>
               <Abas<string> rotulo={T.caminhos} ativa={String(indice)} aoMudar={(i) => { setIndice(Number(i)); setErro(null); }} abas={arvore.caminhos.map((c, i) => ({ id: String(i), nome: nomeCurto(c.caminho.nome), contagem: c.gastos }))} />
             </div>
 
-            <div className="flex-1 min-h-0 px-[3.4cqw] pt-[1.4cqw]">
-              <PainelDaForja as="section" aria-label={caminho.caminho.nome} className="h-full overflow-y-auto forja-rolagem">
+            <div>
+              <PainelDaForja as="section" aria-label={caminho.caminho.nome}>
                 <p className={`${TEXTO_PIXEL} text-[2.2cqw] leading-snug text-[#9CC4E0] mb-[1cqw]`}>{caminho.caminho.tema}</p>
                 <p className="font-cinzel font-bold text-[2cqw] mb-[1cqw]" style={{ color: cor }}>{T.gastosNoCaminho(caminho.gastos)}</p>
                 <div className="relative w-full" style={{ height: `${9 * ALTURA_DA_LINHA}cqw` }}>
@@ -314,13 +306,12 @@ export function ArvoreScreen({ character, onCharacterChange, tokenFresco, caminh
               </PainelDaForja>
             </div>
 
-            <footer className="flex items-center gap-[2cqw] px-[3.4cqw] py-[2cqw]">
+            <footer className="flex items-center gap-[2cqw]">
               <p role="status" className={`${TEXTO_PIXEL} flex-1 min-w-0 text-[2.2cqw] leading-snug ${erro && !selecionado ? 'text-[#FF9A8A]' : 'text-[#9BE3A0]'}`}>{!selecionado && (erro ?? aviso)}</p>
               <BotaoDoKit onClick={() => setConfirmarRefazer(true)} disabled={arvore.pontosGastos === 0 || ocupado} className="shrink-0 min-w-[30cqw]">{T.refazer}</BotaoDoKit>
             </footer>
           </>
         )}
-      </PalcoDaForja>
 
       {selecionado && caminho && (
         <DetalheDoNo key={selecionado.no.id} n={selecionado} caminho={caminho} cor={cor} pontosLivres={arvore.pontosLivres} ocupado={ocupado} erro={erro} aoFechar={() => { setNoAberto(null); setErro(null); }} aoDesbloquear={(o) => void desbloquear(selecionado, o)} />
@@ -338,6 +329,6 @@ export function ArvoreScreen({ character, onCharacterChange, tokenFresco, caminh
           </div>
         </PopupDoKit>
       )}
-    </main>
+    </section>
   );
 }
