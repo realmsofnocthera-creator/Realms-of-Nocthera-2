@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Combatente, resolverCombate } from '@/game/combat';
-import { bonusDanoDaArvore, curaPorRodadaDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
+import { bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import { regeneracaoPorRodadaDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import type { EquipamentoCombate } from '@/game/combate/equipamentoCombate';
@@ -114,5 +114,41 @@ describe('lote 1 no motor de combate', () => {
     const semEscudoBase = golpeDoMonstro({}, 0).danoBruto;
     expect(golpeDoMonstro(h, 0).danoBruto).toBe(semEscudoBase);
     expect(golpeDoMonstro(h, 500).danoBruto).toBeLessThan(golpeDoMonstro({}, 500).danoBruto);
+  });
+});
+
+describe('Árvore dos Caminhos no motor: lote 2 (dano e defesa ignorada por habilidade)', () => {
+  it('o dano vale só na habilidade do Modificador', () => {
+    const h = { [P + 'bar-ira-mais-forte']: 20, [P + 'arq-cataclismo-mais']: 50 };
+    expect(bonusDanoDaArvore(h, { rodada: 1, habilidade: 'Ira do Bárbaro' })).toBe(20);
+    expect(bonusDanoDaArvore(h, { rodada: 1, habilidade: 'Fúria Selvagem' })).toBe(0);
+    expect(bonusDanoDaArvore(h, { rodada: 1, habilidade: 'Cataclismo Arcano' })).toBe(12.5);
+    expect(bonusDanoDaArvore(h, { rodada: 1 })).toBe(0);
+  });
+
+  it('a defesa ignorada vale na habilidade do Modificador e a Dança soma só 5 pontos', () => {
+    const h = { [P + 'carga-ignora-defesa']: 15, [P + 'ban-danca-ignora-mais']: 10, [P + 'ban-sede-ignora']: 5 };
+    expect(penetracaoDaArvore(h, 'Carga Esmagadora')).toBe(15);
+    expect(penetracaoDaArvore(h, 'Dança das Lâminas')).toBe(10);
+    expect(penetracaoDaArvore(h, 'Rajada de Golpes')).toBe(5);
+    expect(penetracaoDaArvore(h, 'Golpe Bárbaro')).toBe(0);
+    expect(penetracaoDaArvore(undefined, 'Carga Esmagadora')).toBe(0);
+  });
+
+  it('os nós de passiva e o "especial contra alvo fraco"', () => {
+    const h = { [P + 'especial-contra-fraco']: 25, [P + 'bar-instinto-maior']: 5, [P + 'feit-fluxo-mais']: 5, [P + 'inq-olhar-mais']: 4, [P + 'ken-decisivo-mais']: 5 };
+    expect(bonusDanoDaArvore(h, { rodada: 1, tipoDeAcao: 'especial', hpAlvo: 20, hpMaxAlvo: 100, hpAtacante: 100, hpMaxAtacante: 100 })).toBe(30);
+    expect(bonusDanoDaArvore(h, { rodada: 1, tipoDeAcao: 'especial', hpAlvo: 80, hpMaxAlvo: 100, hpAtacante: 40, hpMaxAtacante: 100, alvoSobStatus: true })).toBe(14);
+    expect(bonusDanoDaArvore(h, { rodada: 1, habilidade: 'Corte Decisivo', hpAlvo: 10, hpMaxAlvo: 100, hpAtacante: 100, hpMaxAtacante: 100 })).toBe(10);
+  });
+
+  it('a Fúria Selvagem causa mais dano com o Modificador e só ela', () => {
+    const base = luta({}).logTurnos.flatMap((t) => t.ataques).filter((a) => a.atacante === 'Herói');
+    const com = luta({ [P + 'bar-furia-selvagem-dano']: 10 }).logTurnos.flatMap((t) => t.ataques).filter((a) => a.atacante === 'Herói');
+    const idx = base.findIndex((a) => a.habilidadeAcionada === 'Fúria Selvagem');
+    expect(idx).toBeGreaterThanOrEqual(0);
+    expect(com[idx].danoBruto).toBeGreaterThan(base[idx].danoBruto);
+    const outro = base.findIndex((a) => a.habilidadeAcionada === 'Golpe Bárbaro');
+    expect(com[outro].danoBruto).toBe(base[outro].danoBruto);
   });
 });

@@ -51,6 +51,8 @@ export interface EstadoDoGolpeDeGema {
   hpMaxAtacante?: number;
   atacanteComSobreescudo?: boolean;
   alvoSobStatus?: boolean;
+  /** Nome da habilidade usada no golpe (Modificadores da Árvore). */
+  habilidade?: string;
 }
 
 /** % de dano somado ao golpe pelas gemas (grupo "Gemas"): Pressa Fatal, Ritmo Furioso, Misericórdia, Concentração, etc. */

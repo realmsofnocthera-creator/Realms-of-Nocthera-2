@@ -114,6 +114,7 @@ import {
   reducaoRecebidaDeGemas,
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
+import { penetracaoDaArvore } from './combate/arvoreCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -3433,6 +3434,7 @@ function turnoDeCombateInterno(
         hpMaxAtacante: atacante.hpMax,
         atacanteComSobreescudo: atacante.sobreescudo > 0,
         alvoSobStatus: (defensor.statusAtivos?.length ?? 0) > 0 || condicoesDoAlvo(defensor).length > 0,
+        habilidade: habilidadeAcionada,
       });
       if (bonusDanoGemas > 0) {
         const aplicarGemas = (v: number): number => Math.floor((v * (100 + bonusDanoGemas)) / 100);
@@ -3502,7 +3504,9 @@ function turnoDeCombateInterno(
     }
 
     // Gemas: Penetração de defesa (golpe físico) e de resistência mágica (golpe mágico) ignoram parte da mitigação do alvo
-    const penetracaoGemas = acaoCausaDano ? penetracaoDeGemas(atacante.equipamento?.habilidadesArmadura, ehDanoFisico) : 0;
+    const penetracaoGemas = acaoCausaDano
+      ? Math.min(100, penetracaoDeGemas(atacante.equipamento?.habilidadesArmadura, ehDanoFisico) + penetracaoDaArvore(atacante.equipamento?.habilidadesArmadura, habilidadeAcionada))
+      : 0;
     if (penetracaoGemas > 0) mitigacaoParaAtaque = Math.floor((mitigacaoParaAtaque * (100 - penetracaoGemas)) / 100);
 
     // Efeitos de Mitigação e defesa do defensor (Resistências, Contrapeso, Absorção Mágica, Imortalidade...)
