@@ -34,7 +34,7 @@ const CAMINHO_DO_ESTANDARTE: CaminhoDaArvore = {
     no(ESTANDARTE, 'notavel', 5, 2, 'Veterano de Guerra', gancho('cond-hp-alto-dano', '+6% de dano enquanto o seu HP estiver acima de 70%.', 6)),
     no(ESTANDARTE, 'menor', 6, 0, 'Passo de Marcha', bonus('iniciativa')),
     no(ESTANDARTE, 'notavel', 6, 1, 'Executor da Linha', bonus('dano-em-alvo-com-pouca-vida-abaixo-de-30')),
-    no(ESTANDARTE, 'modificador', 6, 2, 'Marca Duradoura', gancho('marca-dura-mais', 'A Marca que a Vanguarda coloca no alvo dura +1 rodada.', 1)),
+    no(ESTANDARTE, 'modificador', 6, 2, 'Marca Duradoura', gancho('marca-limite-mais', 'As Marcas da Vanguarda acumulam até 6 no alvo, em vez de 5 (+3% de dano por Marca).', 1)),
     no(ESTANDARTE, 'notavel', 7, 0, 'Primeiro Sangue', gancho('cond-rodadas-iniciais-dano', '+10% de dano nas 3 primeiras rodadas da luta.', 10)),
     no(ESTANDARTE, 'modificador', 7, 1, 'Carga sem Defesa', gancho('carga-ignora-defesa', 'A Carga Esmagadora ignora mais 15% da defesa do alvo.', 15)),
     no(ESTANDARTE, 'modificador', 7, 2, 'Estandarte Longo', gancho('estandarte-dura-mais', 'O Estandarte de Guerra dá a Força por +1 rodada.', 1)),

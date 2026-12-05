@@ -114,7 +114,7 @@ import {
   reducaoRecebidaDeGemas,
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
-import { AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
+import { reducaoDaPassivaDaArvore, retaliacaoExtraDoJuramentoDaArvore, valorDosGanchos, AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -507,6 +507,8 @@ export interface Combatente {
     /** Rodada em que sofreu dano pela última vez (Mestre das Rodadas conta as rodadas depois dela). */
     ultimaRodadaDanoRecebido?: number;
     coracaoDeMagmaUsado?: boolean;
+    /** Quantas vezes cada nó da Árvore de uso limitado já disparou na luta. */
+    arvoreUsos?: Record<string, number>;
     marcaDoApocalipseAplicada?: boolean;
     /** O contador inicial da Especial (bônus secundário) já foi sorteado. */
     contadorInicialSorteado?: boolean;
@@ -858,6 +860,8 @@ export function calcularGolpeBarbaro(params: {
   /** Bônus de dano de passivas de subclasse (Frenesi), em %, somado ao Instinto e à Ira. */
   bonusDanoExtraPercentual?: number;
   /** Bônus do nível de cada habilidade (Ascensão, 2.2.1), em %. */
+  /** Ajustes da Árvore dos Caminhos nos contadores. */
+  ajustes?: AjustesDaArvore;
   bonusNivel?: Partial<NiveisHabilidade>;
 }): {
   habilidadeAcionada: 'Golpe Bárbaro' | 'Fúria Selvagem' | 'Ira do Bárbaro';
@@ -872,6 +876,7 @@ export function calcularGolpeBarbaro(params: {
 
   const instinto = calcularInstintoSobrevivencia(hpAtual, hpMax, nivel, params.bonusNivel?.passivaI);
   const furia = processarFuriaSelvagem(contadorFuria, nivel);
+  if (furia.acionada) furia.bonusForcaTemporario += params.ajustes?.forcaExtraDaFuria ?? 0;
   const ira = processarIraDoBarbaro(contadorIra, hpAtual, hpMax, nivel);
 
   let forcaEfetiva = calcularDanoFisico(forcaBase) + instinto.bonusForca;
@@ -1981,7 +1986,9 @@ export function aplicarCargasFeInabalavel(
   ehEfeitoCura: boolean = true,
   /** Bônus do nível da Passiva II (Ascensão), em %. */
   bonusNivelPercentual = 0,
-  maxCargas = 2
+  maxCargas = 2,
+  /** Pontos de eficácia a mais por carga (Árvore). */
+  eficaciaExtraPorCarga = 0
 ): {
   curaHpFinal: number;
   cargasConsumidas: number;
@@ -2007,7 +2014,7 @@ export function aplicarCargasFeInabalavel(
     };
   }
 
-  const percentualBonusEficacia = cargasNormalizadas * escalarPorNivelHabilidade(15, bonusNivelPercentual);
+  const percentualBonusEficacia = cargasNormalizadas * (escalarPorNivelHabilidade(15, bonusNivelPercentual) + eficaciaExtraPorCarga);
   const curaHpFinal = Number(((curaHpBase * (100 + percentualBonusEficacia)) / 100).toFixed(4));
 
   return {
@@ -2119,7 +2126,8 @@ export function calcularAcaoProfeta(params: {
 
   // Avalia contadores A (Bênção Divina) e C (Milagre Divino)
   const bencao = processarBencaoDivina(contadorBencao, nivel);
-  const milagre = processarMilagreDivino(contadorMilagre, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
+  const ajustesProfeta = params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE;
+  const milagre = processarMilagreDivino(contadorMilagre, nivel, ajustesProfeta.limiarDaUltimate);
 
   let habilidadeAcionada: 'Luz Sagrada' | 'Bênção Divina' | 'Milagre Divino' = 'Luz Sagrada';
   let causaDano = true;
@@ -2133,12 +2141,13 @@ export function calcularAcaoProfeta(params: {
       GAME_CONFIG.DANO_MINIMO,
       Math.ceil((danoMagicoBase * milagre.multiplicadorDanoMagicoPercentual) / 100)
     );
-    curaHpBase = (hpMax * milagre.percentualCuraHp) / 100;
+    curaHpBase = (hpMax * (milagre.percentualCuraHp + ajustesProfeta.curaExtraDoMilagre)) / 100;
   } else if (bencao.acionada) {
     habilidadeAcionada = 'Bênção Divina';
-    causaDano = false;
-    danoBruto = 0;
-    curaHpBase = (hpMax * bencao.percentualCuraHp) / 100;
+    // Bênção Sagrada (Árvore): a Bênção também causa dano mágico
+    causaDano = ajustesProfeta.danoDaBencao > 0;
+    danoBruto = causaDano ? Math.max(GAME_CONFIG.DANO_MINIMO, Math.ceil((danoMagicoBase * ajustesProfeta.danoDaBencao) / 100)) : 0;
+    curaHpBase = (hpMax * (bencao.percentualCuraHp + ajustesProfeta.curaExtraDaBencao)) / 100;
   }
 
   const ehEfeitoCura = milagre.acionada || bencao.acionada;
@@ -2163,7 +2172,8 @@ export function calcularAcaoProfeta(params: {
     nivel,
     ehEfeitoCura,
     params.bonusNivel?.passivaII,
-    2 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras
+    2 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras,
+    ajustesProfeta.eficaciaExtraPorCarga
   );
 
   // Avança o contador B independente (Fé Inabalável) a partir das cargas restantes
@@ -2872,6 +2882,7 @@ function turnoDeCombateInterno(
 
     if (ehBarbaroAtacante) {
       const golpe = calcularGolpeBarbaro({
+        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         hpAtual: hpAtacanteAtual,
         hpMax: atacante.hpMax,
@@ -3105,6 +3116,7 @@ function turnoDeCombateInterno(
             elemento: defensor.elementoAtaque,
           },
           danoBase,
+          marcasExtras: valorDosGanchos(atacante.equipamento?.habilidadesArmadura, ['marca-limite-mais']),
           bonusDanoExtraPercentual:
             passivasClasse.bonusDanoPercentual +
             (tipoPrevisto === 'fisico' ? modsPassivaAtacante.bonusDanoFisicoPercentual : bonusDanoMagicoPassiva),
@@ -3283,6 +3295,38 @@ function turnoDeCombateInterno(
       }
     }
 
+    // Árvore dos Caminhos (defesa): o que a habilidade acionada concede a quem a usou
+    if (acaoCausaDano && atacante.equipamento?.habilidadesArmadura) {
+      const hArv = atacante.equipamento.habilidadesArmadura;
+      const nome = habilidadeAcionada ?? '';
+      const tetoEscudo = atacante.equipamento.sobreescudoMaximo ?? 0;
+      const darSobreescudo = (percentual: number) => {
+        if (percentual > 0 && tetoEscudo > 0)
+          atacante.sobreescudo = Math.min(Math.max(tetoEscudo, atacante.sobreescudo), atacante.sobreescudo + Math.ceil((tetoEscudo * percentual) / 100));
+      };
+      if (nome === 'Postura do Guardião' && valorDosGanchos(hArv, ['postura-da-dano']) > 0) {
+        atacante.buffs = adicionarBuffs(atacante.buffs, [{ tipo: 'bonusDano', percentual: valorDosGanchos(hArv, ['postura-da-dano']), tipoDano: 'fisico', rodadas: 2 }]);
+      }
+      if (nome === 'Fúria Selvagem') darSobreescudo(valorDosGanchos(hArv, ['bar-furia-da-escudo']));
+      if (nome === 'Ira do Bárbaro' && valorDosGanchos(hArv, ['bar-ira-reduz']) > 0) {
+        const reducao = valorDosGanchos(hArv, ['bar-ira-reduz']);
+        let efeitosIra = atacante.efeitosDefensivos ?? [];
+        for (const efeito of ['resistenciaFisica', 'resistenciaMagica'] as const) {
+          efeitosIra = adicionarEfeitoDefensivo(efeitosIra, { efeito, valorPercentual: reducao, duracaoRodadas: 2 }, tetoEscudo).efeitos;
+        }
+        atacante.efeitosDefensivos = efeitosIra;
+      }
+      // Escudo Partilhado: a Habilidade Especial dá Sobreescudo, até 3 vezes por luta
+      const bonusEspecial = valorDosGanchos(hArv, ['especial-sobreescudo']);
+      if (bonusEspecial > 0 && atacante.classeId && obterSlotAcionado(atacante.classeId, nome) === 'habilidadeEspecial') {
+        const usos = ((atacante.gemasNaLuta ??= { golpesSeguidos: 0 }).arvoreUsos ??= {});
+        if ((usos['especial-sobreescudo'] ?? 0) < 3) {
+          usos['especial-sobreescudo'] = (usos['especial-sobreescudo'] ?? 0) + 1;
+          darSobreescudo(bonusEspecial);
+        }
+      }
+    }
+
     // Ímpeto Imprudente: este ataque gasta 1 dos N; uma nova aplicação (da habilidade usada agora) vale a partir do próximo
     if (impetoNesteAtaque && atacante.impeto) {
       const restantes = atacante.impeto.ataquesRestantes - 1;
@@ -3333,7 +3377,7 @@ function turnoDeCombateInterno(
     }
     // Marca: cada golpe da habilidade marcadora coloca 1 marca no alvo
     if (golpesMarcadores > 0 && acaoCausaDano) {
-      adicionarMarcas(defensor, golpesMarcadores);
+      adicionarMarcas(defensor, golpesMarcadores, valorDosGanchos(atacante.equipamento?.habilidadesArmadura, ['marca-limite-mais']));
     }
 
     // Identifica se o golpe atual possui elemento (via habilidade de classe cadastrada ou elementoAtaque do combatente/monstro)
@@ -3511,6 +3555,7 @@ function turnoDeCombateInterno(
         hpMaxAtacante: atacante.hpMax,
         atacanteComSobreescudo: atacante.sobreescudo > 0,
         alvoSobStatus: (defensor.statusAtivos?.length ?? 0) > 0 || condicoesDoAlvo(defensor).length > 0,
+        alvoMarcado: (defensor.marcas ?? 0) > 0,
         habilidade: habilidadeAcionada,
       });
       if (bonusDanoGemas > 0) {
@@ -3638,6 +3683,7 @@ function turnoDeCombateInterno(
       (ehDanoFisico
         ? modsPassivaDefensor.reducaoDanoFisicoRecebidoPercentual
         : modsPassivaDefensor.reducaoDanoMagicoRecebidoPercentual ?? 0) +
+      reducaoDaPassivaDaArvore(defensor.equipamento?.habilidadesArmadura, ehDanoFisico) +
       reducaoPorEfeitos;
     if (!ehCavaleiroDefensor && acaoCausaDano && reducaoRecebidaTotal > 0) {
       const reducaoLimitada = limitarReducaoDanoPercentual(reducaoRecebidaTotal);
@@ -3969,12 +4015,31 @@ function turnoDeCombateInterno(
       hpAtacanteAtual = resRefletido.hp;
     }
     // Retaliação do Juramento do Guardião: com o Juramento valendo, 30% do dano recebido volta para o atacante, sem defesa
-    const danoRetaliado =
-      acaoCausaDano && juramentoDefensivoAplicado ? Math.floor((danoEfetivo * RETALIACAO_DO_JURAMENTO_PERCENTUAL) / 100) : 0;
+    const hDefensorArvore = defensor.equipamento?.habilidadesArmadura;
+    const danoRetaliadoDoJuramento =
+      acaoCausaDano && juramentoDefensivoAplicado
+        ? Math.floor((danoEfetivo * (RETALIACAO_DO_JURAMENTO_PERCENTUAL + retaliacaoExtraDoJuramentoDaArvore(hDefensorArvore))) / 100)
+        : 0;
+    // Postura Reflexiva (Árvore): com a Postura valendo, parte do dano recebido volta para o atacante
+    const danoPosturaRefletido =
+      acaoCausaDano && posturaDefensivaAplicada ? Math.floor((danoEfetivo * valorDosGanchos(hDefensorArvore, ['postura-reflete'])) / 100) : 0;
+    const danoRetaliado = danoRetaliadoDoJuramento + danoPosturaRefletido;
     if (danoRetaliado > 0) {
       const resRetaliado = aplicarDano(danoRetaliado, 0, atacante.sobreescudo, hpAtacanteAtual);
       atacante.sobreescudo = resRetaliado.sobreescudo;
       hpAtacanteAtual = resRetaliado.hp;
+    }
+    // Retaliação Total (Árvore): quem leva a retaliação do Juramento fica enfraquecido
+    if (danoRetaliadoDoJuramento > 0 && valorDosGanchos(hDefensorArvore, ['retaliacao-enfraquece']) > 0) {
+      atacante.debuffs = adicionarDebuffs(atacante.debuffs, [{ tipo: 'enfraquecimento', percentual: valorDosGanchos(hDefensorArvore, ['retaliacao-enfraquece']), rodadas: 2 }]);
+    }
+    // Juramento Selado (Árvore): o Último Bastião também cura, uma vez por luta
+    if (ultimoBastiaoAtivo && hpAtual > 0 && valorDosGanchos(hDefensorArvore, ['ultimo-juramento-cura']) > 0) {
+      const usosDefensor = ((defensor.gemasNaLuta ??= { golpesSeguidos: 0 }).arvoreUsos ??= {});
+      if (!usosDefensor['ultimo-juramento-cura']) {
+        usosDefensor['ultimo-juramento-cura'] = 1;
+        hpAtual = Math.min(defensor.hpMax, hpAtual + Math.floor((defensor.hpMax * valorDosGanchos(hDefensorArvore, ['ultimo-juramento-cura'])) / 100));
+      }
     }
     let ressurreicaoAtacante = false;
     if (hpAtacanteAtual <= 0 && atacante.ressurreicaoParcial) {
@@ -4829,7 +4894,7 @@ function criarLadoDoPersonagem(
           eventosCuraDoTurno.push({ tipo: 'regeneracao', combatente: p.nome, valor: cura });
         }
       }
-      const surto = surtoDeVigorDeArmadura(armaduraDoPersonagem());
+      const surto = surtoDeVigorDeArmadura(armaduraDoPersonagem()) + valorDosGanchos(armaduraDoPersonagem(), ['sobreescudo-regenera']);
       const tetoSobreescudo = p.equipamento?.sobreescudoMaximo ?? 0;
       if (surto > 0 && p.sobreescudo < tetoSobreescudo) {
         p.sobreescudo = Math.min(tetoSobreescudo, p.sobreescudo + Math.floor((tetoSobreescudo * surto) / 100));

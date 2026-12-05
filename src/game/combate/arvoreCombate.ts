@@ -49,6 +49,8 @@ export interface EstadoDoGolpeDaArvore {
   atacanteComSobreescudo?: boolean;
   /** O alvo está sob algum status negativo (veneno, queimadura, controle...). */
   alvoSobStatus?: boolean;
+  /** O alvo tem alguma Marca (Marca da Condenação). */
+  alvoMarcado?: boolean;
 }
 
 /** % de dano a mais dos nós condicionais (entra no mesmo grupo das gemas). */
@@ -63,6 +65,7 @@ export function bonusDanoDaArvore(h: HabilidadesArmaduraAtivas | undefined, e: E
   if (e.rodada <= RODADAS_INICIAIS_DA_ARVORE) total += valorDosGanchos(h, DANO_NAS_RODADAS_INICIAIS);
   if (e.atacanteComSobreescudo) total += valorDosGanchos(h, DANO_COM_SOBREESCUDO);
   if (e.alvoSobStatus) total += valorDosGanchos(h, DANO_EM_ALVO_SOB_STATUS);
+  if (e.alvoMarcado) total += valorDosGanchos(h, ['marcado-recebe-mais']);
   total += bonusDanoDosModificadores(h, e);
   return total;
 }
@@ -249,6 +252,16 @@ function comChancesDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtiv
       return v('ron-sincronismo-mais') > 0 && res.buffsComChance
         ? { ...res, buffsComChance: res.buffsComChance.map((b) => (b.buff.tipo === 'sincronismo' ? { ...b, chancePercentual: Math.min(100, b.chancePercentual + v('ron-sincronismo-mais')) } : b)) }
         : res;
+    case 'Estocada Furtiva':
+      return v('ban-ponto-fraco-mais') > 0 && res.efeitosNoAlvo
+        ? { ...res, efeitosNoAlvo: res.efeitosNoAlvo.map((d) => (d.tipo === 'pontoFraco' ? { ...d, percentual: d.percentual + v('ban-ponto-fraco-mais') } : d)) }
+        : res;
+    case 'Lâmina Desembainhada':
+      return v('ken-desembainhada-foco-mais') > 0 && res.foco ? { ...res, foco: { ignorarDefesaPercentual: res.foco.ignorarDefesaPercentual + v('ken-desembainhada-foco-mais') } } : res;
+    case 'Fogo Sagrado':
+      return v('inq-fogo-enfraquece-mais') > 0 && res.efeitosNoAlvo
+        ? { ...res, efeitosNoAlvo: res.efeitosNoAlvo.map((d) => (d.tipo === 'enfraquecimento' ? { ...d, percentual: d.percentual + v('inq-fogo-enfraquece-mais') } : d)) }
+        : res;
     case 'Golpe de Escudo':
       return sorteou(sorteio, SORTEIO_ENFRAQUECE_DO_ESCUDO, v('golpe-escudo-enfraquece'))
         ? { ...res, efeitosNoAlvo: [...(res.efeitosNoAlvo ?? []), { tipo: 'enfraquecimento', percentual: 10, rodadas: 2 }] }
@@ -264,7 +277,7 @@ function comChancesDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtiv
 
 /** Duração (Lote 3) e chances (Lote 4) das habilidades de subclasse, num passo só para o motor. */
 export function comModificadoresDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtivas | undefined, sorteio?: SorteioDaArvore): ResultadoHabilidade {
-  return comChancesDaArvore(comDuracoesDaArvore(res, h), h, sorteio);
+  return comDefesaECuraDaArvore(comChancesDaArvore(comDuracoesDaArvore(res, h), h, sorteio), h);
 }
 
 /**
@@ -310,12 +323,21 @@ export interface AjustesDaArvore {
   cargasExtras: number;
   /** Pontos de dano a mais por carga do Foco Absoluto do Samurai. */
   danoExtraPorCarga: number;
+  /** Força a mais da Fúria Selvagem do Bárbaro (+3 base). */
+  forcaExtraDaFuria: number;
+  /** Cura a mais (em % do HP máximo) da Bênção Divina e do Milagre Divino do Profeta. */
+  curaExtraDaBencao: number;
+  curaExtraDoMilagre: number;
+  /** Pontos de eficácia de cura a mais por carga da Fé Inabalável. */
+  eficaciaExtraPorCarga: number;
+  /** A Bênção Divina também causa esse % do dano mágico (0 = não causa dano). */
+  danoDaBencao: number;
 }
 
 const GATILHOS_A_CADA_6 = ['juramento-gatilho-curto', 'feit-cataclismo-cada-6', 'ban-danca-cada-6', 'prof-milagre-cada-6', 'sam-vazio-cada-6'] as const;
 const CARGAS_EXTRAS = ['feit-acumulo-mais-carga', 'ban-sede-mais-carga', 'sac-fe-mais-carga', 'ken-foco-mais-carga'] as const;
 
-export const AJUSTES_PADRAO_DA_ARVORE: AjustesDaArvore = { limiarDaUltimate: 7, cargasExtras: 0, danoExtraPorCarga: 0 };
+export const AJUSTES_PADRAO_DA_ARVORE: AjustesDaArvore = { limiarDaUltimate: 7, cargasExtras: 0, danoExtraPorCarga: 0, forcaExtraDaFuria: 0, curaExtraDaBencao: 0, curaExtraDoMilagre: 0, eficaciaExtraPorCarga: 0, danoDaBencao: 0 };
 
 export function ajustesDaArvore(h: HabilidadesArmaduraAtivas | undefined): AjustesDaArvore {
   if (!h) return AJUSTES_PADRAO_DA_ARVORE;
@@ -323,6 +345,11 @@ export function ajustesDaArvore(h: HabilidadesArmaduraAtivas | undefined): Ajust
     limiarDaUltimate: valorDosGanchos(h, GATILHOS_A_CADA_6) > 0 ? 6 : 7,
     cargasExtras: valorDosGanchos(h, CARGAS_EXTRAS),
     danoExtraPorCarga: valorDosGanchos(h, ['sam-foco-mais-dano']),
+    forcaExtraDaFuria: valorDosGanchos(h, ['bar-furia-forca-mais']),
+    curaExtraDaBencao: valorDosGanchos(h, ['sac-bencao-mais']),
+    curaExtraDoMilagre: valorDosGanchos(h, ['sac-milagre-mais']),
+    eficaciaExtraPorCarga: valorDosGanchos(h, ['prof-fe-cura-mais']),
+    danoDaBencao: valorDosGanchos(h, ['prof-bencao-dano']),
   };
 }
 
@@ -330,3 +357,47 @@ export function ajustesDaArvore(h: HabilidadesArmaduraAtivas | undefined): Ajust
 export function fatorDoJuramentoDaArvore(h: HabilidadesArmaduraAtivas | undefined): number {
   return valorDosGanchos(h, ['juramento-gatilho-curto']) > 0 ? 0.85 : 1;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lote 6: defesa, cura e Sobreescudo
+
+/** Passivas das subclasses que reduzem mais o dano recebido: Casca de Pedra e Postura de Duelo (físico), Sabedoria Arcana (mágico). */
+export function reducaoDaPassivaDaArvore(h: HabilidadesArmaduraAtivas | undefined, ehDanoFisico: boolean): number {
+  return ehDanoFisico ? valorDosGanchos(h, ['bar-casca-reduz-mais', 'due-postura-mais']) : valorDosGanchos(h, ['sab-sabedoria-reduz-mais']);
+}
+
+const maisCuraNaLimpeza = (res: ResultadoHabilidade, extra: number): ResultadoHabilidade =>
+  extra > 0 && res.efeitosCura ? { ...res, efeitosCura: res.efeitosCura.map((c) => (c.efeito === 'limpeza' ? { ...c, percentualHpMax: c.percentualHpMax + extra } : c)) } : res;
+
+/**
+ * Curas e proteções das habilidades de subclasse: o Impacto Sísmico (cura e Escudo Temporário maiores), o Golpe Esmagador e o
+ * Julgamento Final (cura pelo dano causado), a Prece de Cura (cura da limpeza) e a Sentença (dano extra contra Sombrio).
+ */
+function comDefesaECuraDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtivas | undefined): ResultadoHabilidade {
+  if (!h) return res;
+  const v = (id: string) => valorDosGanchos(h, [id]);
+  switch (res.nome) {
+    case 'Impacto Sísmico': {
+      let r = res;
+      if (v('bar-impacto-cura-mais') > 0) r = { ...r, curaPercentualHpMax: r.curaPercentualHpMax + v('bar-impacto-cura-mais') };
+      if (v('bar-impacto-escudo-maior') > 0 && r.efeitosNoUsuario)
+        r = { ...r, efeitosNoUsuario: r.efeitosNoUsuario.map((e) => (e.efeito === 'escudoTemporario' ? { ...e, valorPercentual: e.valorPercentual * (1 + v('bar-impacto-escudo-maior') / 100) } : e)) };
+      return r;
+    }
+    case 'Golpe Esmagador':
+      return v('bar-golpe-esmagador-cura-mais') > 0 ? { ...res, curaPercentualDanoCausado: res.curaPercentualDanoCausado + v('bar-golpe-esmagador-cura-mais') } : res;
+    case 'Julgamento Final':
+      return v('inq-julgamento-cura-mais') > 0 ? { ...res, curaPercentualDanoCausado: res.curaPercentualDanoCausado + v('inq-julgamento-cura-mais') } : res;
+    case 'Prece de Cura':
+      return maisCuraNaLimpeza(res, v('sac-prece-cura-mais'));
+    case 'Sentença':
+      return v('inq-sentenca-sombrio-mais') > 0 && res.bonusContraElementoAlvo
+        ? { ...res, bonusContraElementoAlvo: { ...res.bonusContraElementoAlvo, percentual: res.bonusContraElementoAlvo.percentual + v('inq-sentenca-sombrio-mais') } }
+        : res;
+    default:
+      return res;
+  }
+}
+
+/** Percentual a mais que o Juramento do Guardião devolve de dano (30% + o nó). */
+export const retaliacaoExtraDoJuramentoDaArvore = (h: HabilidadesArmaduraAtivas | undefined): number => valorDosGanchos(h, ['juramento-devolve-mais']);

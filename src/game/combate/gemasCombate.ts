@@ -51,6 +51,7 @@ export interface EstadoDoGolpeDeGema {
   hpMaxAtacante?: number;
   atacanteComSobreescudo?: boolean;
   alvoSobStatus?: boolean;
+  alvoMarcado?: boolean;
   /** Nome da habilidade usada no golpe (Modificadores da Árvore). */
   habilidade?: string;
 }

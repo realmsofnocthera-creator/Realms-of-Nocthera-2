@@ -52,7 +52,7 @@ O Cavaleiro que lidera o ataque: Marca no alvo, golpes pesados e o Estandarte de
 | 5 | Veterano de Guerra | Notável | Núcleo de Raízes | +6% de dano enquanto o seu HP estiver acima de 70%. |
 | 6 | Passo de Marcha | Menor | Seiva Abissal | Iniciativa +1 |
 | 6 | Executor da Linha | Notável | Núcleo de Raízes | Dano em alvo com pouca vida (abaixo de 30%) +2,65% |
-| 6 | Marca Duradoura | Modificador de habilidade | Âmago da Árvore Morta | A Marca que a Vanguarda coloca no alvo dura +1 rodada. |
+| 6 | Marca Duradoura | Modificador de habilidade | Âmago da Árvore Morta | As Marcas da Vanguarda acumulam até 6 no alvo, em vez de 5 (+3% de dano por Marca). |
 | 7 | Primeiro Sangue | Notável | Núcleo de Raízes | +10% de dano nas 3 primeiras rodadas da luta. |
 | 7 | Carga sem Defesa | Modificador de habilidade | Âmago da Árvore Morta | A Carga Esmagadora ignora mais 15% da defesa do alvo. |
 | 7 | Estandarte Longo | Modificador de habilidade | Âmago da Árvore Morta | O Estandarte de Guerra dá a Força por +1 rodada. |

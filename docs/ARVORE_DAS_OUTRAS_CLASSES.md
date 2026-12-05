@@ -36,7 +36,7 @@ O Bárbaro que quanto mais sangra mais bate: Frenesi, Investida Sangrenta e Sang
 | 5 | Ímpeto Cego | Notável | Núcleo de Raízes | Chance de repetir o golpe com 50% do dano +2,65% |
 | 6 | Passo de Fera | Menor | Seiva Abissal | Iniciativa +1 |
 | 6 | Caçador de Feridos | Notável | Núcleo de Raízes | Dano em alvo com pouca vida (abaixo de 30%) +2,65% |
-| 6 | Fúria Prolongada | Modificador de habilidade | Âmago da Árvore Morta | A Fúria Selvagem concede a Força por +1 rodada. |
+| 6 | Fúria Prolongada | Modificador de habilidade | Âmago da Árvore Morta | A Fúria Selvagem concede +1 de Força a mais (+4 em vez de +3). |
 | 7 | Último Fôlego | Notável | Núcleo de Raízes | +12% de dano enquanto o seu HP estiver abaixo de 25%. |
 | 7 | Investida Rubra | Modificador de habilidade | Âmago da Árvore Morta | A Investida Sangrenta ignora mais 15% da defesa do alvo. |
 | 7 | Sangria Funda | Modificador de habilidade | Âmago da Árvore Morta | O Sangramento da Investida Sangrenta dura +1 rodada. |
@@ -244,7 +244,7 @@ O Bandido de golpe preciso: Ponto Fraco, Sangramento e Execução.
 | 5 | Lâmina Dupla | Notável | Núcleo de Raízes | Chance de repetir o golpe com 50% do dano +2,65% |
 | 6 | Passo de Sombra | Menor | Seiva Abissal | Iniciativa +1 |
 | 6 | Carrasco | Notável | Núcleo de Raízes | Dano em alvo com pouca vida (abaixo de 30%) +2,65% |
-| 6 | Ponto Fraco Duradouro | Modificador de habilidade | Âmago da Árvore Morta | O Ponto Fraco da Estocada Furtiva dura +1 rodada. |
+| 6 | Ponto Fraco Duradouro | Modificador de habilidade | Âmago da Árvore Morta | O Ponto Fraco da Estocada Furtiva dá +5% de dano a mais no golpe seguinte. |
 | 7 | Emboscada | Notável | Núcleo de Raízes | +10% de dano nas 3 primeiras rodadas da luta. |
 | 7 | Sangria Mortal | Modificador de habilidade | Âmago da Árvore Morta | O Sangramento do Golpe nas Sombras tem +15% de chance. |
 | 7 | Execução Profunda | Modificador de habilidade | Âmago da Árvore Morta | A Execução Silenciosa ignora mais 15% da defesa do alvo. |
@@ -385,7 +385,7 @@ O Profeta de punição: Sentença, Fogo Sagrado e golpes contra o Sombrio.
 | 6 | Queima Sagrada | Modificador de habilidade | Âmago da Árvore Morta | A Queimadura do Fogo Sagrado dura +1 rodada. |
 | 7 | Peso da Culpa | Notável | Núcleo de Raízes | +8% de dano contra alvo sob algum status negativo. |
 | 7 | Sentença Ardente | Modificador de habilidade | Âmago da Árvore Morta | A Sentença causa +15% de dano extra contra Sombrio. |
-| 7 | Fogo Maior | Modificador de habilidade | Âmago da Árvore Morta | O Enfraquecimento do Fogo Sagrado tem +15% de chance. |
+| 7 | Fogo Maior | Modificador de habilidade | Âmago da Árvore Morta | O Enfraquecimento do Fogo Sagrado é +5% mais forte (25% em vez de 20%). |
 | 8 | Voto de Fogo | Escolha | Âmago da Árvore Morta | Dano final +1,2% **OU** Dano dos status que você aplica +3% |
 | 8 | Lições do Santo Ofício | Menor | Seiva Abissal | XP ganho +1,35% |
 | 8 | Voto da Fé | Escolha | Âmago da Árvore Morta | Penetração de resistência mágica +2,5% **OU** Dano crítico +4% |
@@ -455,7 +455,7 @@ O Samurai do golpe único: Iaijutsu, Foco Absoluto e Corte do Vazio.
 | 6 | Foco Duradouro | Modificador de habilidade | Âmago da Árvore Morta | O Foco Absoluto acumula até 4 cargas (em vez de 3). |
 | 7 | Primeiro Corte | Notável | Núcleo de Raízes | +10% de dano nas 3 primeiras rodadas da luta. |
 | 7 | Iaijutsu Maior | Modificador de habilidade | Âmago da Árvore Morta | O Iaijutsu ignora mais 15% da defesa do alvo. |
-| 7 | Desembainhar Longo | Modificador de habilidade | Âmago da Árvore Morta | A Lâmina Desembainhada dá o Foco por +1 ataque. |
+| 7 | Desembainhar Longo | Modificador de habilidade | Âmago da Árvore Morta | O Foco da Lâmina Desembainhada ignora +10% de defesa no ataque seguinte. |
 | 8 | Voto da Lâmina | Escolha | Âmago da Árvore Morta | Dano final +1,2% **OU** Dano crítico +4% |
 | 8 | Lições do Mestre | Menor | Seiva Abissal | XP ganho +1,35% |
 | 8 | Voto do Vazio | Escolha | Âmago da Árvore Morta | Penetração de defesa +2,5% **OU** Dano da Ultimate +2,5% |

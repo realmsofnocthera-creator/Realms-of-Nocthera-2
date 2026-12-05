@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Combatente, resolverCombate } from '@/game/combat';
 import { ContextoHabilidade, obterHabilidade, registrarHabilidadesDeSubclasse } from '@/game/combate/habilidades';
 import { duracaoExtraDoStatusDeGemas } from '@/game/combate/gemasCombate';
-import { aplicarDefesaCavaleiro, aplicarCargasFocoAbsoluto, aplicarCargasSedeDeSangueBandido, processarAcumuloArcano, processarCataclismoArcano, processarCorteDoVazio, processarDancaDasLaminas, processarFeInabalavel, processarFocoAbsoluto, processarJuramentoDoGuardiao, processarMilagreDivino, processarSedeDeSangueBandido } from '@/game/combat';
+import { aplicarCargasFeInabalavel, aplicarDefesaCavaleiro, aplicarCargasFocoAbsoluto, aplicarCargasSedeDeSangueBandido, processarAcumuloArcano, processarCataclismoArcano, processarCorteDoVazio, processarDancaDasLaminas, processarFeInabalavel, processarFocoAbsoluto, processarJuramentoDoGuardiao, processarMilagreDivino, processarSedeDeSangueBandido } from '@/game/combat';
 import { bonusDaArvore } from '@/game/arvorePersonagem';
-import { ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, statusExtraDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
+import { adicionarMarcas, bonusDanoPorMarcas } from '@/game/combate/bonusStatusAlvo';
+import { reducaoDaPassivaDaArvore, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, statusExtraDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import { regeneracaoPorRodadaDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import type { EquipamentoCombate } from '@/game/combate/equipamentoCombate';
@@ -286,7 +287,7 @@ describe('Árvore dos Caminhos no motor: lote 4 (chances e golpes extras)', () =
 
 describe('Árvore dos Caminhos no motor: lote 5 (gatilhos, cargas e passivas)', () => {
   it('os ajustes: gatilho a cada 6, cargas a mais e dano por carga', () => {
-    expect(ajustesDaArvore(undefined)).toEqual({ limiarDaUltimate: 7, cargasExtras: 0, danoExtraPorCarga: 0 });
+    expect(ajustesDaArvore(undefined)).toMatchObject({ limiarDaUltimate: 7, cargasExtras: 0, danoExtraPorCarga: 0 });
     expect(ajustesDaArvore({ [P + 'feit-cataclismo-cada-6']: 6 }).limiarDaUltimate).toBe(6);
     expect(ajustesDaArvore({ [P + 'sac-fe-mais-carga']: 1 }).cargasExtras).toBe(1);
     expect(ajustesDaArvore({ [P + 'sam-foco-mais-dano']: 2 }).danoExtraPorCarga).toBe(2);
@@ -350,5 +351,89 @@ describe('Árvore dos Caminhos no motor: lote 5 (gatilhos, cargas e passivas)', 
     const def = (fatorDoJuramento: number) => aplicarDefesaCavaleiro({ danoBruto: 1000, vitalidadeBase: 50, sobreescudoAtual: 0, hpAtual: 5000, hpMax: 5000, nivel: 30, juramentoAtivo: true, fatorDoJuramento });
     expect(def(0.85).danoEfetivo).toBeGreaterThan(def(1).danoEfetivo);
     expect(def(1).juramentoAplicado).toBe(true);
+  });
+});
+
+describe('Árvore dos Caminhos no motor: lote 6 (defesa, cura e Sobreescudo)', () => {
+  beforeEach(() => registrarHabilidadesDeSubclasse());
+  const ctx = (): ContextoHabilidade => ({ atacante: { hp: 100, hpMax: 100, nivel: 30 }, alvo: { hp: 1000, hpMax: 1000, sobreescudo: 0, mitigacaoFisica: 0, mitigacaoMagica: 0 }, danoBase: 100 });
+  const res = (id: string) => obterHabilidade(id)!.executar(ctx());
+
+  it('as passivas das subclasses reduzem mais o dano recebido', () => {
+    const h = { [P + 'bar-casca-reduz-mais']: 4, [P + 'due-postura-mais']: 4, [P + 'sab-sabedoria-reduz-mais']: 4 };
+    expect(reducaoDaPassivaDaArvore(h, true)).toBe(8);
+    expect(reducaoDaPassivaDaArvore(h, false)).toBe(4);
+    expect(reducaoDaPassivaDaArvore(undefined, true)).toBe(0);
+  });
+
+  it('o alvo Marcado recebe mais dano', () => {
+    const h = { [P + 'marcado-recebe-mais']: 8 };
+    expect(bonusDanoDaArvore(h, { rodada: 1, alvoMarcado: true })).toBe(8);
+    expect(bonusDanoDaArvore(h, { rodada: 1, alvoMarcado: false })).toBe(0);
+  });
+
+  it('o limite de Marcas sobe de 5 para 6 e a 6ª vale +3%', () => {
+    expect(bonusDanoPorMarcas(6)).toBe(15);
+    expect(bonusDanoPorMarcas(6, 1)).toBe(18);
+    const alvo: { marcas?: number } = {};
+    adicionarMarcas(alvo, 10, 1);
+    expect(alvo.marcas).toBe(6);
+  });
+
+  it('curas e escudo das habilidades de subclasse', () => {
+    const imp = res('colosso_impacto_sismico');
+    const ic = comModificadoresDaArvore(imp, { [P + 'bar-impacto-cura-mais']: 5, [P + 'bar-impacto-escudo-maior']: 25 });
+    expect(ic.curaPercentualHpMax).toBe(imp.curaPercentualHpMax + 5);
+    const esc = (r: typeof imp) => r.efeitosNoUsuario!.find((e) => e.efeito === 'escudoTemporario')!.valorPercentual;
+    expect(esc(ic)).toBeCloseTo(esc(imp) * 1.25);
+    const gol = res('colosso_golpe_esmagador');
+    expect(comModificadoresDaArvore(gol, { [P + 'bar-golpe-esmagador-cura-mais']: 5 }).curaPercentualDanoCausado).toBe(gol.curaPercentualDanoCausado + 5);
+    const jul = res('inquisidor_julgamento_final');
+    expect(comModificadoresDaArvore(jul, { [P + 'inq-julgamento-cura-mais']: 10 }).curaPercentualDanoCausado).toBe(jul.curaPercentualDanoCausado + 10);
+    const prece = res('sacerdote_prece_de_cura');
+    const pc = comModificadoresDaArvore(prece, { [P + 'sac-prece-cura-mais']: 5 });
+    const cura = (r: typeof prece) => (r.efeitosCura!.find((c) => c.efeito === 'limpeza') as { percentualHpMax: number }).percentualHpMax;
+    expect(cura(pc)).toBe(cura(prece) + 5);
+    const sen = res('inquisidor_sentenca');
+    expect(comModificadoresDaArvore(sen, { [P + 'inq-sentenca-sombrio-mais']: 15 }).bonusContraElementoAlvo!.percentual).toBe(sen.bonusContraElementoAlvo!.percentual + 15);
+  });
+
+  it('os textos novos: Ponto Fraco, Foco do Kensei, Fogo Sagrado', () => {
+    const e = res('assassino_estocada_furtiva');
+    expect((comModificadoresDaArvore(e, { [P + 'ban-ponto-fraco-mais']: 5 }).efeitosNoAlvo![0] as { percentual: number }).percentual).toBe((e.efeitosNoAlvo![0] as { percentual: number }).percentual + 5);
+    const l = res('kensei_lamina_desembainhada');
+    expect(comModificadoresDaArvore(l, { [P + 'ken-desembainhada-foco-mais']: 10 }).foco!.ignorarDefesaPercentual).toBe(l.foco!.ignorarDefesaPercentual + 10);
+    const f = res('inquisidor_fogo_sagrado');
+    expect((comModificadoresDaArvore(f, { [P + 'inq-fogo-enfraquece-mais']: 5 }).efeitosNoAlvo![0] as { percentual: number }).percentual).toBe((f.efeitosNoAlvo![0] as { percentual: number }).percentual + 5);
+  });
+
+  it('a Fé Inabalável dá mais eficácia por carga', () => {
+    expect(aplicarCargasFeInabalavel(100, 2, 30, true, 0, 2, 5).percentualBonusEficacia).toBe(2 * (15 + 5));
+  });
+
+  const FORTE: MonsterDefinition = { ...ALVO, atributos: { ...ALVO.atributos, forca: 1500 } };
+  const hAtq = (classeId: string, h: Record<string, number>, extra: Partial<Combatente> = {}) =>
+    resolverCombate({ ...heroi(h), classeId, nivel: 30, ...extra }, classeId === 'cavaleiro' ? FORTE : ALVO, 11, { rngStatus: () => 99.9 });
+
+  it('no motor: a Fúria Selvagem dá Sobreescudo e a Força a mais aumenta o dano', () => {
+    const furia = (h: Record<string, number>) => hAtq('barbaro', h).logTurnos.flatMap((t) => t.ataques).filter((a) => a.atacante === 'Herói' && a.habilidadeAcionada === 'Fúria Selvagem')[0];
+    expect(furia({ [P + 'bar-furia-forca-mais']: 1 }).danoBruto).toBeGreaterThan(furia({}).danoBruto);
+  });
+
+  it('no motor: o Juramento devolve mais dano com o nó', () => {
+    const ret = (h: Record<string, number>) => hAtq('cavaleiro', h, { contadorJuramentoGuardiao: 6 }).logTurnos[0].ataques.find((a) => a.atacante === 'Alvo de Teste')!.danoRetaliado ?? 0;
+    expect(ret({})).toBeGreaterThan(0);
+    expect(ret({ [P + 'juramento-devolve-mais']: 10 })).toBeGreaterThan(ret({}));
+  });
+
+  it('no motor: a Postura Reflexiva devolve parte do dano', () => {
+    const ret = (h: Record<string, number>) => hAtq('cavaleiro', h, { contadorPosturaGuardiao: 2 }).logTurnos[0].ataques.find((a) => a.atacante === 'Alvo de Teste')!.danoRetaliado ?? 0;
+    expect(ret({ [P + 'postura-reflete']: 10 })).toBeGreaterThan(ret({}));
+  });
+
+  it('no motor: a Bênção Divina do Profeta passa a causar dano e cura mais', () => {
+    const bencao = (h: Record<string, number>) => hAtq('profeta', h, { hp: 2000 }).logTurnos.flatMap((t) => t.ataques).filter((a) => a.atacante === 'Herói' && a.habilidadeAcionada === 'Bênção Divina')[0];
+    expect(bencao({}).danoBruto).toBe(0);
+    expect(bencao({ [P + 'prof-bencao-dano']: 80 }).danoBruto).toBeGreaterThan(0);
   });
 });
