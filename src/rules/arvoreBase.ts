@@ -146,7 +146,7 @@ export function valorDoBonusNoNo(bonusId: string, tipo: 'menor' | 'notavel' | 'e
   return Math.round(valor * 10000) / 10000;
 }
 
-const SUFIXO_DA_UNIDADE: Readonly<Record<string, string>> = { pontos: '', percentual: '%', pontosPercentuais: '%', percentualDoHp: '% do HP', chance: '%', rodadas: ' rodada' };
+export const SUFIXO_DA_UNIDADE: Readonly<Record<string, string>> = { pontos: '', percentual: '%', pontosPercentuais: '%', percentualDoHp: '% do HP', chance: '%', rodadas: ' rodada' };
 
 /** O texto de um efeito: "Dano físico +1,7%". */
 export function textoDoEfeito(e: EfeitoDoNo, tipo: TipoDeNo): string {

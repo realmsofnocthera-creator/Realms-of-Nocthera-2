@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SLOTS_EQUIPAMENTO, armaParaTela, opcoesDoSlot, pecaParaTela, resumoDoEquipamento, slotsDaTela } from '@/lib/equipamentoTela';
+import { SLOTS_EQUIPAMENTO, armaParaTela, opcoesDoSlot, pecaParaTela, nomeDaHabilidadeDaFicha, resumoDoEquipamento, slotsDaTela } from '@/lib/equipamentoTela';
 import type { ArmaPersonagem } from '@/game/forja';
 import type { ArmaduraPersonagem } from '@/game/armaduraForja';
 import type { CharacterDocument } from '@/server/characterService';
@@ -89,5 +89,25 @@ describe('Aba Equipamentos da ficha (lógica)', () => {
     const porId = Object.fromEntries(resumoDoEquipamento(c).habilidades.map((h) => [h.id, h.aplicada]));
     expect(porId['reforco-de-ataque']).toBe(true); // dano e crítico condicionais já valem no combate
     expect(porId['extensor-de-agilidade']).toBe(true); // Agilidade em porcentagem já vale na ficha
+  });
+
+  it('os bônus de gema e da Árvore têm nome legível na ficha, com o valor escrito', () => {
+    expect(nomeDaHabilidadeDaFicha('bonus:dano-final', 2.4)).toEqual({ nome: 'Dano final', valorTexto: '+2,4%' });
+    expect(nomeDaHabilidadeDaFicha('bonus:forca-pontos', 12)).toEqual({ nome: 'Força', valorTexto: '+12' });
+    const g = nomeDaHabilidadeDaFicha('arvore:pedra-escudo', 20);
+    expect(g.nome).toBe('Árvore: Bastião Final');
+    expect(g.valorTexto).toBe('ativo');
+    expect(g.dica).toContain('−20% de dano recebido');
+    // sem nome conhecido, cai no id (como antes)
+    expect(nomeDaHabilidadeDaFicha('arvore:nao-existe', 1).nome).toBe('arvore:nao-existe');
+  });
+
+  it('o resumo do equipamento mostra o nó da Árvore pelo nome, não pelo id', () => {
+    const c = { ...personagem(), classeId: 'cavaleiro', arvore: { nos: ['cavaleiro-escudo.bastiao-final'], escolhas: {} } };
+    const r = resumoDoEquipamento(c);
+    const h = r.habilidades.find((x) => x.nome === 'Árvore: Bastião Final');
+    expect(h).toBeDefined();
+    expect(h!.aplicada).toBe(true);
+    expect(r.habilidades.some((x) => x.nome.startsWith('arvore:'))).toBe(false);
   });
 });

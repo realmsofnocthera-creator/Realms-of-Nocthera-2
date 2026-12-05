@@ -109,7 +109,7 @@ export function FichaResumoEquipamento({ character, className = '' }: { characte
               {r.habilidades.map((h) => (
                 <span
                   key={h.id}
-                  title={h.aplicada ? undefined : 'Ainda não vale no combate'}
+                  title={h.dica ?? (h.aplicada ? undefined : 'Ainda não vale no combate')}
                   className="rounded px-1.5 py-0.5 text-[9.5px] border"
                   style={{ borderColor: h.aplicada ? `${OURO}aa` : `${OURO}44`, color: h.aplicada ? '#F5F3E0' : '#8d8574', backgroundColor: 'rgba(0,0,0,0.4)' }}
                 >
@@ -117,7 +117,7 @@ export function FichaResumoEquipamento({ character, className = '' }: { characte
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={iconeDaHabilidade(h.id) as string} alt="" aria-hidden="true" draggable={false} className="inline-block w-4 h-4 mr-1 align-[-3px]" style={{ imageRendering: 'pixelated', opacity: h.aplicada ? 1 : 0.55 }} />
                   )}
-                  {h.nome} {h.nivel}/{h.nivelMaximo}{h.aplicada ? '' : ' •'}
+                  {h.nome} {h.valorTexto ?? `${h.nivel}/${h.nivelMaximo}`}{h.aplicada ? '' : ' •'}
                 </span>
               ))}
               {r.habilidades.some((h) => !h.aplicada) && (

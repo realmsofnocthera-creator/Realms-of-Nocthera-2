@@ -135,6 +135,16 @@ export function tipoDoNoDoGancho(gancho: string): TipoDeNo | undefined {
   return undefined;
 }
 
+/** O nó que traz o gancho (o primeiro que o usa) e o texto dele: para mostrar o nome legível do efeito na ficha. */
+export function noDoGancho(gancho: string): { nome: string; texto: string } | undefined {
+  for (const c of CAMINHOS_DA_ARVORE)
+    for (const n of c.nos) {
+      const e = n.efeitos.find((x) => x.tipo === 'gancho' && x.gancho === gancho);
+      if (e && e.tipo === 'gancho') return { nome: n.nome, texto: e.texto };
+    }
+  return undefined;
+}
+
 /** Todos os ganchos que os nós pedem ao motor (sem repetir), com o texto: a lista de trabalho da etapa de combate. */
 export function ganchosDaArvore(): { gancho: string; caminho: string; no: string; texto: string }[] {
   const lista: { gancho: string; caminho: string; no: string; texto: string }[] = [];
