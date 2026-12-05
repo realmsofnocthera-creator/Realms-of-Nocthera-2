@@ -114,7 +114,7 @@ import {
   reducaoRecebidaDeGemas,
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
-import { comModificadoresDaArvore, penetracaoDaArvore } from './combate/arvoreCombate';
+import { ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -3060,7 +3060,7 @@ function turnoDeCombateInterno(
             (tipoPrevisto === 'fisico' ? modsPassivaAtacante.bonusDanoFisicoPercentual : bonusDanoMagicoPassiva),
         };
 
-        const resHab = comModificadoresDaArvore(aplicarBonusElemental(defHab.executar(ctxHab)), atacante.equipamento?.habilidadesArmadura);
+        const resHab = comModificadoresDaArvore(aplicarBonusElemental(defHab.executar(ctxHab)), atacante.equipamento?.habilidadesArmadura, (idx) => opcoesTurno?.sorteioCritico?.(i, idx));
         if (resHab.tipoDano !== tipoPrevisto) {
           throw new Error(
             `Tipo de dano retornado (${resHab.tipoDano}) difere do tipo de dano definido na habilidade "${defHab.id}" (${tipoPrevisto}).`
@@ -3156,6 +3156,15 @@ function turnoDeCombateInterno(
           golpes = Array.from({ length: resHab.numeroGolpes }, () => novoDanoBruto);
           danoBruto = novoDanoBruto * resHab.numeroGolpes;
         }
+        // Árvore dos Caminhos: golpe a mais (Finta, Dança da Lâmina Solitária)
+        {
+          const fracaoExtra = golpeExtraDaArvore(atacante.equipamento?.habilidadesArmadura, resHab.nome, (idx) => opcoesTurno?.sorteioCritico?.(i, idx));
+          if (fracaoExtra > 0 && golpes) {
+            golpes = [...golpes, Math.max(GAME_CONFIG.DANO_MINIMO, Math.floor(novoDanoBruto * fracaoExtra))];
+            numeroGolpes = golpes.length;
+            danoBruto = golpes.reduce((acc, val) => acc + val, 0);
+          }
+        }
         // (o ataque racial não mexe nisso: a cura da classe continua valendo junto dele)
         if (ehProfetaAtacante && !racialDeAtaque) {
           hpAtacanteAtual = hpAntesAcaoProfeta;
@@ -3203,6 +3212,24 @@ function turnoDeCombateInterno(
           atacante.efeitosDefensivos = efeitosAtacante;
           efeitosDefensivosAplicados = resHab.efeitosNoUsuario.map((a) => a.efeito);
         }
+      }
+    }
+
+    // Árvore dos Caminhos: o que o ataque base ganha (a habilidade equipada que trocou o ataque já foi tratada acima)
+    if (acaoCausaDano && !resultadoHabilidadeInterceptada) {
+      const armaduraDaArvore = atacante.equipamento?.habilidadesArmadura;
+      const sorteioDaArvore = (idx: number) => opcoesTurno?.sorteioCritico?.(i, idx);
+      if (!acaoExtraConcedida && ataqueDuploDaArvore(armaduraDaArvore, habilidadeAcionada ?? '', sorteioDaArvore)) {
+        acaoExtraConcedida = true;
+        maxAtaques += 1;
+      }
+      const statusDaArvore = statusExtraDaArvore(armaduraDaArvore, habilidadeAcionada ?? '');
+      if (statusDaArvore.length > 0) statusComChance = [...(statusComChance ?? []), ...statusDaArvore];
+      const fracaoExtraBase = golpeExtraDaArvore(armaduraDaArvore, habilidadeAcionada ?? '', sorteioDaArvore);
+      if (fracaoExtraBase > 0 && golpes && golpes.length > 0) {
+        golpes = [...golpes, Math.max(GAME_CONFIG.DANO_MINIMO, Math.floor(golpes[0] * fracaoExtraBase))];
+        numeroGolpes = golpes.length;
+        danoBruto = golpes.reduce((acc, val) => acc + val, 0);
       }
     }
 

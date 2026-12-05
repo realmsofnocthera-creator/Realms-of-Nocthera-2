@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Combatente, resolverCombate } from '@/game/combat';
 import { ContextoHabilidade, obterHabilidade, registrarHabilidadesDeSubclasse } from '@/game/combate/habilidades';
 import { duracaoExtraDoStatusDeGemas } from '@/game/combate/gemasCombate';
-import { comModificadoresDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
+import { ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, statusExtraDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import { regeneracaoPorRodadaDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import type { EquipamentoCombate } from '@/game/combate/equipamentoCombate';
@@ -201,5 +201,83 @@ describe('Árvore dos Caminhos no motor: lote 3 (durações)', () => {
     expect(duracaoExtraDoStatusDaArvore(h, 'sono')).toBe(1);
     expect(duracaoExtraDoStatusDaArvore(h, 'veneno')).toBe(0);
     expect(duracaoExtraDoStatusDeGemas(h, 'sono')).toBe(1);
+  });
+});
+
+describe('Árvore dos Caminhos no motor: lote 4 (chances e golpes extras)', () => {
+  beforeEach(() => registrarHabilidadesDeSubclasse());
+  const ctx = (): ContextoHabilidade => ({ atacante: { hp: 100, hpMax: 100, nivel: 30 }, alvo: { hp: 1000, hpMax: 1000, sobreescudo: 0, mitigacaoFisica: 0, mitigacaoMagica: 0 }, danoBase: 100 });
+  const res = (id: string) => obterHabilidade(id)!.executar(ctx());
+  const sempre = () => 0;
+  const nunca = () => 99.9;
+
+  it('pontos a mais na chance de Congelamento, Loucura e Sangramento', () => {
+    const chance = (r: ReturnType<typeof res>, s: string) => r.statusComChanceNoAlvo!.find((x) => x.status === s)!.chanceExtraPercentual ?? 0;
+    const lanca = res('sabio_arcano_lanca_de_gelo');
+    expect(chance(comModificadoresDaArvore(lanca, { [P + 'sab-congela-mais']: 10 }), 'congelamento')).toBe(chance(lanca, 'congelamento') + 10);
+    const eclipse = res('sabio_arcano_eclipse_da_mente');
+    expect(chance(comModificadoresDaArvore(eclipse, { [P + 'sab-loucura-mais']: 15 }), 'loucura')).toBe(chance(eclipse, 'loucura') + 15);
+    const sombras = res('assassino_golpe_nas_sombras');
+    expect(chance(comModificadoresDaArvore(sombras, { [P + 'ban-sangramento-mais']: 15 }), 'sangramento')).toBe(chance(sombras, 'sangramento') + 15);
+    expect(comModificadoresDaArvore(lanca, { [P + 'ban-sangramento-mais']: 15 })).toBe(lanca);
+  });
+
+  it('o Sincronismo dos Quatro Ventos ganha chance (teto de 100%)', () => {
+    const v = res('ronin_quatro_ventos');
+    const base = v.buffsComChance![0].chancePercentual;
+    expect(comModificadoresDaArvore(v, { [P + 'ron-sincronismo-mais']: 15 }).buffsComChance![0].chancePercentual).toBe(Math.min(100, base + 15));
+    expect(comModificadoresDaArvore(v, { [P + 'ron-sincronismo-mais']: 500 }).buffsComChance![0].chancePercentual).toBe(100);
+  });
+
+  it('o Golpe de Escudo enfraquece o alvo quando o sorteio acerta, e só então', () => {
+    const g = res('bastiao_golpe_de_escudo');
+    const h = { [P + 'golpe-escudo-enfraquece']: 15 };
+    expect(comModificadoresDaArvore(g, h, sempre).efeitosNoAlvo).toEqual([{ tipo: 'enfraquecimento', percentual: 10, rodadas: 2 }]);
+    expect(comModificadoresDaArvore(g, h, nunca)).toBe(g);
+    expect(comModificadoresDaArvore(g, h)).toBe(g);
+  });
+
+  it('a Distração da Finta dura uma ação a mais com o sorteio', () => {
+    const f = res('duelista_finta');
+    const antes = (f.efeitosNoAlvo![0] as { acoes: number }).acoes;
+    const h = { [P + 'due-distracao-mais']: 15 };
+    expect((comModificadoresDaArvore(f, h, sempre).efeitosNoAlvo![0] as { acoes: number }).acoes).toBe(antes + 1);
+    expect(comModificadoresDaArvore(f, h, nunca)).toBe(f);
+  });
+
+  it('golpe a mais: Finta (chance), Dança Solitária (55%) e Rajada (50%)', () => {
+    expect(golpeExtraDaArvore({ [P + 'due-golpe-extra']: 20 }, 'Finta', sempre)).toBe(1);
+    expect(golpeExtraDaArvore({ [P + 'due-golpe-extra']: 20 }, 'Finta', nunca)).toBe(0);
+    expect(golpeExtraDaArvore({ [P + 'ron-danca-quarto-golpe']: 55 }, 'Dança da Lâmina Solitária')).toBe(0.55);
+    expect(golpeExtraDaArvore({ [P + 'ban-rajada-terceiro-golpe']: 50 }, 'Rajada de Golpes')).toBe(0.5);
+    expect(golpeExtraDaArvore({ [P + 'ban-rajada-terceiro-golpe']: 50 }, 'Golpe Rápido')).toBe(0);
+  });
+
+  it('ataque duplo da Faísca Arcana e da Luz Sagrada; congelamento do Cataclismo', () => {
+    expect(ataqueDuploDaArvore({ [P + 'feit-faisca-dupla']: 15 }, 'Faísca Arcana', sempre)).toBe(true);
+    expect(ataqueDuploDaArvore({ [P + 'feit-faisca-dupla']: 15 }, 'Faísca Arcana', nunca)).toBe(false);
+    expect(ataqueDuploDaArvore({ [P + 'feit-faisca-dupla']: 15 }, 'Luz Sagrada', sempre)).toBe(false);
+    expect(ataqueDuploDaArvore({ [P + 'prof-luz-dupla']: 15 }, 'Luz Sagrada', sempre)).toBe(true);
+    expect(statusExtraDaArvore({ [P + 'sab-cataclismo-congela']: 25 }, 'Cataclismo Arcano')).toEqual([{ status: 'congelamento', chanceExtraPercentual: 25 }]);
+    expect(statusExtraDaArvore({ [P + 'sab-cataclismo-congela']: 25 }, 'Explosão Arcana')).toEqual([]);
+  });
+
+  const luta2 = (classeId: string, h: Record<string, number>, sorteio?: (golpe: number) => number) =>
+    resolverCombate({ ...heroi(h), classeId, nivel: 30 }, ALVO, 11, { rngStatus: () => 99.9, ...(sorteio ? { rngCritico: (_r: number, _a: number, golpe: number) => sorteio(golpe) } : {}) });
+  const ataques = (r: ReturnType<typeof luta2>, nome: string) => r.logTurnos.flatMap((t) => t.ataques).filter((a) => a.atacante === 'Herói' && a.habilidadeAcionada === nome);
+
+  it('no motor: a Rajada de Golpes do Bandido ganha o 3º golpe de 50%', () => {
+    const sem = ataques(luta2('bandido', {}), 'Rajada de Golpes')[0];
+    const com = ataques(luta2('bandido', { [P + 'ban-rajada-terceiro-golpe']: 50 }), 'Rajada de Golpes')[0];
+    expect(sem.numeroGolpes).toBe(2);
+    expect(com.numeroGolpes).toBe(3);
+    expect(com.danoBruto).toBeGreaterThan(sem.danoBruto);
+  });
+
+  it('no motor: a Faísca Arcana ataca duas vezes quando o sorteio acerta', () => {
+    const ataquesDoTurno = (r: ReturnType<typeof luta2>) => r.logTurnos[0].ataques.filter((a) => a.atacante === 'Herói').length;
+    expect(ataquesDoTurno(luta2('feiticeiro', {}, (g) => (g === 98 ? 0 : 99)))).toBe(1);
+    expect(ataquesDoTurno(luta2('feiticeiro', { [P + 'feit-faisca-dupla']: 15 }, (g) => (g === 98 ? 0 : 99)))).toBe(2);
+    expect(ataquesDoTurno(luta2('feiticeiro', { [P + 'feit-faisca-dupla']: 15 }, () => 99))).toBe(1);
   });
 });

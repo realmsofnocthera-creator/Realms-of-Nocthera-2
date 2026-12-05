@@ -174,7 +174,7 @@ const maisRodadas = <T extends object>(efeito: T, extra: number): T => {
  * a Agilidade dos Quatro Ventos, a Exaustão da Dança Solitária e a cura contínua da Graça Redentora.
  * Devolve o mesmo objeto se nenhum nó se aplica.
  */
-export function comModificadoresDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtivas | undefined): ResultadoHabilidade {
+function comDuracoesDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtivas | undefined): ResultadoHabilidade {
   if (!h) return res;
   const tem = (id: string) => valorDosGanchos(h, [id]) > 0;
   const extra = (id: string) => (tem(id) ? valorDosGanchos(h, [id]) : 0);
@@ -206,4 +206,95 @@ export function comModificadoresDaArvore(res: ResultadoHabilidade, h: Habilidade
     default:
       return res;
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lote 4: chances de status e de efeito, golpes extras e ataques duplos
+
+/** Sorteio de 0 a 100 do ataque (o `sorteioCritico` do turno com um índice próprio; sem ele, as chances não disparam). */
+export type SorteioDaArvore = (indice: number) => number | undefined;
+
+/** Índices do sorteio fora dos golpes reais (o 99 é do Sincronismo dos Quatro Ventos, o 12 de outro efeito). */
+export const SORTEIO_ENFRAQUECE_DO_ESCUDO = 96;
+export const SORTEIO_DISTRACAO_LONGA = 97;
+export const SORTEIO_GOLPE_EXTRA = 98;
+
+const sorteou = (sorteio: SorteioDaArvore | undefined, indice: number, chance: number): boolean => {
+  if (chance <= 0 || !sorteio) return false;
+  const v = sorteio(indice);
+  return v !== undefined && v < chance;
+};
+
+const maisChanceNoStatus = (res: ResultadoHabilidade, status: string, extra: number): ResultadoHabilidade =>
+  extra > 0 && res.statusComChanceNoAlvo
+    ? { ...res, statusComChanceNoAlvo: res.statusComChanceNoAlvo.map((s) => (s.status === status ? { ...s, chanceExtraPercentual: (s.chanceExtraPercentual ?? 0) + extra } : s)) }
+    : res;
+
+/**
+ * Chances das habilidades de subclasse: Congelamento da Lança de Gelo, Loucura do Eclipse da Mente, Sangramento do Golpe nas
+ * Sombras (pontos a mais na chance do status), Sincronismo dos Quatro Ventos, o Enfraquecimento do Golpe de Escudo e a
+ * Distração longa da Finta (sorteados no ataque).
+ */
+function comChancesDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtivas | undefined, sorteio?: SorteioDaArvore): ResultadoHabilidade {
+  if (!h) return res;
+  const v = (id: string) => valorDosGanchos(h, [id]);
+  switch (res.nome) {
+    case 'Lança de Gelo':
+      return maisChanceNoStatus(res, 'congelamento', v('sab-congela-mais'));
+    case 'Eclipse da Mente':
+      return maisChanceNoStatus(res, 'loucura', v('sab-loucura-mais'));
+    case 'Golpe nas Sombras':
+      return maisChanceNoStatus(res, 'sangramento', v('ban-sangramento-mais'));
+    case 'Quatro Ventos':
+      return v('ron-sincronismo-mais') > 0 && res.buffsComChance
+        ? { ...res, buffsComChance: res.buffsComChance.map((b) => (b.buff.tipo === 'sincronismo' ? { ...b, chancePercentual: Math.min(100, b.chancePercentual + v('ron-sincronismo-mais')) } : b)) }
+        : res;
+    case 'Golpe de Escudo':
+      return sorteou(sorteio, SORTEIO_ENFRAQUECE_DO_ESCUDO, v('golpe-escudo-enfraquece'))
+        ? { ...res, efeitosNoAlvo: [...(res.efeitosNoAlvo ?? []), { tipo: 'enfraquecimento', percentual: 10, rodadas: 2 }] }
+        : res;
+    case 'Finta':
+      return sorteou(sorteio, SORTEIO_DISTRACAO_LONGA, v('due-distracao-mais')) && res.efeitosNoAlvo
+        ? { ...res, efeitosNoAlvo: res.efeitosNoAlvo.map((d) => (d.tipo === 'distracao' ? { ...d, acoes: d.acoes + 1 } : d)) }
+        : res;
+    default:
+      return res;
+  }
+}
+
+/** Duração (Lote 3) e chances (Lote 4) das habilidades de subclasse, num passo só para o motor. */
+export function comModificadoresDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtivas | undefined, sorteio?: SorteioDaArvore): ResultadoHabilidade {
+  return comChancesDaArvore(comDuracoesDaArvore(res, h), h, sorteio);
+}
+
+/**
+ * Golpe a mais da habilidade, como fração do dano de um golpe dela (0 = nenhum): a Finta (20% de chance de um golpe inteiro),
+ * a Dança da Lâmina Solitária (quarto golpe de 55%) e a Rajada de Golpes do Bandido (terceiro golpe de 50%).
+ */
+export function golpeExtraDaArvore(h: HabilidadesArmaduraAtivas | undefined, habilidade: string, sorteio?: SorteioDaArvore): number {
+  if (!h) return 0;
+  switch (habilidade) {
+    case 'Finta':
+      return sorteou(sorteio, SORTEIO_GOLPE_EXTRA, valorDosGanchos(h, ['due-golpe-extra'])) ? 1 : 0;
+    case 'Dança da Lâmina Solitária':
+      return valorDosGanchos(h, ['ron-danca-quarto-golpe']) / 100;
+    case 'Rajada de Golpes':
+      return valorDosGanchos(h, ['ban-rajada-terceiro-golpe']) / 100;
+    default:
+      return 0;
+  }
+}
+
+/** A Faísca Arcana e a Luz Sagrada têm uma chance de atacar duas vezes (uma ação a mais, como a Aceleração). */
+export function ataqueDuploDaArvore(h: HabilidadesArmaduraAtivas | undefined, habilidade: string, sorteio?: SorteioDaArvore): boolean {
+  if (!h) return false;
+  if (habilidade === 'Faísca Arcana') return sorteou(sorteio, SORTEIO_GOLPE_EXTRA, valorDosGanchos(h, ['feit-faisca-dupla']));
+  if (habilidade === 'Luz Sagrada') return sorteou(sorteio, SORTEIO_GOLPE_EXTRA, valorDosGanchos(h, ['prof-luz-dupla']));
+  return false;
+}
+
+/** Status com chance que o ataque base ganha: o Cataclismo Arcano pode congelar (pontos a mais na chance do status). */
+export function statusExtraDaArvore(h: HabilidadesArmaduraAtivas | undefined, habilidade: string): { status: 'congelamento'; chanceExtraPercentual: number }[] {
+  const v = habilidade === 'Cataclismo Arcano' ? valorDosGanchos(h, ['sab-cataclismo-congela']) : 0;
+  return v > 0 ? [{ status: 'congelamento', chanceExtraPercentual: v }] : [];
 }
