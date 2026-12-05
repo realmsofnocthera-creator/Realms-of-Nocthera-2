@@ -26,6 +26,8 @@ import { CombateCacada } from '@/components/cacada/CombateCacada';
 import type { ResultadoCombate } from '@/game/combat';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { GRAU_2 } from '@/rules/grau';
+import { ArvoreScreen } from '@/components/arvore/ArvoreScreen';
+import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
 
 /** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
@@ -177,6 +179,22 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
         </div>
       </Moldura>
     );
+  }
+  if (cena === 'arvore') {
+    // a Árvore dos Caminhos sem login: estado=vazia|meio|cheia, caminho=0|1|2, no=<posição do nó no Caminho (0 a 26)> abre a tela do nó, cls=<classe>
+    const estado = opcoes.estado ?? 'meio';
+    const classeId = opcoes.cls ?? 'cavaleiro';
+    const caminhos = caminhosDaClasse(classeId);
+    const ids = (i: number, ate: number) => caminhos[i].nos.slice(0, ate).map((x) => x.id);
+    const nos = estado === 'vazia' ? [] : estado === 'cheia' ? [...ids(0, 27), ...ids(1, 27), ...ids(2, 6)] : [...ids(0, 12), ...ids(1, 3)];
+    const escolhas = Object.fromEntries(caminhos.flatMap((c) => c.nos).filter((x) => x.tipo === 'escolha' && nos.includes(x.id)).map((x) => [x.id, 0 as const]));
+    const c = heroi({
+      classeId, nivel: estado === 'vazia' ? 35 : estado === 'cheia' ? 60 : 50, arvore: { nos, escolhas },
+      inventario: { 'fragmento-de-raizes': estado === 'vazia' ? 30 : 140, 'nucleo-de-raizes': estado === 'vazia' ? 1 : 12, 'seiva-abissal': estado === 'vazia' ? 0 : 340, 'amago-da-arvore-morta': estado === 'vazia' ? 0 : 4 },
+    });
+    const i = Number(opcoes.caminho ?? 0);
+    const noInicial = opcoes.no !== undefined ? caminhos[i]?.nos[Number(opcoes.no)]?.id : undefined;
+    return <ArvoreScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} caminhoInicial={i} noInicial={noInicial} />;
   }
   return <p style={{ color: '#fff', padding: 24 }}>Cena desconhecida: {cena}</p>;
 }

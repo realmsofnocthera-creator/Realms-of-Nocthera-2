@@ -1,4 +1,6 @@
 import { DESENVOLVIMENTO_ASSETS } from './desenvolvimentoAssets';
+import { ICONE_DA_ARVORE } from '@/assets/arvoreUi';
+import { NIVEL_QUE_ABRE_A_ARVORE } from './arvoreBase';
 
 export type DesenvolvimentoSecaoId =
   | 'atributos'
@@ -6,7 +8,8 @@ export type DesenvolvimentoSecaoId =
   | 'melhorarHabilidade'
   | 'avancoHabilidade'
   | 'maestrias'
-  | 'grau2';
+  | 'grau2'
+  | 'arvore';
 
 export interface DesenvolvimentoMenuItem {
   id: DesenvolvimentoSecaoId;
@@ -55,6 +58,14 @@ export const DESENVOLVIMENTO_MENU: readonly DesenvolvimentoMenuItem[] = [
     icone: DESENVOLVIMENTO_ASSETS.iconeGrau2,
     disponivel: true,
     nivelMinimo: 20,
+  },
+  {
+    // Árvore dos Caminhos (05/12/2026): abre no nível 31; a tela própria fica em /arvore
+    id: 'arvore',
+    label: 'Árvore',
+    icone: ICONE_DA_ARVORE,
+    disponivel: true,
+    nivelMinimo: NIVEL_QUE_ABRE_A_ARVORE,
   },
 ] as const;
 

@@ -6,8 +6,8 @@ import {
 } from '@/rules/desenvolvimentoMenu';
 
 describe('DESENVOLVIMENTO_MENU', () => {
-  it('contém exatamente 6 itens na ordem esperada', () => {
-    expect(DESENVOLVIMENTO_MENU).toHaveLength(6);
+  it('contém exatamente 7 itens na ordem esperada', () => {
+    expect(DESENVOLVIMENTO_MENU).toHaveLength(7);
     const ids = DESENVOLVIMENTO_MENU.map((item) => item.id);
     expect(ids).toEqual([
       'atributos',
@@ -16,6 +16,7 @@ describe('DESENVOLVIMENTO_MENU', () => {
       'avancoHabilidade',
       'maestrias',
       'grau2',
+      'arvore',
     ]);
   });
 
@@ -25,6 +26,9 @@ describe('DESENVOLVIMENTO_MENU', () => {
     expect(secoesVisiveis(20).map((i) => i.id)).toContain('grau2');
     expect(secoesVisiveis(60).map((i) => i.id)).toContain('grau2');
     expect(secoesVisiveis(1)).toHaveLength(5);
+    // a Árvore dos Caminhos só aparece a partir do nível 31
+    expect(secoesVisiveis(30).map((i) => i.id)).not.toContain('arvore');
+    expect(secoesVisiveis(31).map((i) => i.id)).toContain('arvore');
   });
 
   it('todos os itens estão liberados (Maestrias liberadas em 23/10/2026)', () => {

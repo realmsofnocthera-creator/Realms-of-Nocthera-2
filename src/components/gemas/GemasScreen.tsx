@@ -27,7 +27,7 @@ import { chancesDaLapidacao } from '@/lib/gemasBonus';
 import { alternarFavorita, gravarFavoritas, lerFavoritas, podeDerreterEmLote } from '@/lib/gemasFavoritas';
 import { chamarGemas } from './chamarGemas';
 import { IconeDaGema, LinhaDeBonus, SlotDeGema, TextoDaGema } from './pecasDeGema';
-import { useDialogo } from './useDialogo';
+import { PopupDoKit as Popup } from '@/components/forja/PopupDoKit';
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
 type Aba = 'purificar' | 'gemas' | 'lapidar';
@@ -42,19 +42,6 @@ const Icone = ({ src, className }: { src: string; className: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <img src={src} alt="" aria-hidden="true" draggable={false} className={`${className} object-contain shrink-0`} style={pixel} />
 );
-
-/** Um pop-up do kit: foco dentro, Esc fecha, Tab preso, e o toque fora fecha. */
-function Popup({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: React.ReactNode }) {
-  const ref = useDialogo<HTMLDivElement>(aoFechar);
-  return (
-    <div role="dialog" aria-modal="true" aria-label={titulo} onClick={aoFechar} className="forja-palco !fixed inset-0 !z-50 !items-center !justify-center px-[5cqw]" style={{ backgroundColor: 'rgba(3,6,14,0.62)', left: 0, right: 0 }}>
-      <div ref={ref} tabIndex={-1} onClick={(e) => e.stopPropagation()} className="relative w-full max-w-[86cqw] outline-none">
-        <BotaoRedondo tipo="x" rotulo="Fechar" onClick={aoFechar} className="absolute -top-[3.4cqw] -right-[2.4cqw] z-10 w-[9cqw] h-[9cqw]" />
-        <PainelDaForja aria-label={titulo} borda="3cqw" className="max-h-[86dvh] overflow-y-auto forja-rolagem">{children}</PainelDaForja>
-      </div>
-    </div>
-  );
-}
 
 const pct = (x: number): string => `${(x * 100).toLocaleString('pt-BR', { maximumFractionDigits: x < 0.1 ? 2 : 1 })}%`;
 
