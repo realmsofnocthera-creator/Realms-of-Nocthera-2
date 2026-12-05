@@ -23,8 +23,8 @@ describe('Árvore dos Caminhos na ficha', () => {
   });
 
   it('a ficha do equipamento recebe os bônus extras', () => {
-    const base = calcularFichaEquipamento({ armaId: undefined, armadura: {} });
-    const com = calcularFichaEquipamento({ armaId: undefined, armadura: {} }, [], [], [], undefined, [], { 'bonus:dano-fisico': 1.7 });
+    const base = calcularFichaEquipamento({ armaId: null, armadura: {} });
+    const com = calcularFichaEquipamento({ armaId: null, armadura: {} }, [], [], [], undefined, [], { 'bonus:dano-fisico': 1.7 });
     expect(base.habilidades['bonus:dano-fisico']).toBeUndefined();
     expect(com.habilidades['bonus:dano-fisico']).toBe(1.7);
   });

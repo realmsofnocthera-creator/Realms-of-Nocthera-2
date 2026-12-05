@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BONUS_DE_GEMA_MAP } from '@/rules/gemas';
+import { TEXTOS_SUBCLASSE } from '@/rules/subclasseTextos';
 import {
   CAMINHOS_DA_ARVORE,
+  CLASSES_COM_ARVORE_ABERTA,
   DESENHO_DO_CAMINHO,
   NOS_DE_CADA_TIPO,
   NOS_POR_CAMINHO,
@@ -9,12 +11,13 @@ import {
   pontosParaAbrirALinha,
   textoDoEfeito,
   valorDoBonusNoNo,
+  type CaminhoDaArvore,
   type TipoDeNo,
 } from '@/rules/arvoreDosCaminhos';
 
 describe('Árvore dos Caminhos (Cavaleiro, piloto)', () => {
-  it('tem 3 Caminhos de 27 nós', () => {
-    expect(CAMINHOS_DA_ARVORE).toHaveLength(3);
+  it('tem 18 Caminhos de 27 nós (6 classes × 3)', () => {
+    expect(CAMINHOS_DA_ARVORE).toHaveLength(18);
     for (const c of CAMINHOS_DA_ARVORE) expect(c.nos).toHaveLength(NOS_POR_CAMINHO);
   });
 
@@ -63,5 +66,20 @@ describe('Árvore dos Caminhos (Cavaleiro, piloto)', () => {
         for (const e of n.efeitos)
           if (e.tipo === 'bonus' && (n.tipo === 'menor' || n.tipo === 'notavel' || n.tipo === 'escolha'))
             expect(valorDoBonusNoNo(e.bonusId, n.tipo)).toBeLessThanOrEqual(BONUS_DE_GEMA_MAP[e.bonusId].pico);
+  });
+
+  it('cada classe tem 3 Caminhos (um por subclasse e um híbrido) e as subclasses existem', () => {
+    const porClasse: Record<string, CaminhoDaArvore[]> = {};
+    for (const c of CAMINHOS_DA_ARVORE) (porClasse[c.classeId] ??= []).push(c);
+    expect(Object.keys(porClasse).sort()).toEqual(['bandido', 'barbaro', 'cavaleiro', 'feiticeiro', 'profeta', 'samurai']);
+    for (const lista of Object.values(porClasse)) {
+      expect(lista).toHaveLength(3);
+      expect(lista.filter((c) => c.subclasseId === null)).toHaveLength(1);
+      for (const c of lista) if (c.subclasseId) expect(TEXTOS_SUBCLASSE[c.subclasseId], c.id).toBeDefined();
+    }
+  });
+
+  it('só o Cavaleiro está aberto ao jogo', () => {
+    expect(CLASSES_COM_ARVORE_ABERTA).toEqual(['cavaleiro']);
   });
 });

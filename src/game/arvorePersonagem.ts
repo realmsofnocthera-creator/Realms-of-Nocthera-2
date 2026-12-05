@@ -1,6 +1,7 @@
 import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import {
   CAMINHOS_DA_ARVORE_MAP,
+  CLASSES_COM_ARVORE_ABERTA,
   CUSTO_DE_REDISTRIBUIR_EM_DIAMANTES,
   FRACAO_DOS_ITENS_DEVOLVIDA,
   ID_DA_MOEDA,
@@ -127,7 +128,7 @@ export interface ResultadoDeAbrirNo {
 /** Abrir um nó: 1 ponto + itens. A linha precisa estar aberta e a Escolha, decidida (opcao 0 ou 1). */
 export function planejarAbrirNo(estado: EstadoDaArvore, pedido: { noId: unknown; opcao?: unknown }): PlanoDaArvore<ResultadoDeAbrirNo> {
   if (estado.nivel < NIVEL_QUE_ABRE_A_ARVORE) return falha('nivelBaixo');
-  if (caminhosDaClasse(estado.classeId).length === 0) return falha('classeSemArvore');
+  if (!CLASSES_COM_ARVORE_ABERTA.includes(estado.classeId) || caminhosDaClasse(estado.classeId).length === 0) return falha('classeSemArvore');
   const achado = acharNo(pedido.noId);
   if (!achado || achado.caminho.classeId !== estado.classeId) return falha('noNaoEncontrado');
   const { caminho, no } = achado;
