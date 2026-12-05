@@ -1,7 +1,7 @@
 import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import { IDS_DAS_GEMAS_DE_ASSINATURA } from '@/rules/gemasHabilidades';
 import type { HabilidadesArmaduraAtivas } from './habilidadesArmaduraCombate';
-import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR, bonusDanoDaArvore, reducaoRecebidaDaArvore } from './arvoreCombate';
+import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR, bonusDanoDaArvore, duracaoExtraDoStatusDaArvore, reducaoRecebidaDaArvore } from './arvoreCombate';
 
 /**
  * Efeitos das gemas no combate (Grau II). O motor lê o mesmo mapa das habilidades de armadura (`HabilidadesArmaduraAtivas`):
@@ -200,6 +200,7 @@ export function duracaoExtraDoStatusDeGemas(h: HabilidadesArmaduraAtivas | undef
   let total = 0;
   if (status === 'queimadura' && nivelDaGema(h, 'gema-brasa-voraz') >= 2) total += 1;
   total += por([0, 1, 2], nivelDaGema(h, 'gema-fenda-estavel'));
+  total += duracaoExtraDoStatusDaArvore(h, status);
   return total;
 }
 

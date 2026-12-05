@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Combatente, resolverCombate } from '@/game/combat';
-import { bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
+import { ContextoHabilidade, obterHabilidade, registrarHabilidadesDeSubclasse } from '@/game/combate/habilidades';
+import { duracaoExtraDoStatusDeGemas } from '@/game/combate/gemasCombate';
+import { comModificadoresDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import { regeneracaoPorRodadaDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import type { EquipamentoCombate } from '@/game/combate/equipamentoCombate';
@@ -150,5 +152,54 @@ describe('Árvore dos Caminhos no motor: lote 2 (dano e defesa ignorada por habi
     expect(com[idx].danoBruto).toBeGreaterThan(base[idx].danoBruto);
     const outro = base.findIndex((a) => a.habilidadeAcionada === 'Golpe Bárbaro');
     expect(com[outro].danoBruto).toBe(base[outro].danoBruto);
+  });
+});
+
+describe('Árvore dos Caminhos no motor: lote 3 (durações)', () => {
+  beforeEach(() => registrarHabilidadesDeSubclasse());
+  const ctx = (): ContextoHabilidade => ({ atacante: { hp: 100, hpMax: 100, nivel: 30 }, alvo: { hp: 1000, hpMax: 1000, sobreescudo: 0, mitigacaoFisica: 0, mitigacaoMagica: 0 }, danoBase: 100 });
+  const res = (id: string) => obterHabilidade(id)!.executar(ctx());
+
+  it('o Estandarte de Guerra dá a Força por +1 rodada', () => {
+    const r = res('vanguarda_estandarte_de_guerra');
+    const com = comModificadoresDaArvore(r, { [P + 'estandarte-dura-mais']: 1 });
+    expect(com.buffs![0]).toMatchObject({ rodadas: (r.buffs![0] as { rodadas: number }).rodadas + 1 });
+    expect(comModificadoresDaArvore(r, {})).toBe(r);
+    expect(comModificadoresDaArvore(r, { [P + 'muralha-dura-mais']: 1 })).toBe(r);
+  });
+
+  it('a Muralha Inabalável e a Fúria do Colosso duram mais (a Fúria, só a resistência)', () => {
+    const m = res('bastiao_muralha_inabalavel');
+    const mc = comModificadoresDaArvore(m, { [P + 'muralha-dura-mais']: 1 });
+    m.efeitosNoUsuario!.forEach((e, i) => expect(mc.efeitosNoUsuario![i].duracaoRodadas).toBe(e.duracaoRodadas + 1));
+    const f = res('colosso_furia_do_colosso');
+    const fc = comModificadoresDaArvore(f, { [P + 'bar-furia-colosso-dura-mais']: 1 });
+    f.efeitosNoUsuario!.forEach((e, i) => expect(fc.efeitosNoUsuario![i].duracaoRodadas).toBe(e.duracaoRodadas + (e.efeito.startsWith('resistencia') ? 1 : 0)));
+  });
+
+  it('o Ímpeto do Desvario Final, o Sincronismo, os Quatro Ventos, a Exaustão e a Graça Redentora', () => {
+    const d = res('berserker_desvario_final');
+    expect(comModificadoresDaArvore(d, { [P + 'bar-desvario-dura-mais']: 1 }).impeto!.ataques).toBe(d.impeto!.ataques + 1);
+    const duelo = res('duelista_duelo_final');
+    expect(comModificadoresDaArvore(duelo, { [P + 'due-sincronismo-mais']: 1 }).buffs!.find((b) => b.tipo === 'sincronismo')).toMatchObject({ rodadas: (duelo.buffs!.find((b) => b.tipo === 'sincronismo') as { rodadas: number }).rodadas + 1 });
+    const ventos = res('ronin_quatro_ventos');
+    const vc = comModificadoresDaArvore(ventos, { [P + 'ron-ventos-mais']: 1 });
+    expect((vc.buffs!.find((b) => b.tipo === 'atributo') as { rodadas: number }).rodadas).toBe((ventos.buffs!.find((b) => b.tipo === 'atributo') as { rodadas: number }).rodadas + 1);
+    const danca = res('ronin_danca_da_lamina_solitaria');
+    const dc = comModificadoresDaArvore(danca, { [P + 'ron-exaustao-mais']: 1 });
+    expect((dc.efeitosNoAlvo!.find((x) => x.tipo === 'exaustao') as { rodadas: number }).rodadas).toBe((danca.efeitosNoAlvo!.find((x) => x.tipo === 'exaustao') as { rodadas: number }).rodadas + 1);
+    const graca = res('sacerdote_graca_redentora');
+    const gc = comModificadoresDaArvore(graca, { [P + 'sac-graca-dura-mais']: 1 });
+    const cc = (r: typeof graca) => r.efeitosCura!.find((c) => c.efeito === 'curaContinua') as { duracaoRodadas: number };
+    expect(cc(gc).duracaoRodadas).toBe(cc(graca).duracaoRodadas + 1);
+  });
+
+  it('os status que o personagem aplica duram +1 rodada (Sangramento, Queimadura, Sono)', () => {
+    const h = { [P + 'bar-sangramento-dura-mais']: 1, [P + 'arq-queimadura-dura-mais']: 1, [P + 'inq-queimadura-dura-mais']: 1, [P + 'sab-sono-dura-mais']: 1 };
+    expect(duracaoExtraDoStatusDaArvore(h, 'sangramento')).toBe(1);
+    expect(duracaoExtraDoStatusDaArvore(h, 'queimadura')).toBe(2);
+    expect(duracaoExtraDoStatusDaArvore(h, 'sono')).toBe(1);
+    expect(duracaoExtraDoStatusDaArvore(h, 'veneno')).toBe(0);
+    expect(duracaoExtraDoStatusDeGemas(h, 'sono')).toBe(1);
   });
 });

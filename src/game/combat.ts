@@ -114,7 +114,7 @@ import {
   reducaoRecebidaDeGemas,
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
-import { penetracaoDaArvore } from './combate/arvoreCombate';
+import { comModificadoresDaArvore, penetracaoDaArvore } from './combate/arvoreCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -3060,7 +3060,7 @@ function turnoDeCombateInterno(
             (tipoPrevisto === 'fisico' ? modsPassivaAtacante.bonusDanoFisicoPercentual : bonusDanoMagicoPassiva),
         };
 
-        const resHab = aplicarBonusElemental(defHab.executar(ctxHab));
+        const resHab = comModificadoresDaArvore(aplicarBonusElemental(defHab.executar(ctxHab)), atacante.equipamento?.habilidadesArmadura);
         if (resHab.tipoDano !== tipoPrevisto) {
           throw new Error(
             `Tipo de dano retornado (${resHab.tipoDano}) difere do tipo de dano definido na habilidade "${defHab.id}" (${tipoPrevisto}).`

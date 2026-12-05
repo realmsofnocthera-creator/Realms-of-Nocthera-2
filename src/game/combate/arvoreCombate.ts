@@ -1,3 +1,4 @@
+import type { ResultadoHabilidade } from './habilidades/tipos';
 import type { HabilidadesArmaduraAtivas } from './habilidadesArmaduraCombate';
 
 /**
@@ -146,4 +147,63 @@ function bonusDanoDosModificadores(h: HabilidadesArmaduraAtivas, e: EstadoDoGolp
 /** % da defesa do alvo que o golpe ignora a mais por causa dos Modificadores (soma com a Penetração das gemas). */
 export function penetracaoDaArvore(h: HabilidadesArmaduraAtivas | undefined, habilidade: string | undefined): number {
   return h ? somaPorHabilidade(h, PENETRACAO_POR_HABILIDADE, habilidade) : 0;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lote 3: durações (+1 rodada)
+
+/** Rodadas a mais nos status que o personagem aplica (Sangramento da Investida, Queimadura, Sono do Torpor). */
+export function duracaoExtraDoStatusDaArvore(h: HabilidadesArmaduraAtivas | undefined, status: string): number {
+  if (status === 'sangramento') return valorDosGanchos(h, ['bar-sangramento-dura-mais']);
+  if (status === 'queimadura') return valorDosGanchos(h, ['arq-queimadura-dura-mais', 'inq-queimadura-dura-mais']);
+  if (status === 'sono') return valorDosGanchos(h, ['sab-sono-dura-mais']);
+  return 0;
+}
+
+/** Soma 1 rodada à duração, se o efeito tiver uma (os buffs e debuffs usam `rodadas`; os defensivos, `duracaoRodadas`). */
+const maisRodadas = <T extends object>(efeito: T, extra: number): T => {
+  const e = efeito as Record<string, unknown>;
+  if (typeof e.rodadas === 'number') return { ...efeito, rodadas: e.rodadas + extra };
+  if (typeof e.duracaoRodadas === 'number') return { ...efeito, duracaoRodadas: e.duracaoRodadas + extra };
+  return efeito;
+};
+
+/**
+ * Os Modificadores de duração agem no resultado da habilidade, antes de o motor aplicar os efeitos: o Estandarte de Guerra,
+ * a Muralha Inabalável, a Fúria do Colosso (a resistência), o Ímpeto do Desvario Final, o Sincronismo do Duelo Final,
+ * a Agilidade dos Quatro Ventos, a Exaustão da Dança Solitária e a cura contínua da Graça Redentora.
+ * Devolve o mesmo objeto se nenhum nó se aplica.
+ */
+export function comModificadoresDaArvore(res: ResultadoHabilidade, h: HabilidadesArmaduraAtivas | undefined): ResultadoHabilidade {
+  if (!h) return res;
+  const tem = (id: string) => valorDosGanchos(h, [id]) > 0;
+  const extra = (id: string) => (tem(id) ? valorDosGanchos(h, [id]) : 0);
+  switch (res.nome) {
+    case 'Estandarte de Guerra':
+      return tem('estandarte-dura-mais') && res.buffs ? { ...res, buffs: res.buffs.map((b) => maisRodadas(b, extra('estandarte-dura-mais'))) } : res;
+    case 'Muralha Inabalável':
+      return tem('muralha-dura-mais') && res.efeitosNoUsuario ? { ...res, efeitosNoUsuario: res.efeitosNoUsuario.map((e) => maisRodadas(e, extra('muralha-dura-mais'))) } : res;
+    case 'Fúria do Colosso':
+      return tem('bar-furia-colosso-dura-mais') && res.efeitosNoUsuario
+        ? { ...res, efeitosNoUsuario: res.efeitosNoUsuario.map((e) => (e.efeito.startsWith('resistencia') ? maisRodadas(e, extra('bar-furia-colosso-dura-mais')) : e)) }
+        : res;
+    case 'Desvario Final':
+      return tem('bar-desvario-dura-mais') && res.impeto ? { ...res, impeto: { ...res.impeto, ataques: res.impeto.ataques + extra('bar-desvario-dura-mais') } } : res;
+    case 'Duelo Final':
+      return tem('due-sincronismo-mais') && res.buffs ? { ...res, buffs: res.buffs.map((b) => (b.tipo === 'sincronismo' ? maisRodadas(b, extra('due-sincronismo-mais')) : b)) } : res;
+    case 'Quatro Ventos':
+      return tem('ron-ventos-mais') && res.buffs
+        ? { ...res, buffs: res.buffs.map((b) => (b.tipo === 'atributo' && b.atributo === 'agilidade' ? maisRodadas(b, extra('ron-ventos-mais')) : b)) }
+        : res;
+    case 'Dança da Lâmina Solitária':
+      return tem('ron-exaustao-mais') && res.efeitosNoAlvo
+        ? { ...res, efeitosNoAlvo: res.efeitosNoAlvo.map((d) => (d.tipo === 'exaustao' ? maisRodadas(d, extra('ron-exaustao-mais')) : d)) }
+        : res;
+    case 'Graça Redentora':
+      return tem('sac-graca-dura-mais') && res.efeitosCura
+        ? { ...res, efeitosCura: res.efeitosCura.map((c) => (c.efeito === 'curaContinua' ? maisRodadas(c, extra('sac-graca-dura-mais')) : c)) }
+        : res;
+    default:
+      return res;
+  }
 }
