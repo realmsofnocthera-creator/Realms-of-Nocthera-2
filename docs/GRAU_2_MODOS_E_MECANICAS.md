@@ -130,7 +130,7 @@ desperdiça**, ele escolhe onde pôr cada encaixe.
 
 - **3 Caminhos por classe, 27 nós em cada um** (81 por classe, 486 no jogo). Dois Caminhos acompanham as duas
   subclasses da classe e o terceiro é **híbrido**.
-- **Pontos:** 1 por nível de 31 a 60 (30) + até 12 do Labirinto + 4 do primeiro clear de cada 25 andares da Torre
+- **Pontos:** 2 por nível de 31 a 60 (60, decidido pelo Yuri em 05/12/2026) + até 12 do Labirinto + 4 do primeiro clear de cada 25 andares da Torre
   Invertida = **46**. Dá para completar 1 Caminho (27) e meio outro (19); **ninguém completa os 3**. Redistribuir
   custa 100 Diamantes, como o reset de atributos.
 - **Abertura:** cada linha de 3 nós abre depois de gastar 3 pontos × a linha anterior naquele Caminho (9 linhas).

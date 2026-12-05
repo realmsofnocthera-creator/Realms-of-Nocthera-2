@@ -2,11 +2,11 @@ import { BONUS_DE_GEMA_MAP } from '@/rules/gemas';
 import { ID_AMAGO_DA_ARVORE_MORTA, ID_FRAGMENTO_DE_RAIZES, ID_NUCLEO_DE_RAIZES, ID_SEIVA_ABISSAL } from '@/rules/labirinto';
 
 /**
- * Árvore dos Caminhos (Grau II, Fase C). PROPOSTA DO CLAUDE, a confirmar pelo Yuri (04/12/2026): a estrutura vem de
+ * Árvore dos Caminhos (Grau II, Fase C). Árvore do Cavaleiro APROVADA pelo Yuri em 05/12/2026 (proposta do Claude de 04/12/2026): a estrutura vem de
  * `docs/GRAU_2_MODOS_E_MECANICAS.md` (seção 4) e o uso dos itens do Labirinto foi descrito pelo Yuri em 04/12/2026; os textos,
  * os nomes e os números dos 81 nós do Cavaleiro (piloto) são rascunho dele. Detalhe e tabelas em `docs/ARVORE_DOS_CAMINHOS.md`.
  *
- * - 3 Caminhos por classe, 27 nós cada, em 9 linhas de 3. Cada nó custa **1 ponto da Árvore** (1 por nível de 31 a 60) **mais
+ * - 3 Caminhos por classe, 27 nós cada, em 9 linhas de 3. Cada nó custa **1 ponto da Árvore** (2 por nível de 31 a 60) **mais
  *   itens do Labirinto**, que variam com o tipo do nó (decidido pelo Yuri): Fragmento de Raízes nos Menores do começo, Núcleo de
  *   Raízes nos Notáveis, Seiva Abissal nos Menores seguintes e Âmago da Árvore Morta nos melhores (Modificadores, Escolhas e
  *   Pedra angular). A quantidade cresce a cada nó daquela moeda aberto no Caminho.
@@ -49,11 +49,12 @@ export const NOS_POR_CAMINHO = LINHAS_POR_CAMINHO * NOS_POR_LINHA;
 /** Quantos nós de cada tipo um Caminho tem (decidido no plano do Grau II). */
 export const NOS_DE_CADA_TIPO: Readonly<Record<TipoDeNo, number>> = { menor: 12, notavel: 7, modificador: 5, escolha: 2, pedra: 1 };
 
-/** Os pontos da Árvore: 1 por nível de 31 a 60 (os 4 pontos da Torre Invertida entram na Fase E/F). */
+/** Os pontos da Árvore: 2 por nível de 31 a 60, 60 no total (decidido pelo Yuri em 05/12/2026; os pontos da Torre Invertida entram na Fase E/F). */
 export const NIVEL_QUE_ABRE_A_ARVORE = 31;
 export const NIVEL_MAXIMO_DOS_PONTOS = 60;
+export const PONTOS_POR_NIVEL = 2;
 export function pontosDaArvore(nivel: number): number {
-  return Math.max(0, Math.min(nivel, NIVEL_MAXIMO_DOS_PONTOS) - (NIVEL_QUE_ABRE_A_ARVORE - 1));
+  return PONTOS_POR_NIVEL * Math.max(0, Math.min(nivel, NIVEL_MAXIMO_DOS_PONTOS) - (NIVEL_QUE_ABRE_A_ARVORE - 1));
 }
 
 /** Uma linha abre depois de gastar 3 pontos × (a linha anterior) no Caminho: a 2ª com 3, a 3ª com 6, …, a 9ª com 24. */

@@ -52,8 +52,8 @@ describe('Árvore dos Caminhos (Cavaleiro, piloto)', () => {
       }
   });
 
-  it('pontos: 0 até o 30, 1 por nível até 30 no 60', () => {
-    expect([30, 31, 45, 60, 80].map(pontosDaArvore)).toEqual([0, 1, 15, 30, 30]);
+  it('pontos: 0 até o 30, 2 por nível (60 no 60)', () => {
+    expect([30, 31, 45, 60, 80].map(pontosDaArvore)).toEqual([0, 2, 30, 60, 60]);
     expect([1, 2, 3, 9].map(pontosParaAbrirALinha)).toEqual([0, 3, 6, 24]);
   });
 

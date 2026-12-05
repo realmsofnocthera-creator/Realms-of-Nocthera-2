@@ -1,12 +1,12 @@
 # Árvore dos Caminhos — o piloto do Cavaleiro
 
-**Status:** proposta do Claude, a confirmar pelo Yuri (04/12/2026). A estrutura vem do `GRAU_2_MODOS_E_MECANICAS.md` (seção 4); o uso dos itens do Labirinto foi descrito pelo Yuri em 04/12. Textos, nomes e números dos 81 nós do Cavaleiro são **rascunho** dele (aceito pelo Yuri). Nada disto está aberto ao jogo: só os dados e os testes de estrutura existem (`src/rules/arvoreDosCaminhos.ts`).
+**Status:** a árvore do Cavaleiro foi **aprovada pelo Yuri em 05/12/2026**, com 2 pontos por nível (60 no total). Proposta original do Claude de 04/12/2026; os custos em itens e os valores ainda podem ser ajustados no teste. A estrutura vem do `GRAU_2_MODOS_E_MECANICAS.md` (seção 4); o uso dos itens do Labirinto foi descrito pelo Yuri em 04/12. Textos, nomes e números dos 81 nós do Cavaleiro são **rascunho** dele (aceito pelo Yuri). Nada disto está aberto ao jogo: só os dados e os testes de estrutura existem (`src/rules/arvoreDosCaminhos.ts`).
 
 ## 1. Como funciona
 
 - Cada classe tem **3 Caminhos de 27 nós**, em **9 linhas de 3**. Por Caminho: 12 Menores, 7 Notáveis, 5 Modificadores de habilidade, 2 Escolhas (um OU outro) e 1 Pedra angular.
-- **Pontos da Árvore:** 1 por nível de 31 a 60 (30 no total). Cada nó custa **1 ponto + itens do Labirinto**. Ninguém completa os 3 Caminhos (81 nós para 30 pontos).
-- **Abrir a linha:** a linha N abre depois de gastar 3 × (N − 1) pontos no Caminho (2ª: 3, 3ª: 6, … 9ª: 24). Observação: gastando 24 pontos na linha 9, sobram 6 pontos para os outros dois Caminhos, então a Pedra angular de um Caminho só sai com quase todo o investimento nele.
+- **Pontos da Árvore:** **2 por nível de 31 a 60 (60 no total, decidido pelo Yuri em 05/12)**. Cada nó custa **1 ponto + itens do Labirinto**. Ninguém completa os 3 Caminhos (81 nós para 60 pontos): dá para fechar um Caminho (27) e boa parte de outro (33).
+- **Abrir a linha:** a linha N abre depois de gastar 3 × (N − 1) pontos no Caminho (2ª: 3, 3ª: 6, … 9ª: 24). Com 60 pontos, chegar à Pedra angular de um Caminho (24 pontos antes dela) deixa 36 para o resto.
 - **Moedas (decisão do Yuri):**
   - **Fragmento de Raízes** → Menores do começo (linhas 1 a 3);
   - **Núcleo de Raízes** → Notáveis (os que caem da Besta);
@@ -135,7 +135,7 @@ O Cavaleiro híbrido, de retaliação e apoio: devolve o que recebe e se fortale
 ## 4. Decisões em aberto
 
 1. **Valores dos nós** (⅓, ⅔ e ½ do pico) e **custos em itens**: propostas a confirmar.
-2. **Regra de abrir a linha** (3 × linha anterior): a Pedra angular exige ~24 pontos no Caminho; ok assim?
+2. **Regra de abrir a linha** (3 × linha anterior): a Pedra angular exige 24 pontos no Caminho; com 60 pontos, ainda faz sentido?
 3. **Redistribuir:** 100 Diamantes e 50% dos itens devolvidos.
 4. **Os ganchos** (Modificadores, Pedra e condicionais, 23 no total para o Cavaleiro) entram no motor só depois deste texto aprovado.
 5. Torre Invertida (+pontos) fica para a Fase E/F; Conjuntos salvos e Poder de Combate ficam para depois (pedido do Yuri).
