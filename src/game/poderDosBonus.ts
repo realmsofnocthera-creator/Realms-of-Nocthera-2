@@ -2,6 +2,8 @@ import type { FichaEquipamento } from '@/game/equipamento';
 import { IDS_DAS_GEMAS_DE_ASSINATURA } from '@/rules/gemasHabilidades';
 import { ELEMENTOS } from '@/rules/elements';
 import { BONUS_DE_GEMA_MAP, PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
+import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR } from '@/game/combate/arvoreCombate';
+import { tipoDoNoDoGancho } from '@/rules/arvoreDosCaminhos';
 import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
 import {
   BONUS_DE_ECONOMIA,
@@ -9,6 +11,9 @@ import {
   FATOR_DO_EFEITO_CONDICIONAL,
   HP_POR_PONTO_DE_PODER,
   PODER_DA_PASSIVA_DE_CONJUNTO,
+  PODER_DA_PEDRA_ANGULAR,
+  PODER_DO_GANCHO_CONDICIONAL,
+  PODER_DO_GANCHO_MODIFICADOR,
   PODER_DA_PASSIVA_UNICA_DE_CONJUNTO,
   PODER_DO_GATILHO_DE_EMBLEMA,
   PODER_NO_PICO_DO_BONUS,
@@ -36,6 +41,19 @@ export const BONUS_DE_GEMA_JA_CONTADOS_NA_FICHA: ReadonlySet<string> = new Set([
 export interface ParteDoPoder {
   rotulo: string;
   valor: number;
+}
+
+/** O Poder dos ganchos da Árvore (`arvore:<gancho>` na ficha): Pedra 20, condicional 7 e os demais (Modificador, Notável de gancho) 12. */
+export function poderDosGanchosDaArvore(habilidades: Readonly<Record<string, number>>): number {
+  let total = 0;
+  for (const [chave, valor] of Object.entries(habilidades)) {
+    if (!chave.startsWith(PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR) || !(valor > 0)) continue;
+    const id = chave.slice(PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR.length);
+    const tipo = tipoDoNoDoGancho(id);
+    if (!tipo) continue;
+    total += tipo === 'pedra' ? PODER_DA_PEDRA_ANGULAR : /(^|-)cond-/.test(id) ? PODER_DO_GANCHO_CONDICIONAL : PODER_DO_GANCHO_MODIFICADOR;
+  }
+  return total;
 }
 
 export function partesDoPoderDosBonus(ficha: FichaEquipamento, mitigacaoDoEquipamento: number): ParteDoPoder[] {
@@ -77,6 +95,9 @@ export function partesDoPoderDosBonus(ficha: FichaEquipamento, mitigacaoDoEquipa
   }
   // Economia que a ficha já guardou à parte (XP, ouro e material raro das gemas) também vale, com o peso menor
   somar('Gemas: bônus secundários', secundariosDeGema);
+
+  // Árvore dos Caminhos: os nós de gancho (os de bônus já entraram acima, pelo pico do bônus de gema)
+  somar('Árvore: ganchos', poderDosGanchosDaArvore(ficha.habilidades));
 
   // Habilidade principal das gemas de assinatura (as que são de armadura já contam na tabela das habilidades de armadura)
   let assinaturas = 0;

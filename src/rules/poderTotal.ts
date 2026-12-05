@@ -47,3 +47,12 @@ export const PODER_DA_PASSIVA_UNICA_DE_CONJUNTO = 60;
 export const PODER_DO_GATILHO_DE_EMBLEMA = 10;
 /** Efeito de emblema que só vale com uma condição de luta: metade do preço do efeito sempre ligado. */
 export const FATOR_DO_EFEITO_CONDICIONAL = 0.5;
+
+// Árvore dos Caminhos (proposta, a confirmar): os nós de bônus (Menor, Notável, Escolha) já valem pelo pico do bônus de gema que dão.
+// Os nós de gancho (efeito de habilidade, condição de luta, Pedra angular) não têm número para o preço por pico, então valem por tipo.
+/** Modificador de habilidade (e Notável de gancho): um pouco menos que um Notável de bônus (13,3 de Poder). */
+export const PODER_DO_GANCHO_MODIFICADOR = 12;
+/** Nó condicional (HP alto, HP baixo, alvo sob status...): metade do Notável de bônus, como o efeito condicional de emblema. */
+export const PODER_DO_GANCHO_CONDICIONAL = 7;
+/** Pedra angular (1× por luta, abaixo de 30% de HP): o mesmo que uma passiva de conjunto menor. */
+export const PODER_DA_PEDRA_ANGULAR = 20;

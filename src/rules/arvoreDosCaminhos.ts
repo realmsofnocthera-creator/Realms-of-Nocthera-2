@@ -1,5 +1,5 @@
 import { CAMINHOS_DE_OUTRAS_CLASSES } from '@/rules/arvoreOutrasClasses';
-import { bonus, gancho, no, type CaminhoDaArvore } from '@/rules/arvoreBase';
+import { bonus, gancho, no, type CaminhoDaArvore, type TipoDeNo } from '@/rules/arvoreBase';
 
 export * from '@/rules/arvoreBase';
 
@@ -128,6 +128,12 @@ export const CAMINHOS_DA_ARVORE: readonly CaminhoDaArvore[] = [CAMINHO_DO_ESTAND
 export const CAMINHOS_DA_ARVORE_MAP: Readonly<Record<string, CaminhoDaArvore>> = Object.fromEntries(CAMINHOS_DA_ARVORE.map((c) => [c.id, c]));
 
 export const caminhosDaClasse = (classeId: string): CaminhoDaArvore[] => CAMINHOS_DA_ARVORE.filter((c) => c.classeId === classeId);
+
+/** O tipo do nó que traz o gancho (o primeiro que o usa): o Poder dos ganchos depende dele. */
+export function tipoDoNoDoGancho(gancho: string): TipoDeNo | undefined {
+  for (const c of CAMINHOS_DA_ARVORE) for (const n of c.nos) if (n.efeitos.some((e) => e.tipo === 'gancho' && e.gancho === gancho)) return n.tipo;
+  return undefined;
+}
 
 /** Todos os ganchos que os nós pedem ao motor (sem repetir), com o texto: a lista de trabalho da etapa de combate. */
 export function ganchosDaArvore(): { gancho: string; caminho: string; no: string; texto: string }[] {

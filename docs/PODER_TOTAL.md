@@ -40,6 +40,10 @@ Nível 60 com todos os pontos na distribuição da classe, conjunto Divino 12★
 
 Partes do bônus do Bárbaro (1312): HP das peças 86, Defesa das peças 145, Dano físico % 260, resistência elemental 26, bônus secundários das gemas 660, conjunto Divino 135. No Cavaleiro (1492), as gemas defensivas somam 1100.
 
+### Árvore dos Caminhos (05/12/2026, proposta a confirmar)
+
+Os nós de gancho da Árvore contam no Poder: Modificador 12, Condicional 7, Pedra Angular 20 (`poderDosGanchosDaArvore`). No melhor caso (60 pontos) a Árvore soma de +527 a +552 por classe; veja `docs/ARVORE_MELHOR_CASO.md`.
+
 ## 3. Leitura e pontos a decidir
 
 - Os bônus passam a ser **~54% do Poder máximo**; as 11 gemas Divinas sozinhas valem 1100 (55 bônus no pico × 20). Se for demais, baixe o `PODER_NO_PICO_DO_BONUS`.
