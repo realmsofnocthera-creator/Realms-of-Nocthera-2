@@ -221,7 +221,12 @@ export function ArvorePanel({ character, idToken, onCharacterChange, className =
   const [confirmarRefazer, setConfirmarRefazer] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
   // a Árvore cresce de baixo para cima: abre (e troca de Caminho) olhando para as raízes, onde estão os nós que dá para abrir
-  useEffect(() => { raiz.current?.scrollIntoView({ block: 'end' }); }, [indice, arvore.disponivel]);
+  useEffect(() => {
+    // rola só a coluna de rolagem da seção (o scrollIntoView mexeria também na tela inteira, que tem overflow escondido)
+    let el: HTMLElement | null = raiz.current?.parentElement ?? null;
+    while (el && !(el.scrollHeight > el.clientHeight && /(auto|scroll)/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [indice, arvore.disponivel]);
 
   const caminho = arvore.caminhos[Math.min(indice, Math.max(0, arvore.caminhos.length - 1))];
   const cor = COR_DO_CAMINHO[Math.min(indice, COR_DO_CAMINHO.length - 1)];
