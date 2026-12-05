@@ -108,6 +108,7 @@ import {
 import { sortearDropsDeGema } from '@/game/gemasPersonagem';
 import { bonusDeGema } from '@/game/combate/gemasCombate';
 import type { GemaDoPersonagem, LojaDeGemasDoDia } from '@/game/gemasPersonagem';
+import type { ArvoreDoPersonagem } from '@/game/arvorePersonagem';
 import type { ContadoresDePity } from '@/rules/gemas';
 import { HABILIDADES_ARMADURA_NO_MOTOR, bonusDiversoDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
@@ -266,6 +267,8 @@ export interface CharacterDocument {
   gemas?: GemaDoPersonagem[];
   /** Pity das gemas: quantas purificações seguidas sem Mítico e sem Divino (dois contadores independentes). */
   pityDeGemas?: ContadoresDePity;
+  /** Árvore dos Caminhos (Grau II): os nós abertos, na ordem, e a opção de cada Escolha. */
+  arvore?: ArvoreDoPersonagem;
   /** Loja de gemas: o dia (em Brasília) e quantas gemas brutas de cada estado já foram compradas nele. */
   lojaDeGemas?: LojaDeGemasDoDia;
   /** Armas fabricadas na Forja. */
