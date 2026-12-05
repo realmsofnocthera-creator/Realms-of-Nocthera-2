@@ -1,3 +1,4 @@
+import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import {
   CAMINHOS_DA_ARVORE_MAP,
   CUSTO_DE_REDISTRIBUIR_EM_DIAMANTES,
@@ -8,6 +9,7 @@ import {
   custoDoProximoNo,
   pontosDaArvore,
   pontosParaAbrirALinha,
+  valorDoBonusNoNo,
   type CaminhoDaArvore,
   type MoedaDaArvore,
   type NoDaArvore,
@@ -182,4 +184,29 @@ export function planejarRedistribuir(estado: EstadoDaArvore): PlanoDaArvore<Resu
     }
   }
   return { ok: true, arvore: { nos: [], escolhas: {} }, inventario, diamantesGastos: CUSTO_DE_REDISTRIBUIR_EM_DIAMANTES, devolvidos };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Efeitos no combate e no Poder
+
+/**
+ * Os bônus dos nós abertos, no formato do motor: `bonus:<id>` com a soma dos valores (os mesmos ids das gemas, então o combate
+ * e o Poder já os entendem). Na Escolha vale só a opção escolhida. Os ganchos (Modificadores, Pedra, condicionais) não entram aqui.
+ */
+export function bonusDaArvore(bruto: unknown, classeId: string | undefined): Record<string, number> {
+  if (!bruto || !classeId) return {};
+  const arvore = normalizarArvore(bruto, classeId);
+  const total: Record<string, number> = {};
+  for (const id of arvore.nos) {
+    const achado = acharNo(id);
+    if (!achado) continue;
+    const { no } = achado;
+    const efeitos = no.tipo === 'escolha' ? [no.efeitos[arvore.escolhas[no.id] ?? 0]] : no.efeitos;
+    for (const e of efeitos) {
+      if (e.tipo !== 'bonus' || (no.tipo !== 'menor' && no.tipo !== 'notavel' && no.tipo !== 'escolha')) continue;
+      const chave = PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + e.bonusId;
+      total[chave] = Math.round(((total[chave] ?? 0) + valorDoBonusNoNo(e.bonusId, no.tipo)) * 10000) / 10000;
+    }
+  }
+  return total;
 }

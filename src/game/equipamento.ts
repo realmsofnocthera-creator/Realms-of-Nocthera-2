@@ -186,7 +186,9 @@ export function calcularFichaEquipamento(
   /** Cartas da Alma equipadas e a coleção (7.8): atributos, percentuais e HP. */
   alma?: BonusDeAlma,
   /** As gemas purificadas do personagem: só as engastadas no que está equipado entram na ficha. */
-  gemas: readonly GemaDoPersonagem[] = []
+  gemas: readonly GemaDoPersonagem[] = [],
+  /** Bônus `bonus:<id>` de outras fontes que entram como os das gemas (a Árvore dos Caminhos): somados às habilidades da ficha. */
+  bonusExtras: Readonly<Record<string, number>> = {}
 ): FichaEquipamento {
   const ficha: FichaEquipamento = {
     atributos: zerarAtributos(),
@@ -252,6 +254,7 @@ export function calcularFichaEquipamento(
     if (armaComGemas) itens.push(armaComGemas);
     ficha.habilidades = somarGemasNasHabilidades(ficha.habilidades, gemasEquipadas(gemas, itens));
   }
+  for (const [chave, valor] of Object.entries(bonusExtras)) ficha.habilidades[chave] = Math.round(((ficha.habilidades[chave] ?? 0) + valor) * 10000) / 10000;
   const efeitos = somarEfeitosEstaticos(ficha.habilidades);
   ficha.mitigacaoExtra += efeitos.mitigacaoFixa;
   ficha.percentuais.defesa += efeitos.mitigacaoPercentual;
