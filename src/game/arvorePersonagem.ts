@@ -195,6 +195,14 @@ export function planejarRedistribuir(estado: EstadoDaArvore): PlanoDaArvore<Resu
  * Os bônus dos nós abertos, no formato do motor: `bonus:<id>` com a soma dos valores (os mesmos ids das gemas, então o combate
  * e o Poder já os entendem). Na Escolha vale só a opção escolhida. Os ganchos entram como `arvore:<gancho>` com o número do nó.
  */
+/** Nós de gancho que são só um bônus de atributo: a Resistência Bárbara e a Graça Divina (+% de HP máximo), os Passos Rápidos e a Disciplina (+Agilidade). */
+export const GANCHOS_QUE_VIRAM_BONUS: Readonly<Record<string, string>> = {
+  'bar-resistencia-maior': 'hp-maximo-pct',
+  'prof-graca-mais': 'hp-maximo-pct',
+  'ban-passos-mais': 'agilidade-pontos',
+  'sam-disciplina-mais': 'agilidade-pontos',
+};
+
 export function bonusDaArvore(bruto: unknown, classeId: string | undefined): Record<string, number> {
   if (!bruto || !classeId) return {};
   const arvore = normalizarArvore(bruto, classeId);
@@ -205,7 +213,11 @@ export function bonusDaArvore(bruto: unknown, classeId: string | undefined): Rec
     const { no } = achado;
     const efeitos = no.tipo === 'escolha' ? [no.efeitos[arvore.escolhas[no.id] ?? 0]] : no.efeitos;
     for (const e of efeitos) {
-      if (e.tipo === 'gancho') {
+      if (e.tipo === 'gancho' && GANCHOS_QUE_VIRAM_BONUS[e.gancho]) {
+        // Passivas de atributo (HP máximo, Agilidade): entram como os bônus de gema, que a ficha e o Poder já somam
+        const chave = PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + GANCHOS_QUE_VIRAM_BONUS[e.gancho];
+        total[chave] = Math.round(((total[chave] ?? 0) + (e.valor ?? 1)) * 10000) / 10000;
+      } else if (e.tipo === 'gancho') {
         const chave = PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR + e.gancho;
         total[chave] = Math.round(((total[chave] ?? 0) + (e.valor ?? 1)) * 10000) / 10000;
       } else if (no.tipo === 'menor' || no.tipo === 'notavel' || no.tipo === 'escolha') {

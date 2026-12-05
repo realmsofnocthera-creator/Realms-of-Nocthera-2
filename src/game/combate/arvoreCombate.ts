@@ -298,3 +298,35 @@ export function statusExtraDaArvore(h: HabilidadesArmaduraAtivas | undefined, ha
   const v = habilidade === 'Cataclismo Arcano' ? valorDosGanchos(h, ['sab-cataclismo-congela']) : 0;
   return v > 0 ? [{ status: 'congelamento', chanceExtraPercentual: v }] : [];
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lote 5: gatilhos a cada 6, limites de cargas e dano por carga
+
+/** O que a Árvore muda nos contadores das classes (os padrões do jogo: gatilho a cada 7, 3 cargas, 5% por carga). */
+export interface AjustesDaArvore {
+  /** A cada quantos ataques básicos dispara a Ultimate (7, ou 6 com o nó). */
+  limiarDaUltimate: number;
+  /** Cargas a mais no limite da passiva II (Acúmulo Arcano, Sede de Sangue, Fé Inabalável, Foco Absoluto). */
+  cargasExtras: number;
+  /** Pontos de dano a mais por carga do Foco Absoluto do Samurai. */
+  danoExtraPorCarga: number;
+}
+
+const GATILHOS_A_CADA_6 = ['juramento-gatilho-curto', 'feit-cataclismo-cada-6', 'ban-danca-cada-6', 'prof-milagre-cada-6', 'sam-vazio-cada-6'] as const;
+const CARGAS_EXTRAS = ['feit-acumulo-mais-carga', 'ban-sede-mais-carga', 'sac-fe-mais-carga', 'ken-foco-mais-carga'] as const;
+
+export const AJUSTES_PADRAO_DA_ARVORE: AjustesDaArvore = { limiarDaUltimate: 7, cargasExtras: 0, danoExtraPorCarga: 0 };
+
+export function ajustesDaArvore(h: HabilidadesArmaduraAtivas | undefined): AjustesDaArvore {
+  if (!h) return AJUSTES_PADRAO_DA_ARVORE;
+  return {
+    limiarDaUltimate: valorDosGanchos(h, GATILHOS_A_CADA_6) > 0 ? 6 : 7,
+    cargasExtras: valorDosGanchos(h, CARGAS_EXTRAS),
+    danoExtraPorCarga: valorDosGanchos(h, ['sam-foco-mais-dano']),
+  };
+}
+
+/** Voz Alta: o Juramento do Guardião que ativa a cada 6 ataques tem −15% de efeito (multiplicador dos valores dele). */
+export function fatorDoJuramentoDaArvore(h: HabilidadesArmaduraAtivas | undefined): number {
+  return valorDosGanchos(h, ['juramento-gatilho-curto']) > 0 ? 0.85 : 1;
+}

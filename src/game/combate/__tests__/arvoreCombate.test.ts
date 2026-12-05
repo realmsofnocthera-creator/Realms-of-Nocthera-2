@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Combatente, resolverCombate } from '@/game/combat';
 import { ContextoHabilidade, obterHabilidade, registrarHabilidadesDeSubclasse } from '@/game/combate/habilidades';
 import { duracaoExtraDoStatusDeGemas } from '@/game/combate/gemasCombate';
-import { ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, statusExtraDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
+import { aplicarDefesaCavaleiro, aplicarCargasFocoAbsoluto, aplicarCargasSedeDeSangueBandido, processarAcumuloArcano, processarCataclismoArcano, processarCorteDoVazio, processarDancaDasLaminas, processarFeInabalavel, processarFocoAbsoluto, processarJuramentoDoGuardiao, processarMilagreDivino, processarSedeDeSangueBandido } from '@/game/combat';
+import { bonusDaArvore } from '@/game/arvorePersonagem';
+import { ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, statusExtraDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import { regeneracaoPorRodadaDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import type { EquipamentoCombate } from '@/game/combate/equipamentoCombate';
@@ -279,5 +281,74 @@ describe('Árvore dos Caminhos no motor: lote 4 (chances e golpes extras)', () =
     expect(ataquesDoTurno(luta2('feiticeiro', {}, (g) => (g === 98 ? 0 : 99)))).toBe(1);
     expect(ataquesDoTurno(luta2('feiticeiro', { [P + 'feit-faisca-dupla']: 15 }, (g) => (g === 98 ? 0 : 99)))).toBe(2);
     expect(ataquesDoTurno(luta2('feiticeiro', { [P + 'feit-faisca-dupla']: 15 }, () => 99))).toBe(1);
+  });
+});
+
+describe('Árvore dos Caminhos no motor: lote 5 (gatilhos, cargas e passivas)', () => {
+  it('os ajustes: gatilho a cada 6, cargas a mais e dano por carga', () => {
+    expect(ajustesDaArvore(undefined)).toEqual({ limiarDaUltimate: 7, cargasExtras: 0, danoExtraPorCarga: 0 });
+    expect(ajustesDaArvore({ [P + 'feit-cataclismo-cada-6']: 6 }).limiarDaUltimate).toBe(6);
+    expect(ajustesDaArvore({ [P + 'sac-fe-mais-carga']: 1 }).cargasExtras).toBe(1);
+    expect(ajustesDaArvore({ [P + 'sam-foco-mais-dano']: 2 }).danoExtraPorCarga).toBe(2);
+    expect(fatorDoJuramentoDaArvore({ [P + 'juramento-gatilho-curto']: 6 })).toBe(0.85);
+    expect(fatorDoJuramentoDaArvore({})).toBe(1);
+  });
+
+  it('as Ultimates disparam no 6º ataque, e só no 7º sem o nó', () => {
+    const dispara = (fn: (c: number, n: number, l?: number) => { acionada: boolean }, limiar?: number) => {
+      let c = 0;
+      for (let i = 1; i <= 7; i++) {
+        const r = fn(c, 30, limiar) as { acionada: boolean; novoContador: number };
+        if (r.acionada) return i;
+        c = r.novoContador;
+      }
+      return 0;
+    };
+    for (const fn of [processarCataclismoArcano, processarDancaDasLaminas, processarMilagreDivino, processarCorteDoVazio, processarJuramentoDoGuardiao]) {
+      expect(dispara(fn as never)).toBe(7);
+      expect(dispara(fn as never, 6)).toBe(6);
+    }
+  });
+
+  it('os limites de cargas sobem em 1', () => {
+    expect(processarAcumuloArcano(2, 3, 30).novasCargas).toBe(3);
+    expect(processarAcumuloArcano(2, 3, 30, 4).novasCargas).toBe(4);
+    expect(processarSedeDeSangueBandido(2, 3, 30, 4).novasCargas).toBe(4);
+    expect(processarFeInabalavel(2, 2, 30).novasCargas).toBe(2);
+    expect(processarFeInabalavel(2, 2, 30, 3).novasCargas).toBe(3);
+    expect(processarFocoAbsoluto(2, 3, 30, 4).novasCargas).toBe(4);
+    expect(aplicarCargasSedeDeSangueBandido(100, 4, 30, true, 0, 4).percentualBonusAplicado).toBe(20);
+    // o Foco Absoluto do Samurai: +2 pontos por carga
+    expect(aplicarCargasFocoAbsoluto(100, 3, 30, true, 0, 3, 2).percentualBonusAplicado).toBe(21);
+  });
+
+  it('no motor: o Cataclismo Arcano do Feiticeiro vem no 6º ataque com o nó', () => {
+    const ordem = (h: Record<string, number>) =>
+      resolverCombate({ ...heroi(h), classeId: 'feiticeiro', nivel: 30 }, ALVO, 11, { rngStatus: () => 99.9 })
+        .logTurnos.flatMap((t) => t.ataques)
+        .filter((a) => a.atacante === 'Herói')
+        .findIndex((a) => a.habilidadeAcionada === 'Cataclismo Arcano') + 1;
+    expect(ordem({})).toBeGreaterThan(0);
+    expect(ordem({ [P + 'feit-cataclismo-cada-6']: 6 })).toBeLessThan(ordem({}));
+  });
+
+  it('as passivas de atributo viram bônus de gema (HP máximo, Agilidade)', () => {
+    const noCom = (gancho: string) => CAMINHOS_DA_ARVORE.find((c) => c.nos.some((n) => n.efeitos.some((e) => e.tipo === 'gancho' && e.gancho === gancho)))!;
+    const arvoreCom = (gancho: string) => {
+      const c = noCom(gancho);
+      return { classeId: c.classeId, arvore: { nos: [c.nos.find((n) => n.efeitos.some((e) => e.tipo === 'gancho' && e.gancho === gancho))!.id], escolhas: {} } };
+    };
+    for (const [gancho, bonus, valor] of [['bar-resistencia-maior', 'hp-maximo-pct', 5], ['prof-graca-mais', 'hp-maximo-pct', 5], ['ban-passos-mais', 'agilidade-pontos', 1], ['sam-disciplina-mais', 'agilidade-pontos', 1]] as const) {
+      const { classeId, arvore } = arvoreCom(gancho);
+      const r = bonusDaArvore(arvore, classeId);
+      expect(r['bonus:' + bonus]).toBe(valor);
+      expect(r[P + gancho]).toBeUndefined();
+    }
+  });
+
+  it('Voz Alta: o Juramento que dispara a cada 6 protege 15% menos', () => {
+    const def = (fatorDoJuramento: number) => aplicarDefesaCavaleiro({ danoBruto: 1000, vitalidadeBase: 50, sobreescudoAtual: 0, hpAtual: 5000, hpMax: 5000, nivel: 30, juramentoAtivo: true, fatorDoJuramento });
+    expect(def(0.85).danoEfetivo).toBeGreaterThan(def(1).danoEfetivo);
+    expect(def(1).juramentoAplicado).toBe(true);
   });
 });

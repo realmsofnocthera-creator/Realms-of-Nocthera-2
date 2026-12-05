@@ -114,7 +114,7 @@ import {
   reducaoRecebidaDeGemas,
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
-import { ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
+import { AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -1014,7 +1014,8 @@ export const RETALIACAO_DO_JURAMENTO_PERCENTUAL = 30;
 
 export function processarJuramentoDoGuardiao(
   contadorAtual: number,
-  nivel: number = 30
+  nivel: number = 30,
+  limiar = 7
 ): {
   acionada: boolean;
   novoContador: number;
@@ -1037,7 +1038,7 @@ export function processarJuramentoDoGuardiao(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 7) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -1070,6 +1071,8 @@ export function calcularAtaqueCavaleiro(params: {
   contadorPostura: number;
   contadorJuramento: number;
   /** Bônus do nível de cada habilidade (Ascensão, 2.2.1), em %. */
+  /** Ajustes da Árvore dos Caminhos nos contadores (gatilho a cada 6, cargas a mais). */
+  ajustes?: AjustesDaArvore;
   bonusNivel?: Partial<NiveisHabilidade>;
 }): {
   habilidadeAcionada: 'Golpe do Guardião' | 'Postura do Guardião' | 'Juramento do Guardião';
@@ -1081,7 +1084,7 @@ export function calcularAtaqueCavaleiro(params: {
 } {
   const { forcaBase, nivel, contadorPostura, contadorJuramento } = params;
   const postura = processarPosturaDoGuardiao(contadorPostura, nivel);
-  const juramento = processarJuramentoDoGuardiao(contadorJuramento, nivel);
+  const juramento = processarJuramentoDoGuardiao(contadorJuramento, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Golpe do Guardião' | 'Postura do Guardião' | 'Juramento do Guardião' =
     'Golpe do Guardião';
@@ -1133,6 +1136,8 @@ export function aplicarDefesaCavaleiro(params: {
   ehDanoFisico?: boolean;
   posturaAtiva?: boolean;
   juramentoAtivo?: boolean;
+  /** Voz Alta (Árvore): multiplica os efeitos do Juramento (0,85 quando ele dispara a cada 6 ataques). */
+  fatorDoJuramento?: number;
   /** Multiplica o dano depois da defesa (crítico = 2). */
   multiplicadorPosDefesa?: number;
   /** Outras reduções de dano recebido (efeitos ativos), somadas às do Cavaleiro antes do teto de 80%. */
@@ -1160,6 +1165,7 @@ export function aplicarDefesaCavaleiro(params: {
     ehDanoFisico = true,
     posturaAtiva = false,
     juramentoAtivo = false,
+    fatorDoJuramento = 1,
     multiplicadorPosDefesa = 1,
     reducaoDanoExtraPercentual = 0,
     fatorDefesaPercentual = 100,
@@ -1180,7 +1186,7 @@ export function aplicarDefesaCavaleiro(params: {
     vitalidadeTurn += 2;
   }
   if (juramentoAplicado) {
-    vitalidadeTurn += 5;
+    vitalidadeTurn += 5 * fatorDoJuramento;
   }
 
   // Defesa Física base (inclui +10% de Muralha de Ferro se nível >= 12)
@@ -1209,10 +1215,10 @@ export function aplicarDefesaCavaleiro(params: {
   }
 
   if (juramentoAplicado) {
-    bonusDefesaPercentual += 20;
-    bonusSobreescudoPercentual += 20;
-    reducaoDanoPercentual += 25;
-    bonusSobreescudoFixo += 5 * GAME_CONFIG.SOBREESCUDO_POR_PONTO_VITALIDADE;
+    bonusDefesaPercentual += 20 * fatorDoJuramento;
+    bonusSobreescudoPercentual += 20 * fatorDoJuramento;
+    reducaoDanoPercentual += 25 * fatorDoJuramento;
+    bonusSobreescudoFixo += 5 * GAME_CONFIG.SOBREESCUDO_POR_PONTO_VITALIDADE * fatorDoJuramento;
   }
 
   defesaFisica = Math.ceil((defesaFisica * (100 + bonusDefesaPercentual)) / 100);
@@ -1303,7 +1309,9 @@ export function processarExplosaoArcana(
 export function processarAcumuloArcano(
   contadorAtual: number,
   cargasAtuais: number,
-  nivel: number = 20
+  nivel: number = 20,
+  /** Limite de cargas (a Árvore pode somar +1). */
+  maxCargas = 3
 ): {
   ganhouCarga: boolean;
   novoContador: number;
@@ -1319,13 +1327,13 @@ export function processarAcumuloArcano(
     };
   }
 
-  const cargasNormalizadas = Math.min(3, Math.max(0, cargasAtuais));
+  const cargasNormalizadas = Math.min(maxCargas, Math.max(0, cargasAtuais));
   const proximo = contadorAtual + 1;
   if (proximo >= 3) {
     return {
       ganhouCarga: true,
       novoContador: 0,
-      novasCargas: Math.min(3, cargasNormalizadas + 1),
+      novasCargas: Math.min(maxCargas, cargasNormalizadas + 1),
       bonusPercentualPorCarga: 10,
     };
   }
@@ -1347,7 +1355,8 @@ export function aplicarCargasAcumuloArcano(
   cargasAtuais: number,
   nivel: number = 20,
   /** Bônus do nível da Passiva II (Ascensão), em %. */
-  bonusNivelPercentual = 0
+  bonusNivelPercentual = 0,
+  maxCargas = 3
 ): {
   danoComCargas: number;
   cargasConsumidas: number;
@@ -1363,7 +1372,7 @@ export function aplicarCargasAcumuloArcano(
     };
   }
 
-  const cargasEfetivas = Math.min(3, Math.max(0, cargasAtuais));
+  const cargasEfetivas = Math.min(maxCargas, Math.max(0, cargasAtuais));
   const percentualBonusAplicado = cargasEfetivas * escalarPorNivelHabilidade(10, bonusNivelPercentual);
   const danoComCargas = Math.ceil((danoMagico * (100 + percentualBonusAplicado)) / 100);
 
@@ -1384,7 +1393,9 @@ export function aplicarCargasAcumuloArcano(
  */
 export function processarCataclismoArcano(
   contadorAtual: number,
-  nivel: number = 30
+  nivel: number = 30,
+  /** A cada quantos ataques básicos dispara (7; a Árvore pode baixar para 6). */
+  limiar = 7
 ): {
   acionada: boolean;
   novoContador: number;
@@ -1403,7 +1414,7 @@ export function processarCataclismoArcano(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 7) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -1445,6 +1456,8 @@ export function calcularGolpeFeiticeiro(params: {
   /** Bônus de dano de buffs (Ímpeto, Delírio), em %, somado no mesmo grupo dos outros bônus. */
   bonusDanoExtraPercentual?: number;
   /** Bônus do nível de cada habilidade (Ascensão, 2.2.1), em %. */
+  /** Ajustes da Árvore dos Caminhos nos contadores (gatilho a cada 6, cargas a mais). */
+  ajustes?: AjustesDaArvore;
   bonusNivel?: Partial<NiveisHabilidade>;
 }): {
   habilidadeAcionada: 'Faísca Arcana' | 'Explosão Arcana' | 'Cataclismo Arcano';
@@ -1482,12 +1495,12 @@ export function calcularGolpeFeiticeiro(params: {
   const bonusFluxoArcano = bonusPassivaPermanenteDanoPercentual('feiticeiro', nivel, 'magico', params.bonusNivel?.passivaI);
 
   // Se houver cargas acumuladas antes deste ataque, consome todas as cargas para amplificar este golpe
-  const consumo = aplicarCargasAcumuloArcano(danoMagicoBruto, cargasAcumulo, nivel, params.bonusNivel?.passivaII);
+  const consumo = aplicarCargasAcumuloArcano(danoMagicoBruto, cargasAcumulo, nivel, params.bonusNivel?.passivaII, 3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras);
 
   // Processa os 3 contadores independentes (A: Explosão Arcana, B: Acúmulo Arcano, C: Cataclismo Arcano)
   const explosao = processarExplosaoArcana(contadorExplosao, nivel);
-  const acumulo = processarAcumuloArcano(contadorAcumulo, consumo.cargasRestantes, nivel);
-  const cataclismo = processarCataclismoArcano(contadorCataclismo, nivel);
+  const acumulo = processarAcumuloArcano(contadorAcumulo, consumo.cargasRestantes, nivel, 3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras);
+  const cataclismo = processarCataclismoArcano(contadorCataclismo, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Faísca Arcana' | 'Explosão Arcana' | 'Cataclismo Arcano' =
     'Faísca Arcana';
@@ -1592,7 +1605,9 @@ export function processarRajadaDeGolpes(
 export function processarSedeDeSangueBandido(
   contadorAtual: number,
   cargasAtuais: number,
-  nivel: number = 20
+  nivel: number = 20,
+  /** Limite de cargas (a Árvore pode somar +1). */
+  maxCargas = 3
 ): {
   ganhouCarga: boolean;
   novoContador: number;
@@ -1608,13 +1623,13 @@ export function processarSedeDeSangueBandido(
     };
   }
 
-  const cargasNormalizadas = Math.min(3, Math.max(0, cargasAtuais));
+  const cargasNormalizadas = Math.min(maxCargas, Math.max(0, cargasAtuais));
   const proximo = contadorAtual + 1;
   if (proximo >= 3) {
     return {
       ganhouCarga: true,
       novoContador: 0,
-      novasCargas: Math.min(3, cargasNormalizadas + 1),
+      novasCargas: Math.min(maxCargas, cargasNormalizadas + 1),
       bonusPercentualPorCarga: 5,
     };
   }
@@ -1638,14 +1653,17 @@ export function aplicarCargasSedeDeSangueBandido(
   nivel: number = 20,
   ehGolpeEspecialOuUltimate: boolean = false,
   /** Bônus do nível da Passiva II (Ascensão), em %. */
-  bonusNivelPercentual = 0
+  bonusNivelPercentual = 0,
+  maxCargas = 3,
+  /** Pontos a mais de dano por carga (Árvore). */
+  bonusPorCargaExtra = 0
 ): {
   danoComCargas: number;
   cargasConsumidas: number;
   cargasRestantes: number;
   percentualBonusAplicado: number;
 } {
-  const cargasNormalizadas = Math.min(3, Math.max(0, cargasAtuais));
+  const cargasNormalizadas = Math.min(maxCargas, Math.max(0, cargasAtuais));
   if (nivel < 20 || cargasNormalizadas <= 0) {
     return {
       danoComCargas: danoBaseGolpe,
@@ -1664,7 +1682,7 @@ export function aplicarCargasSedeDeSangueBandido(
     };
   }
 
-  const percentualBonusAplicado = cargasNormalizadas * escalarPorNivelHabilidade(5, bonusNivelPercentual);
+  const percentualBonusAplicado = cargasNormalizadas * (escalarPorNivelHabilidade(5, bonusNivelPercentual) + bonusPorCargaExtra);
   const danoComCargas = Math.ceil((danoBaseGolpe * (100 + percentualBonusAplicado)) / 100);
 
   return {
@@ -1684,7 +1702,9 @@ export function aplicarCargasSedeDeSangueBandido(
  */
 export function processarDancaDasLaminas(
   contadorAtual: number,
-  nivel: number = 30
+  nivel: number = 30,
+  /** A cada quantos ataques básicos dispara (7; a Árvore pode baixar para 6). */
+  limiar = 7
 ): {
   acionada: boolean;
   novoContador: number;
@@ -1705,7 +1725,7 @@ export function processarDancaDasLaminas(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 7) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -1747,6 +1767,8 @@ export function calcularGolpeBandido(params: {
   /** Bônus de dano de buffs (Ímpeto, Delírio), em %, somado no mesmo grupo dos outros bônus. */
   bonusDanoExtraPercentual?: number;
   /** Bônus do nível de cada habilidade (Ascensão, 2.2.1), em %. */
+  /** Ajustes da Árvore dos Caminhos nos contadores (gatilho a cada 6, cargas a mais). */
+  ajustes?: AjustesDaArvore;
   bonusNivel?: Partial<NiveisHabilidade>;
 }): {
   habilidadeAcionada: 'Golpe Rápido' | 'Rajada de Golpes' | 'Dança das Lâminas';
@@ -1783,7 +1805,7 @@ export function calcularGolpeBandido(params: {
 
   // Avalia contadores A (Rajada de Golpes) e C (Dança das Lâminas)
   const rajada = processarRajadaDeGolpes(contadorRajada, nivel);
-  const danca = processarDancaDasLaminas(contadorDanca, nivel);
+  const danca = processarDancaDasLaminas(contadorDanca, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Golpe Rápido' | 'Rajada de Golpes' | 'Dança das Lâminas' =
     'Golpe Rápido';
@@ -1817,14 +1839,16 @@ export function calcularGolpeBandido(params: {
     cargasSedeSangue,
     nivel,
     ehGolpeEspecialOuUltimate,
-    params.bonusNivel?.passivaII
+    params.bonusNivel?.passivaII,
+    3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras
   );
 
   // Avança o contador B independente (Sede de Sangue do Bandido) a partir das cargas restantes
   const sedeSangue = processarSedeDeSangueBandido(
     contadorSedeSangue,
     consumo.cargasRestantes,
-    nivel
+    nivel,
+    3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras
   );
 
   const danoPorGolpe = Math.max(
@@ -1908,7 +1932,9 @@ export function processarBencaoDivina(
 export function processarFeInabalavel(
   contadorAtual: number,
   cargasAtuais: number,
-  nivel: number = 20
+  nivel: number = 20,
+  /** Limite de cargas (a Árvore pode somar +1). */
+  maxCargas = 2
 ): {
   ganhouCarga: boolean;
   novoContador: number;
@@ -1924,13 +1950,13 @@ export function processarFeInabalavel(
     };
   }
 
-  const cargasNormalizadas = Math.min(2, Math.max(0, cargasAtuais));
+  const cargasNormalizadas = Math.min(maxCargas, Math.max(0, cargasAtuais));
   const proximo = contadorAtual + 1;
   if (proximo >= 3) {
     return {
       ganhouCarga: true,
       novoContador: 0,
-      novasCargas: Math.min(2, cargasNormalizadas + 1),
+      novasCargas: Math.min(maxCargas, cargasNormalizadas + 1),
       bonusEficaciaPorCargaPercentual: 15,
     };
   }
@@ -1954,14 +1980,15 @@ export function aplicarCargasFeInabalavel(
   nivel: number = 20,
   ehEfeitoCura: boolean = true,
   /** Bônus do nível da Passiva II (Ascensão), em %. */
-  bonusNivelPercentual = 0
+  bonusNivelPercentual = 0,
+  maxCargas = 2
 ): {
   curaHpFinal: number;
   cargasConsumidas: number;
   cargasRestantes: number;
   percentualBonusEficacia: number;
 } {
-  const cargasNormalizadas = Math.min(2, Math.max(0, cargasAtuais));
+  const cargasNormalizadas = Math.min(maxCargas, Math.max(0, cargasAtuais));
   if (nivel < 20 || cargasNormalizadas <= 0) {
     return {
       curaHpFinal: curaHpBase,
@@ -2001,7 +2028,9 @@ export function aplicarCargasFeInabalavel(
  */
 export function processarMilagreDivino(
   contadorAtual: number,
-  nivel: number = 30
+  nivel: number = 30,
+  /** A cada quantos ataques básicos dispara (7; a Árvore pode baixar para 6). */
+  limiar = 7
 ): {
   acionada: boolean;
   novoContador: number;
@@ -2018,7 +2047,7 @@ export function processarMilagreDivino(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 7) {
+  if (proximo >= limiar) {
     // aguardando sistema de efeitos/resistências (bônus temporário de +15% dano/Defesa nos turnos seguintes)
     return {
       acionada: true,
@@ -2056,6 +2085,8 @@ export function calcularAcaoProfeta(params: {
   cargasFeInabalavel: number;
   contadorMilagre: number;
   /** Bônus do nível de cada habilidade (Ascensão, 2.2.1), em %: vale no dano e na cura da habilidade. */
+  /** Ajustes da Árvore dos Caminhos nos contadores (gatilho a cada 6, cargas a mais). */
+  ajustes?: AjustesDaArvore;
   bonusNivel?: Partial<NiveisHabilidade>;
 }): {
   habilidadeAcionada: 'Luz Sagrada' | 'Bênção Divina' | 'Milagre Divino';
@@ -2088,7 +2119,7 @@ export function calcularAcaoProfeta(params: {
 
   // Avalia contadores A (Bênção Divina) e C (Milagre Divino)
   const bencao = processarBencaoDivina(contadorBencao, nivel);
-  const milagre = processarMilagreDivino(contadorMilagre, nivel);
+  const milagre = processarMilagreDivino(contadorMilagre, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Luz Sagrada' | 'Bênção Divina' | 'Milagre Divino' = 'Luz Sagrada';
   let causaDano = true;
@@ -2131,14 +2162,16 @@ export function calcularAcaoProfeta(params: {
     cargasFeInabalavel,
     nivel,
     ehEfeitoCura,
-    params.bonusNivel?.passivaII
+    params.bonusNivel?.passivaII,
+    2 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras
   );
 
   // Avança o contador B independente (Fé Inabalável) a partir das cargas restantes
   const feInabalavel = processarFeInabalavel(
     contadorFeInabalavel,
     consumo.cargasRestantes,
-    nivel
+    nivel,
+    2 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras
   );
 
   const novoHp = ehEfeitoCura
@@ -2212,14 +2245,15 @@ export function processarIaijutsu(
 export function processarFocoAbsoluto(
   contadorAtual: number,
   cargasAtuais: number,
-  nivel: number = 20
+  nivel: number = 20,
+  maxCargas = 3
 ): {
   ganhouCarga: boolean;
   novoContador: number;
   novasCargas: number;
   bonusPercentualPorCarga: number;
 } {
-  return processarSedeDeSangueBandido(contadorAtual, cargasAtuais, nivel);
+  return processarSedeDeSangueBandido(contadorAtual, cargasAtuais, nivel, maxCargas);
 }
 
 /**
@@ -2233,7 +2267,9 @@ export function aplicarCargasFocoAbsoluto(
   nivel: number = 20,
   ehGolpeEspecialOuUltimate: boolean = false,
   /** Bônus do nível da Passiva II (Ascensão), em %. */
-  bonusNivelPercentual = 0
+  bonusNivelPercentual = 0,
+  maxCargas = 3,
+  bonusPorCargaExtra = 0
 ): {
   danoComCargas: number;
   cargasConsumidas: number;
@@ -2245,7 +2281,9 @@ export function aplicarCargasFocoAbsoluto(
     cargasAtuais,
     nivel,
     ehGolpeEspecialOuUltimate,
-    bonusNivelPercentual
+    bonusNivelPercentual,
+    maxCargas,
+    bonusPorCargaExtra
   );
 }
 
@@ -2259,7 +2297,9 @@ export function aplicarCargasFocoAbsoluto(
  */
 export function processarCorteDoVazio(
   contadorAtual: number,
-  nivel: number = 30
+  nivel: number = 30,
+  /** A cada quantos ataques básicos dispara (7; a Árvore pode baixar para 6). */
+  limiar = 7
 ): {
   acionada: boolean;
   novoContador: number;
@@ -2282,7 +2322,7 @@ export function processarCorteDoVazio(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 7) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -2328,6 +2368,8 @@ export function calcularGolpeSamurai(params: {
   /** Bônus de dano de buffs (Ímpeto, Delírio), em %, somado no mesmo grupo dos outros bônus. */
   bonusDanoExtraPercentual?: number;
   /** Bônus do nível de cada habilidade (Ascensão, 2.2.1), em %. */
+  /** Ajustes da Árvore dos Caminhos nos contadores (gatilho a cada 6, cargas a mais). */
+  ajustes?: AjustesDaArvore;
   bonusNivel?: Partial<NiveisHabilidade>;
 }): {
   habilidadeAcionada: 'Corte Preciso' | 'Iaijutsu' | 'Corte do Vazio';
@@ -2362,7 +2404,7 @@ export function calcularGolpeSamurai(params: {
 
   // Avalia contadores A (Iaijutsu) e C (Corte do Vazio)
   const iaijutsu = processarIaijutsu(contadorIaijutsu, nivel);
-  const corteDoVazio = processarCorteDoVazio(contadorCorteDoVazio, nivel);
+  const corteDoVazio = processarCorteDoVazio(contadorCorteDoVazio, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Corte Preciso' | 'Iaijutsu' | 'Corte do Vazio' = 'Corte Preciso';
   let multiplicadorHabilidade = 100;
@@ -2393,14 +2435,17 @@ export function calcularGolpeSamurai(params: {
     cargasFocoAbsoluto,
     nivel,
     ehGolpeEspecialOuUltimate,
-    params.bonusNivel?.passivaII
+    params.bonusNivel?.passivaII,
+    3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras,
+    (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).danoExtraPorCarga
   );
 
   // Avança o contador B independente (Foco Absoluto) a partir das cargas restantes
   const focoAbsoluto = processarFocoAbsoluto(
     contadorFocoAbsoluto,
     consumo.cargasRestantes,
-    nivel
+    nivel,
+    3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras
   );
 
   const danoCalculado = calcularDanoComBonusSomados(danoFisicoBruto, multiplicadorHabilidade, [
@@ -2844,6 +2889,7 @@ function turnoDeCombateInterno(
       iraAbaixo30Ativo = golpe.iraAbaixo30Ativo;
     } else if (ehCavaleiroAtacante) {
       const golpeCavaleiro = calcularAtaqueCavaleiro({
+        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         nivel: nivelAtacante,
         contadorPostura,
@@ -2868,6 +2914,7 @@ function turnoDeCombateInterno(
       }
     } else if (ehFeiticeiroAtacante) {
       const golpeFeiticeiro = calcularGolpeFeiticeiro({
+        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
         inteligenciaBase: atacante.atributos.inteligencia,
         nivel: nivelAtacante,
         contadorExplosao,
@@ -2891,6 +2938,7 @@ function turnoDeCombateInterno(
       bonusSobreescudoCataclismoAtivo = golpeFeiticeiro.bonusSobreescudoCataclismoAtivo;
     } else if (ehBandidoAtacante) {
       const golpeBandido = calcularGolpeBandido({
+        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         nivel: nivelAtacante,
         contadorRajada,
@@ -2916,6 +2964,7 @@ function turnoDeCombateInterno(
       ignorarDefesaFisicaPercentual = golpeBandido.ignorarDefesaFisicaPercentual;
     } else if (ehProfetaAtacante) {
       const acaoProfeta = calcularAcaoProfeta({
+        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
         inteligenciaBase: atacante.atributos.inteligencia,
         hpAtual: hpAtacanteAtual,
         hpMax: atacante.hpMax,
@@ -2951,6 +3000,7 @@ function turnoDeCombateInterno(
       cargasFeInabalavelRestantes = acaoProfeta.novasCargasFeInabalavel;
     } else if (ehSamuraiAtacante) {
       const golpeSamurai = calcularGolpeSamurai({
+        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         nivel: nivelAtacante,
         contadorIaijutsu,
@@ -3662,6 +3712,7 @@ function turnoDeCombateInterno(
             ehDanoFisico,
             posturaAtiva: posturaDefensorAtiva,
             juramentoAtivo: juramentoDefensorAtivo,
+            fatorDoJuramento: fatorDoJuramentoDaArvore(defensor.equipamento?.habilidadesArmadura),
             multiplicadorPosDefesa: multCritico,
             reducaoDanoExtraPercentual: reducaoPorEfeitos,
             fatorDefesaPercentual,
@@ -3702,6 +3753,7 @@ function turnoDeCombateInterno(
         ehDanoFisico,
         posturaAtiva: posturaDefensorAtiva,
         juramentoAtivo: juramentoDefensorAtivo,
+        fatorDoJuramento: fatorDoJuramentoDaArvore(defensor.equipamento?.habilidadesArmadura),
         multiplicadorPosDefesa: multiplicadorCriticoDoGolpe(0),
         reducaoDanoExtraPercentual: reducaoPorEfeitos,
             fatorDefesaPercentual,
