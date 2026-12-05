@@ -1,6 +1,7 @@
 import type { FichaEquipamento } from '@/game/equipamento';
 import { IDS_DAS_GEMAS_DE_ASSINATURA } from '@/rules/gemasHabilidades';
 import { ELEMENTOS } from '@/rules/elements';
+import { GAME_CONFIG } from '@/rules/config';
 import { BONUS_DE_GEMA_MAP, PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR } from '@/game/combate/arvoreCombate';
 import { tipoDoNoDoGancho } from '@/rules/arvoreDosCaminhos';
@@ -86,12 +87,21 @@ export function partesDoPoderDosBonus(ficha: FichaEquipamento, mitigacaoDoEquipa
 
   // Gemas: os bônus secundários que não estão na ficha (Dano final, Dano crítico, Penetração, Mitigação, Reduções, Roubo de vida...)
   let secundariosDeGema = 0;
+  const reducoes: Record<string, number> = {};
   for (const [chave, valor] of Object.entries(ficha.habilidades)) {
     if (!chave.startsWith(PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR) || !(valor > 0)) continue;
     const id = chave.slice(PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR.length);
     const def = BONUS_DE_GEMA_MAP[id];
     if (!def || BONUS_DE_GEMA_JA_CONTADOS_NA_FICHA.has(id)) continue;
+    // Redução de dano: no combate passa de 80% e não vale mais, então no Poder também só conta até o teto (decidido pelo Yuri em 05/12/2026)
+    if (id === 'reducao-de-dano-fisico' || id === 'reducao-de-dano-magico') {
+      reducoes[id] = valor;
+      continue;
+    }
     secundariosDeGema += (valor / def.pico) * (BONUS_DE_ECONOMIA.has(id) ? PODER_NO_PICO_DO_BONUS_DE_ECONOMIA : PODER_NO_PICO_DO_BONUS);
+  }
+  for (const [id, valor] of Object.entries(reducoes)) {
+    secundariosDeGema += (Math.min(valor, GAME_CONFIG.TETO_REDUCAO_DANO_PERCENTUAL) / BONUS_DE_GEMA_MAP[id].pico) * PODER_NO_PICO_DO_BONUS;
   }
   // Economia que a ficha já guardou à parte (XP, ouro e material raro das gemas) também vale, com o peso menor
   somar('Gemas: bônus secundários', secundariosDeGema);

@@ -41,4 +41,15 @@ describe('Poder dos bônus', () => {
     }
     expect(partesDoPoderDosBonus(calcularFichaEquipamento(undefined), 0)).toEqual([]);
   });
+
+  it('a redução de dano só conta até o teto de 80%', () => {
+    const f = (v: number) => {
+      const x = calcularFichaEquipamento(undefined);
+      x.habilidades[PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + 'reducao-de-dano-fisico'] = v;
+      return poderDosBonus(x, 0);
+    };
+    expect(f(80)).toBeGreaterThan(0);
+    expect(f(150)).toBe(f(80));
+    expect(f(40)).toBeLessThan(f(80));
+  });
 });

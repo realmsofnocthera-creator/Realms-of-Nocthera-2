@@ -79,7 +79,7 @@ describe('Árvore dos Caminhos (Cavaleiro, piloto)', () => {
     }
   });
 
-  it('só o Cavaleiro está aberto ao jogo', () => {
-    expect(CLASSES_COM_ARVORE_ABERTA).toEqual(['cavaleiro']);
+  it('as 6 classes estão abertas ao jogo', () => {
+    expect([...CLASSES_COM_ARVORE_ABERTA].sort()).toEqual(['bandido', 'barbaro', 'cavaleiro', 'feiticeiro', 'profeta', 'samurai']);
   });
 });

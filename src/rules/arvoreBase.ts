@@ -43,8 +43,8 @@ export const NOME_DA_MOEDA: Readonly<Record<MoedaDaArvore, string>> = {
 // ---------------------------------------------------------------------------------------------------------------------
 // Regras gerais
 
-/** As classes cuja Árvore está aberta ao jogo: o Cavaleiro (aprovado em 05/12/2026). As outras ficam fechadas até o Yuri aprovar os textos. */
-export const CLASSES_COM_ARVORE_ABERTA: readonly string[] = ['cavaleiro'];
+/** As classes cuja Árvore está aberta ao jogo: as 6 classes (Cavaleiro aprovado e as outras 5 abertas pelo Yuri em 05/12/2026). */
+export const CLASSES_COM_ARVORE_ABERTA: readonly string[] = ['barbaro', 'cavaleiro', 'feiticeiro', 'bandido', 'profeta', 'samurai'];
 
 export const LINHAS_POR_CAMINHO = 9;
 export const NOS_POR_LINHA = 3;

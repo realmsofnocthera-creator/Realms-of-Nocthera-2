@@ -32,10 +32,10 @@ Para cada classe a simulação enumera as distribuições dos 60 pontos entre os
 - A Árvore soma **~+530 de Poder (≈ +22%)** no melhor caso, e as classes continuam a ~2% uma da outra (2943 a 2998).
 - Os ganchos são ~30% do ganho; o resto vem dos nós de bônus.
 - Quase todas as classes concentram em **dois Caminhos cheios (27) e um com 7**: o melhor caso é especializar, não espalhar. O Samurai é o único com distribuição mais equilibrada (16/27/17), porque tem menos ganchos de peso.
-- **Redução de dano:** o Cavaleiro só com gemas no pico (+ passivas da classe) já chega a 110% físico / 100% mágico, acima do teto de 80% (regra 1.2.2). A Árvore leva a 125% / 112% antes do teto. Ou seja, a Árvore não é o que quebra o teto no Cavaleiro: as gemas já quebravam. As demais classes ficam longe (≤ 35%).
+- **Redução de dano (decidido pelo Yuri em 05/12/2026):** conta no Poder, mas só até o teto de 80%, igual ao combate (`poderDosBonus.ts`). Os números da tabela não mudam. Antes da decisão: o Cavaleiro só com gemas no pico (+ passivas da classe) já chega a 110% físico / 100% mágico, acima do teto de 80% (regra 1.2.2). A Árvore leva a 125% / 112% antes do teto. Ou seja, a Árvore não é o que quebra o teto no Cavaleiro: as gemas já quebravam. As demais classes ficam longe (≤ 35%).
 
 ## 4. Decisões em aberto
 
-1. Pesos 12 / 7 / 20 dos ganchos, ou prefere menos (Árvore somaria menos de 22%)?
-2. O excesso de redução do Cavaleiro (acima de 80%) vale Poder? Hoje conta; podemos limitar o Poder da redução ao teto.
-3. Abrir as outras 5 classes no servidor (hoje só o Cavaleiro).
+1. ~~Pesos 12 / 7 / 20 dos ganchos~~: aprovados.
+2. ~~Excesso de redução acima de 80%~~: decidido, só conta até 80%.
+3. ~~Abrir as outras 5 classes~~: feito, as 6 classes estão abertas no servidor.
