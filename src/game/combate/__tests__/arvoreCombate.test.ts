@@ -5,7 +5,7 @@ import { duracaoExtraDoStatusDeGemas } from '@/game/combate/gemasCombate';
 import { aplicarCargasFeInabalavel, aplicarDefesaCavaleiro, aplicarCargasFocoAbsoluto, aplicarCargasSedeDeSangueBandido, processarAcumuloArcano, processarCataclismoArcano, processarCorteDoVazio, processarDancaDasLaminas, processarFeInabalavel, processarFocoAbsoluto, processarJuramentoDoGuardiao, processarMilagreDivino, processarSedeDeSangueBandido } from '@/game/combat';
 import { bonusDaArvore } from '@/game/arvorePersonagem';
 import { adicionarMarcas, bonusDanoPorMarcas } from '@/game/combate/bonusStatusAlvo';
-import { reducaoDaPassivaDaArvore, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, statusExtraDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
+import { dispararPedrasDaArvore, EstadoDaPedra, PEDRAS_DA_ARVORE, pedraAtivaEm, reducaoDaPassivaDaArvore, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, statusExtraDaArvore, duracaoExtraDoStatusDaArvore, bonusDanoDaArvore, curaPorRodadaDaArvore, penetracaoDaArvore, reducaoRecebidaDaArvore, valorDosGanchos } from '@/game/combate/arvoreCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import { regeneracaoPorRodadaDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import type { EquipamentoCombate } from '@/game/combate/equipamentoCombate';
@@ -435,5 +435,62 @@ describe('Árvore dos Caminhos no motor: lote 6 (defesa, cura e Sobreescudo)', (
     const bencao = (h: Record<string, number>) => hAtq('profeta', h, { hp: 2000 }).logTurnos.flatMap((t) => t.ataques).filter((a) => a.atacante === 'Herói' && a.habilidadeAcionada === 'Bênção Divina')[0];
     expect(bencao({}).danoBruto).toBe(0);
     expect(bencao({ [P + 'prof-bencao-dano']: 80 }).danoBruto).toBeGreaterThan(0);
+  });
+});
+
+describe('Árvore dos Caminhos no motor: lote 7 (Pedras angulares)', () => {
+  it('toda Pedra angular dos Caminhos está na tabela do motor', () => {
+    const pedras = CAMINHOS_DA_ARVORE.flatMap((c) => c.nos).filter((n) => n.tipo === 'pedra').flatMap((n) => n.efeitos.flatMap((e) => (e.tipo === 'gancho' ? [e.gancho] : [])));
+    expect(pedras.length).toBe(18);
+    for (const id of pedras) expect(PEDRAS_DA_ARVORE[id], id).toBeDefined();
+  });
+
+  it('dispara uma vez só, abaixo de 30% de HP', () => {
+    const h = { [P + 'bar-pedra-rugido']: 20 };
+    const estado: EstadoDaPedra = {};
+    expect(dispararPedrasDaArvore(h, estado, 30, 100, 4)).toBeNull();
+    expect(dispararPedrasDaArvore({}, estado, 10, 100, 4)).toBeNull();
+    const d = dispararPedrasDaArvore(h, estado, 29, 100, 4)!;
+    expect(d.curaPercentualHp).toBe(8);
+    expect(estado.ativa).toMatchObject({ dano: 20, reducao: 10, ate: 7 });
+    expect(dispararPedrasDaArvore(h, estado, 10, 100, 5)).toBeNull();
+    expect(pedraAtivaEm(estado, 7)).not.toBeNull();
+    expect(pedraAtivaEm(estado, 8)).toBeNull();
+  });
+
+  it('pendências: Queimadura garantida, limpeza e o inimigo perde a ação', () => {
+    const e1: EstadoDaPedra = {};
+    dispararPedrasDaArvore({ [P + 'arq-pedra-supernova']: 25 }, e1, 10, 100, 1);
+    expect(e1.queimaduraGarantida).toBe(true);
+    const e2: EstadoDaPedra = {};
+    dispararPedrasDaArvore({ [P + 'sac-pedra-ressurreicao']: 20 }, e2, 10, 100, 1);
+    expect(e2.limpezaPendente).toBe(true);
+    expect(dispararPedrasDaArvore({ [P + 'due-pedra-duelo']: 20 }, {}, 10, 100, 1)!.inimigoPerdeAcao).toBe(true);
+    expect(dispararPedrasDaArvore({ [P + 'feit-pedra-conjuncao']: 10 }, {}, 10, 100, 1)!.cataclismoNaHora).toBe(true);
+    expect(dispararPedrasDaArvore({ [P + 'sam-pedra-honra']: 20 }, {}, 10, 100, 1)!.iaijutsuNaHora).toBe(true);
+  });
+
+  const FORTE: MonsterDefinition = { ...ALVO, atributos: { ...ALVO.atributos, forca: 400 } };
+  const luta7 = (h: Record<string, number>, classeId = 'barbaro') =>
+    resolverCombate({ ...heroi(h), classeId, nivel: 30, hp: 1000 }, FORTE, 11, { rngStatus: () => 99.9 });
+  const ataqueN = (r: ReturnType<typeof luta7>, quem: string, turno: number) => r.logTurnos[turno]?.ataques.find((a) => a.atacante === quem)!;
+
+  it('no motor: Pedra do Estandarte (+20% de dano, −10% recebido) vale depois do disparo', () => {
+    const sem = luta7({});
+    const com = luta7({ [P + 'pedra-estandarte']: 20 });
+    expect(ataqueN(com, 'Herói', 1).danoBruto).toBeGreaterThan(ataqueN(sem, 'Herói', 1).danoBruto);
+    expect(ataqueN(com, 'Alvo de Teste', 1).danoBruto).toBeLessThan(ataqueN(sem, 'Alvo de Teste', 1).danoBruto);
+    expect(ataqueN(com, 'Alvo de Teste', 0).danoBruto).toBe(ataqueN(sem, 'Alvo de Teste', 0).danoBruto);
+  });
+
+  it('no motor: a Pedra cura quando dispara (Rugido: 8% do HP máximo)', () => {
+    const sem = luta7({});
+    const com = luta7({ [P + 'bar-pedra-rugido']: 20 });
+    expect(ataqueN(com, 'Alvo de Teste', 0).hpRestante).toBeGreaterThan(ataqueN(sem, 'Alvo de Teste', 0).hpRestante);
+  });
+
+  it('no motor: a Pedra da Duelo faz o inimigo perder a ação', () => {
+    const r = luta7({ [P + 'due-pedra-duelo']: 20 });
+    expect(ataqueN(r, 'Alvo de Teste', 1).incapacitado).toBe('distracao');
   });
 });

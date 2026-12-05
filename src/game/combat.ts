@@ -114,7 +114,7 @@ import {
   reducaoRecebidaDeGemas,
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
-import { reducaoDaPassivaDaArvore, retaliacaoExtraDoJuramentoDaArvore, valorDosGanchos, AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
+import { dispararPedrasDaArvore, EstadoDaPedra, pedraAtivaEm, reducaoDaPassivaDaArvore, retaliacaoExtraDoJuramentoDaArvore, valorDosGanchos, AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -509,6 +509,8 @@ export interface Combatente {
     coracaoDeMagmaUsado?: boolean;
     /** Quantas vezes cada nó da Árvore de uso limitado já disparou na luta. */
     arvoreUsos?: Record<string, number>;
+    /** Pedra angular da Árvore dos Caminhos: disparo único, efeitos ativos e pendências. */
+    arvorePedra?: EstadoDaPedra;
     marcaDoApocalipseAplicada?: boolean;
     /** O contador inicial da Especial (bônus secundário) já foi sorteado. */
     contadorInicialSorteado?: boolean;
@@ -3220,7 +3222,10 @@ function turnoDeCombateInterno(
         }
         // Árvore dos Caminhos: golpe a mais (Finta, Dança da Lâmina Solitária)
         {
-          const fracaoExtra = golpeExtraDaArvore(atacante.equipamento?.habilidadesArmadura, resHab.nome, (idx) => opcoesTurno?.sorteioCritico?.(i, idx));
+          const fracaoExtra = Math.max(
+            golpeExtraDaArvore(atacante.equipamento?.habilidadesArmadura, resHab.nome, (idx) => opcoesTurno?.sorteioCritico?.(i, idx)),
+            resHab.nome === 'Corte Relâmpago' ? pedraAtivaEm(atacante.gemasNaLuta?.arvorePedra, numeroTurno)?.golpeExtra ?? 0 : 0
+          );
           if (fracaoExtra > 0 && golpes) {
             golpes = [...golpes, Math.max(GAME_CONFIG.DANO_MINIMO, Math.floor(novoDanoBruto * fracaoExtra))];
             numeroGolpes = golpes.length;
@@ -3295,6 +3300,11 @@ function turnoDeCombateInterno(
       }
     }
 
+    // Pedra angular: a Queimadura garantida vai no próximo golpe que causa dano
+    if (acaoCausaDano && atacante.gemasNaLuta?.arvorePedra?.queimaduraGarantida) {
+      atacante.gemasNaLuta.arvorePedra.queimaduraGarantida = false;
+      statusForcadosNoAlvo = [...(statusForcadosNoAlvo ?? []), 'queimadura'];
+    }
     // Árvore dos Caminhos (defesa): o que a habilidade acionada concede a quem a usou
     if (acaoCausaDano && atacante.equipamento?.habilidadesArmadura) {
       const hArv = atacante.equipamento.habilidadesArmadura;
@@ -3541,7 +3551,7 @@ function turnoDeCombateInterno(
     // Gemas (Grau II): o dano das gemas forma um grupo à parte, aplicado depois da fraqueza do corpo e antes da defesa
     if (acaoCausaDano && atacante.equipamento?.habilidadesArmadura) {
       const slotDaGema = atacante.classeId ? obterSlotAcionado(atacante.classeId, habilidadeAcionada) : null;
-      const bonusDanoGemas = bonusDanoDeGemas(atacante.equipamento.habilidadesArmadura, {
+      const bonusDanoGemas = (pedraAtivaEm(atacante.gemasNaLuta?.arvorePedra, numeroTurno)?.dano ?? 0) + bonusDanoDeGemas(atacante.equipamento.habilidadesArmadura, {
         rodada: numeroTurno,
         tipoDeAcao: slotDaGema === 'ultimate' ? 'ultimate' : slotDaGema === 'habilidadeEspecial' ? 'especial' : 'basico',
         alvoComSobreescudo: sobreescudoAtual > 0,
@@ -3650,6 +3660,7 @@ function turnoDeCombateInterno(
       : 0;
     const reducaoPorEfeitos = acaoCausaDano
       ? reducaoDosEfeitosAtivos +
+        (pedraAtivaEm(defensor.gemasNaLuta?.arvorePedra, numeroTurno)?.reducao ?? 0) +
         // Aumento de Bloqueio (habilidade de armadura): com uma habilidade defensiva ativa, +10% de redução
         bonusBloqueioDeArmadura(defensor.equipamento?.habilidadesArmadura, reducaoDosEfeitosAtivos) +
         // Bênção Divina (habilidade de armadura): chance por golpe recebido, na mesma soma com teto de 80%
@@ -3712,6 +3723,7 @@ function turnoDeCombateInterno(
       // Crítico das habilidades de armadura; "contra fraqueza" = o golpe acertou fraqueza de elemento ou de tipo
       const chanceDoGolpe =
         chanceCriticoAtacante +
+        (pedraAtivaEm(atacante.gemasNaLuta?.arvorePedra, numeroTurno)?.critico ?? 0) +
         bonusCriticoCondicionalDeEmblemas(atacante.equipamento?.emblemas, contextoEmblema) +
         bonusCriticoDeArmadura(
           atacante.equipamento?.habilidadesArmadura,
@@ -4023,7 +4035,9 @@ function turnoDeCombateInterno(
     // Postura Reflexiva (Árvore): com a Postura valendo, parte do dano recebido volta para o atacante
     const danoPosturaRefletido =
       acaoCausaDano && posturaDefensivaAplicada ? Math.floor((danoEfetivo * valorDosGanchos(hDefensorArvore, ['postura-reflete'])) / 100) : 0;
-    const danoRetaliado = danoRetaliadoDoJuramento + danoPosturaRefletido;
+    const pedraDoDefensor = pedraAtivaEm(defensor.gemasNaLuta?.arvorePedra, numeroTurno);
+    const danoPedraDevolvido = acaoCausaDano && pedraDoDefensor && pedraDoDefensor.devolve > 0 ? Math.floor((danoEfetivo * pedraDoDefensor.devolve) / 100) : 0;
+    const danoRetaliado = danoRetaliadoDoJuramento + danoPosturaRefletido + danoPedraDevolvido;
     if (danoRetaliado > 0) {
       const resRetaliado = aplicarDano(danoRetaliado, 0, atacante.sobreescudo, hpAtacanteAtual);
       atacante.sobreescudo = resRetaliado.sobreescudo;
@@ -4039,6 +4053,17 @@ function turnoDeCombateInterno(
       if (!usosDefensor['ultimo-juramento-cura']) {
         usosDefensor['ultimo-juramento-cura'] = 1;
         hpAtual = Math.min(defensor.hpMax, hpAtual + Math.floor((defensor.hpMax * valorDosGanchos(hDefensorArvore, ['ultimo-juramento-cura'])) / 100));
+      }
+    }
+    // Pedra angular (Árvore): ao cair abaixo de 30% de HP, dispara uma vez por luta
+    if (acaoCausaDano && hpAtual > 0 && defensor.equipamento?.habilidadesArmadura) {
+      const estadoPedra = ((defensor.gemasNaLuta ??= { golpesSeguidos: 0 }).arvorePedra ??= {});
+      const disparoPedra = dispararPedrasDaArvore(defensor.equipamento.habilidadesArmadura, estadoPedra, hpAtual, defensor.hpMax, numeroTurno);
+      if (disparoPedra) {
+        if (disparoPedra.curaPercentualHp > 0) hpAtual = Math.min(defensor.hpMax, hpAtual + Math.floor((defensor.hpMax * disparoPedra.curaPercentualHp) / 100));
+        if (disparoPedra.inimigoPerdeAcao) atacante.debuffs = adicionarDebuffs(atacante.debuffs, [{ tipo: 'distracao', acoes: 1 }]);
+        if (disparoPedra.cataclismoNaHora) defensor.contadorCataclismoArcano = ajustesDaArvore(defensor.equipamento.habilidadesArmadura).limiarDaUltimate - 1;
+        if (disparoPedra.iaijutsuNaHora) defensor.contadorIaijutsu = 2;
       }
     }
     let ressurreicaoAtacante = false;
@@ -4060,7 +4085,7 @@ function turnoDeCombateInterno(
       hpAtacanteAtual = Math.min(atacante.hpMax, hpAtacanteAtual + Math.floor((atacante.hpMax * curaPorCritico * fatorCura) / 100));
     }
     // Manto de Urdumor (habilidade de armadura): parte do dano causado volta como HP
-    const rouboDeVida = acaoCausaDano ? rouboDeVidaDeArmadura(atacante.equipamento?.habilidadesArmadura) : 0;
+    const rouboDeVida = acaoCausaDano ? rouboDeVidaDeArmadura(atacante.equipamento?.habilidadesArmadura) + (pedraAtivaEm(atacante.gemasNaLuta?.arvorePedra, numeroTurno)?.rouboDeVida ?? 0) : 0;
     if (rouboDeVida > 0 && hpAtacanteAtual > 0) {
       hpAtacanteAtual = aplicarSedeDeSangue(hpAtacanteAtual, atacante.hpMax, danoEfetivo, rouboDeVida * fatorCura);
     }
@@ -4886,6 +4911,11 @@ function criarLadoDoPersonagem(
     /** Regeneração e Surto de Vigor (habilidades de armadura) de quem está de pé. */
     curaDeArmadura(eventosCuraDoTurno: EventoCuraRodada[]) {
       if (p.hp <= 0) return;
+      if (p.gemasNaLuta?.arvorePedra?.limpezaPendente) {
+        p.gemasNaLuta.arvorePedra.limpezaPendente = false;
+        if (efeitosPersonagem.size > 0) efeitosPersonagem = removerEfeitos(efeitosPersonagem, 'todos').efeitos;
+        p.debuffs = [];
+      }
       const regeneracao = regeneracaoPorRodadaDeArmadura(armaduraDoPersonagem(), p.hp, p.hpMax);
       if (regeneracao > 0 && p.hp < p.hpMax) {
         const cura = Math.min(p.hpMax - p.hp, Math.floor((p.hpMax * regeneracao) / 100));

@@ -401,3 +401,110 @@ function comDefesaECuraDaArvore(res: ResultadoHabilidade, h: HabilidadesArmadura
 
 /** Percentual a mais que o Juramento do Guardião devolve de dano (30% + o nó). */
 export const retaliacaoExtraDoJuramentoDaArvore = (h: HabilidadesArmaduraAtivas | undefined): number => valorDosGanchos(h, ['juramento-devolve-mais']);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lote 7: Pedras angulares (1× por luta, ao cair abaixo de 30% de HP)
+
+/** O que uma Pedra angular faz: o `valor` do nó é o número principal (dano, redução, cura ou devolução), o resto vem desta tabela. */
+interface EfeitoDaPedra {
+  rodadas: number;
+  dano?: number;
+  reducao?: number;
+  rouboDeVida?: number;
+  devolve?: number;
+  critico?: number;
+  /** Fração de um golpe a mais no Corte Relâmpago (Ronin). */
+  golpeExtra?: number;
+  curaHp?: number;
+  limpeza?: boolean;
+  inimigoPerdeAcao?: boolean;
+  queimaduraGarantida?: boolean;
+  cataclismoNaHora?: boolean;
+  iaijutsuNaHora?: boolean;
+}
+
+export const PEDRAS_DA_ARVORE: Readonly<Record<string, EfeitoDaPedra>> = {
+  'pedra-estandarte': { rodadas: 3, dano: 20, reducao: 10 },
+  'pedra-escudo': { rodadas: 2, reducao: 20 },
+  'pedra-juramento': { rodadas: 3, devolve: 25, curaHp: 10 },
+  'bar-pedra-furia': { rodadas: 3, dano: 25, rouboDeVida: 10 },
+  'bar-pedra-colosso': { rodadas: 3, reducao: 20, curaHp: 8 },
+  'bar-pedra-rugido': { rodadas: 3, dano: 20, reducao: 10, curaHp: 8 },
+  'arq-pedra-supernova': { rodadas: 3, dano: 25, queimaduraGarantida: true },
+  'sab-pedra-eclipse': { rodadas: 2, reducao: 15, inimigoPerdeAcao: true },
+  'feit-pedra-conjuncao': { rodadas: 3, reducao: 10, cataclismoNaHora: true },
+  'ban-pedra-sombra': { rodadas: 3, dano: 25, critico: 15 },
+  'due-pedra-duelo': { rodadas: 2, dano: 20, inimigoPerdeAcao: true },
+  'ban-pedra-ladrao': { rodadas: 3, dano: 20, rouboDeVida: 10 },
+  'sac-pedra-ressurreicao': { rodadas: 0, curaHp: 20, limpeza: true },
+  'inq-pedra-julgamento': { rodadas: 3, dano: 25, queimaduraGarantida: true },
+  'prof-pedra-milagre': { rodadas: 3, dano: 15, curaHp: 15 },
+  'ken-pedra-lamina': { rodadas: 3, dano: 25, critico: 15 },
+  'ron-pedra-vento': { rodadas: 3, dano: 20, golpeExtra: 0.55 },
+  'sam-pedra-honra': { rodadas: 3, dano: 20, reducao: 10, iaijutsuNaHora: true },
+};
+
+/** Os efeitos que seguem valendo depois que a Pedra disparou. */
+export interface PedraAtiva {
+  /** Última rodada em que ainda vale. */
+  ate: number;
+  dano: number;
+  reducao: number;
+  rouboDeVida: number;
+  devolve: number;
+  critico: number;
+  golpeExtra: number;
+}
+
+/** O estado da Pedra na luta (nunca persistido). */
+export interface EstadoDaPedra {
+  usada?: boolean;
+  ativa?: PedraAtiva;
+  limpezaPendente?: boolean;
+  queimaduraGarantida?: boolean;
+}
+
+export interface DisparoDaPedra {
+  curaPercentualHp: number;
+  inimigoPerdeAcao: boolean;
+  cataclismoNaHora: boolean;
+  iaijutsuNaHora: boolean;
+}
+
+/** Limiar de HP das Pedras: abaixo de 30% do máximo. */
+export const LIMIAR_DE_HP_DA_PEDRA = 30;
+
+export const temPedraDaArvore = (h: HabilidadesArmaduraAtivas | undefined): boolean => !!h && Object.keys(PEDRAS_DA_ARVORE).some((id) => (h[PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR + id] ?? 0) > 0);
+
+/**
+ * Dispara as Pedras do personagem se o HP caiu abaixo de 30% e elas ainda não dispararam (1× por luta). Muda o estado e devolve o que
+ * o motor precisa aplicar na hora (cura, o inimigo perder a ação, o próximo Cataclismo ou Iaijutsu); null se nada disparou.
+ */
+export function dispararPedrasDaArvore(h: HabilidadesArmaduraAtivas | undefined, estado: EstadoDaPedra, hp: number, hpMax: number, rodada: number): DisparoDaPedra | null {
+  if (!h || estado.usada || !abaixo(hp, hpMax, LIMIAR_DE_HP_DA_PEDRA) || hp <= 0) return null;
+  const donas = Object.entries(PEDRAS_DA_ARVORE).filter(([id]) => (h[PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR + id] ?? 0) > 0);
+  if (donas.length === 0) return null;
+  estado.usada = true;
+  const ativa: PedraAtiva = { ate: rodada, dano: 0, reducao: 0, rouboDeVida: 0, devolve: 0, critico: 0, golpeExtra: 0 };
+  const disparo: DisparoDaPedra = { curaPercentualHp: 0, inimigoPerdeAcao: false, cataclismoNaHora: false, iaijutsuNaHora: false };
+  for (const [, e] of donas) {
+    if (e.rodadas > 0) ativa.ate = Math.max(ativa.ate, rodada + e.rodadas);
+    ativa.dano += e.dano ?? 0;
+    ativa.reducao += e.reducao ?? 0;
+    ativa.rouboDeVida += e.rouboDeVida ?? 0;
+    ativa.devolve += e.devolve ?? 0;
+    ativa.critico += e.critico ?? 0;
+    ativa.golpeExtra = Math.max(ativa.golpeExtra, e.golpeExtra ?? 0);
+    disparo.curaPercentualHp += e.curaHp ?? 0;
+    disparo.inimigoPerdeAcao ||= e.inimigoPerdeAcao === true;
+    disparo.cataclismoNaHora ||= e.cataclismoNaHora === true;
+    disparo.iaijutsuNaHora ||= e.iaijutsuNaHora === true;
+    if (e.limpeza) estado.limpezaPendente = true;
+    if (e.queimaduraGarantida) estado.queimaduraGarantida = true;
+  }
+  estado.ativa = ativa;
+  return disparo;
+}
+
+/** Os efeitos da Pedra que ainda valem nesta rodada (ou null). */
+export const pedraAtivaEm = (estado: EstadoDaPedra | undefined, rodada: number): PedraAtiva | null => (estado?.ativa && rodada <= estado.ativa.ate ? estado.ativa : null);
