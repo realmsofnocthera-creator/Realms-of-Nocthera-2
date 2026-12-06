@@ -79,4 +79,16 @@ describe('Árvore dos Caminhos (servidor)', () => {
     await expect(redistribuirArvore('a6')).rejects.toThrow('Diamantes insuficientes');
     expect((await getCharacterByUid('a6'))!.arvore?.nos).toHaveLength(1);
   });
+
+  it('o Poder (o número que a ficha, o perfil e o Ranking mostram) sobe ao abrir nós e volta ao refazer a Árvore', async () => {
+    await setup('a9', { nivel: 40, atributos: { forca: 800, vitalidade: 800, vigor: 800, sorte: 800, arcano: 800, inteligencia: 800, agilidade: 800 } });
+    const antes = (await getCharacterByUid('a9'))!.poderTotal ?? 0;
+    const r1 = await abrirNoDaArvore('a9', { noId: id('Punho Firme') });
+    expect(r1.character.poderTotal).toBeGreaterThan(antes);
+    const r2 = await abrirNoDaArvore('a9', { noId: id('Golpe Pesado') });
+    expect(r2.character.poderTotal).toBeGreaterThan(r1.character.poderTotal ?? 0);
+    expect((await getCharacterByUid('a9'))!.poderTotal).toBe(r2.character.poderTotal);
+    const r3 = await redistribuirArvore('a9');
+    expect(r3.character.poderTotal).toBe(antes);
+  });
 });

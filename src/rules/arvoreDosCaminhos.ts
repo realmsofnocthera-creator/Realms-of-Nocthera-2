@@ -135,6 +135,9 @@ export function tipoDoNoDoGancho(gancho: string): TipoDeNo | undefined {
   return undefined;
 }
 
+/** Gancho condicional: só vale enquanto uma condição da luta for verdadeira (o id tem `cond-`). */
+export const ehGanchoCondicional = (gancho: string): boolean => /(^|-)cond-/.test(gancho);
+
 /** O nó que traz o gancho (o primeiro que o usa) e o texto dele: para mostrar o nome legível do efeito na ficha. */
 export function noDoGancho(gancho: string): { nome: string; texto: string } | undefined {
   for (const c of CAMINHOS_DA_ARVORE)

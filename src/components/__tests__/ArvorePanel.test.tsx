@@ -52,4 +52,16 @@ describe('Painel da Árvore dos Caminhos', () => {
     expect(html).toContain('Opção 2');
     expect(html).toContain('Escolha uma das opções acima');
   });
+
+  it('o texto explicativo muda com o tipo do efeito: bônus, condicional, modificador e Pedra angular', () => {
+    const nos = caminhosDaClasse('cavaleiro').flatMap((c) => c.nos);
+    const bonus = nos.find((n) => n.tipo === 'menor')!;
+    const cond = nos.find((n) => n.efeitos.some((e) => e.tipo === 'gancho' && /(^|-)cond-/.test(e.gancho)))!;
+    const modificador = nos.find((n) => n.tipo === 'modificador' && !n.efeitos.some((e) => e.tipo === 'gancho' && /(^|-)cond-/.test(e.gancho)))!;
+    const pedra = nos.find((n) => n.tipo === 'pedra')!;
+    expect(tela(heroi({ nivel: 60 }), bonus.id)).toContain('Bônus permanente');
+    expect(tela(heroi({ nivel: 60 }), cond.id)).toContain('Efeito condicional');
+    expect(tela(heroi({ nivel: 60 }), modificador.id)).toContain('Modificador de habilidade');
+    expect(tela(heroi({ nivel: 60 }), pedra.id)).toContain('Pedra angular: dispara sozinha');
+  });
 });

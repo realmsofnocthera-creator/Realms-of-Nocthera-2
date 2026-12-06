@@ -138,7 +138,7 @@ O Cavaleiro híbrido, de retaliação e apoio: devolve o que recebe e se fortale
 2. **Regra de abrir a linha** (3 × linha anterior): a Pedra angular exige 24 pontos no Caminho; com 60 pontos, ainda faz sentido?
 3. **Redistribuir:** 100 Diamantes e 50% dos itens devolvidos.
 4. **Os ganchos** (Modificadores, Pedra e condicionais, 23 no total para o Cavaleiro) entram no motor só depois deste texto aprovado.
-5. Torre Invertida (+pontos) fica para a Fase E/F; Conjuntos salvos e Poder de Combate ficam para depois (pedido do Yuri).
+5. Torre Invertida (+pontos) fica para a Fase E/F; Conjuntos salvos ficam para depois (pedido do Yuri). **Poder de Combate (06/12/2026): feito**: é o Poder Total, que já soma a Árvore e se atualiza a cada nó aberto ou ao refazer a Árvore (`arvore.test.ts`).
 
 ## 5. Próximas etapas (depois da aprovação)
 

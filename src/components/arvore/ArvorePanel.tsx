@@ -7,7 +7,7 @@ import { COR_DO_CAMINHO, MOLDURA_DO_NO, TAMANHO_DO_NO, iconeDoGlifo } from '@/as
 import { Abas, BotaoDoKit, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import { PopupDoKit } from '@/components/forja/PopupDoKit';
 import { arvoreDaTela, type CaminhoNaTela, type NoNaTela } from '@/lib/arvoreTela';
-import { ID_DA_MOEDA, NOME_DA_MOEDA, NOS_POR_LINHA, type MoedaDaArvore } from '@/rules/arvoreDosCaminhos';
+import { ID_DA_MOEDA, NOME_DA_MOEDA, NOS_POR_LINHA, ehGanchoCondicional, type MoedaDaArvore } from '@/rules/arvoreDosCaminhos';
 import { TEXTOS_DA_ARVORE as T } from '@/rules/textosDaArvore';
 import { formatarCompacto } from '@/rules/numerosCompactos';
 import type { CharacterDocument } from '@/server/characterService';
@@ -130,7 +130,8 @@ function DetalheDoNo({ n, caminho, cor, pontosLivres, ocupado, erro, aoFechar, a
   const aberto = n.estado === 'aberto';
   const moeda = n.no.moeda;
   const podeAbrir = n.estado === 'disponivel' && (!escolha || opcao !== undefined);
-  const gancho = n.no.efeitos.some((e) => e.tipo === 'gancho');
+  const ganchos = n.no.efeitos.filter((e) => e.tipo === 'gancho');
+  const descricao = ganchos.length === 0 ? T.bonusDescricao : n.no.tipo === 'pedra' ? T.pedraDescricao : ganchos.some((e) => ehGanchoCondicional(e.gancho)) ? T.condicionalDescricao : n.no.tipo === 'modificador' ? T.modificadorDescricao : T.ganchoDescricao;
   return (
     <PopupDoKit titulo={n.no.nome} aoFechar={aoFechar}>
       <div className="flex flex-col gap-[2cqw]">
@@ -168,7 +169,7 @@ function DetalheDoNo({ n, caminho, cor, pontosLivres, ocupado, erro, aoFechar, a
           ) : (
             <>
               {n.textos.map((texto) => <p key={texto} className={`${TEXTO_PIXEL} text-[2.7cqw] leading-snug text-[#F5F3E0] font-bold`}>{texto}</p>)}
-              <p className={`${TEXTO_PIXEL} text-[2.1cqw] leading-snug text-[#8FB3D1]`}>{gancho ? T.ganchoDescricao : T.bonusDescricao}</p>
+              <p className={`${TEXTO_PIXEL} text-[2.1cqw] leading-snug text-[#8FB3D1]`}>{descricao}</p>
             </>
           )}
         </section>

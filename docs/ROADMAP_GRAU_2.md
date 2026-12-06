@@ -1,6 +1,6 @@
 # Roadmap do Grau II (níveis 31–60)
 
-Escrito em 02/12/2026 (atualizado em 03/12/2026: Gemas e Poder Total) a partir de `ANALISE_E_GRAU_2.md`, `GRAU_2_MODOS_E_MECANICAS.md`, `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`,
+Escrito em 02/12/2026 (atualizado em 06/12/2026: Árvore dos Caminhos e Labirinto; antes, em 03/12/2026: Gemas e Poder Total) a partir de `ANALISE_E_GRAU_2.md`, `GRAU_2_MODOS_E_MECANICAS.md`, `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`,
 `CONJUNTOS_DE_EQUIPAMENTO.md` e do que já está no código. **A ordem, os tamanhos e tudo marcado "proposta" são sugestão do
 Claude, a confirmar pelo Yuri.** As decisões já tomadas pelo Yuri estão nos documentos citados e não mudam aqui.
 
@@ -20,9 +20,11 @@ golden master verde; tela nova carrega sob demanda.
 | Habilidades exclusivas | 20 ícones feitos por código (provisórios); 106 ícones de habilidade no total. As 20 exclusivas dos conjuntos **já valem no combate** (`exclusivasDoGrauII.test.ts`). |
 | Chefes | Os 14 do Grau I aprovados como estão; o Chefe Mundial tem nomes, falta aparência e mecânica. |
 | Gemas e Engastes | **No código (03/12/2026, ainda sem merge no `main`; nenhum jogador sorteou nada)**: sorteio e Purificação com pity, 7 raridades, Lapidação, encaixes 8/11, 50 bônus secundários (28 na ficha, 14 ganchos no motor, 30 habilidades de assinatura), Loja, drops, Mercado e Mochila com filtros, comparar ao engastar, favoritas e derreter em lote, cores por posição na faixa, simulação de combate com 11 gemas Divinas (`GEMAS_BALANCEAMENTO.md` seção 8). |
-| Poder Total | **Todo bônus dá Poder (03/12/2026, proposta a confirmar)**: HP e Defesa das peças, percentuais, gemas, emblemas e conjunto Divino; máximo simulado de 2.416 a 2.447 (`PODER_TOTAL.md`). |
+| Poder Total | **Todo bônus dá Poder (03/12/2026, proposta a confirmar)**: HP e Defesa das peças, percentuais, gemas, emblemas e conjunto Divino; máximo simulado de 2.416 a 2.447 sem a Árvore. **Desde 05/12/2026 a Árvore também conta**: ganchos pesam 12 (Modificador), 7 (condicional) e 20 (Pedra angular), e a redução de dano só conta até o teto de 80% (decidido pelo Yuri); no melhor caso a Árvore soma de +527 a +552 por classe (≈ +22%, máximo de 2.943 a 2.998; `ARVORE_MELHOR_CASO.md`). |
+| Labirinto das Raízes | **No código (03–04/12/2026)**: Normal (15 andares) e Infernal (30), itens, corrida diária, mapas e os 2 Guardiões do Yuri; ícones provisórios; sem ranking. Os itens (Fragmento, Núcleo, Seiva, Âmago) são a moeda da Árvore. |
+| Árvore dos Caminhos | **Feita nas 6 classes (05–06/12/2026)**: 3 Caminhos × 27 nós por classe, 60 pontos (2 por nível de 31 a 60), servidor com transação (abrir nó, refazer por 100 Diamantes), 100% dos ganchos no motor (lotes 1–7, golden master verde), Poder e simulação do melhor caso, e a tela como seção do Desenvolvimento (abaixo de Maestrias), no kit da Forja, testada no navegador (prévia `/previa/arvore`). Ícones e glifos **provisórios** (`scripts/arte/arvore.px.js`). A ficha mostra os bônus de gema e os ganchos com nome legível. |
 
-**Não existe ainda**: Árvore dos Caminhos, Runas, Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
+**Não existe ainda**: Runas, Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
 expansões dos modos atuais, Rito da Ascensão, marcos 35–60 de classe e a maior parte da qualidade de vida.
 
 ## 2. Fases (proposta)
@@ -41,6 +43,7 @@ Objetivo: um jogador de nível 30 consegue, de fato, entrar e jogar o conteúdo 
 **Estado (03/12/2026): G0 a G6 feitas no código.** Falta: arte final dos ícones, textos das 30 gemas, as 7 habilidades de coleta (bloqueadas), gemas como recompensa dos modos novos e o merge. Fases G0 (perguntas e classificação: aprovadas em 02/12/2026), G1 (regras e sorteio), G2 (encaixes e ficha), G3 (drop, Loja, Purificação, pity), G4 (Derreter e Lapidar), G5 (Mercado e Mochila), G6 (balanceamento geral).
 
 ### Fase C — Árvore dos Caminhos + Labirinto das Raízes
+> **Estado (06/12/2026): quase fechada.** Feitos: Labirinto, Árvore (regras, servidor, motor, Poder, simulação, tela, ícones provisórios) nas 6 classes. **Falta:** teste com login no jogo real (cobrança dos materiais e gravação), a tabela habilidade × peça não lista os bônus da Árvore, os textos dos 486 nós seguem como rascunho do Claude até o Yuri aprovar (só o Cavaleiro está aprovado), arte final dos nós, Sala de Evento, relíquias e regra VIP do Labirinto, e os 4 pontos da Torre Invertida (Fase E/F).
 > **Correção (02/12/2026):** os modos novos **continuam** (Labirinto, Poço, Salão, Sombra do Apocalipse e Portais); só saem os Monstros Abissais e os afixos. As Fases C a E voltam com a fonte original, exceto o que dependia de Abissais.
 Fonte: modo 1 (caminho ramificado, HP que passa de sala). Mecânica: **Árvore dos Caminhos**, 27 nós por ramo, 486 nós no total.
 Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do Yuri: abrir a mecânica só com o texto aprovado
@@ -79,8 +82,8 @@ Ordenado por ganho para o jogador versus custo (proposta). Todas valem para o Gr
 | 2 | **Central do Dia** (tudo que zera hoje + "resgatar tudo") | Fase A/B |
 | 3 | **Varredura** (3 estrelas libera vitória instantânea) e **lutar várias vezes** 1×/5×/10× na Caçada | Fase B |
 | 4 | **Comparar item**, **travar item**, destruir em lote | Fase B (junto das gemas) |
-| 5 | **Conjuntos salvos** (arma, armadura, emblemas, cartas num preset) | Fase C |
-| 6 | **Poder de Combate** e **prévia da luta** (chance estimada de vitória, 20 simulações no servidor) | Fase C |
+| 5 | **Conjuntos salvos** (arma, armadura, emblemas, cartas num preset); depois a Árvore também entra no preset | adiado (pedido do Yuri em 05/12/2026) |
+| 6 | **Poder de Combate** = o Poder Total, que já soma tudo (inclusive a Árvore) e se atualiza ao abrir ou refazer nós: **feito (06/12/2026)**, com teste. Falta a **prévia da luta** (chance estimada de vitória, 20 simulações no servidor) e o **Poder recomendado** de cada conteúdo | parcial |
 | 7 | Mostrar a **chance de cada material** antes de lutar; Contratos de Investigação | Fase B |
 | 8 | Torre: "subir até perder"; Guerreiro: mostrar a mecânica antes e dica depois da derrota | Fase F |
 | 9 | Notificações (PWA/Web Push), **calendário de eventos** no Hub | Fase D |

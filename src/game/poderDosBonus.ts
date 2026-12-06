@@ -4,7 +4,7 @@ import { ELEMENTOS } from '@/rules/elements';
 import { GAME_CONFIG } from '@/rules/config';
 import { BONUS_DE_GEMA_MAP, PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR } from '@/game/combate/arvoreCombate';
-import { tipoDoNoDoGancho } from '@/rules/arvoreDosCaminhos';
+import { ehGanchoCondicional, tipoDoNoDoGancho } from '@/rules/arvoreDosCaminhos';
 import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
 import {
   BONUS_DE_ECONOMIA,
@@ -52,7 +52,7 @@ export function poderDosGanchosDaArvore(habilidades: Readonly<Record<string, num
     const id = chave.slice(PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR.length);
     const tipo = tipoDoNoDoGancho(id);
     if (!tipo) continue;
-    total += tipo === 'pedra' ? PODER_DA_PEDRA_ANGULAR : /(^|-)cond-/.test(id) ? PODER_DO_GANCHO_CONDICIONAL : PODER_DO_GANCHO_MODIFICADOR;
+    total += tipo === 'pedra' ? PODER_DA_PEDRA_ANGULAR : ehGanchoCondicional(id) ? PODER_DO_GANCHO_CONDICIONAL : PODER_DO_GANCHO_MODIFICADOR;
   }
   return total;
 }
