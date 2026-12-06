@@ -51,7 +51,7 @@ Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do 
 
 ### Fase D — Runas + Poço sem Fundo, e Despertar + Sombra do Apocalipse
 > **Fonte a redefinir (02/12/2026):** sem os modos novos; ver nota da Fase C.
-- **Poço** (orçamento de rodadas) → **24 Runas de Habilidade**.
+- **Poço sem Fundo** (redesenhado em 06/12/2026: corrida infinita com bônus do dia e cartas; ver `POCO_SEM_FUNDO.md`) → **108 Runas** com raridade, 2 por habilidade, da classe e das subclasses, em caixas do ranking diário.
 - **Sombra do Apocalipse** (Quebra de Barreira) → **12 Despertares de Subclasse** (Tiers 5 e 6, nível 45/55).
   Gancho de Barreira no motor entra aqui.
 - Marcos de classe do `ANALISE`: nível 35 Habilidade Especial II, 40 Passiva III, 45 Tier 5, 50 Despertar, 55 Tier 6, 60 Ultimate

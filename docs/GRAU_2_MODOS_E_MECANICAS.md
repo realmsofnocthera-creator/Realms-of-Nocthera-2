@@ -193,9 +193,9 @@ ignorada e os efeitos do golpe. São 8 por espaço, **24 no total**, e o jogador
 Em habilidades de cura (Profeta), o "% de dano" vale para a **cura**. Cada runa precisa de teste por arquétipo
 (dano físico, mágico, cura).
 
-**Como se consegue:** no **Poço sem Fundo**, uma runa a cada 5 níveis do Poço, e o jogador **escolhe 1 de 3**
-ofertadas (então ele mira o espaço que quer). As 24 chegam ao nível 120 do Poço. Fica para depois: runas de nível II
-e III, e runas por subclasse.
+**Como se consegue (atualizado em 06/12/2026):** nas caixas de runa do ranking diário do **Poço sem Fundo**, com raridade
+de Comum a Divino e só da classe do personagem. As runas passaram a ser **2 por habilidade, para a classe e para cada
+subclasse (108)**; esta tabela de 24 é só banco de ideias. Ver `POCO_SEM_FUNDO.md`.
 
 ## 6. Mecânica 4: Despertar de Subclasse (como funciona)
 
@@ -292,9 +292,10 @@ conjunto inteiro leva cerca de 3 ciclos (6 semanas), um bom motivo para voltar. 
 - **Construir:** M. Estado da corrida no servidor, mapa gerado pela semente. Skills: `roguelike`, `procedural-gen`.
 
 ### Modo 2 — Poço sem Fundo
-- **Mecânica única:** cada nível são 3 lutas que somam no máximo N rodadas, e N cai de 5 em 5 níveis. Premia
-  quem mata rápido. Infinito, com ranking por classe.
-- **Recompensa:** as 24 Runas de Habilidade e 4 gemas exclusivas.
+- **Mecânica única (redesenhada pelo Yuri em 06/12/2026, ver `POCO_SEM_FUNDO.md`):** corrida infinita com bônus e ônus
+  que mudam todo dia, uma carta (1 de 3, até 15) a cada inimigo morto, ~60 rodadas para a corrida inteira e inimigos cada
+  vez mais fortes. Ranking único; recompensa diária às 0h de Brasília.
+- **Recompensa:** caixas de runa por posição no ranking (Comum a Divino).
 - **Construir:** P. O resultado do combate já tem o número de rodadas.
 
 ### Modo 3 — Monstros Abissais e Ápice (Caçada, Ranque Mestre)
