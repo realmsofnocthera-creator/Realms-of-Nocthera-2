@@ -1,5 +1,7 @@
-import type { Sorteio } from '@/game/gemas';
-import { CARTAS_DO_POCO, CARTAS_NA_OFERTA, CRESCIMENTO_POR_INIMIGO, ESCALA_DO_PRIMEIRO, RODADAS_DO_FOLEGO, RODADAS_DO_POCO, type IdDaCartaDoPoco } from '@/rules/poco';
+import { criarSorteioDaSemente, type Sorteio } from '@/game/gemas';
+import { ELEMENTOS, type Elemento } from '@/rules/elements';
+import type { MonsterDefinition } from '@/rules/monsters';
+import { BONUS_ELEMENTAL_DO_DIA, ONUS_ELEMENTAL_DO_DIA, CARTAS_DO_POCO, CARTAS_NA_OFERTA, CRESCIMENTO_POR_INIMIGO, ESCALA_DO_PRIMEIRO, RODADAS_DO_FOLEGO, RODADAS_DO_POCO, type IdDaCartaDoPoco } from '@/rules/poco';
 
 /** Funções puras do Poço sem Fundo (lote D1). A corrida no servidor e o ranking vêm nos lotes seguintes. */
 
@@ -46,4 +48,45 @@ export function bonusDasCartas(cartas: readonly IdDaCartaDoPoco[], classeId: str
     }
   }
   return soma;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Bônus e ônus do dia (iguais para todos, mudam à 0h de Brasília)
+
+export interface ModificadoresDoDia {
+  dia: string;
+  /** O elemento que causa mais dano hoje (ex.: +30% de dano elétrico). */
+  bonus: { elemento: Elemento; percentual: number };
+  /** O elemento que causa menos dano hoje (ex.: −40% de dano sombrio). Sempre outro elemento. */
+  onus: { elemento: Elemento; percentual: number };
+}
+
+function sementeDoDia(dia: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < dia.length; i++) h = Math.imul(h ^ dia.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** O sorteio do dia (`dia` = "AAAA-MM-DD" de Brasília, de `diaDeBrasilia`): o mesmo dia dá sempre o mesmo resultado. */
+export function modificadoresDoDia(dia: string): ModificadoresDoDia {
+  const sorteio = criarSorteioDaSemente(sementeDoDia(dia));
+  const elementos = [...ELEMENTOS];
+  const bonus = elementos.splice(Math.floor(sorteio() * elementos.length), 1)[0];
+  const onus = elementos[Math.floor(sorteio() * elementos.length)];
+  return {
+    dia,
+    bonus: { elemento: bonus, percentual: BONUS_ELEMENTAL_DO_DIA[Math.floor(sorteio() * BONUS_ELEMENTAL_DO_DIA.length)] },
+    onus: { elemento: onus, percentual: ONUS_ELEMENTAL_DO_DIA[Math.floor(sorteio() * ONUS_ELEMENTAL_DO_DIA.length)] },
+  };
+}
+
+/**
+ * O monstro com o bônus e o ônus do dia: o dano do jogador no elemento do bônus sobe (fraqueza a mais) e no elemento do ônus
+ * cai (resistência a mais). Usa os modificadores elementais que o motor já aplica; o motor não muda.
+ */
+export function comModificadoresDoDia(monstro: MonsterDefinition, mod: ModificadoresDoDia): MonsterDefinition {
+  const m = { ...(monstro.modificadoresElementais ?? {}) };
+  m[mod.bonus.elemento] = (m[mod.bonus.elemento] ?? 0) + mod.bonus.percentual;
+  m[mod.onus.elemento] = (m[mod.onus.elemento] ?? 0) - mod.onus.percentual;
+  return { ...monstro, modificadoresElementais: m };
 }

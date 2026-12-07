@@ -42,3 +42,7 @@ export const CARTAS_DO_POCO_MAP: Readonly<Record<string, CartaDoPoco>> = Object.
 
 export const RODADAS_DO_FOLEGO = 4;
 export const VIDA_DA_SEGUNDA_CHANCE_PERCENTUAL = 30;
+
+/** Proposta: o bônus do dia (dano a mais no elemento) e o ônus do dia (dano a menos em outro elemento), em %. */
+export const BONUS_ELEMENTAL_DO_DIA = [20, 30, 40] as const;
+export const ONUS_ELEMENTAL_DO_DIA = [30, 40, 50] as const;

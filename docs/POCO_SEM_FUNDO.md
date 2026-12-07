@@ -156,3 +156,26 @@ derrotados. Ainda **sem** o bônus e o ônus do dia (que vêm no lote D1/D2).
 - **Fôlego e Segunda Chance** valem pouco no fim de jogo e muito no meio; vale testar quando o bônus do dia entrar.
 - Os resultados mudam quando entrarem o **bônus e o ônus do dia** (elemento favorecido e elemento prejudicado): a simulação
   será refeita com o sorteio dos 7 dias da semana.
+
+## 8. Bônus e ônus do dia (lote D1, 07/12/2026, proposta a confirmar)
+
+**Como funciona (já no código, `src/game/poco.ts`):** o dia de Brasília (`AAAA-MM-DD`) é a semente. Sorteia **um elemento de bônus**
+(+20%, +30% ou +40% de dano daquele elemento) e **outro elemento de ônus** (−30%, −40% ou −50%). Os dois são sempre elementos
+diferentes. Para o motor, o bônus é uma fraqueza a mais do monstro naquele elemento e o ônus é uma resistência a mais, usando os
+modificadores elementais que já existem: **o motor de combate não muda** (o golden master continua verde).
+
+**Só pesa quem bate com o elemento.** Um golpe sem elemento não é afetado. Quem tem arma, gema ou afinidade do elemento do bônus
+ganha, e quem depende do elemento do ônus perde.
+
+### Simulação de 14 dias seguidos (mediana de inimigos derrotados)
+
+| Equipamento | Pior dia | Melhor dia | Variação típica |
+| --- | --- | --- | --- |
+| Divino + gemas | 23 (Profeta, ônus de −50% Sagrado) | 30 (Cavaleiro e Feiticeiro) | ±10% |
+| Mítico sem gemas | 7 (Profeta, ônus de −50% Sagrado) | 22 (Samurai, bônus Terra) | grande |
+
+- No fim de jogo o dia muda pouco o resultado (23 a 30), então o **ranking não vira loteria**.
+- No Mítico o dia pesa muito: a arma do conjunto é de um elemento só, e o ônus de −50% nesse elemento derruba o Profeta de 16 para 7.
+  Isso **é** o efeito que o Yuri pediu (mudar a build a cada dia), mas quem só tem uma arma de um elemento fica refém do sorteio.
+- Para suavizar sem tirar a graça: ônus no máximo −40% (proposta), ou deixar o ônus afetar só o dano **do elemento da arma**
+  pela metade. A decidir.

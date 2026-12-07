@@ -2,7 +2,7 @@ import { resolverCombate } from '@/game/combat';
 import { criarSorteioDaSemente } from '@/game/gemas';
 import { combatenteComGemas, type Cenario, type Equipamento } from '@/game/gemasCombateSimulacao';
 import { escalarMonstro, monstrosPorEstrela } from '@/game/labirinto';
-import { bonusDasCartas, escalaDoInimigo, rodadasDoOrcamento, sortearOfertaDeCartas } from '@/game/poco';
+import { bonusDasCartas, comModificadoresDoDia, escalaDoInimigo, modificadoresDoDia, rodadasDoOrcamento, sortearOfertaDeCartas } from '@/game/poco';
 import { CARTAS_MAXIMAS, VIDA_DA_SEGUNDA_CHANCE_PERCENTUAL, type IdDaCartaDoPoco } from '@/rules/poco';
 
 /**
@@ -30,7 +30,8 @@ export interface ResultadoDoPoco {
   motivo: 'rodadas' | 'derrota' | 'cartasFim';
 }
 
-export interface ParametrosDoPoco { crescimento?: number; primeiro?: number; orcamento?: number }
+/** `dia`: com ele a simulação aplica o bônus e o ônus daquele dia. */
+export interface ParametrosDoPoco { crescimento?: number; primeiro?: number; orcamento?: number; dia?: string }
 
 export function simularPoco(classeId: string, equipamento: Equipamento, cenario: Cenario, estrategia: Estrategia, semente: number, parametros: ParametrosDoPoco = {}): ResultadoDoPoco {
   const sorteio = criarSorteioDaSemente(semente * 97 + 13);
@@ -48,7 +49,8 @@ export function simularPoco(classeId: string, equipamento: Equipamento, cenario:
     hpMaxAntes = c.hpMax;
     c.hp = hp;
     const base = pool[Math.floor(sorteio() * pool.length)];
-    const monstro = escalarMonstro(base, escalaDoInimigo(inimigos, parametros.crescimento, parametros.primeiro), false);
+    const escalado = escalarMonstro(base, escalaDoInimigo(inimigos, parametros.crescimento, parametros.primeiro), false);
+    const monstro = parametros.dia ? comModificadoresDoDia(escalado, modificadoresDoDia(parametros.dia)) : escalado;
     let r = resolverCombate(c, monstro, semente * 31 + guarda);
     if (r.vencedor !== 'personagem' && cartas.includes('segunda-chance') && !reviveu) {
       reviveu = true;
