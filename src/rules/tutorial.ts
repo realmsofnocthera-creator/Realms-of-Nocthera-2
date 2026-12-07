@@ -187,6 +187,15 @@ export const CAPITULOS_DO_TUTORIAL: readonly CapituloDoTutorial[] = [
       { rota: '/labirinto', titulo: 'Labirinto das Raízes', texto: 'Escolha uma porta por andar, pegue bênçãos no altar e chegue ao Guardião. Vença o Normal uma vez para abrir o Infernal. A vida não volta entre os andares.' },
     ],
   },
+  {
+    id: 'poco',
+    nivel: 31,
+    nome: 'Poço sem Fundo',
+    passos: [
+      ...abrirProvacao('poco', 'Poço sem Fundo', 'O Poço sem Fundo é uma corrida infinita, igual para todos no dia, com bônus e ônus de elemento que mudam todo dia.'),
+      { rota: '/poco', titulo: 'Poço sem Fundo', texto: 'A cada inimigo derrotado você escolhe 1 de 3 cartas (até 15). As rodadas são poucas e os inimigos só crescem. Vale a melhor corrida do dia; à 0h de Brasília o ranking fecha e a caixa de runas chega ao Correio.' },
+    ],
+  },
 ];
 
 export const CAPITULO_MAP: Readonly<Record<string, CapituloDoTutorial>> = mapaDeEntradas(CAPITULOS_DO_TUTORIAL.map((c) => [c.id, c]));

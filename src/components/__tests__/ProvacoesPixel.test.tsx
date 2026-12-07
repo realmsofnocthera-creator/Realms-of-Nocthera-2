@@ -16,7 +16,7 @@ describe('Provações em forma de livro', () => {
   it('as provações ficam em ordem de nível, do menor para o maior', () => {
     const ordem = provacoesPorNivel();
     expect(ordem).toHaveLength(PROVACOES.length);
-    expect(ordem.map((p) => p.id)).toEqual(['cacada', 'torre-celestial', 'guerreiro', 'expedicao', 'chefe-mundial', 'batalha-sangrenta', 'teste-equipe', 'labirinto']);
+    expect(ordem.map((p) => p.id)).toEqual(['cacada', 'torre-celestial', 'guerreiro', 'expedicao', 'chefe-mundial', 'batalha-sangrenta', 'teste-equipe', 'labirinto', 'poco']);
     expect(ordem.map((p) => p.nivelRequerido)).toEqual([...ordem.map((p) => p.nivelRequerido)].sort((a, b) => a - b));
     const html = render(30);
     const posicoes = ordem.map((p) => html.indexOf(`>${p.nome}</span>`));
@@ -24,14 +24,16 @@ describe('Provações em forma de livro', () => {
     expect(posicoes).toEqual([...posicoes].sort((a, b) => a - b));
   });
 
-  it('cada página leva 2 provações: 8 provações viram 2 aberturas (4 e 4)', () => {
+  it('cada página leva 2 provações: 9 provações viram 3 aberturas (4, 4 e 1)', () => {
     expect(PROVACOES_POR_PAGINA).toBe(2);
     const aberturas = aberturasDoLivro(provacoesPorNivel());
-    expect(aberturas).toHaveLength(2);
+    expect(aberturas).toHaveLength(3);
     expect(aberturas[0].esquerda.map((p) => p.id)).toEqual(['cacada', 'torre-celestial']);
     expect(aberturas[0].direita.map((p) => p.id)).toEqual(['guerreiro', 'expedicao']);
     expect(aberturas[1].esquerda.map((p) => p.id)).toEqual(['chefe-mundial', 'batalha-sangrenta']);
     expect(aberturas[1].direita.map((p) => p.id)).toEqual(['teste-equipe', 'labirinto']);
+    expect(aberturas[2].esquerda.map((p) => p.id)).toEqual(['poco']);
+    expect(aberturas[2].direita).toEqual([]);
     for (const a of aberturas) {
       expect(a.esquerda.length).toBeLessThanOrEqual(2);
       expect(a.direita.length).toBeLessThanOrEqual(2);
@@ -52,16 +54,16 @@ describe('Provações em forma de livro', () => {
 
   it('só a abertura atual aparece: a outra fica no documento, escondida, com as imagens já carregadas', () => {
     const html = render(30);
-    expect(html.match(/hidden=""/g)).toHaveLength(1); // a abertura 2
+    expect(html.match(/hidden=""/g)).toHaveLength(2); // as aberturas 2 e 3
     for (const c of Object.values(CARTAS_DAS_PROVACOES)) expect(html).toContain(c.src);
   });
 
   it('cada provação aberta é um link para a própria tela; as que faltam nível não são', () => {
     const html = render(14);
     for (const href of ['/cacada', '/torre-celestial', '/guerreiro']) expect(html).toContain(`href="${href}"`);
-    for (const href of ['/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto']) expect(html).not.toContain(`href="${href}"`);
+    for (const href of ['/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto', '/poco']) expect(html).not.toContain(`href="${href}"`);
     const tudo = render(31);
-    for (const href of ['/cacada', '/torre-celestial', '/guerreiro', '/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto']) expect(tudo).toContain(`href="${href}"`);
+    for (const href of ['/cacada', '/torre-celestial', '/guerreiro', '/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto', '/poco']) expect(tudo).toContain(`href="${href}"`);
   });
 
   it('a provação bloqueada mostra o cadeado, o nível que pede e o rótulo de leitor de tela de antes', () => {
@@ -87,7 +89,7 @@ describe('Provações em forma de livro', () => {
     expect(html).toContain(`aria-label="${T.paginaSeguinte}"`);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Página anterior"|<button[^>]*aria-label="Página anterior"[^>]*disabled=""/);
     expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Próxima página"|<button[^>]*aria-label="Próxima página"[^>]*disabled=""/);
-    expect(html).toContain(`aria-label="${textoDaFicha(T.paginaDe, { n: 1, total: 2 })}"`);
-    expect(html).toContain(textoDaFicha(T.paginaCurta, { n: 1, total: 2 }));
+    expect(html).toContain(`aria-label="${textoDaFicha(T.paginaDe, { n: 1, total: 3 })}"`);
+    expect(html).toContain(textoDaFicha(T.paginaCurta, { n: 1, total: 3 }));
   });
 });

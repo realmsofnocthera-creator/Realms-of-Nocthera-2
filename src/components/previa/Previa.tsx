@@ -28,6 +28,10 @@ import type { MonsterDefinition } from '@/rules/monsters';
 import { GRAU_2 } from '@/rules/grau';
 import { ArvorePanel } from '@/components/arvore/ArvorePanel';
 import { RunasPanel } from '@/components/runas/RunasPanel';
+import { PocoScreen } from '@/components/poco/PocoScreen';
+import { inimigoDoPoco, modificadoresDoDia, ofertaDoInimigo, type EstadoDoPoco } from '@/game/poco';
+import { FAIXAS_DO_POCO } from '@/rules/pocoRanking';
+import type { RespostaDoPoco } from '@/server/poco';
 import type { EspacoDaRuna } from '@/rules/runas';
 import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
@@ -247,6 +251,31 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
         </div>
       </Moldura>
     );
+  }
+  if (cena === 'poco') {
+    // o Poço sem Fundo sem login: estado=inicio|luta|carta|fim, caixas=1 abre a tabela das caixas, cartas=<0-15>
+    const estado = opcoes.estado ?? 'luta';
+    const dia = '2026-12-07';
+    const c = heroi({ nivel: 45, grau: 2, nome: 'Aria' });
+    const cartasDaCorrida = (['furia', 'vitalidade', 'couraca', 'furia', 'sede', 'olho-de-aguia', 'folego'] as const).slice(0, Math.min(7, n('cartas', 7)));
+    const base: EstadoDoPoco = { dia, fase: 'luta', inimigos: 6, rodadasUsadas: 31, hp: 21400, hpMaxBase: 30000, cartas: [...cartasDaCorrida], oferta: [], reviveu: false };
+    const corrida: EstadoDoPoco | undefined =
+      estado === 'inicio' ? undefined
+      : estado === 'carta' ? { ...base, fase: 'carta', oferta: ofertaDoInimigo(dia, 5) }
+      : estado === 'fim' ? { ...base, fase: 'fim', inimigos: 14, rodadasUsadas: 58, hp: 0, motivo: 'rodadas' }
+      : base;
+    const nomes = ['Selene', 'Korvath', 'Ilyra', 'Aria', 'Bramm', 'Tessaly', 'Ordun', 'Nyxa', 'Valdor', 'Eirin'];
+    const resposta: RespostaDoPoco = {
+      character: c, dia, modificadores: modificadoresDoDia(dia), corridasHoje: estado === 'inicio' ? 0 : 3, mensagens: [],
+      ...(corrida ? { corrida } : {}),
+      ...(corrida?.fase === 'luta' ? { proximoInimigo: inimigoDoPoco(dia, corrida.inimigos) } : {}),
+      ...(estado === 'inicio' ? {} : { melhorDoDia: { inimigos: 14, rodadas: 58, em: '2026-12-07T15:00:00.000Z' } }),
+      classificacao: {
+        agora: '2026-12-07T15:00:00.000Z', fechaEm: '2026-12-08T03:00:00.000Z', minhaPosicao: estado === 'inicio' ? null : 4, faixas: FAIXAS_DO_POCO,
+        ranking: nomes.map((nome, i) => ({ posicao: i + 1, nome, inimigos: 27 - i * 2, rodadas: 52 + i })),
+      },
+    };
+    return <PocoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={resposta} caixasAbertas={opcoes.caixas === '1'} />;
   }
   return <p style={{ color: '#fff', padding: 24 }}>Cena desconhecida: {cena}</p>;
 }

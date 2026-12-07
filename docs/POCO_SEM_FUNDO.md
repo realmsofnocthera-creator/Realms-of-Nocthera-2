@@ -100,7 +100,7 @@ qualidade compensa a quantidade, mas vale confirmar que é essa a intenção.
 | D2 | Estado da corrida no servidor (transação, oferta de cartas por semente) |
 | D3 | Ranking do dia e fechamento à 0h de Brasília, com a caixa de runas |
 | D4 | Runas com raridade: dados, sorteio sem repetir na caixa, equipar |
-| D5 | Tela do modo no kit da Forja (com print) e prévia `/previa/poco` |
+| D5 | **Feito (07/12/2026):** tela do Poço no kit da Forja, com prévia `/previa/poco` (seção 12) |
 | D6 | Runas no motor (gancho) com golden master, e Poder das runas |
 | Antes | Simulação por classe (`pocoSimulacao.ts`) para fixar rodadas, dificuldade e cartas |
 
@@ -221,7 +221,6 @@ derrotados, 56 corridas por linha, estratégia de carta ofensiva:
 | --- | --- |
 | D3 | **Feito (07/12/2026):** ranking do dia, fechamento à 0h de Brasília e as caixas de runa por posição (seção 11) |
 | D4 | **Feito (07/12/2026):** as 108 runas com raridade, equipar e a tela de Runas (seção 10). Nomes e textos provisórios, a aprovar |
-| D5 | Tela do Poço no kit da Forja, com print e prévia `/previa/poco` |
 | D6 | Runas no motor (gancho) com golden master e Poder das runas |
 
 ## 10. As 108 runas e a tela de Runas (lote D4, 07/12/2026, proposta a confirmar)
@@ -276,5 +275,20 @@ mais sorteios que isso, o que não acontece com a tabela atual.
 
 | Lote | Entrega |
 | --- | --- |
-| D5 | Tela do Poço no kit da Forja, com print e `/previa/poco` (corrida, cartas, ranking e a tabela de caixas) |
 | D6 | Runas no motor (gancho) com golden master e Poder das runas |
+
+## 12. A tela do Poço (lote D5, 07/12/2026)
+
+**Onde fica:** página `/poco`, 9ª provação do livro das Provações (nível 31; a 3ª abertura do livro). O cartão do livro é **provisório**, feito por
+código (o poço de pedra visto de cima, com a moldura do Labirinto), até o Yuri mandar a arte. Há um capítulo novo no tutorial.
+
+**Visual:** kit da Forja (painéis, botões e pop-ups de cristal e ouro; texto em pixel). Os elementos do bônus e do ônus usam os ícones de elemento do jogo.
+
+**Telas (todas num só scroll):**
+1. **Hoje no Poço:** bônus e ônus elementais do dia (ex.: +30% de dano Terra, −30% de dano Sombrio) e a contagem para o fechamento (0h de Brasília, pelo relógio do servidor).
+2. **Sem corrida / fim:** o melhor de hoje, as corridas feitas, "Descer ao Poço" (ou "Nova corrida"); no fim, o motivo (caiu, rodadas acabaram, desistiu) e o resultado.
+3. **Corrida:** "Inimigo N", derrotados, barra de vida, rodadas usadas do orçamento (60 + 4 por Fôlego), o próximo inimigo, **Lutar** e **Desistir**. Ao lutar, toca a animação de combate de sempre.
+4. **Carta:** as 3 ofertadas, para escolher uma; as cartas já escolhidas ficam agrupadas ("Fúria ×2") com o contador /15.
+5. **Ranking do dia:** top 10, a linha do jogador marcada e a posição dele. O botão "Ver as caixas por posição" abre a tabela de caixas, com a faixa do jogador marcada.
+
+**Prévia:** `/previa/poco?estado=inicio|luta|carta|fim[&caixas=1][&cartas=0-7]`.

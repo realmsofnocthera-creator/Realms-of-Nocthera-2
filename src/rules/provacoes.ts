@@ -6,7 +6,8 @@ export type ProvacaoId =
   | 'batalha-sangrenta'
   | 'torre-celestial'
   | 'guerreiro'
-  | 'labirinto';
+  | 'labirinto'
+  | 'poco';
 
 export type ProvacaoAssetKey =
   | 'provacao-teste-equipe'
@@ -74,5 +75,11 @@ export const PROVACOES: readonly ProvacaoDefinition[] = [
     nome: 'Labirinto das Raízes',
     nivelRequerido: 31,
     assetKey: 'provacao-labirinto',
+  },
+  {
+    // Grau II (07/12/2026): o cartão do livro é provisório (feito por código) até o Yuri mandar a arte
+    id: 'poco',
+    nome: 'Poço sem Fundo',
+    nivelRequerido: 31,
   },
 ] as const;
