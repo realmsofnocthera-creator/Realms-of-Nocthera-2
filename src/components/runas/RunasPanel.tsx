@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ICONE_DA_RUNA } from '@/assets/runasUi';
+import { ICONE_DA_RUNA, iconeDoEfeito, molduraDaRuna } from '@/assets/runasUi';
 import { Abas, BotaoDoKit, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import { PopupDoKit } from '@/components/forja/PopupDoKit';
 import { runasDaTela, type RunaNaTela } from '@/lib/runasTela';
-import { ESPACOS_DA_RUNA, NOME_DO_ESPACO, type EspacoDaRuna } from '@/rules/runas';
+import { ESPACOS_DA_RUNA, NOME_DO_ESPACO, type EspacoDaRuna, type RaridadeDaRuna } from '@/rules/runas';
 import { TEXTOS_DAS_RUNAS as T } from '@/rules/textosDasRunas';
 import type { CharacterDocument } from '@/server/characterService';
 
@@ -29,12 +29,22 @@ async function chamarRunas(rota: string, corpo: unknown, token: string | null): 
   return data as { character: CharacterDocument };
 }
 
-/** A pedra de runa com a moldura na cor da raridade (a arte da pedra é a mesma para todas; a cor é só a moldura). */
-function PedraDaRuna({ espaco, cor, tamanho, apagada }: { espaco: EspacoDaRuna; cor?: string; tamanho: number; apagada?: boolean }) {
+/** A pedra de runa com a moldura da raridade por cima e, no canto, o ícone do efeito (a arte da pedra é a mesma para todas). */
+function PedraDaRuna({ espaco, raridade, efeitoId, tamanho, apagada }: { espaco: EspacoDaRuna; raridade?: RaridadeDaRuna; efeitoId?: string; tamanho: number; apagada?: boolean }) {
   return (
-    <span className="relative block shrink-0 rounded-[1cqw]" style={{ width: `${tamanho}cqw`, height: `${tamanho}cqw`, boxShadow: cor ? `0 0 0 0.45cqw ${cor}, 0 0 1.6cqw ${cor}` : '0 0 0 0.35cqw #2F3A55', opacity: apagada ? 0.35 : 1 }}>
+    <span className="relative block shrink-0" style={{ width: `${tamanho}cqw`, height: `${tamanho}cqw`, opacity: apagada ? 0.35 : 1 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={ICONE_DA_RUNA[espaco]} alt="" aria-hidden="true" draggable={false} className="w-full h-full" style={pixel} />
+      <img src={ICONE_DA_RUNA[espaco]} alt="" aria-hidden="true" draggable={false} className="absolute inset-[6%] w-[88%] h-[88%]" style={pixel} />
+      {raridade ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={molduraDaRuna(raridade)} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 w-full h-full" style={pixel} />
+      ) : (
+        <span aria-hidden="true" className="absolute inset-0 rounded-[1cqw]" style={{ boxShadow: '0 0 0 0.35cqw #2F3A55' }} />
+      )}
+      {efeitoId && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={iconeDoEfeito(efeitoId)} alt="" aria-hidden="true" draggable={false} className="absolute -right-[8%] -bottom-[8%] w-[42%] h-[42%]" style={pixel} />
+      )}
     </span>
   );
 }
@@ -88,7 +98,7 @@ export function RunasPanel({ character, idToken, onCharacterChange, className = 
                 aria-label={`${s.nomeDoEspaco}: ${s.equipada ? s.equipada.runa.nome : T.vazio}`}
                 className="w-full flex flex-col items-center gap-[0.8cqw] cursor-pointer text-center"
               >
-                <PedraDaRuna espaco={s.espaco} cor={s.equipada?.cor} tamanho={17} apagada={!s.equipada} />
+                <PedraDaRuna espaco={s.espaco} raridade={s.equipada?.raridade} efeitoId={s.equipada?.runa.efeitoId} tamanho={17} apagada={!s.equipada} />
                 <span className={`${TEXTO_PIXEL} text-[1.8cqw] leading-tight text-[#8FB3D1]`}>{s.nomeDoEspaco}</span>
                 <span className={`${TEXTO_PIXEL} text-[2cqw] leading-tight font-bold`} style={{ color: s.equipada?.cor ?? '#5E6A82' }}>{s.equipada ? s.equipada.runa.nome : T.vazio}</span>
                 {s.equipada && <span className={`${TEXTO_PIXEL} text-[1.7cqw] leading-tight text-[#C7D8E8]`}>{s.equipada.nomeDaRaridade}</span>}
@@ -114,7 +124,7 @@ export function RunasPanel({ character, idToken, onCharacterChange, className = 
             {daAba.map((r) => (
               <li key={r.chave}>
                 <button type="button" onClick={() => setAberta(r.chave)} className="w-full flex items-center gap-[2cqw] text-left cursor-pointer p-[0.8cqw] rounded-[1cqw] hover:bg-[#12203A]" aria-label={`${r.runa.nome}, ${r.nomeDaRaridade}${r.equipada ? `, ${T.equipada}` : ''}`}>
-                  <PedraDaRuna espaco={r.runa.espaco} cor={r.cor} tamanho={11} apagada={!r.equipavel} />
+                  <PedraDaRuna espaco={r.runa.espaco} raridade={r.raridade} efeitoId={r.runa.efeitoId} tamanho={11} apagada={!r.equipavel} />
                   <span className="min-w-0 flex-1">
                     <span className={`${TEXTO_PIXEL} block text-[2.4cqw] leading-tight font-bold truncate`} style={{ color: r.cor }}>{r.runa.nome}<span className="text-[1.8cqw] text-[#8FB3D1] font-normal"> · {r.nomeDaRaridade} · {r.donoNome}{r.copias > 1 ? ` · ×${r.copias}` : ''}</span></span>
                     <span className={`${TEXTO_PIXEL} block text-[1.9cqw] leading-snug text-[#C7D8E8]`}>{r.texto.efeito}</span>
@@ -143,7 +153,7 @@ function DetalheDaRuna({ r, ocupado, erro, aoEquipar, aoTirar, aoFechar }: { r: 
   return (
     <div className="flex flex-col gap-[1.6cqw]">
       <div className="flex items-center gap-[2.4cqw]">
-        <PedraDaRuna espaco={r.runa.espaco} cor={r.cor} tamanho={16} />
+        <PedraDaRuna espaco={r.runa.espaco} raridade={r.raridade} efeitoId={r.runa.efeitoId} tamanho={16} />
         <div className="min-w-0">
           <h3 className="font-cinzel font-extrabold text-[3.2cqw] leading-tight" style={{ color: r.cor }}>{r.runa.nome}</h3>
           <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#9CC4E0] leading-snug`}>{r.nomeDaRaridade} · {NOME_DO_ESPACO[r.runa.espaco]}: {r.runa.habilidade}{r.copias > 1 ? ` · você tem ${r.copias} cópias` : ''}</p>

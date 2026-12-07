@@ -298,4 +298,8 @@ Instalada a partir do `poco_sem_fundo.zip`: **cartão do livro** (384 x 216, `sr
 (vídeo de 4 s, 720 x 1080 = a grade de 360 x 540 em dobro, AV1 + H.264 + capa, em `public/videos/poco` e `public/images/poco`, usado pelo
 `CombateCacada` via `MAPA_DO_POCO`); **fundo da tela** (vídeo de 480 x 720, atrás do painel, com um véu escuro para o texto continuar legível);
 **pódio** (acima do ranking, com os nomes do 2º, 1º e 3º) e **medalhas** de ouro, prata e bronze nas três primeiras linhas.
-Código em `src/assets/mapasDoPoco.ts`. Ainda faltam: ícones das 12 cartas, arte da caixa de runa, ícones dos 24 efeitos e molduras das 7 raridades das runas.
+Código em `src/assets/mapasDoPoco.ts`. 
+**Arte provisória do Claude, por código (07/12/2026; fontes `scripts/arte/poco.px.js` e `poco-efeitos.px.js`, instalador `instalar-poco.py`):**
+os 12 ícones das cartas (24 x 24, na tela do Poço), a caixa de runa fechada e aberta (32 x 32, na tabela de caixas), os 24 ícones dos efeitos
+de runa (16 x 16, no canto da pedra) e as 7 molduras de raridade (32 x 32, por cima da pedra; no lugar do aro em CSS). Tudo provisório até o Yuri mandar a final.
+Ainda falta só o efeito visual das runas no combate (depende do lote D6).

@@ -6,7 +6,7 @@ import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
 import { BarraDeTitulo, BotaoDoKit, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import { MapaDaCacada as FundoAnimado } from '@/components/cacada/MapaDaCacada';
-import { FUNDO_DO_POCO, MAPA_DO_POCO, MEDALHAS_DO_POCO, PODIO_DO_POCO } from '@/assets/mapasDoPoco';
+import { CAIXA_DE_RUNA, FUNDO_DO_POCO, iconeDaCartaDoPoco, MAPA_DO_POCO, MEDALHAS_DO_POCO, PODIO_DO_POCO } from '@/assets/mapasDoPoco';
 import { PopupDoKit } from '@/components/forja/PopupDoKit';
 import { pocoNaTela, tempoParaFechar, type CartaNaTela, type FaixaNaTela } from '@/lib/pocoTela';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
@@ -34,7 +34,11 @@ const COR_DO_ONUS = '#FF8A8A';
 function CartaDoPoco({ c, aoEscolher, desabilitada }: { c: CartaNaTela; aoEscolher?: () => void; desabilitada?: boolean }) {
   const conteudo = (
     <>
-      <span className="font-cinzel font-extrabold uppercase text-[2.8cqw] leading-tight text-[#E7C46A]">{c.nome}{c.quantidade > 1 ? ` ×${c.quantidade}` : ''}</span>
+      <span className="flex items-center gap-[1.2cqw]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={iconeDaCartaDoPoco(c.id)} alt="" aria-hidden="true" draggable={false} className="w-[7cqw] h-[7cqw] shrink-0" style={pixel} />
+        <span className="font-cinzel font-extrabold uppercase text-[2.8cqw] leading-tight text-[#E7C46A]">{c.nome}{c.quantidade > 1 ? ` ×${c.quantidade}` : ''}</span>
+      </span>
       <span className={`${TEXTO_PIXEL} text-[2.1cqw] leading-snug text-[#C7D8E8]`}>{c.descricao}</span>
     </>
   );
@@ -49,7 +53,11 @@ function CartaDoPoco({ c, aoEscolher, desabilitada }: { c: CartaNaTela; aoEscolh
 function TabelaDasCaixas({ faixas }: { faixas: FaixaNaTela[] }) {
   return (
     <div className="flex flex-col gap-[1.4cqw]">
-      <h2 className="font-cinzel font-extrabold uppercase text-[3.2cqw] text-[#E7C46A] text-center">{T.caixas}</h2>
+      <h2 className="font-cinzel font-extrabold uppercase text-[3.2cqw] text-[#E7C46A] text-center flex items-center justify-center gap-[1.6cqw]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={CAIXA_DE_RUNA.fechada} alt="" aria-hidden="true" draggable={false} className="w-[9cqw] h-[9cqw]" style={pixel} />
+        {T.caixas}
+      </h2>
       <p className={`${TEXTO_PIXEL} text-[2.1cqw] leading-snug text-[#9CC4E0]`}>{T.caixasExplicacao}</p>
       <ul className="flex flex-col gap-[1cqw]">
         {faixas.map((f) => (

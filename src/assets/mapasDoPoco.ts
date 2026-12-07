@@ -22,3 +22,7 @@ export const MEDALHAS_DO_POCO: Readonly<Record<1 | 2 | 3, string>> = {
   2: '/images/poco/medalha_prata.webp',
   3: '/images/poco/medalha_bronze.webp',
 };
+
+/** O ícone de cada uma das 12 cartas (24 x 24) e a caixa de runa (32 x 32): arte provisória de 07/12/2026, fonte em scripts/arte/poco.px.js. */
+export const iconeDaCartaDoPoco = (id: string): string => `/images/poco/cartas/${id}.webp`;
+export const CAIXA_DE_RUNA = { fechada: '/images/poco/caixa-runa.webp', aberta: '/images/poco/caixa-runa-aberta.webp' } as const;
