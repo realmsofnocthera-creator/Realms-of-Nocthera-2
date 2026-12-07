@@ -303,3 +303,11 @@ Código em `src/assets/mapasDoPoco.ts`.
 os 12 ícones das cartas (24 x 24, na tela do Poço), a caixa de runa fechada e aberta (32 x 32, na tabela de caixas), os 24 ícones dos efeitos
 de runa (16 x 16, no canto da pedra) e as 7 molduras de raridade (32 x 32, por cima da pedra; no lugar do aro em CSS). Tudo provisório até o Yuri mandar a final.
 Ainda falta só o efeito visual das runas no combate (depende do lote D6).
+
+### A arena (07/12/2026, a pedido do Yuri: "cadê o combate? está tudo em texto")
+
+A tela do Poço deixou de ser uma pilha de painéis: agora **o mapa animado do Yuri é o palco** (`ArenaDoPoco.tsx`), na mesma geometria da luta (`geometriaDaCena`).
+O próximo inimigo fica parado (animação do Yuri, quando existe) com o nome em cima, e o herói do outro lado; ao tocar em **Lutar** a luta começa na mesma cena, sem mudar de lugar.
+A HUD fica por cima: no alto, o voltar, o título, o bônus e o ônus do dia, "Inimigo N · Derrotados" e o botão **Placar**; embaixo, um painel com a vida, as rodadas, as cartas
+(só os ícones, com ×N) e Lutar/Desistir. Na hora da carta, as 3 opções aparecem nesse painel. O ranking (pódio e medalhas) e a tabela das caixas ficam em pop-ups abertos pelo Placar.
+Prévia: `/previa/poco?estado=inicio|luta|carta|fim[&placar=1][&caixas=1]`.

@@ -48,7 +48,7 @@ export interface CorridaNaTela {
   cartasCheias: boolean;
   oferta: CartaNaTela[];
   motivo?: 'derrota' | 'rodadas' | 'desistiu';
-  proximo?: { nome: string; numero: number };
+  proximo?: { id: string; nome: string; numero: number };
 }
 
 export interface PocoNaTela {
@@ -116,7 +116,7 @@ export function pocoNaTela(r: RespostaDoPoco, meuNome: string): PocoNaTela {
           cartasCheias: c.cartas.length >= CARTAS_MAXIMAS,
           oferta: c.oferta.map((id) => carta(id)),
           ...(c.motivo ? { motivo: c.motivo } : {}),
-          ...(r.proximoInimigo ? { proximo: { nome: r.proximoInimigo.nome, numero: c.inimigos + 1 } } : {}),
+          ...(r.proximoInimigo ? { proximo: { id: r.proximoInimigo.id, nome: r.proximoInimigo.nome, numero: c.inimigos + 1 } } : {}),
         }
       : null,
     melhor: r.melhorDoDia ? { inimigos: r.melhorDoDia.inimigos, rodadas: r.melhorDoDia.rodadas } : null,

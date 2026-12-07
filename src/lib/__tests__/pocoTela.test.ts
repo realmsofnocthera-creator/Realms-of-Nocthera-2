@@ -33,8 +33,8 @@ describe('Poço sem Fundo: o que a tela mostra', () => {
     const carta = pocoNaTela(resposta({ corrida: corrida({ fase: 'carta', oferta: ['furia', 'sede', 'couraca'] }) }), 'Eu').corrida!;
     expect(carta.oferta.map((x) => x.nome)).toEqual(['Fúria', 'Sede', 'Couraça']);
     expect(carta.proximo).toBeUndefined();
-    const luta = pocoNaTela(resposta({ corrida: corrida(), proximoInimigo: { nome: 'Gravoskar' } as never }), 'Eu').corrida!;
-    expect(luta.proximo).toEqual({ nome: 'Gravoskar', numero: 7 });
+    const luta = pocoNaTela(resposta({ corrida: corrida(), proximoInimigo: { id: 'gravoskar', nome: 'Gravoskar' } as never }), 'Eu').corrida!;
+    expect(luta.proximo).toEqual({ id: 'gravoskar', nome: 'Gravoskar', numero: 7 });
     expect(pocoNaTela(resposta(), 'Eu').corrida).toBeNull();
   });
   it('o ranking marca a linha do jogador e a faixa dele', () => {

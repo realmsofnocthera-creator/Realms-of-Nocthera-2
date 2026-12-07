@@ -275,7 +275,7 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
         ranking: nomes.map((nome, i) => ({ posicao: i + 1, nome, inimigos: 27 - i * 2, rodadas: 52 + i })),
       },
     };
-    return <PocoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={resposta} caixasAbertas={opcoes.caixas === '1'} />;
+    return <PocoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={resposta} caixasAbertas={opcoes.caixas === '1'} placarAberto={opcoes.placar === '1'} />;
   }
   return <p style={{ color: '#fff', padding: 24 }}>Cena desconhecida: {cena}</p>;
 }

@@ -23,6 +23,7 @@ export const TEXTOS_DO_POCO = {
   rodadas: (n: number) => (n === 1 ? '1 rodada' : `${n} rodadas`),
   corridasHoje: (n: number) => (n === 1 ? '1 corrida hoje' : `${n} corridas hoje`),
   ranking: 'Ranking do dia',
+  placar: 'Placar',
   rankingVazio: 'Ninguém terminou uma corrida hoje. Seja o primeiro.',
   suaPosicao: (n: number) => `Sua posição: ${n}º`,
   semPosicao: 'Derrote ao menos 1 inimigo para entrar no ranking.',

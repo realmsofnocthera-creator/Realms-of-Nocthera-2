@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
 import { BarraDeTitulo, BotaoDoKit, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
-import { MapaDaCacada as FundoAnimado } from '@/components/cacada/MapaDaCacada';
-import { CAIXA_DE_RUNA, FUNDO_DO_POCO, iconeDaCartaDoPoco, MAPA_DO_POCO, MEDALHAS_DO_POCO, PODIO_DO_POCO } from '@/assets/mapasDoPoco';
+import { ArenaDoPoco } from './ArenaDoPoco';
+import { CAIXA_DE_RUNA, iconeDaCartaDoPoco, MAPA_DO_POCO, MEDALHAS_DO_POCO, PODIO_DO_POCO } from '@/assets/mapasDoPoco';
 import { PopupDoKit } from '@/components/forja/PopupDoKit';
 import { pocoNaTela, tempoParaFechar, type CartaNaTela, type FaixaNaTela } from '@/lib/pocoTela';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
@@ -24,6 +24,8 @@ interface PocoScreenProps {
   estadoInicial?: RespostaDoPoco;
   /** Só para a prévia: abre o pop-up das caixas. */
   caixasAbertas?: boolean;
+  /** Só para a prévia: abre o placar (ranking). */
+  placarAberto?: boolean;
 }
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
@@ -80,12 +82,13 @@ function TabelaDasCaixas({ faixas }: { faixas: FaixaNaTela[] }) {
  * Poço sem Fundo (lote D5): a corrida infinita do dia no kit da Forja. O servidor resolve tudo (lutas, cartas, ranking); a tela
  * mostra o estado, anima a luta e manda a ação. Os textos são rascunho do Claude, a aprovar pelo Yuri.
  */
-export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoInicial, caixasAbertas = false }: PocoScreenProps) {
+export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoInicial, caixasAbertas = false, placarAberto = false }: PocoScreenProps) {
   const [dados, setDados] = useState<RespostaDoPoco | null>(estadoInicial ?? null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, aviso, setErro, setAviso] = useAvisos();
   const [luta, setLuta] = useState<{ resposta: RespostaDoPoco; antes: CharacterDocument } | null>(null);
   const [verCaixas, setVerCaixas] = useState(caixasAbertas);
+  const [verPlacar, setVerPlacar] = useState(placarAberto);
   /** A diferença entre o relógio do servidor e o do aparelho (para a contagem do fechamento). */
   const deslocamento = useRef(0);
   const [agora, setAgora] = useState(() => Date.now());
@@ -186,124 +189,129 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
   const c = tela?.corrida ?? null;
   const emCorrida = !!c && c.fase !== 'fim';
 
+  const bonusEOnus = tela && (
+    <div className="grid grid-cols-2 gap-[1.2cqw]">
+      {[{ rotulo: T.bonusDoDia, m: tela.bonus, cor: COR_DO_BONUS }, { rotulo: T.onusDoDia, m: tela.onus, cor: COR_DO_ONUS }].map(({ rotulo, m, cor }) => (
+        <div key={rotulo} className="flex items-center gap-[1.2cqw] px-[1.2cqw] py-[0.8cqw] border bg-[#080C16]/85" style={{ borderColor: `${cor}77` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={m.icone} alt={m.nome} width={96} height={96} draggable={false} className="w-[6.4cqw] h-[6.4cqw] shrink-0" style={pixel} />
+          <span className="flex flex-col min-w-0">
+            <span className={`${TEXTO_PIXEL} text-[1.5cqw] text-[#8FB3D1]`}>{rotulo}</span>
+            <span className={`${TEXTO_PIXEL} text-[1.8cqw] font-bold leading-tight`} style={{ color: cor }}>{m.texto}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
-    <main className="fixed inset-0 overflow-y-auto select-none bg-[#05070D] forja-rolagem">
-      <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
-        <FundoAnimado estrela={0} mapa={FUNDO_DO_POCO} style={{ inset: 0, width: '100%', height: '100%' }} />
-        <span className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(5,8,18,0.55) 0%, rgba(7,12,26,0.78) 100%)' }} />
-      </div>
-      <div className="forja-palco" style={{ height: 'auto', minHeight: '100dvh' }}>
-        <header className="flex items-center gap-[1.4cqw] px-[3.4cqw] pt-[3.4cqw]">
-          <Link href="/provacoes" aria-label={T.voltar} className="w-[9cqw] h-[9cqw] shrink-0 cursor-pointer active:translate-y-px">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={KIT_DA_FORJA.voltar} alt="" aria-hidden="true" className="w-full h-full object-contain" style={pixel} />
-          </Link>
-          <BarraDeTitulo titulo={T.titulo} className="w-[72cqw]" />
-        </header>
+    <ArenaDoPoco character={character} monstroId={emCorrida && c?.fase === 'luta' ? c.proximo?.id : undefined} nomeDoInimigo={emCorrida && c?.fase === 'luta' ? c.proximo?.nome : undefined}>
+      <div className="forja-palco !fixed inset-0 flex flex-col justify-between pointer-events-none" style={{ left: 0, right: 0, height: '100dvh' }}>
+        <div className="pointer-events-auto">
+          <header className="flex items-center gap-[1.4cqw] px-[3.4cqw] pt-[3.4cqw]">
+            <Link href="/provacoes" aria-label={T.voltar} className="w-[9cqw] h-[9cqw] shrink-0 cursor-pointer active:translate-y-px">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={KIT_DA_FORJA.voltar} alt="" aria-hidden="true" className="w-full h-full object-contain" style={pixel} />
+            </Link>
+            <BarraDeTitulo titulo={T.titulo} className="w-[72cqw]" />
+          </header>
+          {aberto && tela && <div className="px-[3.4cqw] pt-[1.6cqw]">{bonusEOnus}</div>}
+          {aberto && tela && (
+            <div className="flex items-center justify-between gap-[2cqw] px-[3.4cqw] mt-[1.4cqw]">
+              {emCorrida && c ? (
+                <p className={`${TEXTO_PIXEL} px-[2.4cqw] py-[0.8cqw] text-[2.2cqw] font-bold text-[#E7C46A] bg-[#080C16]/85 border border-[#E7C46A66]`}>
+                  {T.inimigoNumero(c.inimigos + 1)} · {T.derrotados}: {c.inimigos}
+                </p>
+              ) : <span />}
+              <BotaoDoKit onClick={() => setVerPlacar(true)} className="shrink-0 min-h-[8cqw] !px-[3cqw]">{T.placar}</BotaoDoKit>
+            </div>
+          )}
+        </div>
 
-        {!aberto && (
-          <PainelDaForja as="section" className="mx-[3.4cqw] mt-[3cqw]">
-            <p role="status" className={`${TEXTO_PIXEL} text-[2.8cqw] leading-snug text-[#9CC4E0] text-center py-[4cqw]`}>{T.nivelBaixo}</p>
-          </PainelDaForja>
-        )}
-
-        {aberto && !tela && <p role="status" className={`${TEXTO_PIXEL} text-[2.6cqw] text-[#9CC4E0] text-center mt-[8cqw]`}>{T.carregando}</p>}
-
-        {aberto && tela && (
-          <div className="flex flex-col gap-[2.2cqw] px-[3.4cqw] pt-[2.4cqw] pb-[4cqw]">
-            {/* hoje: bônus e ônus elementais e a contagem do fechamento */}
-            <PainelDaForja as="section" aria-label={T.hoje}>
-              <h2 className={`${TEXTO_PIXEL} text-[2.6cqw] font-bold text-[#6FE3EE] mb-[1.2cqw]`}>{T.hoje}</h2>
-              <div className="grid grid-cols-2 gap-[1.6cqw]">
-                {[{ rotulo: T.bonusDoDia, m: tela.bonus, cor: COR_DO_BONUS }, { rotulo: T.onusDoDia, m: tela.onus, cor: COR_DO_ONUS }].map(({ rotulo, m, cor }) => (
-                  <div key={rotulo} className="flex items-center gap-[1.4cqw] p-[1.2cqw] border bg-[#080C16]/80" style={{ borderColor: `${cor}66` }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={m.icone} alt={m.nome} width={96} height={96} draggable={false} className="w-[9cqw] h-[9cqw] shrink-0" style={pixel} />
-                    <span className="flex flex-col min-w-0">
-                      <span className={`${TEXTO_PIXEL} text-[1.8cqw] text-[#8FB3D1]`}>{rotulo}</span>
-                      <span className={`${TEXTO_PIXEL} text-[2.3cqw] font-bold leading-tight`} style={{ color: cor }}>{m.texto}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-              {dados?.classificacao && <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#8FB3D1] mt-[1.2cqw]`}>{T.fechaEm(tempoParaFechar(dados.classificacao.fechaEm, agora + deslocamento.current))}</p>}
+        <div className="pointer-events-auto px-[3.4cqw] pb-[3.4cqw] flex flex-col gap-[1.6cqw] max-h-[62dvh] overflow-y-auto forja-rolagem">
+          {!aberto && (
+            <PainelDaForja as="section">
+              <p role="status" className={`${TEXTO_PIXEL} text-[2.8cqw] leading-snug text-[#9CC4E0] text-center py-[3cqw]`}>{T.nivelBaixo}</p>
             </PainelDaForja>
+          )}
+          {aberto && !tela && <p role="status" className={`${TEXTO_PIXEL} text-[2.6cqw] text-[#9CC4E0] text-center mb-[8cqw]`}>{T.carregando}</p>}
 
-            {/* sem corrida ou no fim: melhor do dia e o botão de descer */}
-            {!emCorrida && (
-              <PainelDaForja as="section" aria-label={T.melhorDoDia} className="pt-[1.6cqw]">
-                {c?.fase === 'fim' && (
-                  <div className="mb-[1.6cqw]">
-                    <h2 className="font-cinzel font-extrabold uppercase text-[3cqw] text-[#E7C46A]">{T.fimDaCorrida}</h2>
-                    <p className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#F5F3E0]`}>{c.motivo ? T.motivo[c.motivo] : ''} {T.resultado(c.inimigos, c.rodadasUsadas)}</p>
-                  </div>
-                )}
-                <p className={`${TEXTO_PIXEL} text-[2.6cqw] font-bold text-[#6FE3EE]`}>{T.melhorDoDia}</p>
-                <p className={`${TEXTO_PIXEL} text-[2.6cqw] text-[#F5F3E0] mb-[0.6cqw]`}>{tela.melhor ? `${T.inimigos(tela.melhor.inimigos)} · ${T.rodadas(tela.melhor.rodadas)}` : T.semMelhor}</p>
-                <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#8FB3D1] mb-[1.6cqw]`}>{T.corridasHoje(tela.corridasHoje)} · {T.tentativasIlimitadas}</p>
-                <BotaoDoKit onClick={() => void descer()} disabled={ocupado} className="w-full min-h-[9cqw]">{c?.fase === 'fim' ? T.novaCorrida : T.descer}</BotaoDoKit>
-              </PainelDaForja>
-            )}
+          {(erro || aviso) && <p role={erro ? 'alert' : 'status'} className={`${TEXTO_PIXEL} text-[2.3cqw] leading-snug px-[1.6cqw] py-[0.8cqw] bg-[#080C16]/90 ${erro ? 'text-[#FF8A8A]' : 'text-[#7BE08C]'}`}>{erro ?? aviso}</p>}
 
-            {/* a corrida em andamento */}
-            {emCorrida && c && (
-              <PainelDaForja as="section" aria-label={T.titulo} className="pt-[1.6cqw]">
-                <div className="flex justify-between items-baseline gap-[2cqw] mb-[1cqw]">
-                  <span className="font-cinzel font-extrabold uppercase text-[3cqw] text-[#E7C46A]">{T.inimigoNumero(c.inimigos + 1)}</span>
-                  <span className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#C7D8E8]`}>{T.derrotados}: <b className="text-[#F5F3E0]">{c.inimigos}</b></span>
+          {/* sem corrida ou no fim: o melhor do dia e o botão de descer */}
+          {aberto && tela && !emCorrida && (
+            <PainelDaForja as="section" aria-label={T.melhorDoDia} className="pt-[1.6cqw]">
+              {c?.fase === 'fim' && (
+                <div className="mb-[1.4cqw]">
+                  <h2 className="font-cinzel font-extrabold uppercase text-[3cqw] text-[#E7C46A]">{T.fimDaCorrida}</h2>
+                  <p className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#F5F3E0]`}>{c.motivo ? T.motivo[c.motivo] : ''} {T.resultado(c.inimigos, c.rodadasUsadas)}</p>
                 </div>
-                <div role="progressbar" aria-label={T.vida} aria-valuenow={c.hpPercentual} aria-valuemin={0} aria-valuemax={100} className="relative h-[4.6cqw] bg-black/70 border border-[#1F3550] overflow-hidden">
-                  <div className="h-full transition-all duration-500" style={{ width: `${c.hpPercentual}%`, backgroundColor: c.hpPercentual > 50 ? '#3FAE5A' : c.hpPercentual > 25 ? '#D9A441' : '#C0392B' }} />
-                  <span className={`${TEXTO_PIXEL} absolute inset-0 text-[2.2cqw] leading-[4.6cqw] text-center font-bold text-white`}>{c.hp.toLocaleString('pt-BR')} / {c.hpMax.toLocaleString('pt-BR')}</span>
+              )}
+              <p className={`${TEXTO_PIXEL} text-[2.4cqw] font-bold text-[#6FE3EE]`}>{T.melhorDoDia}</p>
+              <p className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#F5F3E0] mb-[0.4cqw]`}>{tela.melhor ? `${T.inimigos(tela.melhor.inimigos)} · ${T.rodadas(tela.melhor.rodadas)}` : T.semMelhor}</p>
+              <p className={`${TEXTO_PIXEL} text-[1.9cqw] text-[#8FB3D1] mb-[1.4cqw]`}>{T.corridasHoje(tela.corridasHoje)} · {T.tentativasIlimitadas}</p>
+              <BotaoDoKit onClick={() => void descer()} disabled={ocupado} className="w-full min-h-[9cqw]">{c?.fase === 'fim' ? T.novaCorrida : T.descer}</BotaoDoKit>
+              <p className={`${TEXTO_PIXEL} text-[1.7cqw] leading-snug text-[#6FA0C0] mt-[1.2cqw]`}>{T.abertura}</p>
+            </PainelDaForja>
+          )}
+
+          {/* a corrida em andamento */}
+          {aberto && tela && emCorrida && c && (
+            <PainelDaForja as="section" aria-label={T.titulo} className="pt-[1.2cqw]">
+              <div role="progressbar" aria-label={T.vida} aria-valuenow={c.hpPercentual} aria-valuemin={0} aria-valuemax={100} className="relative h-[4.4cqw] bg-black/70 border border-[#1F3550] overflow-hidden">
+                <div className="h-full transition-all duration-500" style={{ width: `${c.hpPercentual}%`, backgroundColor: c.hpPercentual > 50 ? '#3FAE5A' : c.hpPercentual > 25 ? '#D9A441' : '#C0392B' }} />
+                <span className={`${TEXTO_PIXEL} absolute inset-0 text-[2cqw] leading-[4.4cqw] text-center font-bold text-white`}>{c.hp.toLocaleString('pt-BR')} / {c.hpMax.toLocaleString('pt-BR')}</span>
+              </div>
+              <p className={`${TEXTO_PIXEL} text-[1.9cqw] text-[#9CC4E0] mt-[0.6cqw]`}>{T.rodadasRestantes(c.rodadasUsadas, c.orcamento)}</p>
+
+              {c.cartas.length > 0 && (
+                <ul className="mt-[1.2cqw] flex flex-wrap gap-[1cqw]" aria-label={`${T.suasCartas} (${c.totalDeCartas}/15)`}>
+                  {c.cartas.map((carta) => (
+                    <li key={carta.id} title={`${carta.nome}: ${carta.descricao}`} className="relative">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={iconeDaCartaDoPoco(carta.id)} alt={`${carta.nome}: ${carta.descricao}`} draggable={false} className="w-[7.4cqw] h-[7.4cqw] bg-[#080C16]/80 border border-[#1F3550] p-[0.4cqw]" style={pixel} />
+                      {carta.quantidade > 1 && <span className={`${TEXTO_PIXEL} absolute -right-[0.6cqw] -bottom-[0.6cqw] px-[0.8cqw] text-[1.6cqw] font-bold bg-[#0B1424] text-[#E7C46A] border border-[#E7C46A66]`}>×{carta.quantidade}</span>}
+                    </li>
+                  ))}
+                  <li className={`${TEXTO_PIXEL} self-center text-[1.9cqw] text-[#8FB3D1]`}>{c.totalDeCartas}/15{c.cartasCheias ? ` · ${T.cartasCheias}` : ''}</li>
+                </ul>
+              )}
+
+              {c.fase === 'luta' && (
+                <div className="mt-[1.6cqw] flex gap-[2cqw]">
+                  <BotaoDoKit onClick={() => void agir({ tipo: 'lutar' })} disabled={ocupado} className="flex-1 min-h-[9cqw]">{T.lutar}</BotaoDoKit>
+                  <BotaoDoKit onClick={() => { if (typeof window === 'undefined' || window.confirm(T.confirmarDesistir)) void agir({ tipo: 'desistir' }); }} disabled={ocupado} className="min-h-[9cqw]">{T.desistir}</BotaoDoKit>
                 </div>
-                <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#9CC4E0] mt-[0.8cqw]`}>{T.rodadasRestantes(c.rodadasUsadas, c.orcamento)}</p>
+              )}
 
-                {c.fase === 'luta' && (
-                  <div className="mt-[2cqw] flex flex-col gap-[1.6cqw]">
-                    {c.proximo && <p className={`${TEXTO_PIXEL} text-[2.4cqw] text-[#F5F3E0]`}><span className="text-[#8FB3D1]">{T.proximoInimigo}: </span><b>{c.proximo.nome}</b></p>}
-                    <div className="flex gap-[2cqw]">
-                      <BotaoDoKit onClick={() => void agir({ tipo: 'lutar' })} disabled={ocupado} className="flex-1 min-h-[9cqw]">{T.lutar}</BotaoDoKit>
-                      <BotaoDoKit onClick={() => { if (typeof window === 'undefined' || window.confirm(T.confirmarDesistir)) void agir({ tipo: 'desistir' }); }} disabled={ocupado} className="min-h-[9cqw]">{T.desistir}</BotaoDoKit>
-                    </div>
-                  </div>
-                )}
-
-                {c.fase === 'carta' && (
-                  <div className="mt-[2cqw] flex flex-col gap-[1.4cqw]">
-                    <h3 className="font-cinzel font-extrabold uppercase text-[3cqw] text-[#6FE3EE]">{T.escolhaUmaCarta}</h3>
-                    {c.oferta.map((carta, i) => <CartaDoPoco key={carta.id} c={carta} desabilitada={ocupado} aoEscolher={() => void agir({ tipo: 'carta', indice: i })} />)}
-                    <button type="button" onClick={() => { if (typeof window === 'undefined' || window.confirm(T.confirmarDesistir)) void agir({ tipo: 'desistir' }); }} disabled={ocupado} className={`${TEXTO_PIXEL} self-end text-[2cqw] underline text-[#8FB3D1] disabled:opacity-50 cursor-pointer`}>{T.desistir}</button>
-                  </div>
-                )}
-
-                <div className="mt-[2cqw]">
-                  <p className={`${TEXTO_PIXEL} text-[2.2cqw] font-bold text-[#6FE3EE] mb-[0.8cqw]`}>{T.suasCartas} ({c.totalDeCartas}/15)</p>
-                  {c.cartas.length === 0 ? <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#6FA0C0]`}>{T.nenhumaCarta}</p> : <ul className="grid grid-cols-2 gap-[1cqw]">{c.cartas.map((carta) => <li key={carta.id}><CartaDoPoco c={carta} /></li>)}</ul>}
-                  {c.cartasCheias && <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#FFC76B] mt-[0.8cqw]`}>{T.cartasCheias}</p>}
+              {c.fase === 'carta' && (
+                <div className="mt-[1.6cqw] flex flex-col gap-[1.2cqw]">
+                  <h3 className="font-cinzel font-extrabold uppercase text-[2.8cqw] text-[#6FE3EE]">{T.escolhaUmaCarta}</h3>
+                  {c.oferta.map((carta, i) => <CartaDoPoco key={carta.id} c={carta} desabilitada={ocupado} aoEscolher={() => void agir({ tipo: 'carta', indice: i })} />)}
+                  <button type="button" onClick={() => { if (typeof window === 'undefined' || window.confirm(T.confirmarDesistir)) void agir({ tipo: 'desistir' }); }} disabled={ocupado} className={`${TEXTO_PIXEL} self-end text-[1.9cqw] underline text-[#8FB3D1] disabled:opacity-50 cursor-pointer`}>{T.desistir}</button>
                 </div>
-              </PainelDaForja>
-            )}
+              )}
+            </PainelDaForja>
+          )}
+        </div>
+      </div>
 
-            {(erro || aviso) && <p role={erro ? 'alert' : 'status'} className={`${TEXTO_PIXEL} text-[2.4cqw] leading-snug ${erro ? 'text-[#FF8A8A]' : 'text-[#7BE08C]'}`}>{erro ?? aviso}</p>}
-
-            {/* o ranking do dia */}
-            <PainelDaForja as="section" aria-label={T.ranking}>
-              <h2 className={`${TEXTO_PIXEL} text-[2.6cqw] font-bold text-[#6FE3EE] mb-[1.2cqw]`}>{T.ranking}</h2>
-              {tela.ranking.length === 0 ? (
-                <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1]`}>{T.rankingVazio}</p>
-              ) : (
-                <>
-                {tela.ranking.length >= 1 && (
-                  <div className="mb-[1.4cqw]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={PODIO_DO_POCO} alt="" aria-hidden="true" className="w-[62cqw] mx-auto block" style={pixel} />
-                    <div className={`${TEXTO_PIXEL} grid grid-cols-3 gap-[1cqw] text-center text-[2cqw] text-[#F5F3E0] mt-[0.6cqw]`}>
-                      {[2, 1, 3].map((p) => (
-                        <span key={p} className="truncate">{tela.ranking.find((e) => e.posicao === p)?.nome ?? '—'}</span>
-                      ))}
-                    </div>
+      {verPlacar && tela && (
+        <PopupDoKit titulo={T.placar} aoFechar={() => setVerPlacar(false)}>
+          <div className="flex flex-col gap-[1.4cqw]">
+            <h2 className="font-cinzel font-extrabold uppercase text-[3.2cqw] text-[#E7C46A] text-center">{T.ranking}</h2>
+            {dados?.classificacao && <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#8FB3D1] text-center`}>{T.fechaEm(tempoParaFechar(dados.classificacao.fechaEm, agora + deslocamento.current))}</p>}
+            {tela.ranking.length === 0 ? (
+              <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1]`}>{T.rankingVazio}</p>
+            ) : (
+              <>
+                <div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={PODIO_DO_POCO} alt="" aria-hidden="true" className="w-[56cqw] mx-auto block" style={pixel} />
+                  <div className={`${TEXTO_PIXEL} grid grid-cols-3 gap-[1cqw] text-center text-[2cqw] text-[#F5F3E0] mt-[0.6cqw]`}>
+                    {[2, 1, 3].map((p) => <span key={p} className="truncate">{tela.ranking.find((e) => e.posicao === p)?.nome ?? '—'}</span>)}
                   </div>
-                )}
+                </div>
                 <ol className="flex flex-col gap-[0.6cqw]">
                   {tela.ranking.map((e) => (
                     <li key={`${e.posicao}-${e.nome}`} className={`flex items-center gap-[1.6cqw] px-[1.2cqw] py-[0.8cqw] ${e.meu ? 'bg-[#12203A] border border-[#6FE3EE]' : 'bg-[#080C16]/70'}`}>
@@ -318,18 +326,13 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
                     </li>
                   ))}
                 </ol>
-                </>
-              )}
-              <p className={`${TEXTO_PIXEL} text-[2.2cqw] mt-[1.2cqw] ${tela.minhaPosicao ? 'text-[#7BE08C]' : 'text-[#8FB3D1]'}`}>{tela.minhaPosicao ? T.suaPosicao(tela.minhaPosicao) : T.semPosicao}</p>
-              <div className="mt-[1.6cqw]">
-                <BotaoDoKit onClick={() => setVerCaixas(true)} className="w-full min-h-[8cqw]">{T.verCaixas}</BotaoDoKit>
-              </div>
-            </PainelDaForja>
-
-            <p className={`${TEXTO_PIXEL} text-[1.9cqw] leading-snug text-[#6FA0C0]`}>{T.abertura}</p>
+              </>
+            )}
+            <p className={`${TEXTO_PIXEL} text-[2.2cqw] ${tela.minhaPosicao ? 'text-[#7BE08C]' : 'text-[#8FB3D1]'}`}>{tela.minhaPosicao ? T.suaPosicao(tela.minhaPosicao) : T.semPosicao}</p>
+            <BotaoDoKit onClick={() => { setVerPlacar(false); setVerCaixas(true); }} className="w-full min-h-[8cqw]">{T.verCaixas}</BotaoDoKit>
           </div>
-        )}
-      </div>
+        </PopupDoKit>
+      )}
 
       {verCaixas && tela && (
         <PopupDoKit titulo={T.caixas} aoFechar={() => setVerCaixas(false)}>
@@ -337,7 +340,7 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
           <div className="mt-[2cqw] flex justify-center"><BotaoDoKit onClick={() => setVerCaixas(false)}>{T.fechar}</BotaoDoKit></div>
         </PopupDoKit>
       )}
-    </main>
+    </ArenaDoPoco>
   );
 }
 
