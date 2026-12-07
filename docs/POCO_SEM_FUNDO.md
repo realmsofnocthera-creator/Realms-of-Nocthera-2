@@ -304,10 +304,14 @@ os 12 ícones das cartas (24 x 24, na tela do Poço), a caixa de runa fechada e 
 de runa (16 x 16, no canto da pedra) e as 7 molduras de raridade (32 x 32, por cima da pedra; no lugar do aro em CSS). Tudo provisório até o Yuri mandar a final.
 Ainda falta só o efeito visual das runas no combate (depende do lote D6).
 
-### A arena (07/12/2026, a pedido do Yuri: "cadê o combate? está tudo em texto")
+### O fluxo da tela (07/12/2026, corrigido a pedido do Yuri: "olhe como os outros modos já são feitos")
 
-A tela do Poço deixou de ser uma pilha de painéis: agora **o mapa animado do Yuri é o palco** (`ArenaDoPoco.tsx`), na mesma geometria da luta (`geometriaDaCena`).
-O próximo inimigo fica parado (animação do Yuri, quando existe) com o nome em cima, e o herói do outro lado; ao tocar em **Lutar** a luta começa na mesma cena, sem mudar de lugar.
-A HUD fica por cima: no alto, o voltar, o título, o bônus e o ônus do dia, "Inimigo N · Derrotados" e o botão **Placar**; embaixo, um painel com a vida, as rodadas, as cartas
-(só os ícones, com ×N) e Lutar/Desistir. Na hora da carta, as 3 opções aparecem nesse painel. O ranking (pódio e medalhas) e a tabela das caixas ficam em pop-ups abertos pelo Placar.
-Prévia: `/previa/poco?estado=inicio|luta|carta|fim[&placar=1][&caixas=1]`.
+1. **Saguão** (ao entrar pelas Provações): o **fundo animado do Yuri** (`fundo_tela_poco`), o voltar, o título, o painel **Hoje no Poço** (bônus e ônus do dia e o fechamento),
+   o botão **Ranking do dia** (pop-up com o pódio, as medalhas, a sua posição e "Ver as caixas por posição"), o melhor de hoje e o botão **Entrar no Poço**
+   ("Continuar a descida" se já houver corrida hoje). No fim de uma corrida, o resultado aparece no saguão.
+2. **Entrar no Poço** começa a corrida e **a luta já começa** (a animação de combate de sempre, no **mapa do Poço**; a abertura "A Batalha começa" só no 1º inimigo).
+3. Depois de cada vitória: a **escolha da carta** sobre a arena (vida, rodadas, cartas em ícones, as 3 opções, Desistir). Escolheu, **a próxima luta começa sozinha**.
+   Com a mão cheia (15 cartas), vai direto para a próxima luta.
+4. Caiu, acabaram as rodadas ou desistiu: volta ao saguão com o resultado.
+
+Prévia: `/previa/poco?estado=inicio|luta|carta|fim[&placar=1][&caixas=1]` e o combate no mapa do Poço em `/previa/luta?monstro=gravoskar&mapa=poco`.

@@ -15,6 +15,8 @@ export const TEXTOS_DO_POCO = {
   fechaEm: (tempo: string) => `O ranking fecha em ${tempo}`,
   fechando: 'O ranking está fechando',
   descer: 'Descer ao Poço',
+  entrar: 'Entrar no Poço',
+  continuar: 'Continuar a descida',
   novaCorrida: 'Nova corrida',
   tentativasIlimitadas: 'Tentativas ilimitadas: vale a melhor do dia.',
   melhorDoDia: 'Melhor de hoje',
