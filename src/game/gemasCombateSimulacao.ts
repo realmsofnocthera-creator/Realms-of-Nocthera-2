@@ -122,7 +122,7 @@ export function somasDeBonusNoPico(classeId: string): Record<string, number> {
 }
 
 /** O combatente de nível 60 com o equipamento real do conjunto e as gemas somadas do cenário. */
-export function combatenteComGemas(classeId: string, cenario: Cenario, semente: number, tipo: Equipamento = 'divino12'): Combatente {
+export function combatenteComGemas(classeId: string, cenario: Cenario, semente: number, tipo: Equipamento = 'divino12', extras?: Record<string, number>): Combatente {
   const pesos = PESOS[classeId];
   const totalPesos = Object.values(pesos).reduce((a, v) => a + (v ?? 0), 0);
   const pontos = 10 + 3 * 60;
@@ -131,6 +131,7 @@ export function combatenteComGemas(classeId: string, cenario: Cenario, semente: 
   const eq = equipamentoDaSimulacao(classeId, tipo);
   const ficha = calcularFichaEquipamento(eq.equipamento, eq.armas, eq.armaduras);
   for (const [id, v] of Object.entries(somasDeBonus(classeId, cenario, semente))) ficha.habilidades[PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + id] = v;
+  for (const [id, v] of Object.entries(extras ?? {})) ficha.habilidades[PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + id] = (ficha.habilidades[PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR + id] ?? 0) + v;
   aplicarBonusDeGemasNaFicha(ficha);
   const atributos = aplicarEquipamentoAosAtributos(base, ficha);
   const hpMax = Math.floor(((calcularHpMax(base.vigor, { classeId, nivel: 60 }) + ficha.hpExtra) * (100 + ficha.hpPercentual)) / 100);

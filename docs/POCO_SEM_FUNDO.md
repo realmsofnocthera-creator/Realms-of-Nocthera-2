@@ -25,7 +25,7 @@ conseguir Runas da seção 5 daquele documento.
 | Cartas repetidas | pode repetir a mesma carta e ela acumula; a redução de dano segue o teto de 80% |
 | Oferta de cartas | fixada por semente (data, jogador, nº do inimigo): sair e voltar não troca as 3 cartas |
 | Inimigos | do bestiário, em ordem fixa por semente do dia, para todos enfrentarem os mesmos |
-| Dificuldade | +6% de vida e ataque por inimigo morto (a simular por classe antes de fixar) |
+| Dificuldade | +8% de vida e ataque por inimigo morto, começando em 0,8 da escala do Labirinto (ver a simulação, seção 7) |
 
 ### As 12 cartas (proposta)
 
@@ -103,3 +103,56 @@ qualidade compensa a quantidade, mas vale confirmar que é essa a intenção.
 | D5 | Tela do modo no kit da Forja (com print) e prévia `/previa/poco` |
 | D6 | Runas no motor (gancho) com golden master, e Poder das runas |
 | Antes | Simulação por classe (`pocoSimulacao.ts`) para fixar rodadas, dificuldade e cartas |
+
+## 7. Simulação por classe (07/12/2026, proposta a confirmar)
+
+Código em `src/game/poco.ts` e `src/game/pocoSimulacao.ts`. Cada corrida usa monstros 10★ a 12★ do bestiário (a mesma
+escala do Labirinto), uma carta de 3 a cada morte, vida que passa de uma luta para a outra e as 60 rodadas na corrida inteira.
+Estratégias de carta: **ofensiva**, **defensiva** e **aleatória**. Equipamento de nível 60: conjunto **Mítico 10★ sem gemas**
+(jogador médio) e **Divino 12★ com 11 gemas Divinas na média** (fim de jogo). 20 a 30 corridas por linha; números = inimigos
+derrotados. Ainda **sem** o bônus e o ônus do dia (que vêm no lote D1/D2).
+
+### Resultado com a primeira proposta (+6% por inimigo, começando em 1,2)
+
+| Classe | Mítico, sem gemas (mediana) | Divino + gemas, ofensiva (mediana) | Divino + gemas, defensiva |
+| --- | --- | --- | --- |
+| Bárbaro | 2 | 27 | 25 |
+| Cavaleiro | 5 | 28 | 14 |
+| Feiticeiro | 2 | 28 | 28 |
+| Bandido | 2 | 26 | 26 |
+| Profeta | 4 | 25 | 28 |
+| Samurai | 2 | 25 | 24 |
+
+### O que a simulação mostra
+
+1. **Ranking único é viável.** No fim de jogo as 6 classes ficam entre 25 e 28 inimigos (mediana), sem uma classe dominando.
+2. **As 60 rodadas quase não limitam.** Com equipamento Divino cada luta dura só **1,1 a 1,4 rodada** (2 a 3 no Cavaleiro). A
+   corrida acaba por **derrota** (a vida acaba), não por rodadas. Só o **Cavaleiro** esbarra no orçamento (5% a 80% das corridas,
+   conforme o orçamento e a carta). O orçamento só "morde" a partir de ~40 rodadas, e aí pune o Cavaleiro.
+3. **O Mítico sem gemas quase não joga.** Com +6% e início em 1,2, a mediana é de **2 a 5** inimigos. Como o ranking dá
+   prêmio a quem só participa, o modo precisa deixar o jogador médio passar de uns 10 inimigos.
+4. **A carta decide pouco no fim de jogo, muito no meio.** Ofensiva ≥ aleatória, mas a diferença é pequena com Divino; a defensiva
+   só ajuda o Cavaleiro quando o orçamento não aperta.
+
+### Varredura (inimigos derrotados, mediana; Divino + gemas, ofensiva)
+
+| Crescimento | Início | Orçamento | Mítico (6 classes) | Divino (6 classes) | Fim por rodadas (Cavaleiro) |
+| --- | --- | --- | --- | --- | --- |
+| +6% | 1,2 | 60 | 2 a 6 | 25 a 28 | 55% |
+| +10% | 1,2 | 60 | 2 a 4 | 12 a 20 | 5% |
+| +15% | 1,2 | 60 | 2 a 3 | 8 a 12 | 0% |
+| **+8%** | **0,8** | **60** | **10 a 16** | **25 a 28** | **5%** |
+| +8% | 0,8 | 40 | 10 a 16 | 23 a 28 | 80% (Div.), 55% (Mít.) |
+| +10% | 0,8 | 40 | 7 a 12 | 21 a 23 | 60% |
+| +10% | 0,6 | 40 | 15 a 17 | 24 a 25 | 70% |
+
+### Recomendação (proposta, a confirmar)
+
+- **+8% por inimigo, começando em 0,8, orçamento de 60** (já aplicado em `src/rules/poco.ts`): o Mítico sem gemas chega a
+  10 a 16 inimigos, o Divino a 25 a 28 e as classes ficam parecidas.
+- **Com 60 rodadas o modo mede sobrevivência, não velocidade.** Para a velocidade pesar, o orçamento precisa cair para ~40, mas
+  aí o **Cavaleiro** perde (80% das corridas dele acabam por rodadas). Duas saídas: manter 60, ou 40 com uma regra a favor do
+  Cavaleiro (por exemplo +1 rodada por inimigo derrotado, ou cartas de Fôlego mais comuns).
+- **Fôlego e Segunda Chance** valem pouco no fim de jogo e muito no meio; vale testar quando o bônus do dia entrar.
+- Os resultados mudam quando entrarem o **bônus e o ônus do dia** (elemento favorecido e elemento prejudicado): a simulação
+  será refeita com o sorteio dos 7 dias da semana.

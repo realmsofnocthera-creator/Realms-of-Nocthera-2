@@ -107,7 +107,7 @@ export function escalaDoAndar(dificuldade: DificuldadeDoLabirinto, andar: number
 }
 
 /** Os monstros do Grau II (10★ a 12★) e os antigos (7★ a 9★), sem as variantes. */
-function monstrosPorEstrela(de: number, ate: number): MonsterDefinition[] {
+export function monstrosPorEstrela(de: number, ate: number): MonsterDefinition[] {
   return MONSTROS_CACADA.filter((m) => {
     const d = DADOS_CACADA_MAP[m.id];
     return !!d && !d.varianteDe && !d.subespecie && d.estrela >= de && d.estrela <= ate;
@@ -141,7 +141,7 @@ export function guardiaoDoLabirinto(dificuldade: DificuldadeDoLabirinto): Monste
   return { ...escalado, id: g.id, nome: g.nome, chefe: true };
 }
 
-function escalarMonstro(base: MonsterDefinition, escala: number, elite: boolean): MonsterDefinition {
+export function escalarMonstro(base: MonsterDefinition, escala: number, elite: boolean): MonsterDefinition {
   const vida = AJUSTE_DO_MONSTRO.vida * escala * (elite ? BONUS_DA_ELITE.vida : 1);
   const ataque = AJUSTE_DO_MONSTRO.ataque * escala * (elite ? BONUS_DA_ELITE.ataque : 1);
   const a = base.atributos;
