@@ -43,6 +43,15 @@ export const CARTAS_DO_POCO_MAP: Readonly<Record<string, CartaDoPoco>> = Object.
 export const RODADAS_DO_FOLEGO = 4;
 export const VIDA_DA_SEGUNDA_CHANCE_PERCENTUAL = 30;
 
-/** Proposta: o bônus do dia (dano a mais no elemento) e o ônus do dia (dano a menos em outro elemento), em %. */
+/** Proposta: o bônus do dia (dano a mais no elemento) e o ônus do dia (dano a menos em outro elemento), em %. O ônus tem teto de 40% (decidido pelo Yuri em 07/12/2026). */
 export const BONUS_ELEMENTAL_DO_DIA = [20, 30, 40] as const;
-export const ONUS_ELEMENTAL_DO_DIA = [30, 40, 50] as const;
+export const ONUS_ELEMENTAL_DO_DIA = [20, 30, 40] as const;
+
+export const FURIA_PERCENTUAL = 30;
+export const OLHO_DE_AGUIA_PONTOS = 30;
+export const VITALIDADE_PERCENTUAL = 25;
+export const ESCUDO_VIVO_PERCENTUAL = 10;
+export const PRESSA_PERCENTUAL = 10;
+
+/** O Poço abre no Grau II, como o Labirinto. */
+export const NIVEL_DO_POCO = 31;

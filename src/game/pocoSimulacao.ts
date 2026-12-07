@@ -1,14 +1,12 @@
 import { resolverCombate } from '@/game/combat';
-import { criarSorteioDaSemente } from '@/game/gemas';
 import { combatenteComGemas, type Cenario, type Equipamento } from '@/game/gemasCombateSimulacao';
-import { escalarMonstro, monstrosPorEstrela } from '@/game/labirinto';
-import { bonusDasCartas, comModificadoresDoDia, escalaDoInimigo, modificadoresDoDia, rodadasDoOrcamento, sortearOfertaDeCartas } from '@/game/poco';
-import { CARTAS_MAXIMAS, VIDA_DA_SEGUNDA_CHANCE_PERCENTUAL, type IdDaCartaDoPoco } from '@/rules/poco';
+import { comCartasDoPoco, novaCorridaDoPoco, passoDoPoco } from '@/game/poco';
+import type { IdDaCartaDoPoco } from '@/rules/poco';
 
 /**
  * Simulação de balanço do Poço sem Fundo (07/12/2026, proposta a confirmar). Só para `docs/POCO_SEM_FUNDO.md`: não entra no jogo.
- * Uma corrida: inimigos em sequência (monstros 10★ a 12★ do bestiário), uma carta de 3 a cada morte, HP que passa de uma luta
- * para a outra, e o orçamento de rodadas da corrida inteira. Se a luta passa do que sobra do orçamento, a corrida acaba ali.
+ * Usa a mesma máquina de estados do servidor (`passoDoPoco`): inimigos do dia (com o bônus e o ônus do dia), uma carta de 3 a cada
+ * morte, HP que passa de uma luta para a outra e o orçamento de rodadas da corrida inteira.
  */
 export type Estrategia = 'ofensiva' | 'defensiva' | 'aleatoria';
 
@@ -17,55 +15,40 @@ const PRIORIDADE: Record<Exclude<Estrategia, 'aleatoria'>, IdDaCartaDoPoco[]> = 
   defensiva: ['couraca', 'vitalidade', 'sede', 'escudo-vivo', 'segunda-chance', 'furia', 'folego', 'golpe-letal', 'olho-de-aguia', 'perfuracao', 'pressa', 'eco-elemental'],
 };
 
-function escolherCarta(oferta: IdDaCartaDoPoco[], estrategia: Estrategia, sorteio: () => number): IdDaCartaDoPoco {
-  if (estrategia === 'aleatoria') return oferta[Math.floor(sorteio() * oferta.length)];
+function escolherCarta(oferta: IdDaCartaDoPoco[], estrategia: Estrategia, sorteio: () => number): number {
+  if (estrategia === 'aleatoria') return Math.floor(sorteio() * oferta.length);
   const ordem = PRIORIDADE[estrategia];
-  return [...oferta].sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b))[0];
+  const melhor = [...oferta].sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b))[0];
+  return oferta.indexOf(melhor);
 }
+
+/** Sem um dia fixo, cada corrida simulada cai num dia diferente (28 dias): a oferta de cartas e o bônus do dia são fixos por dia. */
+export const diaDaSemente = (semente: number): string => `2026-12-${String(((semente - 1) % 28) + 1).padStart(2, '0')}`;
 
 export interface ResultadoDoPoco {
   inimigos: number;
   rodadasUsadas: number;
   cartas: IdDaCartaDoPoco[];
-  motivo: 'rodadas' | 'derrota' | 'cartasFim';
+  motivo: 'rodadas' | 'derrota' | 'desistiu' | 'cartasFim';
 }
 
-/** `dia`: com ele a simulação aplica o bônus e o ônus daquele dia. */
-export interface ParametrosDoPoco { crescimento?: number; primeiro?: number; orcamento?: number; dia?: string }
-
-export function simularPoco(classeId: string, equipamento: Equipamento, cenario: Cenario, estrategia: Estrategia, semente: number, parametros: ParametrosDoPoco = {}): ResultadoDoPoco {
-  const sorteio = criarSorteioDaSemente(semente * 97 + 13);
-  const pool = monstrosPorEstrela(10, 12);
-  const cartas: IdDaCartaDoPoco[] = [];
-  let hp: number | undefined;
-  let hpMaxAntes = 0;
-  let rodadas = 0;
-  let inimigos = 0;
-  let reviveu = false;
-  for (let guarda = 0; guarda < 400; guarda++) {
-    const c = combatenteComGemas(classeId, cenario, semente, equipamento, bonusDasCartas(cartas, classeId));
-    if (hp === undefined) hp = c.hpMax;
-    else hp = Math.min(c.hpMax, hp + (c.hpMax - hpMaxAntes));
-    hpMaxAntes = c.hpMax;
-    c.hp = hp;
-    const base = pool[Math.floor(sorteio() * pool.length)];
-    const escalado = escalarMonstro(base, escalaDoInimigo(inimigos, parametros.crescimento, parametros.primeiro), false);
-    const monstro = parametros.dia ? comModificadoresDoDia(escalado, modificadoresDoDia(parametros.dia)) : escalado;
-    let r = resolverCombate(c, monstro, semente * 31 + guarda);
-    if (r.vencedor !== 'personagem' && cartas.includes('segunda-chance') && !reviveu) {
-      reviveu = true;
-      c.hp = Math.max(1, Math.round((c.hpMax * VIDA_DA_SEGUNDA_CHANCE_PERCENTUAL) / 100));
-      r = resolverCombate(c, monstro, semente * 31 + guarda + 7);
-    }
-    const gasto = r.logTurnos.length;
-    if (r.vencedor !== 'personagem') return { inimigos, rodadasUsadas: rodadas, cartas, motivo: 'derrota' };
-    if (rodadas + gasto > rodadasDoOrcamento(cartas, parametros.orcamento)) return { inimigos, rodadasUsadas: rodadas, cartas, motivo: 'rodadas' };
-    rodadas += gasto;
-    inimigos++;
-    hp = r.personagemFinal.hp;
-    if (cartas.length < CARTAS_MAXIMAS) cartas.push(escolherCarta(sortearOfertaDeCartas(sorteio), estrategia, sorteio));
+export function simularPoco(classeId: string, equipamento: Equipamento, cenario: Cenario, estrategia: Estrategia, semente: number, dia = diaDaSemente(semente)): ResultadoDoPoco {
+  const sorteio = (() => { let s = semente * 2654435761; return () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); })();
+  const base = combatenteComGemas(classeId, cenario, semente, equipamento);
+  let e = novaCorridaDoPoco(dia, base.hpMax);
+  const lutar = (monstro: Parameters<Parameters<typeof passoDoPoco>[2]>[0], hpAtual: number, cartas: readonly IdDaCartaDoPoco[], seed: number) => {
+    const c = comCartasDoPoco(structuredClone(base), cartas);
+    c.hp = Math.min(hpAtual, c.hpMax);
+    const r = resolverCombate(c, monstro, seed);
+    const venceu = r.vencedor === 'personagem';
+    return { venceu, hpFinal: venceu ? r.personagemFinal.hp : 0, rodadas: r.logTurnos.length };
+  };
+  for (let guarda = 0; e.fase !== 'fim' && guarda < 600; guarda++) {
+    e = e.fase === 'carta'
+      ? passoDoPoco(e, { tipo: 'carta', indice: escolherCarta(e.oferta, estrategia, sorteio) }, lutar, 0).estado
+      : passoDoPoco(e, { tipo: 'lutar' }, lutar, semente * 31 + guarda).estado;
   }
-  return { inimigos, rodadasUsadas: rodadas, cartas, motivo: 'cartasFim' };
+  return { inimigos: e.inimigos, rodadasUsadas: e.rodadasUsadas, cartas: e.cartas, motivo: e.motivo ?? 'cartasFim' };
 }
 
 export interface LinhaDoPoco {
@@ -82,10 +65,10 @@ export interface LinhaDoPoco {
   fimPorRodadas: number;
 }
 
-export function simularPocoEmLote(classes: readonly string[], combos: readonly { equipamento: Equipamento; cenario: Cenario }[], estrategias: readonly Estrategia[], corridas: number, parametros: ParametrosDoPoco = {}): LinhaDoPoco[] {
+export function simularPocoEmLote(classes: readonly string[], combos: readonly { equipamento: Equipamento; cenario: Cenario }[], estrategias: readonly Estrategia[], corridas: number, dia?: string): LinhaDoPoco[] {
   const linhas: LinhaDoPoco[] = [];
   for (const { equipamento, cenario } of combos) for (const estrategia of estrategias) for (const classeId of classes) {
-    const r = Array.from({ length: corridas }, (_, i) => simularPoco(classeId, equipamento, cenario, estrategia, i + 1, parametros));
+    const r = Array.from({ length: corridas }, (_, i) => simularPoco(classeId, equipamento, cenario, estrategia, i + 1, dia));
     const v = r.map((x) => x.inimigos).sort((a, b) => a - b);
     const kills = r.reduce((a, x) => a + x.inimigos, 0);
     const rod = r.reduce((a, x) => a + x.rodadasUsadas, 0);

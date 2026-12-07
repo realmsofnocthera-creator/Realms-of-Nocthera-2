@@ -160,22 +160,66 @@ derrotados. Ainda **sem** o bônus e o ônus do dia (que vêm no lote D1/D2).
 ## 8. Bônus e ônus do dia (lote D1, 07/12/2026, proposta a confirmar)
 
 **Como funciona (já no código, `src/game/poco.ts`):** o dia de Brasília (`AAAA-MM-DD`) é a semente. Sorteia **um elemento de bônus**
-(+20%, +30% ou +40% de dano daquele elemento) e **outro elemento de ônus** (−30%, −40% ou −50%). Os dois são sempre elementos
+(+20%, +30% ou +40% de dano daquele elemento) e **outro elemento de ônus** (−20%, −30% ou −40%; teto de −40% decidido pelo Yuri em 07/12/2026). Os dois são sempre elementos
 diferentes. Para o motor, o bônus é uma fraqueza a mais do monstro naquele elemento e o ônus é uma resistência a mais, usando os
 modificadores elementais que já existem: **o motor de combate não muda** (o golden master continua verde).
 
 **Só pesa quem bate com o elemento.** Um golpe sem elemento não é afetado. Quem tem arma, gema ou afinidade do elemento do bônus
 ganha, e quem depende do elemento do ônus perde.
 
-### Simulação de 14 dias seguidos (mediana de inimigos derrotados)
+### Simulação de 14 dias seguidos (mediana de inimigos derrotados; ônus de até −40%)
 
-| Equipamento | Pior dia | Melhor dia | Variação típica |
-| --- | --- | --- | --- |
-| Divino + gemas | 23 (Profeta, ônus de −50% Sagrado) | 30 (Cavaleiro e Feiticeiro) | ±10% |
-| Mítico sem gemas | 7 (Profeta, ônus de −50% Sagrado) | 22 (Samurai, bônus Terra) | grande |
+| Equipamento | Pior dia | Melhor dia |
+| --- | --- | --- |
+| Divino + gemas | 25 (Bandido) | 30 |
+| Mítico sem gemas | 8 (Profeta, ônus de −40% Sagrado) | 22 (bônus Terra) |
 
-- No fim de jogo o dia muda pouco o resultado (23 a 30), então o **ranking não vira loteria**.
-- No Mítico o dia pesa muito: a arma do conjunto é de um elemento só, e o ônus de −50% nesse elemento derruba o Profeta de 16 para 7.
-  Isso **é** o efeito que o Yuri pediu (mudar a build a cada dia), mas quem só tem uma arma de um elemento fica refém do sorteio.
-- Para suavizar sem tirar a graça: ônus no máximo −40% (proposta), ou deixar o ônus afetar só o dano **do elemento da arma**
-  pela metade. A decidir.
+- No fim de jogo o dia muda pouco o resultado (25 a 30), então o **ranking não vira loteria**.
+- No Mítico o dia ainda pesa, porque a arma do conjunto tem um elemento só, mas o pior dia subiu de 7 para 8 com o teto de −40%.
+  É o efeito que o Yuri pediu (a build muda a cada dia).
+
+## 9. A corrida no servidor (lote D2, 07/12/2026)
+
+**Já no código:** `src/game/poco.ts` (máquina de estados pura), `src/server/poco.ts` (transações) e as rotas `GET /api/poco`,
+`POST /api/poco/iniciar` e `POST /api/poco/agir`. Abre no Grau II, nível 31, e tem o interruptor `poco` no painel do Dono.
+
+- **Fluxo.** `lutar` (o servidor escolhe o inimigo do dia e resolve a luta) → se vencer, vem a oferta de 3 cartas → `carta` (escolhe
+  1) → `lutar` de novo. `desistir` acaba a corrida. O cliente nunca manda semente nem resultado.
+- **Inimigos e ofertas são do dia, iguais para todos.** O inimigo número N e as 3 cartas depois dele saem da semente do dia, então
+  recomeçar a corrida ou sair e voltar **não troca** as cartas. Só a semente do golpe (críticos, status) muda a cada luta.
+- **HP passa de uma luta para a outra** sem cura grátis. **Vitalidade** cura o que aumenta no HP máximo.
+- **Segunda Chance** revive uma vez com 30% do HP. **Fôlego** soma 4 rodadas ao orçamento. Uma luta que estoura o orçamento **não
+  conta** (a corrida acaba ali).
+- **Tentativas ilimitadas.** O registro guarda o **melhor do dia** (mais inimigos; empate, menos rodadas; empate, quem chegou
+  primeiro) e quantas corridas foram feitas. Zera à 0h de Brasília. A corrida que atravessa a meia-noite termina com o dia em que
+  começou e só pontua nesse dia.
+- **Cartas no motor.** Entram pelos ganchos que o motor já tem (dano crítico, penetração, redução de dano, roubo de vida, dano
+  elemental) e por ajustes diretos no combatente (dano, crítico, HP, Agilidade, Sobreescudo). **O motor de combate não mudou.**
+
+### A simulação agora usa a mesma máquina do servidor
+
+Refeita com `passoDoPoco` (cada corrida cai num dos 28 dias de dezembro, com o bônus e o ônus daquele dia). Mediana de inimigos
+derrotados, 56 corridas por linha, estratégia de carta ofensiva:
+
+| Classe | Mítico, sem gemas | Divino + gemas |
+| --- | --- | --- |
+| Bárbaro | 16 | 27 |
+| Cavaleiro | 15 | 28 |
+| Feiticeiro | 9 | 27 |
+| Bandido | 9 | 26 |
+| Profeta | 13 | 25 |
+| Samurai | 10 | 25 |
+
+- No fim de jogo as 6 classes ficam entre 25 e 28 (ranking único segue viável).
+- A estratégia **defensiva** (Couraça, Vitalidade, Sede primeiro) rende o mesmo no Divino para quase todas as classes, mas **estoura
+  as 60 rodadas** em 50% a 100% das corridas: lutar devagar custa orçamento. Para o **Cavaleiro**, que já luta devagar, a defensiva
+  é pior (16) e ele só vai bem com cartas de dano (28). Isso dá escolha real de carta.
+
+### O que falta (próximos lotes)
+
+| Lote | Entrega |
+| --- | --- |
+| D3 | Ranking do dia (todas as classes), fechamento à 0h de Brasília e as caixas de runa por posição |
+| D4 | As 108 runas com raridade: dados, sorteio sem repetir na caixa, equipar. **Depende dos textos do Yuri** |
+| D5 | Tela do Poço no kit da Forja, com print e prévia `/previa/poco` |
+| D6 | Runas no motor (gancho) com golden master e Poder das runas |
