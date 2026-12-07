@@ -1,5 +1,6 @@
 import { DESENVOLVIMENTO_ASSETS } from './desenvolvimentoAssets';
 import { ICONE_DA_ARVORE } from '@/assets/arvoreUi';
+import { ICONE_DAS_RUNAS_NO_MENU } from '@/assets/runasUi';
 import { NIVEL_QUE_ABRE_A_ARVORE } from './arvoreBase';
 
 export type DesenvolvimentoSecaoId =
@@ -9,7 +10,8 @@ export type DesenvolvimentoSecaoId =
   | 'avancoHabilidade'
   | 'maestrias'
   | 'grau2'
-  | 'arvore';
+  | 'arvore'
+  | 'runas';
 
 export interface DesenvolvimentoMenuItem {
   id: DesenvolvimentoSecaoId;
@@ -56,6 +58,14 @@ export const DESENVOLVIMENTO_MENU: readonly DesenvolvimentoMenuItem[] = [
     id: 'arvore',
     label: 'Árvore',
     icone: ICONE_DA_ARVORE,
+    disponivel: true,
+    nivelMinimo: NIVEL_QUE_ABRE_A_ARVORE,
+  },
+  {
+    // Runas de Habilidade (06/12/2026): abrem junto com o Grau II, logo abaixo da Árvore
+    id: 'runas',
+    label: 'Runas',
+    icone: ICONE_DAS_RUNAS_NO_MENU,
     disponivel: true,
     nivelMinimo: NIVEL_QUE_ABRE_A_ARVORE,
   },

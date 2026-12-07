@@ -29,6 +29,7 @@ import { AscensaoPanel } from './AscensaoPanel';
 import { MaestriasPanel } from './MaestriasPanel';
 import { Grau2Panel } from './Grau2Panel';
 import { ArvorePanel } from '@/components/arvore/ArvorePanel';
+import { RunasPanel } from '@/components/runas/RunasPanel';
 import { estadoDoGrau2 } from '@/rules/grau';
 
 export function DesenvolvimentoScreen() {
@@ -262,6 +263,7 @@ export function DesenvolvimentoScreen() {
             {secaoAtiva === 'avancoHabilidade' && <AscensaoPanel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
             {secaoAtiva === 'maestrias' && <MaestriasPanel character={character} />}
             {secaoAtiva === 'arvore' && <ArvorePanel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
+            {secaoAtiva === 'runas' && <RunasPanel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
             {secaoAtiva === 'grau2' && <Grau2Panel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
           </section>
         </div>

@@ -3,6 +3,7 @@ import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firest
 import { AVATARES_DISPONIVEIS, getAvatarById } from '@/rules/avatars';
 import { entradaDaArenaDoDocumento, LUTAS_GUARDADAS, semanasNaArenaDoDocumento, type EntradaDaArena, type ModoDaArena, type ReplayDaArena } from '@/rules/arena';
 import { bausDeEscolhaDoDocumento } from '@/rules/arenaRanqueada';
+import { runasDoDocumento } from '@/rules/runas';
 import { campeonatoDoDocumento, type CampeonatoDoDia } from '@/rules/campeonato';
 import { bloqueadosDoDocumento, canalDoDocumento, type CanalDocumento } from '@/rules/chat';
 import { comprasNaLojaDoDocumento } from '@/rules/loja';
@@ -417,6 +418,7 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(data.poco && typeof data.poco === 'object' && typeof (data.poco as Record<string, unknown>).dia === 'string'
       ? { poco: data.poco as NonNullable<CharacterDocument['poco']> }
       : {}),
+    ...(runasDoDocumento(data.runas) ? { runas: runasDoDocumento(data.runas) } : {}),
     ...(Array.isArray(data.batalhaSangrentaVencidas)
       ? { batalhaSangrentaVencidas: (data.batalhaSangrentaVencidas as unknown[]).filter((v): v is string => typeof v === 'string') }
       : {}),
@@ -537,6 +539,7 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),
     ...(char.labirinto ? { labirinto: char.labirinto } : {}),
     ...(char.poco ? { poco: char.poco } : {}),
+    ...(char.runas ? { runas: char.runas } : {}),
     ...(char.batalhaSangrentaVencidas ? { batalhaSangrentaVencidas: char.batalhaSangrentaVencidas } : {}),
     ...(char.torreAndar ? { torreAndar: char.torreAndar } : {}),
     // Poder Total: campo derivado a cada gravação, só para o banco poder ordenar o Ranking

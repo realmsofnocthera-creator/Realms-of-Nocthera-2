@@ -27,6 +27,8 @@ import type { ResultadoCombate } from '@/game/combat';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { GRAU_2 } from '@/rules/grau';
 import { ArvorePanel } from '@/components/arvore/ArvorePanel';
+import { RunasPanel } from '@/components/runas/RunasPanel';
+import type { EspacoDaRuna } from '@/rules/runas';
 import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
 
@@ -75,6 +77,12 @@ function Moldura({ children }: { children: React.ReactNode }) {
 function ArvoreDaPrevia({ inicial, caminhoInicial, noInicial }: { inicial: CharacterDocument; caminhoInicial: number; noInicial?: string }) {
   const [c, setC] = useState(inicial);
   return <ArvorePanel character={c} idToken="previa" onCharacterChange={setC} caminhoInicial={caminhoInicial} noInicial={noInicial} />;
+}
+
+/** As Runas da prévia com o personagem em estado local (equipar chama a rota, que o teste simula). */
+function RunasDaPrevia({ inicial, aba, runa }: { inicial: CharacterDocument; aba: EspacoDaRuna; runa?: string }) {
+  const [c, setC] = useState(inicial);
+  return <RunasPanel character={c} idToken="previa" onCharacterChange={setC} abaInicial={aba} runaInicial={runa} />;
 }
 
 export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition } }) {
@@ -209,6 +217,32 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
           </aside>
           <section style={{ flex: 1, minWidth: 0 }}>
             <ArvoreDaPrevia inicial={c} caminhoInicial={i} noInicial={noInicial} />
+          </section>
+        </div>
+      </Moldura>
+    );
+  }
+  if (cena === 'runas') {
+    // as Runas sem login: estado=vazio|meio|cheio, aba=basico|especial|ultimate, runa=<id da runa> abre o detalhe, sub=<subclasse>
+    const estado = opcoes.estado ?? 'meio';
+    const aba = (opcoes.aba ?? 'basico') as EspacoDaRuna;
+    const sub = opcoes.sub ?? 'bastiao';
+    const possuidas: Record<string, string> = estado === 'vazio' ? {} : {
+      'cavaleiro:basico:escudo': 'epico', 'cavaleiro:basico:perfurante': 'raro', 'bastiao:basico:sede': 'lendario',
+      'cavaleiro:especial:barreira': 'mitico', 'cavaleiro:especial:purga': 'comum', 'bastiao:especial:purga': 'muitoRaro',
+      'cavaleiro:ultimate:renasc': 'divino', 'cavaleiro:ultimate:grito': 'raro', 'barbaro:basico:sede': 'divino',
+      ...(estado === 'cheio' ? { 'bastiao:basico:escudo': 'comum', 'bastiao:ultimate:quebra': 'epico', 'bastiao:ultimate:renasc': 'lendario' } : {}),
+    };
+    const equipadas = estado === 'vazio' ? {} : { basico: 'cavaleiro:basico:escudo', especial: 'cavaleiro:especial:barreira', ...(estado === 'cheio' ? { ultimate: 'cavaleiro:ultimate:renasc' } : {}) };
+    const c = heroi({ nivel: 45, grau: 2, subclasseAtualId: sub, runas: { possuidas, equipadas } });
+    return (
+      <Moldura>
+        <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>
+          <aside style={{ width: '19cqw', flexShrink: 0 }}>
+            <DesenvolvimentoMenu secaoAtiva="runas" onSelectSecao={() => {}} pontosDisponiveis={0} nivel={c.nivel} />
+          </aside>
+          <section style={{ flex: 1, minWidth: 0 }}>
+            <RunasDaPrevia inicial={c} aba={aba} runa={opcoes.runa} />
           </section>
         </div>
       </Moldura>

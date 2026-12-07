@@ -133,6 +133,7 @@ import {
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import type { RegistroDoLabirinto } from '@/game/labirinto';
 import type { RegistroDoPoco } from '@/game/poco';
+import type { RunasDoPersonagem } from '@/rules/runas';
 import { MENSAGEM_BLOQUEIO_RECICLAGEM, planejarReciclagemArma, planejarReciclagemArmadura } from '@/game/reciclagem';
 import { emblemasNoCombate } from '@/game/emblemasEfeitos';
 import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
@@ -244,6 +245,8 @@ export interface CharacterDocument {
   labirinto?: RegistroDoLabirinto;
   /** Poço sem Fundo: o melhor do dia, as corridas feitas e a corrida em andamento (ou a última). */
   poco?: RegistroDoPoco;
+  /** Runas de Habilidade: as que o personagem tem (com a raridade) e as equipadas, 1 por habilidade. */
+  runas?: RunasDoPersonagem;
   /** Batalha Sangrenta: dificuldades já vencidas (cada uma abre ao vencer a anterior). */
   batalhaSangrentaVencidas?: string[];
   /** Torre Celestial: o andar mais alto já vencido (o personagem enfrenta o seguinte). */
@@ -608,6 +611,7 @@ function mesclarPersonagem(
     ...((updates.batalhaSangrenta ?? current.batalhaSangrenta) ? { batalhaSangrenta: updates.batalhaSangrenta ?? current.batalhaSangrenta } : {}),
     ...((updates.labirinto ?? current.labirinto) ? { labirinto: updates.labirinto ?? current.labirinto } : {}),
     ...((updates.poco ?? current.poco) ? { poco: updates.poco ?? current.poco } : {}),
+    ...((updates.runas ?? current.runas) ? { runas: updates.runas ?? current.runas } : {}),
     ...((updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas) ? { batalhaSangrentaVencidas: updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas } : {}),
     ...((updates.torreAndar ?? current.torreAndar) !== undefined ? { torreAndar: updates.torreAndar ?? current.torreAndar } : {}),
     ...((updates.campanha ?? current.campanha) ? { campanha: updates.campanha ?? current.campanha } : {}),

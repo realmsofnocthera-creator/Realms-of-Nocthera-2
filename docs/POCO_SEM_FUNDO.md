@@ -220,6 +220,25 @@ derrotados, 56 corridas por linha, estratégia de carta ofensiva:
 | Lote | Entrega |
 | --- | --- |
 | D3 | Ranking do dia (todas as classes), fechamento à 0h de Brasília e as caixas de runa por posição |
-| D4 | As 108 runas com raridade: dados, sorteio sem repetir na caixa, equipar. **Depende dos textos do Yuri** |
+| D4 | **Feito (07/12/2026):** as 108 runas com raridade, equipar e a tela de Runas (seção 10). Nomes e textos provisórios, a aprovar |
 | D5 | Tela do Poço no kit da Forja, com print e prévia `/previa/poco` |
 | D6 | Runas no motor (gancho) com golden master e Poder das runas |
+
+## 10. As 108 runas e a tela de Runas (lote D4, 07/12/2026, proposta a confirmar)
+
+**Dados** (`src/rules/runas.ts`): 24 efeitos (8 por espaço), cada um com 7 valores, um por raridade (Comum a Divino). Cada dono
+(6 classes + 12 subclasses) usa 2 efeitos por espaço: 18 × 3 × 2 = **108 runas**, id `<dono>:<espaco>:<efeito>`. Nomes e textos
+são **provisórios**; os efeitos e números por raridade são proposta do Claude.
+
+**Equipar** (`src/server/runas.ts`, rotas `/api/runas/equipar` e `/api/runas/desequipar`): exige Grau II, nível 31, runa possuída e
+dono igual à classe ou à subclasse atual. 1 runa por espaço; equipar outra troca a antiga. Tudo em transação.
+
+**Concessão:** `concederRuna` guarda a runa de **maior raridade** e devolve `repetida` quando já havia uma igual ou melhor. As caixas do
+D3 usam essa função.
+
+**Tela:** item "Runas" no menu do Desenvolvimento (nível 31), com 3 espaços equipados, abas Ataque / Especial / Ultimate, pop-up
+com o efeito em todas as raridades. Prévia: `/previa/runas?estado=vazio|meio|cheio&aba=...&runa=<id>`.
+
+**Ainda não afeta o combate:** o gancho no motor, com golden master, é o lote D6.
+
+**Decisão pendente:** o que acontece com a runa **repetida** (proposta: vira Pó). Hoje a repetida é descartada sem efeito.
