@@ -12,6 +12,7 @@ import { chaveDoNomeDaGuilda, type GuildaDocumento } from '@/rules/guilda';
 import type { EntradaDoChefeSemanal } from '@/rules/chefeSemanal';
 import type { PartyDocumento } from '@/rules/testeEquipe';
 import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
+import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
 import type { AnuncioDoMercado } from '@/rules/mercado';
 import type { LeilaoDoDia } from '@/rules/leilao';
@@ -138,6 +139,9 @@ export interface ContextoTransacao {
   /** `oculto`: a entrada à parte de quem está com limite silencioso (6.5-7). */
   lerEntradaChefeMundial(dia: string, uid: string, oculto?: boolean): Promise<EntradaDoChefeMundial | null>;
   gravarEntradaChefeMundial(entrada: EntradaDoChefeMundial): void;
+  /** Poço sem Fundo: o melhor do jogador no dia (`oculto`: a entrada à parte de quem está com limite silencioso). */
+  lerEntradaDoPoco(dia: string, uid: string, oculto?: boolean): Promise<EntradaDoPoco | null>;
+  gravarEntradaDoPoco(entrada: EntradaDoPoco): void;
   /** Correio: uma mensagem para todos (para resgatar o presente dela). */
   lerMensagemGeral(id: string): Promise<MensagemGeral | null>;
   /** Contas criadas numa rede nas últimas 24 horas (6.5-6). */
@@ -320,6 +324,11 @@ export interface Repositorio {
   contarAcimaNoChefeMundial(dia: string, dano: number): Promise<number>;
   /** `oculto`: a entrada à parte de quem está com limite silencioso (6.5-7). */
   lerEntradaChefeMundial(dia: string, uid: string, oculto?: boolean): Promise<EntradaDoChefeMundial | null>;
+  /** Poço sem Fundo: os jogadores do dia com mais pontos (inimigos e, no empate, menos rodadas). */
+  listarPoco(dia: string, limite: number): Promise<EntradaDoPoco[]>;
+  /** Quantos jogadores do dia têm mais pontos (a posição é isso + 1). */
+  contarAcimaNoPoco(dia: string, pontos: number): Promise<number>;
+  lerEntradaDoPoco(dia: string, uid: string, oculto?: boolean): Promise<EntradaDoPoco | null>;
   /** Correio: as mensagens para todos criadas a partir de `desde` (ISO), das mais novas para as mais antigas. */
   listarMensagensGerais(desde: string, limite: number): Promise<MensagemGeral[]>;
   gravarMensagemGeral(mensagem: MensagemGeral): Promise<void>;

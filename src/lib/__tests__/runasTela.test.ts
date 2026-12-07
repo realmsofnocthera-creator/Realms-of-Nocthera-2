@@ -16,11 +16,13 @@ describe('runasDaTela', () => {
     expect(runasDaTela({ ...(base as object), nivel: 30 } as never).aberto).toBe(false);
   });
   it('lista da maior raridade para a menor, marca a equipada e a que não é do personagem', () => {
-    const t = runasDaTela({ ...(base as object), runas: { possuidas: { 'cavaleiro:basico:escudo': 'raro', 'barbaro:basico:sede': 'divino', 'cavaleiro:ultimate:renasc': 'epico' }, equipadas: { basico: 'cavaleiro:basico:escudo' } } } as never);
+    const t = runasDaTela({ ...(base as object), runas: { possuidas: { 'cavaleiro:basico:escudo': { raro: 2 }, 'barbaro:basico:sede': { divino: 1 }, 'cavaleiro:ultimate:renasc': { epico: 1 } }, equipadas: { basico: { id: 'cavaleiro:basico:escudo', raridade: 'raro' } } } } as never);
     expect(t.runas.map((r) => r.runa.id)).toEqual(['barbaro:basico:sede', 'cavaleiro:ultimate:renasc', 'cavaleiro:basico:escudo']);
     expect(t.runas[0].equipavel).toBe(false);
     expect(t.runas[0].donoNome).toBe('Bárbaro');
     expect(t.runas[2].equipada).toBe(true);
+    expect(t.runas[2].copias).toBe(2);
+    expect(t.runas[2].chave).toBe('cavaleiro:basico:escudo|raro');
     expect(t.slots[0].equipada?.runa.id).toBe('cavaleiro:basico:escudo');
     expect(t.runas[2].tabela).toHaveLength(7);
     expect(t.runas[2].tabela.filter((x) => x.atual)).toHaveLength(1);

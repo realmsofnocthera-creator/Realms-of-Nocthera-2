@@ -14,6 +14,6 @@ export async function POST(req: NextRequest) {
     const limiteConta = limitarPorConta(user.uid, 'escrita');
     if (limiteConta) return limiteConta;
     const corpo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    return NextResponse.json(await equiparRuna(user.uid, corpo.runaId));
+    return NextResponse.json(await equiparRuna(user.uid, corpo.runaId, corpo.raridade));
   });
 }

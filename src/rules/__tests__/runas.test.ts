@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSES } from '@/rules/classes';
 import { SUBCLASSES } from '@/rules/subclasses';
-import { DONOS_DE_RUNA, EFEITOS_DE_RUNA, EFEITOS_DE_RUNA_MAP, ESPACOS_DA_RUNA, RARIDADES_DA_RUNA, RUNAS, receberRuna, runasDoDocumento, textoDaRuna } from '@/rules/runas';
+import { copiasDaRuna, DONOS_DE_RUNA, EFEITOS_DE_RUNA, EFEITOS_DE_RUNA_MAP, ESPACOS_DA_RUNA, melhorRaridadeDaRuna, RARIDADES_DA_RUNA, RUNAS, receberRuna, runasDoDocumento, textoDaRuna } from '@/rules/runas';
 
 describe('Runas de Habilidade (regras)', () => {
   it('são 108: 2 por habilidade, para as 6 classes e as 12 subclasses', () => {
@@ -33,20 +33,29 @@ describe('Runas de Habilidade (regras)', () => {
     expect(textoDaRuna(RUNAS.find((r) => r.efeitoId === 'curto-e')!, 'comum').custo).toBe('−40% de dano da Especial');
     expect(RARIDADES_DA_RUNA).toHaveLength(7);
   });
-  it('a runa repetida só vale se for de raridade maior', () => {
+  it('a runa repetida fica no inventário, uma cópia a mais por raridade', () => {
     const id = RUNAS[0].id;
     const a = receberRuna(undefined, id, 'raro');
     expect(a.repetida).toBe(false);
-    expect(receberRuna(a.runas, id, 'comum')).toEqual({ runas: a.runas, repetida: true });
-    const b = receberRuna(a.runas, id, 'epico');
-    expect(b.runas.possuidas[id]).toBe('epico');
+    expect(a.runas.possuidas[id]).toEqual({ raro: 1 });
+    const b = receberRuna(a.runas, id, 'raro');
     expect(b.repetida).toBe(true);
+    expect(b.runas.possuidas[id]).toEqual({ raro: 2 });
+    const c = receberRuna(b.runas, id, 'epico');
+    expect(c.runas.possuidas[id]).toEqual({ raro: 2, epico: 1 });
+    expect(melhorRaridadeDaRuna(c.runas.possuidas[id])).toBe('epico');
+    expect(copiasDaRuna(c.runas, id, 'raro')).toBe(2);
+    expect(copiasDaRuna(undefined, id, 'raro')).toBe(0);
   });
-  it('lê do banco só o que é válido', () => {
+  it('lê do banco só o que é válido (e aceita o formato antigo)', () => {
     const id = RUNAS[0].id;
     expect(runasDoDocumento(null)).toBeUndefined();
-    expect(runasDoDocumento({ possuidas: { x: 'raro' } })).toBeUndefined();
-    const ok = runasDoDocumento({ possuidas: { [id]: 'raro', inventada: 'raro', [RUNAS[1].id]: 'lixo' }, equipadas: { basico: id, especial: 'outra' } });
-    expect(ok).toEqual({ possuidas: { [id]: 'raro' }, equipadas: { basico: id } });
+    expect(runasDoDocumento({ possuidas: { x: { raro: 1 } } })).toBeUndefined();
+    const ok = runasDoDocumento({ possuidas: { [id]: { raro: 2, epico: 0, lixo: 3 }, inventada: { raro: 1 }, [RUNAS[1].id]: { raro: -1 } }, equipadas: { basico: { id, raridade: 'raro' }, especial: 'outra' } });
+    expect(ok).toEqual({ possuidas: { [id]: { raro: 2 } }, equipadas: { basico: { id, raridade: 'raro' } } });
+    const antigo = runasDoDocumento({ possuidas: { [id]: 'epico' }, equipadas: { basico: id } });
+    expect(antigo).toEqual({ possuidas: { [id]: { epico: 1 } }, equipadas: { basico: { id, raridade: 'epico' } } });
+    // equipada numa raridade que não tem mais: cai para a melhor que existe
+    expect(runasDoDocumento({ possuidas: { [id]: { raro: 1 } }, equipadas: { basico: { id, raridade: 'divino' } } })?.equipadas.basico).toEqual({ id, raridade: 'raro' });
   });
 });

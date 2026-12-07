@@ -87,7 +87,7 @@ qualidade compensa a quantidade, mas vale confirmar que é essa a intenção.
 ## 5. O que ainda falta decidir
 
 1. A runa de subclasse sai só para quem **já escolheu** a subclasse? (proposta: sim)
-2. **Runa repetida:** junta cópias e sobe de raridade, ou vira Pó? (proposta: junta cópias)
+2. ~~**Runa repetida**~~ **decidido pelo Yuri (07/12/2026): a repetida continua no inventário**, para trocas entre jogadores e outros usos. Cada cópia guarda a sua raridade.
 3. Quantas runas por espaço o jogador **equipa** (proposta: 1 por espaço, as 3 ao mesmo tempo)
 4. As 108 runas: quem escreve os efeitos? (proposta: o Claude propõe por arquétipo, o Yuri aprova)
 5. Risco de equilíbrio do ranking único: uma classe pode dominar o topo. A simulação por classe mede isso antes de abrir.
@@ -219,7 +219,7 @@ derrotados, 56 corridas por linha, estratégia de carta ofensiva:
 
 | Lote | Entrega |
 | --- | --- |
-| D3 | Ranking do dia (todas as classes), fechamento à 0h de Brasília e as caixas de runa por posição |
+| D3 | **Feito (07/12/2026):** ranking do dia, fechamento à 0h de Brasília e as caixas de runa por posição (seção 11) |
 | D4 | **Feito (07/12/2026):** as 108 runas com raridade, equipar e a tela de Runas (seção 10). Nomes e textos provisórios, a aprovar |
 | D5 | Tela do Poço no kit da Forja, com print e prévia `/previa/poco` |
 | D6 | Runas no motor (gancho) com golden master e Poder das runas |
@@ -233,12 +233,48 @@ são **provisórios**; os efeitos e números por raridade são proposta do Claud
 **Equipar** (`src/server/runas.ts`, rotas `/api/runas/equipar` e `/api/runas/desequipar`): exige Grau II, nível 31, runa possuída e
 dono igual à classe ou à subclasse atual. 1 runa por espaço; equipar outra troca a antiga. Tudo em transação.
 
-**Concessão:** `concederRuna` guarda a runa de **maior raridade** e devolve `repetida` quando já havia uma igual ou melhor. As caixas do
-D3 usam essa função.
+**Inventário:** `possuidas` guarda **quantas cópias** de cada raridade o jogador tem (`{ raro: 2, epico: 1 }`); a runa repetida **fica**,
+como o Yuri decidiu em 07/12/2026. A equipada é `{ id, raridade }` e continua contando no inventário. Equipar sem dizer a raridade
+usa a melhor cópia. O formato antigo (id → raridade) ainda é lido.
 
 **Tela:** item "Runas" no menu do Desenvolvimento (nível 31), com 3 espaços equipados, abas Ataque / Especial / Ultimate, pop-up
 com o efeito em todas as raridades. Prévia: `/previa/runas?estado=vazio|meio|cheio&aba=...&runa=<id>`.
 
 **Ainda não afeta o combate:** o gancho no motor, com golden master, é o lote D6.
 
-**Decisão pendente:** o que acontece com a runa **repetida** (proposta: vira Pó). Hoje a repetida é descartada sem efeito.
+## 11. Ranking do dia e caixas de runa (lote D3, 07/12/2026)
+
+**Ranking único** (todas as classes), por dia de Brasília. Vale a **melhor corrida do dia**: mais inimigos derrotados; empate, menos
+rodadas gastas; empate total divide a posição. Só entra quem derrotou **pelo menos 1 inimigo** (quem desistiu na porta fica só na
+participação). O melhor de cada jogador fica em `pocoDoDia/{dia}/jogadores/{uid}` (o limite silencioso, em `ocultos`, fora do ranking).
+A posição é "quantos têm mais pontos + 1", como no Chefe Mundial. A tela recebe o top 10, a posição do jogador, a hora que o dia fecha
+(0h de Brasília) e a tabela de faixas (`classificacao` em `GET /api/poco`).
+
+**Fechamento sem cron.** Como no Chefe Mundial, o dia fecha "na primeira visita": ao abrir o Poço ou o Correio, o servidor manda a caixa
+dos dias que já passaram (`mandarCaixasDoPoco`). Quem entrou no Poço no dia (marcado ao iniciar a corrida) recebe a caixa da faixa; do
+101º em diante, ou sem ter entrado no ranking, vale a de participação. Cada dia é entregue **uma vez** (`pocoDias[].enviada`).
+
+**A caixa** vem no Correio como presente `runas`: runas **diferentes**, só da **classe** do jogador e, se ele já escolheu, da
+**subclasse** (no momento da entrega). O sorteio usa a semente `poco:<dia>:<uid>`, então o mesmo dia dá sempre a mesma caixa. Resgatar
+põe as cópias no inventário (a repetida também).
+
+| Faixa | Sorteios | Chances (proposta; a mais alta é do Yuri) |
+| --- | --- | --- |
+| 1º | 4 | Lendário 70%, Mítico 28%, **Divino 2%** |
+| 2º | 3 | Épico 60%, Lendário 30%, Mítico 9%, **Divino 1%** |
+| 3º | 2 | Épico 65,1%, Lendário 27%, Mítico 7%, **Divino 0,9%** |
+| 4º–10º | 2 | Muito raro 55%, Épico 30%, Lendário 12%, **Mítico 3%** |
+| 11º–50º | 4 | Raro 55%, Muito raro 30%, Épico 12%, **Lendário 3%** |
+| 51º–100º | 3 | Comum 45%, Raro 30%, Muito raro 18%, **Épico 7%** |
+| Participação | 2 | Comum 50%, Raro 33%, **Muito raro 17%** |
+
+**Pontos a conferir:** (1) com poucos jogadores no dia, quem fica em 1º leva a caixa de 4 Lendário+ com qualquer pontuação (o mínimo de
+1 inimigo evita só o caso de zero); (2) uma classe com 6 runas (12 com subclasse) esgota o sorteio de runas **diferentes** se a caixa tiver
+mais sorteios que isso, o que não acontece com a tabela atual.
+
+### O que falta (próximos lotes)
+
+| Lote | Entrega |
+| --- | --- |
+| D5 | Tela do Poço no kit da Forja, com print e `/previa/poco` (corrida, cartas, ranking e a tabela de caixas) |
+| D6 | Runas no motor (gancho) com golden master e Poder das runas |

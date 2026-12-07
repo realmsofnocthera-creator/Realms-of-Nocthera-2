@@ -58,7 +58,7 @@ export function RunasPanel({ character, idToken, onCharacterChange, className = 
   }
 
   const daAba = tela.runas.filter((r) => r.runa.espaco === aba);
-  const selecionada = tela.runas.find((r) => r.runa.id === aberta) ?? null;
+  const selecionada = tela.runas.find((r) => r.chave === aberta) ?? null;
 
   const agir = async (rota: string, corpo: unknown, mensagem: string) => {
     setOcupado(true);
@@ -84,7 +84,7 @@ export function RunasPanel({ character, idToken, onCharacterChange, className = 
             <li key={s.espaco}>
               <button
                 type="button"
-                onClick={() => (s.equipada ? setAberta(s.equipada.runa.id) : setAba(s.espaco))}
+                onClick={() => (s.equipada ? setAberta(s.equipada.chave) : setAba(s.espaco))}
                 aria-label={`${s.nomeDoEspaco}: ${s.equipada ? s.equipada.runa.nome : T.vazio}`}
                 className="w-full flex flex-col items-center gap-[0.8cqw] cursor-pointer text-center"
               >
@@ -112,11 +112,11 @@ export function RunasPanel({ character, idToken, onCharacterChange, className = 
         ) : (
           <ul className="flex flex-col gap-[1.2cqw]">
             {daAba.map((r) => (
-              <li key={r.runa.id}>
-                <button type="button" onClick={() => setAberta(r.runa.id)} className="w-full flex items-center gap-[2cqw] text-left cursor-pointer p-[0.8cqw] rounded-[1cqw] hover:bg-[#12203A]" aria-label={`${r.runa.nome}, ${r.nomeDaRaridade}${r.equipada ? `, ${T.equipada}` : ''}`}>
+              <li key={r.chave}>
+                <button type="button" onClick={() => setAberta(r.chave)} className="w-full flex items-center gap-[2cqw] text-left cursor-pointer p-[0.8cqw] rounded-[1cqw] hover:bg-[#12203A]" aria-label={`${r.runa.nome}, ${r.nomeDaRaridade}${r.equipada ? `, ${T.equipada}` : ''}`}>
                   <PedraDaRuna espaco={r.runa.espaco} cor={r.cor} tamanho={11} apagada={!r.equipavel} />
                   <span className="min-w-0 flex-1">
-                    <span className={`${TEXTO_PIXEL} block text-[2.4cqw] leading-tight font-bold truncate`} style={{ color: r.cor }}>{r.runa.nome}<span className="text-[1.8cqw] text-[#8FB3D1] font-normal"> · {r.nomeDaRaridade} · {r.donoNome}</span></span>
+                    <span className={`${TEXTO_PIXEL} block text-[2.4cqw] leading-tight font-bold truncate`} style={{ color: r.cor }}>{r.runa.nome}<span className="text-[1.8cqw] text-[#8FB3D1] font-normal"> · {r.nomeDaRaridade} · {r.donoNome}{r.copias > 1 ? ` · ×${r.copias}` : ''}</span></span>
                     <span className={`${TEXTO_PIXEL} block text-[1.9cqw] leading-snug text-[#C7D8E8]`}>{r.texto.efeito}</span>
                   </span>
                   {r.equipada && <span className={`${TEXTO_PIXEL} shrink-0 text-[1.8cqw] font-bold text-[#6FE3EE]`}>{T.equipada}</span>}
@@ -132,7 +132,7 @@ export function RunasPanel({ character, idToken, onCharacterChange, className = 
 
       {selecionada && (
         <PopupDoKit titulo={selecionada.runa.nome} aoFechar={() => { setAberta(null); setErro(null); }}>
-          <DetalheDaRuna r={selecionada} ocupado={ocupado} erro={erro} aoEquipar={() => void agir('/api/runas/equipar', { runaId: selecionada.runa.id }, T.equipou(selecionada.runa.nome))} aoTirar={() => void agir('/api/runas/desequipar', { espaco: selecionada.runa.espaco }, T.tirou(selecionada.runa.nome))} aoFechar={() => { setAberta(null); setErro(null); }} />
+          <DetalheDaRuna r={selecionada} ocupado={ocupado} erro={erro} aoEquipar={() => void agir('/api/runas/equipar', { runaId: selecionada.runa.id, raridade: selecionada.raridade }, T.equipou(selecionada.runa.nome))} aoTirar={() => void agir('/api/runas/desequipar', { espaco: selecionada.runa.espaco }, T.tirou(selecionada.runa.nome))} aoFechar={() => { setAberta(null); setErro(null); }} />
         </PopupDoKit>
       )}
     </div>
@@ -146,7 +146,7 @@ function DetalheDaRuna({ r, ocupado, erro, aoEquipar, aoTirar, aoFechar }: { r: 
         <PedraDaRuna espaco={r.runa.espaco} cor={r.cor} tamanho={16} />
         <div className="min-w-0">
           <h3 className="font-cinzel font-extrabold text-[3.2cqw] leading-tight" style={{ color: r.cor }}>{r.runa.nome}</h3>
-          <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#9CC4E0] leading-snug`}>{r.nomeDaRaridade} · {NOME_DO_ESPACO[r.runa.espaco]}: {r.runa.habilidade}</p>
+          <p className={`${TEXTO_PIXEL} text-[2cqw] text-[#9CC4E0] leading-snug`}>{r.nomeDaRaridade} · {NOME_DO_ESPACO[r.runa.espaco]}: {r.runa.habilidade}{r.copias > 1 ? ` · você tem ${r.copias} cópias` : ''}</p>
           <p className={`${TEXTO_PIXEL} text-[1.9cqw] text-[#8FB3D1] leading-snug`}>{r.donoNome}</p>
         </div>
       </div>

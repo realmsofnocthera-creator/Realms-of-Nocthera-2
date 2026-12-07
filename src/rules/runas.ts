@@ -138,42 +138,76 @@ export function textoDaRuna(runa: Runa, raridade: RaridadeDaRuna): { efeito: str
 /** Os donos cujas runas o personagem pode equipar: a classe e a subclasse atual. */
 export const donosDoPersonagem = (classeId: string, subclasseId: string | null | undefined): string[] => [classeId, ...(subclasseId ? [subclasseId] : [])];
 
-/** As runas que o personagem guarda e equipa. */
+/** Quantas cópias de cada raridade o personagem tem de uma runa. */
+export type CopiasDaRuna = Partial<Record<RaridadeDaRuna, number>>;
+
+/** A runa equipada: qual e em que raridade (a cópia equipada continua contando no inventário). */
+export interface RunaEquipada {
+  id: string;
+  raridade: RaridadeDaRuna;
+}
+
+/**
+ * As runas que o personagem guarda e equipa. Decidido pelo Yuri em 07/12/2026: a runa repetida **fica no inventário** (cada cópia,
+ * com a sua raridade), para trocas entre jogadores e outros usos futuros.
+ */
 export interface RunasDoPersonagem {
-  /** A melhor raridade de cada runa que já veio. */
-  possuidas: Record<string, RaridadeDaRuna>;
-  equipadas: Partial<Record<EspacoDaRuna, string>>;
+  possuidas: Record<string, CopiasDaRuna>;
+  equipadas: Partial<Record<EspacoDaRuna, RunaEquipada>>;
 }
 
 export const MENSAGEM_DAS_RUNAS = {
   nivel: 'As Runas abrem no nível 31 (Grau II).',
   invalida: 'Runa inválida.',
   naoTem: 'Você não tem essa runa.',
+  raridade: 'Raridade de runa inválida.',
   doutroDono: 'Essa runa é de outra classe ou subclasse.',
   espaco: 'Espaço de runa inválido.',
 } as const;
 
-/** Recebe uma runa: guarda a de maior raridade (repetida de raridade igual ou menor não muda nada) e diz se foi repetida. */
-export function receberRuna(runas: RunasDoPersonagem | undefined, runaId: string, raridade: RaridadeDaRuna): { runas: RunasDoPersonagem; repetida: boolean } {
-  const atual = runas ?? { possuidas: {}, equipadas: {} };
-  const tem = atual.possuidas[runaId];
-  if (tem && RARIDADES_DA_RUNA.indexOf(tem) >= RARIDADES_DA_RUNA.indexOf(raridade)) return { runas: atual, repetida: true };
-  return { runas: { ...atual, possuidas: { ...atual.possuidas, [runaId]: raridade } }, repetida: !!tem };
+/** A melhor raridade entre as cópias (ou undefined se não há nenhuma). */
+export function melhorRaridadeDaRuna(copias: CopiasDaRuna | undefined): RaridadeDaRuna | undefined {
+  return [...RARIDADES_DA_RUNA].reverse().find((r) => (copias?.[r] ?? 0) > 0);
 }
 
-/** Lê o campo `runas` do banco: só fica o que é runa de verdade, com raridade válida, e a equipada precisa estar entre as possuídas. */
+/** Quantas cópias o personagem tem de uma runa nessa raridade. */
+export const copiasDaRuna = (runas: RunasDoPersonagem | undefined, id: string, raridade: RaridadeDaRuna): number => runas?.possuidas[id]?.[raridade] ?? 0;
+
+/** Recebe uma runa: soma a cópia no inventário. `repetida` diz se o personagem já tinha essa runa (em qualquer raridade). */
+export function receberRuna(runas: RunasDoPersonagem | undefined, runaId: string, raridade: RaridadeDaRuna): { runas: RunasDoPersonagem; repetida: boolean } {
+  const atual = runas ?? { possuidas: {}, equipadas: {} };
+  const tinha = melhorRaridadeDaRuna(atual.possuidas[runaId]) !== undefined;
+  const copias = { ...atual.possuidas[runaId], [raridade]: (atual.possuidas[runaId]?.[raridade] ?? 0) + 1 };
+  return { runas: { ...atual, possuidas: { ...atual.possuidas, [runaId]: copias } }, repetida: tinha };
+}
+
+/** Lê o campo `runas` do banco: só fica o que é runa de verdade, com raridade e quantidade válidas. Aceita o formato antigo (id → raridade). */
 export function runasDoDocumento(v: unknown): RunasDoPersonagem | undefined {
   if (!v || typeof v !== 'object') return undefined;
   const bruto = v as { possuidas?: unknown; equipadas?: unknown };
-  const possuidas: Record<string, RaridadeDaRuna> = {};
+  const possuidas: Record<string, CopiasDaRuna> = {};
   if (bruto.possuidas && typeof bruto.possuidas === 'object') {
-    for (const [id, r] of Object.entries(bruto.possuidas as Record<string, unknown>)) if (RUNAS_MAP[id] && ehRaridadeDaRuna(r)) possuidas[id] = r;
+    for (const [id, r] of Object.entries(bruto.possuidas as Record<string, unknown>)) {
+      if (!RUNAS_MAP[id]) continue;
+      if (ehRaridadeDaRuna(r)) {
+        possuidas[id] = { [r]: 1 };
+        continue;
+      }
+      if (!r || typeof r !== 'object') continue;
+      const copias: CopiasDaRuna = {};
+      for (const [rar, q] of Object.entries(r as Record<string, unknown>)) if (ehRaridadeDaRuna(rar) && typeof q === 'number' && Number.isInteger(q) && q > 0) copias[rar] = q;
+      if (Object.keys(copias).length) possuidas[id] = copias;
+    }
   }
   const equipadas: RunasDoPersonagem['equipadas'] = {};
   if (bruto.equipadas && typeof bruto.equipadas === 'object') {
     for (const espaco of ESPACOS_DA_RUNA) {
-      const id = (bruto.equipadas as Record<string, unknown>)[espaco];
-      if (typeof id === 'string' && possuidas[id] && RUNAS_MAP[id].espaco === espaco) equipadas[espaco] = id;
+      const e: unknown = (bruto.equipadas as Record<string, unknown>)[espaco];
+      const id: unknown = typeof e === 'string' ? e : e && typeof e === 'object' ? (e as { id?: unknown }).id : undefined;
+      if (typeof id !== 'string' || !possuidas[id] || RUNAS_MAP[id].espaco !== espaco) continue;
+      const rar: unknown = e && typeof e === 'object' ? (e as { raridade?: unknown }).raridade : undefined;
+      const raridade = ehRaridadeDaRuna(rar) && possuidas[id][rar] ? rar : melhorRaridadeDaRuna(possuidas[id]);
+      if (raridade) equipadas[espaco] = { id, raridade };
     }
   }
   return Object.keys(possuidas).length > 0 ? { possuidas, equipadas } : undefined;

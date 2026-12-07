@@ -20,6 +20,7 @@ import type { ConfiguracaoDeSistemas } from '@/rules/sistemas';
 import { chaveDoNomeDaGuilda, type GuildaDocumento } from '@/rules/guilda';
 import type { EntradaDoChefeSemanal } from '@/rules/chefeSemanal';
 import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
+import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
 import type { PartyDocumento } from '@/rules/testeEquipe';
 import type {
@@ -54,6 +55,7 @@ interface Estado {
   chefeSemanal: Map<string, EntradaDoChefeSemanal>;
   partys: Map<string, PartyDocumento>;
   chefeMundial: Map<string, EntradaDoChefeMundial>;
+  pocoDoDia: Map<string, EntradaDoPoco>;
   correioGeral: Map<string, MensagemGeral>;
   revisoes: Map<string, EntradaDeRevisao>;
   cadastrosDaRede: Map<string, CadastrosDaRede>;
@@ -84,6 +86,7 @@ const estado: Estado = {
   chefeSemanal: new Map(),
   partys: new Map(),
   chefeMundial: new Map(),
+  pocoDoDia: new Map(),
   correioGeral: new Map(),
   revisoes: new Map(),
   cadastrosDaRede: new Map(),
@@ -161,6 +164,7 @@ class ContextoMemoria implements ContextoTransacao {
   chefeSemanal = new Map<string, EntradaDoChefeSemanal>();
   partys = new Map<string, PartyDocumento | null>();
   chefeMundial = new Map<string, EntradaDoChefeMundial>();
+  pocoDoDia = new Map<string, EntradaDoPoco>();
 
   async lerPersonagem(uid: string) {
     if (!this.lidos.has(uid)) {
@@ -235,6 +239,14 @@ class ContextoMemoria implements ContextoTransacao {
   }
   gravarEntradaChefeMundial(entrada: EntradaDoChefeMundial) {
     this.chefeMundial.set(chaveMundial(entrada.dia, entrada.uid, entrada.oculto === true), structuredClone(entrada));
+  }
+  async lerEntradaDoPoco(dia: string, uid: string, oculto = false) {
+    const k = chaveMundial(dia, uid, oculto);
+    const e = this.pocoDoDia.get(k) ?? estado.pocoDoDia.get(k);
+    return e ? structuredClone(e) : null;
+  }
+  gravarEntradaDoPoco(entrada: EntradaDoPoco) {
+    this.pocoDoDia.set(chaveMundial(entrada.dia, entrada.uid, entrada.oculto === true), structuredClone(entrada));
   }
   async lerMensagemGeral(id: string) {
     const m = estado.correioGeral.get(id);
@@ -331,6 +343,7 @@ export const repositorio: Repositorio = {
         for (const [id, g] of ctx.guildas) (g ? estado.guildas.set(id, g) : estado.guildas.delete(id));
         for (const [k, e] of ctx.chefeSemanal) estado.chefeSemanal.set(k, e);
         for (const [k, e] of ctx.chefeMundial) estado.chefeMundial.set(k, e);
+        for (const [k, e] of ctx.pocoDoDia) estado.pocoDoDia.set(k, e);
         for (const [id, pt] of ctx.partys) (pt ? estado.partys.set(id, pt) : estado.partys.delete(id));
         for (const [chave, n] of ctx.nomesDeGuilda) (n ? estado.nomesDeGuilda.set(chave, n) : estado.nomesDeGuilda.delete(chave));
         estado.transacoes.push(...extrato.transacoes);
@@ -514,6 +527,7 @@ export const repositorio: Repositorio = {
     estado.sancoes.delete(uid);
     estado.revogacoes.delete(uid);
     for (const [k, e] of estado.chefeMundial) if (e.uid === uid) estado.chefeMundial.delete(k);
+    for (const [k, e] of estado.pocoDoDia) if (e.uid === uid) estado.pocoDoDia.delete(k);
     for (const [id, a] of estado.anuncios) if (a.vendedorUid === uid) estado.anuncios.delete(id);
     for (const [k, e] of estado.arena) if (e.uid === uid) estado.arena.delete(k);
     for (const id of estado.replaysDaArena.keys()) if (id.startsWith(`${uid}_`)) estado.replaysDaArena.delete(id);
@@ -537,6 +551,16 @@ export const repositorio: Repositorio = {
     return e ? structuredClone(e) : null;
   },
 
+  async listarPoco(dia: string, limite: number) {
+    return [...estado.pocoDoDia.values()].filter((e) => e.dia === dia && !e.oculto).sort((a, b) => b.pontos - a.pontos).slice(0, limite).map((e) => structuredClone(e));
+  },
+  async contarAcimaNoPoco(dia: string, pontos: number) {
+    return [...estado.pocoDoDia.values()].filter((e) => e.dia === dia && !e.oculto && e.pontos > pontos).length;
+  },
+  async lerEntradaDoPoco(dia: string, uid: string, oculto = false) {
+    const e = estado.pocoDoDia.get(chaveMundial(dia, uid, oculto));
+    return e ? structuredClone(e) : null;
+  },
   async listarChefeMundial(dia: string, limite: number) {
     return [...estado.chefeMundial.values()].filter((e) => e.dia === dia && !e.oculto).sort((a, b) => b.dano - a.dano).slice(0, limite).map((e) => structuredClone(e));
   },
@@ -672,6 +696,7 @@ export function resetCharacterStore(): void {
   estado.chefeSemanal.clear();
   estado.partys.clear();
   estado.chefeMundial.clear();
+  estado.pocoDoDia.clear();
   estado.correioGeral.clear();
   estado.revisoes.clear();
   estado.cadastrosDaRede.clear();

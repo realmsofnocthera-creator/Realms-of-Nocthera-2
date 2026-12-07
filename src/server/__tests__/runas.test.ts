@@ -21,8 +21,8 @@ describe('Runas (servidor)', () => {
     await concederRuna('r1', 'cavaleiro:basico:perfurante', 'raro');
     await equiparRuna('r1', 'cavaleiro:basico:escudo');
     const c = (await equiparRuna('r1', 'cavaleiro:basico:perfurante')).character;
-    expect(c.runas?.equipadas).toEqual({ basico: 'cavaleiro:basico:perfurante' });
-    expect(c.runas?.possuidas['cavaleiro:basico:escudo']).toBe('epico');
+    expect(c.runas?.equipadas).toEqual({ basico: { id: 'cavaleiro:basico:perfurante', raridade: 'raro' } });
+    expect(c.runas?.possuidas['cavaleiro:basico:escudo']).toEqual({ epico: 1 });
   });
 
   it('recusa runa que não tem, inventada e de outra classe; a da subclasse só com a subclasse', async () => {
@@ -34,17 +34,24 @@ describe('Runas (servidor)', () => {
     await concederRuna('r2', 'bastiao:basico:sede', 'comum');
     await expect(equiparRuna('r2', 'bastiao:basico:sede')).rejects.toThrow(MENSAGEM_DAS_RUNAS.doutroDono);
     await updateCharacter('r2', { subclasseAtualId: 'bastiao' });
-    expect((await equiparRuna('r2', 'bastiao:basico:sede')).character.runas?.equipadas.basico).toBe('bastiao:basico:sede');
+    expect((await equiparRuna('r2', 'bastiao:basico:sede')).character.runas?.equipadas.basico?.id).toBe('bastiao:basico:sede');
   });
 
-  it('tira a runa e guarda a de maior raridade quando vem repetida', async () => {
+  it('a repetida fica no inventário e dá para equipar a raridade escolhida', async () => {
     await setup('r3');
     await concederRuna('r3', 'cavaleiro:ultimate:renasc', 'raro');
-    expect((await concederRuna('r3', 'cavaleiro:ultimate:renasc', 'comum')).repetida).toBe(true);
-    expect((await concederRuna('r3', 'cavaleiro:ultimate:renasc', 'lendario')).character.runas?.possuidas['cavaleiro:ultimate:renasc']).toBe('lendario');
-    await equiparRuna('r3', 'cavaleiro:ultimate:renasc');
+    expect((await concederRuna('r3', 'cavaleiro:ultimate:renasc', 'raro')).repetida).toBe(true);
+    const c = (await concederRuna('r3', 'cavaleiro:ultimate:renasc', 'lendario')).character;
+    expect(c.runas?.possuidas['cavaleiro:ultimate:renasc']).toEqual({ raro: 2, lendario: 1 });
+    // sem raridade: a melhor; com raridade: a escolhida; raridade que não tem: recusa
+    expect((await equiparRuna('r3', 'cavaleiro:ultimate:renasc')).character.runas?.equipadas.ultimate?.raridade).toBe('lendario');
+    expect((await equiparRuna('r3', 'cavaleiro:ultimate:renasc', 'raro')).character.runas?.equipadas.ultimate?.raridade).toBe('raro');
+    await expect(equiparRuna('r3', 'cavaleiro:ultimate:renasc', 'epico')).rejects.toThrow(MENSAGEM_DAS_RUNAS.naoTem);
+    await expect(equiparRuna('r3', 'cavaleiro:ultimate:renasc', 'lixo')).rejects.toThrow(MENSAGEM_DAS_RUNAS.raridade);
     await desequiparRuna('r3', 'ultimate');
-    expect((await getCharacterByUid('r3'))?.runas?.equipadas).toEqual({});
+    const depois = await getCharacterByUid('r3');
+    expect(depois?.runas?.equipadas).toEqual({});
+    expect(depois?.runas?.possuidas['cavaleiro:ultimate:renasc']).toEqual({ raro: 2, lendario: 1 });
     await expect(desequiparRuna('r3', 'x')).rejects.toThrow(MENSAGEM_DAS_RUNAS.espaco);
   });
 

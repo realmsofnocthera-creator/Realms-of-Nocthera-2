@@ -9,6 +9,8 @@ import { TIPO_EMBLEMA_MAP } from './emblemasCatalogo';
 import { lerArmasPersonagem, type ArmaPersonagem } from '@/game/forja';
 import { lerArmadurasPersonagem, type ArmaduraPersonagem } from '@/game/armaduraForja';
 import { lerEmblemasPersonagem, type EmblemaItem } from '@/game/emblemas';
+import { NOMES_DAS_RARIDADES_DE_GEMA } from './gemas';
+import { ehRaridadeDaRuna, NOME_DO_ESPACO, RUNAS_MAP, type RaridadeDaRuna } from './runas';
 
 /**
  * Correio (decidido pelo Yuri em 22/10/2026): mensagens com presentes para o jogador resgatar. Cada mensagem fica 30
@@ -43,6 +45,8 @@ export interface PresenteDoCorreio {
   emblemas?: EmblemaItem[];
   armas?: ArmaPersonagem[];
   armaduras?: ArmaduraPersonagem[];
+  /** Runas de habilidade (caixas do Poço sem Fundo): cada uma com a sua raridade; repetida também entra no inventário. */
+  runas?: { id: string; raridade: RaridadeDaRuna }[];
 }
 
 export interface MensagemDoCorreio {
@@ -80,7 +84,8 @@ export const presenteVazio = (p: PresenteDoCorreio | undefined) =>
     !p.cartas?.length &&
     !p.emblemas?.length &&
     !p.armas?.length &&
-    !p.armaduras?.length);
+    !p.armaduras?.length &&
+    !p.runas?.length);
 
 /** Lê um presente, descartando valores inválidos e materiais que não existem. */
 export function presenteDoDocumento(bruto: unknown): PresenteDoCorreio | undefined {
@@ -117,6 +122,13 @@ export function presenteDoDocumento(bruto: unknown): PresenteDoCorreio | undefin
   if (armas.length) p.armas = armas;
   const armaduras = lerArmadurasPersonagem(o.armaduras);
   if (armaduras.length) p.armaduras = armaduras;
+  if (Array.isArray(o.runas)) {
+    const runas = o.runas.flatMap((r: unknown) => {
+      const x = r as { id?: unknown; raridade?: unknown } | null;
+      return x && typeof x.id === 'string' && RUNAS_MAP[x.id] && ehRaridadeDaRuna(x.raridade) ? [{ id: x.id, raridade: x.raridade }] : [];
+    });
+    if (runas.length) p.runas = runas;
+  }
   return presenteVazio(p) ? undefined : p;
 }
 
@@ -165,5 +177,6 @@ export function textoDoPresente(p: PresenteDoCorreio | undefined): string[] {
   for (const e of p.emblemas ?? []) linhas.push(`Emblema ${TIPO_EMBLEMA_MAP[e.tipo]?.nome ?? e.tipo} (${e.estrelas}★)`);
   for (const a of p.armas ?? []) linhas.push(`Arma: ${ARMAS_BASE_MAP[a.baseId]?.nomes?.[a.categoria] ?? a.baseId}`);
   for (const a of p.armaduras ?? []) linhas.push(`Armadura: ${PECAS_ARMADURA_MAP[a.pecaId]?.nome ?? a.pecaId}`);
+  for (const r of p.runas ?? []) linhas.push(`Runa: ${RUNAS_MAP[r.id]?.nome ?? r.id} (${NOMES_DAS_RARIDADES_DE_GEMA[r.raridade]}, ${NOME_DO_ESPACO[RUNAS_MAP[r.id]?.espaco ?? 'basico']})`);
   return linhas;
 }

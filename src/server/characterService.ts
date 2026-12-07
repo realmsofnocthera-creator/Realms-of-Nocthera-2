@@ -12,6 +12,7 @@ import { bonusDoVip, espacosExtrasDoVip, tentativaExtraDoVip } from '@/rules/vip
 import type { ExpedicaoEmAndamento } from '@/rules/expedicao';
 import type { CorreioGeralDoJogador, MensagemDoCorreio } from '@/rules/correio';
 import type { ParticipacaoNoChefeMundial } from '@/rules/chefeMundial';
+import type { ParticipacaoNoPoco } from '@/rules/pocoRanking';
 import type { SemanaNaArena } from '@/rules/arena';
 import type { BloqueadoNoChat } from '@/rules/chat';
 import type { BauDeEscolha } from '@/rules/arenaRanqueada';
@@ -315,6 +316,8 @@ export interface CharacterDocument {
   correioGeral?: CorreioGeralDoJogador;
   /** Chefe Mundial: os dias em que lutou (os 30 últimos) e se a recompensa já foi para o Correio. */
   chefeMundial?: ParticipacaoNoChefeMundial[];
+  /** Poço sem Fundo: os dias em que entrou e se a caixa de runas já foi mandada ao Correio. */
+  pocoDias?: ParticipacaoNoPoco[];
   /** Arena (7.5): as semanas em que o jogador lutou ou foi atacado, e se o prêmio já foi para o Correio. */
   arena?: SemanaNaArena[];
   /** Arena ranqueada (7.5): as semanas em que lutou ou foi atacado (os pontos passam de uma semana para a outra). */

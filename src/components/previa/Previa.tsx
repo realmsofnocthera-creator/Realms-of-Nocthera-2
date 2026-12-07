@@ -223,18 +223,18 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     );
   }
   if (cena === 'runas') {
-    // as Runas sem login: estado=vazio|meio|cheio, aba=basico|especial|ultimate, runa=<id da runa> abre o detalhe, sub=<subclasse>
+    // as Runas sem login: estado=vazio|meio|cheio, aba=basico|especial|ultimate, runa=<id da runa>|<raridade> abre o detalhe, sub=<subclasse>
     const estado = opcoes.estado ?? 'meio';
     const aba = (opcoes.aba ?? 'basico') as EspacoDaRuna;
     const sub = opcoes.sub ?? 'bastiao';
-    const possuidas: Record<string, string> = estado === 'vazio' ? {} : {
+    const possuidas: Record<string, Record<string, number>> = estado === 'vazio' ? {} : Object.fromEntries(Object.entries({
       'cavaleiro:basico:escudo': 'epico', 'cavaleiro:basico:perfurante': 'raro', 'bastiao:basico:sede': 'lendario',
       'cavaleiro:especial:barreira': 'mitico', 'cavaleiro:especial:purga': 'comum', 'bastiao:especial:purga': 'muitoRaro',
       'cavaleiro:ultimate:renasc': 'divino', 'cavaleiro:ultimate:grito': 'raro', 'barbaro:basico:sede': 'divino',
       ...(estado === 'cheio' ? { 'bastiao:basico:escudo': 'comum', 'bastiao:ultimate:quebra': 'epico', 'bastiao:ultimate:renasc': 'lendario' } : {}),
-    };
-    const equipadas = estado === 'vazio' ? {} : { basico: 'cavaleiro:basico:escudo', especial: 'cavaleiro:especial:barreira', ...(estado === 'cheio' ? { ultimate: 'cavaleiro:ultimate:renasc' } : {}) };
-    const c = heroi({ nivel: 45, grau: 2, subclasseAtualId: sub, runas: { possuidas, equipadas } });
+    }).map(([id, r]) => [id, { [r]: id === 'cavaleiro:basico:escudo' ? 2 : 1 }]));
+    const equipadas = estado === 'vazio' ? {} : { basico: { id: 'cavaleiro:basico:escudo', raridade: 'epico' }, especial: { id: 'cavaleiro:especial:barreira', raridade: 'mitico' }, ...(estado === 'cheio' ? { ultimate: { id: 'cavaleiro:ultimate:renasc', raridade: 'divino' } } : {}) };
+    const c = heroi({ nivel: 45, grau: 2, subclasseAtualId: sub, runas: { possuidas, equipadas } as never });
     return (
       <Moldura>
         <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>

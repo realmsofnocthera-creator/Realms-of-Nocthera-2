@@ -6,8 +6,12 @@ import { NIVEL_DO_POCO } from '@/rules/poco';
 import type { CharacterDocument } from '@/server/characterService';
 
 export interface RunaNaTela {
+  /** Identifica a cópia na tela: a runa e a raridade (a mesma runa em duas raridades são duas linhas). */
+  chave: string;
   runa: Runa;
   raridade: RaridadeDaRuna;
+  /** Quantas cópias dessa raridade o personagem tem no inventário (a equipada conta). */
+  copias: number;
   nomeDaRaridade: string;
   cor: string;
   texto: { efeito: string; custo?: string; valor: number };
@@ -32,16 +36,20 @@ export interface RunasNaTela {
   runas: RunaNaTela[];
 }
 
+export const chaveDaRuna = (runaId: string, raridade: RaridadeDaRuna) => `${runaId}|${raridade}`;
+
 export function runaNaTela(runaId: string, raridade: RaridadeDaRuna, c: Pick<CharacterDocument, 'classeId' | 'subclasseAtualId' | 'runas'>): RunaNaTela {
   const runa = RUNAS_MAP[runaId];
   const donos = donosDoPersonagem(c.classeId, c.subclasseAtualId);
   return {
+    chave: chaveDaRuna(runaId, raridade),
     runa,
     raridade,
+    copias: c.runas?.possuidas[runaId]?.[raridade] ?? 0,
     nomeDaRaridade: NOMES_DAS_RARIDADES_DE_GEMA[raridade],
     cor: COR_DO_MELHOR_BONUS[raridade],
     texto: textoDaRuna(runa, raridade),
-    equipada: c.runas?.equipadas[runa.espaco] === runaId,
+    equipada: c.runas?.equipadas[runa.espaco]?.id === runaId && c.runas?.equipadas[runa.espaco]?.raridade === raridade,
     equipavel: donos.includes(runa.donoId),
     donoNome: DONOS_DE_RUNA.find((d) => d.id === runa.donoId)?.nome ?? runa.donoId,
     tabela: RARIDADES_DA_RUNA.map((r) => ({ raridade: r, nome: NOMES_DAS_RARIDADES_DE_GEMA[r], cor: COR_DO_MELHOR_BONUS[r], efeito: textoDaRuna(runa, r).efeito, atual: r === raridade })),
@@ -57,12 +65,12 @@ export function runasDaTela(c: Pick<CharacterDocument, 'classeId' | 'subclasseAt
     ultimate: classe?.progressao.ultimate.nome ?? '',
   };
   const possuidas = c.runas?.possuidas ?? {};
-  const todas = RUNAS.filter((r) => possuidas[r.id]).map((r) => runaNaTela(r.id, possuidas[r.id], c));
+  const todas = RUNAS.flatMap((r) => RARIDADES_DA_RUNA.filter((rar) => (possuidas[r.id]?.[rar] ?? 0) > 0).map((rar) => runaNaTela(r.id, rar, c)));
   return {
     aberto: c.grau === 2 && c.nivel >= NIVEL_DO_POCO,
     slots: ESPACOS_DA_RUNA.map((espaco) => {
-      const id = c.runas?.equipadas[espaco];
-      return { espaco, nomeDoEspaco: NOME_DO_ESPACO[espaco], habilidade: habilidades[espaco], ...(id && possuidas[id] ? { equipada: runaNaTela(id, possuidas[id], c) } : {}) };
+      const e = c.runas?.equipadas[espaco];
+      return { espaco, nomeDoEspaco: NOME_DO_ESPACO[espaco], habilidade: habilidades[espaco], ...(e && (possuidas[e.id]?.[e.raridade] ?? 0) > 0 ? { equipada: runaNaTela(e.id, e.raridade, c) } : {}) };
     }),
     runas: todas.sort((a, b) => RARIDADES_DA_RUNA.indexOf(b.raridade) - RARIDADES_DA_RUNA.indexOf(a.raridade) || a.runa.id.localeCompare(b.runa.id)),
   };

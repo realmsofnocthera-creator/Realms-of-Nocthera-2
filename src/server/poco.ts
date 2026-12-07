@@ -16,6 +16,10 @@ import {
 import type { ResultadoCombate } from '@/game/combat';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { NIVEL_DO_POCO } from '@/rules/poco';
+import { DIAS_GUARDADOS_DO_POCO, FAIXAS_DO_POCO, JOGADORES_NO_RANKING_DO_POCO, MINIMO_DE_INIMIGOS_NO_RANKING, pontosDoPoco, type FaixaDoPoco, type ParticipacaoNoPoco } from '@/rules/pocoRanking';
+import { diaSeguinte } from '@/rules/chefeMundial';
+import { mandarCaixasDoPoco } from '@/server/correio';
+import { comLimiteSilencioso } from '@/server/sancoes';
 import { carregarPersonagem, combatenteDoPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { gerarSementeCombate } from '@/server/combateSemente';
 import { repositorio } from '@/server/persistencia';
@@ -41,6 +45,19 @@ export interface RespostaDoPoco {
   resultado?: ResultadoCombate;
   luta?: { monstro: MonsterDefinition; hpInicial: number; inimigo: number };
   mensagens: string[];
+  /** O ranking do dia (só na leitura do estado). */
+  classificacao?: ClassificacaoDoPoco;
+}
+
+export interface ClassificacaoDoPoco {
+  /** A hora do servidor (ISO), para a tela acertar a contagem regressiva. */
+  agora: string;
+  /** Quando o dia fecha (0h de Brasília, ISO). */
+  fechaEm: string;
+  /** null se ainda não terminou nenhuma corrida hoje. */
+  minhaPosicao: number | null;
+  ranking: { posicao: number; nome: string; inimigos: number; rodadas: number }[];
+  faixas: readonly FaixaDoPoco[];
 }
 
 export interface OpcoesDoPoco {
@@ -77,13 +94,43 @@ function exigirGrauII(c: CharacterDocument): void {
   if (c.grau !== 2 || c.nivel < NIVEL_DO_POCO) throw new Error(MENSAGEM_DO_POCO.nivel);
 }
 
-/** O estado do Poço do jogador (leitura). */
+const CACHE_DO_RANKING_MS = 60_000;
+const rankingGuardado = new Map<string, { em: number; lista: Awaited<ReturnType<typeof repositorio.listarPoco>> }>();
+
+/** Para os testes: esquece o ranking guardado. */
+export const limparCacheDoRankingDoPoco = () => rankingGuardado.clear();
+
+async function rankingDoDia(dia: string, agora: Date) {
+  const guardado = rankingGuardado.get(dia);
+  if (guardado && agora.getTime() - guardado.em < CACHE_DO_RANKING_MS) return guardado.lista;
+  const lista = await repositorio.listarPoco(dia, JOGADORES_NO_RANKING_DO_POCO);
+  rankingGuardado.clear();
+  rankingGuardado.set(dia, { em: agora.getTime(), lista });
+  return lista;
+}
+
+async function classificacaoDoDia(uid: string, dia: string, agora: Date): Promise<ClassificacaoDoPoco> {
+  const oculto = await comLimiteSilencioso(uid);
+  const [minha, top] = await Promise.all([repositorio.lerEntradaDoPoco(dia, uid, oculto), rankingDoDia(dia, agora)]);
+  const minhaPosicao = minha && !oculto ? (await repositorio.contarAcimaNoPoco(dia, minha.pontos)) + 1 : null;
+  let anterior = { pontos: -1, posicao: 0 };
+  const ranking = top.map((e, i) => {
+    const posicao = e.pontos === anterior.pontos ? anterior.posicao : i + 1; // empate divide a posição
+    anterior = { pontos: e.pontos, posicao };
+    return { posicao, nome: e.nome, inimigos: e.inimigos, rodadas: e.rodadas };
+  });
+  return { agora: agora.toISOString(), fechaEm: `${diaSeguinte(dia)}T03:00:00.000Z`, minhaPosicao, ranking, faixas: FAIXAS_DO_POCO };
+}
+
+/** O estado do Poço do jogador (leitura), com o ranking do dia; manda ao Correio a caixa dos dias que já fecharam. */
 export async function estadoDoPoco(uid: string, opcoes: OpcoesDoPoco = {}): Promise<RespostaDoPoco> {
   const agora = opcoes.agora ?? new Date();
-  return repositorio.executarTransacao('poco:estado', async (ctx) => {
+  await mandarCaixasDoPoco(uid, agora);
+  const r = await repositorio.executarTransacao('poco:estado', async (ctx) => {
     const c = await carregarPersonagem(ctx, uid);
     return resposta(c, registroDoDia(c, agora));
   });
+  return { ...r, classificacao: await classificacaoDoDia(uid, r.dia, agora) };
 }
 
 /** Começa uma corrida (sem limite de tentativas). */
@@ -97,7 +144,9 @@ export async function iniciarPoco(uid: string, opcoes: OpcoesDoPoco = {}): Promi
     if (r.corrida && r.corrida.fase !== 'fim') throw new Error(MENSAGEM_DO_POCO.emAndamento);
     const corrida = novaCorridaDoPoco(r.dia, combatenteDoPersonagem(c).hpMax);
     const registro: RegistroDoPoco = { ...r, corridas: r.corridas + 1, corrida };
-    const character = salvarPersonagem(ctx, c, { poco: registro });
+    // a caixa do dia só chega a quem entrou nele (a posição vem do melhor guardado no ranking)
+    const pocoDias: ParticipacaoNoPoco[] = (c.pocoDias ?? []).some((p) => p.dia === r.dia) ? (c.pocoDias ?? []) : [...(c.pocoDias ?? []), { dia: r.dia }].slice(-DIAS_GUARDADOS_DO_POCO);
+    const character = salvarPersonagem(ctx, c, { poco: registro, pocoDias });
     return resposta(character, registro, { mensagens: ['Poço sem Fundo: derrote o máximo de inimigos nas rodadas que tem.'] });
   });
 }
@@ -106,6 +155,7 @@ export async function iniciarPoco(uid: string, opcoes: OpcoesDoPoco = {}): Promi
 export async function agirNoPoco(uid: string, pedido: { inimigos: unknown; acao: AcaoDoPoco }, opcoes: OpcoesDoPoco = {}): Promise<RespostaDoPoco> {
   await exigirSistemaLigado(uid, 'poco');
   const agora = opcoes.agora ?? new Date();
+  const oculto = await comLimiteSilencioso(uid);
   return repositorio.executarTransacao('poco:agir', async (ctx) => {
     const c = await carregarPersonagem(ctx, uid);
     const r = registroDoDia(c, agora);
@@ -132,6 +182,11 @@ export async function agirNoPoco(uid: string, pedido: { inimigos: unknown; acao:
     const terminou = passo.estado.fase === 'fim';
     const melhor = terminou && passo.estado.dia === r.dia ? registrarMelhorDoDia(r, passo.estado, agora) : r.melhor;
     const registro: RegistroDoPoco = { ...r, ...(melhor ? { melhor } : {}), corrida: passo.estado };
+    // a melhor corrida do dia vai para o ranking (só quando melhora e com pelo menos 1 inimigo; limite silencioso fica à parte)
+    if (melhor && melhor !== r.melhor && melhor.inimigos >= MINIMO_DE_INIMIGOS_NO_RANKING) {
+      ctx.gravarEntradaDoPoco({ dia: r.dia, uid, nome: c.nome, inimigos: melhor.inimigos, rodadas: melhor.rodadas, pontos: pontosDoPoco(melhor.inimigos, melhor.rodadas), ...(oculto ? { oculto: true } : {}) });
+      rankingGuardado.delete(r.dia);
+    }
     const character = salvarPersonagem(ctx, c, { poco: registro });
     return resposta(character, registro, { resultado, luta: passo.luta, mensagens: passo.mensagens });
   });
