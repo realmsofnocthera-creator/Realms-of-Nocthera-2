@@ -77,7 +77,7 @@ export const PROVACOES: readonly ProvacaoDefinition[] = [
     assetKey: 'provacao-labirinto',
   },
   {
-    // Grau II (07/12/2026): o cartão do livro é provisório (feito por código) até o Yuri mandar a arte
+    // Grau II (07/12/2026): o cartão do livro é a arte final do Yuri
     id: 'poco',
     nome: 'Poço sem Fundo',
     nivelRequerido: 31,

@@ -62,6 +62,6 @@ export const CARTAS_DAS_PROVACOES: Readonly<Record<ProvacaoId, { src: string; la
   'batalha-sangrenta': { src: srcDaImagem(imgCartaBatalha), largura: 384, altura: 216 },
   'teste-equipe': { src: srcDaImagem(imgCartaEquipe), largura: 384, altura: 216 },
   labirinto: { src: srcDaImagem(imgCartaLabirinto), largura: 384, altura: 216 },
-  /** Provisório (por código), até o Yuri mandar a arte do Poço sem Fundo. */
+  /** Arte final do Yuri (07/12/2026). */
   poco: { src: srcDaImagem(imgCartaPoco), largura: 384, altura: 216 },
 };

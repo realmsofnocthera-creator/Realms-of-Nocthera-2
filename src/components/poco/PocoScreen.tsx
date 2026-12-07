@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
-import { BarraDeTitulo, BotaoDoKit, FundoDaForja, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
+import { BarraDeTitulo, BotaoDoKit, PainelDaForja, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
+import { MapaDaCacada as FundoAnimado } from '@/components/cacada/MapaDaCacada';
+import { FUNDO_DO_POCO, MAPA_DO_POCO, MEDALHAS_DO_POCO, PODIO_DO_POCO } from '@/assets/mapasDoPoco';
 import { PopupDoKit } from '@/components/forja/PopupDoKit';
 import { pocoNaTela, tempoParaFechar, type CartaNaTela, type FaixaNaTela } from '@/lib/pocoTela';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
@@ -161,6 +163,7 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
         hpInicialJogador={resposta.luta!.hpInicial}
         titulo={`${T.inimigoNumero(resposta.luta!.inimigo + 1)} · ${monstro.nome}`}
         estrela={DADOS_CACADA_MAP[monstro.id]?.estrela ?? 12}
+        mapa={MAPA_DO_POCO}
         semAbertura
         onFim={() => {
           aplicar(resposta);
@@ -177,7 +180,10 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
 
   return (
     <main className="fixed inset-0 overflow-y-auto select-none bg-[#05070D] forja-rolagem">
-      <div aria-hidden="true" className="fixed inset-0 pointer-events-none"><FundoDaForja /></div>
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
+        <FundoAnimado estrela={0} mapa={FUNDO_DO_POCO} style={{ inset: 0, width: '100%', height: '100%' }} />
+        <span className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(5,8,18,0.55) 0%, rgba(7,12,26,0.78) 100%)' }} />
+      </div>
       <div className="forja-palco" style={{ height: 'auto', minHeight: '100dvh' }}>
         <header className="flex items-center gap-[1.4cqw] px-[3.4cqw] pt-[3.4cqw]">
           <Link href="/provacoes" aria-label={T.voltar} className="w-[9cqw] h-[9cqw] shrink-0 cursor-pointer active:translate-y-px">
@@ -278,15 +284,33 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
               {tela.ranking.length === 0 ? (
                 <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1]`}>{T.rankingVazio}</p>
               ) : (
+                <>
+                {tela.ranking.length >= 1 && (
+                  <div className="mb-[1.4cqw]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={PODIO_DO_POCO} alt="" aria-hidden="true" className="w-[62cqw] mx-auto block" style={pixel} />
+                    <div className={`${TEXTO_PIXEL} grid grid-cols-3 gap-[1cqw] text-center text-[2cqw] text-[#F5F3E0] mt-[0.6cqw]`}>
+                      {[2, 1, 3].map((p) => (
+                        <span key={p} className="truncate">{tela.ranking.find((e) => e.posicao === p)?.nome ?? '—'}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <ol className="flex flex-col gap-[0.6cqw]">
                   {tela.ranking.map((e) => (
                     <li key={`${e.posicao}-${e.nome}`} className={`flex items-center gap-[1.6cqw] px-[1.2cqw] py-[0.8cqw] ${e.meu ? 'bg-[#12203A] border border-[#6FE3EE]' : 'bg-[#080C16]/70'}`}>
-                      <span className="font-cinzel font-extrabold text-[2.8cqw] w-[7cqw] text-[#E7C46A]">{e.posicao}º</span>
+                      <span className="font-cinzel font-extrabold text-[2.8cqw] w-[7cqw] text-[#E7C46A] flex items-center">
+                        {e.posicao <= 3 ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={MEDALHAS_DO_POCO[e.posicao as 1 | 2 | 3]} alt={`${e.posicao}º`} className="h-[5.6cqw] w-auto" style={pixel} />
+                        ) : `${e.posicao}º`}
+                      </span>
                       <span className={`${TEXTO_PIXEL} flex-1 min-w-0 truncate text-[2.4cqw] text-[#F5F3E0]`}>{e.nome}</span>
                       <span className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#C7D8E8] tabular-nums`}>{T.inimigos(e.inimigos)} · {e.rodadas}r</span>
                     </li>
                   ))}
                 </ol>
+                </>
               )}
               <p className={`${TEXTO_PIXEL} text-[2.2cqw] mt-[1.2cqw] ${tela.minhaPosicao ? 'text-[#7BE08C]' : 'text-[#8FB3D1]'}`}>{tela.minhaPosicao ? T.suaPosicao(tela.minhaPosicao) : T.semPosicao}</p>
               <div className="mt-[1.6cqw]">

@@ -279,8 +279,7 @@ mais sorteios que isso, o que não acontece com a tabela atual.
 
 ## 12. A tela do Poço (lote D5, 07/12/2026)
 
-**Onde fica:** página `/poco`, 9ª provação do livro das Provações (nível 31; a 3ª abertura do livro). O cartão do livro é **provisório**, feito por
-código (o poço de pedra visto de cima, com a moldura do Labirinto), até o Yuri mandar a arte. Há um capítulo novo no tutorial.
+**Onde fica:** página `/poco`, 9ª provação do livro das Provações (nível 31; a 3ª abertura do livro). Há um capítulo novo no tutorial.
 
 **Visual:** kit da Forja (painéis, botões e pop-ups de cristal e ouro; texto em pixel). Os elementos do bônus e do ônus usam os ícones de elemento do jogo.
 
@@ -292,3 +291,11 @@ código (o poço de pedra visto de cima, com a moldura do Labirinto), até o Yur
 5. **Ranking do dia:** top 10, a linha do jogador marcada e a posição dele. O botão "Ver as caixas por posição" abre a tabela de caixas, com a faixa do jogador marcada.
 
 **Prévia:** `/previa/poco?estado=inicio|luta|carta|fim[&caixas=1][&cartas=0-7]`.
+
+### Arte final do Yuri (07/12/2026)
+
+Instalada a partir do `poco_sem_fundo.zip`: **cartão do livro** (384 x 216, `src/assets/images/provacoes/livro/carta-poco.webp`); **mapa das lutas**
+(vídeo de 4 s, 720 x 1080 = a grade de 360 x 540 em dobro, AV1 + H.264 + capa, em `public/videos/poco` e `public/images/poco`, usado pelo
+`CombateCacada` via `MAPA_DO_POCO`); **fundo da tela** (vídeo de 480 x 720, atrás do painel, com um véu escuro para o texto continuar legível);
+**pódio** (acima do ranking, com os nomes do 2º, 1º e 3º) e **medalhas** de ouro, prata e bronze nas três primeiras linhas.
+Código em `src/assets/mapasDoPoco.ts`. Ainda faltam: ícones das 12 cartas, arte da caixa de runa, ícones dos 24 efeitos e molduras das 7 raridades das runas.
