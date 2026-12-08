@@ -119,4 +119,5 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 - `docs/ARTE_DAS_ARMAS_GRAU_2.md` — a arte FINAL das 40 armas do Grau II (aprovada pelo Yuri em 02/12/2026) (ElevenLabs + pixelagem com o codixel + aura nas que evoluem): como foi feita, onde está e a proveniência.
 - `docs/LABIRINTO_DAS_RAIZES.md` — o modo Labirinto das Raízes (03/12/2026): decisões do Yuri (normal 15 andares e Infernal 30, itens, corrida diária, sem gemas exclusivas), o que já está no código, balanceamento e pendências; sem ranking; mapas e Guardiões do Yuri (04/12).
 - `docs/PODER_TOTAL.md` — o que conta no Poder Total e o Poder máximo hoje (03/12/2026, proposta a confirmar): pesos por bônus e simulação por classe.
+- `docs/CICLO_DE_TESTES.md` e `docs/PROMPT_CICLO_DE_TESTES.md` — o plano do ciclo de testes completo (08/12/2026, proposta a confirmar): ambiente com emulador e perfis semeados, QA por fase (servidor, modos, sistemas, arte, interface, segurança), playtest com personas, rubrica de diversão, gravidade dos bugs e critérios de saída; e o prompt pronto para executá-lo.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.
