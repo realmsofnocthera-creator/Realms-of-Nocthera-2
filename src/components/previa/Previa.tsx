@@ -1,5 +1,7 @@
 'use client';
 
+import { TorreInvertidaScreen } from '@/components/torreInvertida/TorreInvertidaScreen';
+import { montarMonstroDaTorreInvertida, recompensaDoAndarInvertido } from '@/game/torreInvertida';
 import { LabirintoScreen } from '@/components/labirinto/LabirintoScreen';
 import { MAPA_DO_POCO } from '@/assets/mapasDoPoco';
 import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
@@ -153,6 +155,17 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
         <ArmaduraScreen character={heroi({ nivel: 60, grau: 2, cacadaChavesVencidas: chaves, monstrosDerrotados: ['seraphyel'], inventario: inv })} onCharacterChange={() => {}} tokenFresco={async () => null} />
       </Moldura>
     );
+  }
+  if (cena === 'torre-invertida') {
+    // a Torre Invertida sem login: estado=torre|resultado|derrota|completa, andar=N (o andar que o personagem enfrenta)
+    const estado = opcoes.estado ?? 'torre';
+    const andar = n('andar', 1);
+    const c = heroi({ nivel: 45, grau: 2, torreInvertidaAndar: estado === 'completa' ? 100 : andar - 1, arvorePontosExtras: andar > 15 ? 1 : 0 });
+    const venceu = estado !== 'derrota';
+    const r = recompensaDoAndarInvertido(andar);
+    const monstro = montarMonstroDaTorreInvertida(andar);
+    const resposta = { character: c, combateId: 'previa', repetido: false, resultado: {} as ResultadoCombate, levelUps: 0, mensagens: [], torre: { andar, chefe: monstro.chefe === true, monstroId: monstro.id, nome: monstro.nome, venceu, xpGanho: venceu ? r.xp : 0, ouroGanho: venceu ? r.ouro : 0, pontosDaArvore: venceu ? r.pontosDaArvore : 0, proximoAndar: venceu ? andar + 1 : andar } };
+    return <TorreInvertidaScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} etapaInicial={estado === 'resultado' || estado === 'derrota' ? { tipo: 'resultado', antes: c, resposta } : undefined} />;
   }
   if (cena === 'provacoes') return <ProvacoesScreen personagem={heroi({ nivel: Number(opcoes.nivel ?? 45), grau: 2 })} />;
   if (cena === 'mochila') {

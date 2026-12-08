@@ -42,7 +42,7 @@ const ICONE_DA_RECOMPENSA: Readonly<Record<string, string | undefined>> = {
 const pixel = { imageRendering: 'pixelated' } as const;
 
 /** Um painel de pergaminho (nove fatias: os cantos ornamentados não esticam). */
-function Pergaminho({ children, className = '', style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+export function Pergaminho({ children, className = '', style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
     <div className={className} style={{ borderStyle: 'solid', borderWidth: 30, borderImage: `url(${TORRE_UI.pergaminho}) 110 fill / 30px stretch`, ...pixel, ...style }}>
       {children}

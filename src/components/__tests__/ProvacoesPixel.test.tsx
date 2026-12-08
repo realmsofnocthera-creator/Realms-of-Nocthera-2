@@ -16,7 +16,7 @@ describe('Provações em forma de livro', () => {
   it('as provações ficam em ordem de nível, do menor para o maior', () => {
     const ordem = provacoesPorNivel();
     expect(ordem).toHaveLength(PROVACOES.length);
-    expect(ordem.map((p) => p.id)).toEqual(['cacada', 'torre-celestial', 'guerreiro', 'expedicao', 'chefe-mundial', 'batalha-sangrenta', 'teste-equipe', 'labirinto', 'poco']);
+    expect(ordem.map((p) => p.id)).toEqual(['cacada', 'torre-celestial', 'guerreiro', 'expedicao', 'chefe-mundial', 'batalha-sangrenta', 'teste-equipe', 'labirinto', 'poco', 'torre-invertida']);
     expect(ordem.map((p) => p.nivelRequerido)).toEqual([...ordem.map((p) => p.nivelRequerido)].sort((a, b) => a - b));
     const html = render(30);
     const posicoes = ordem.map((p) => html.indexOf(`>${p.nome}</span>`));
@@ -24,7 +24,7 @@ describe('Provações em forma de livro', () => {
     expect(posicoes).toEqual([...posicoes].sort((a, b) => a - b));
   });
 
-  it('cada página leva 2 provações: 9 provações viram 3 aberturas (4, 4 e 1)', () => {
+  it('cada página leva 2 provações: 10 provações viram 3 aberturas (4, 4 e 2)', () => {
     expect(PROVACOES_POR_PAGINA).toBe(2);
     const aberturas = aberturasDoLivro(provacoesPorNivel());
     expect(aberturas).toHaveLength(3);
@@ -32,7 +32,7 @@ describe('Provações em forma de livro', () => {
     expect(aberturas[0].direita.map((p) => p.id)).toEqual(['guerreiro', 'expedicao']);
     expect(aberturas[1].esquerda.map((p) => p.id)).toEqual(['chefe-mundial', 'batalha-sangrenta']);
     expect(aberturas[1].direita.map((p) => p.id)).toEqual(['teste-equipe', 'labirinto']);
-    expect(aberturas[2].esquerda.map((p) => p.id)).toEqual(['poco']);
+    expect(aberturas[2].esquerda.map((p) => p.id)).toEqual(['poco', 'torre-invertida']);
     expect(aberturas[2].direita).toEqual([]);
     for (const a of aberturas) {
       expect(a.esquerda.length).toBeLessThanOrEqual(2);
@@ -63,7 +63,7 @@ describe('Provações em forma de livro', () => {
     for (const href of ['/cacada', '/torre-celestial', '/guerreiro']) expect(html).toContain(`href="${href}"`);
     for (const href of ['/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto', '/poco']) expect(html).not.toContain(`href="${href}"`);
     const tudo = render(31);
-    for (const href of ['/cacada', '/torre-celestial', '/guerreiro', '/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto', '/poco']) expect(tudo).toContain(`href="${href}"`);
+    for (const href of ['/cacada', '/torre-celestial', '/guerreiro', '/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto', '/poco', '/torre-invertida']) expect(tudo).toContain(`href="${href}"`);
   });
 
   it('a provação bloqueada mostra o cadeado, o nível que pede e o rótulo de leitor de tela de antes', () => {

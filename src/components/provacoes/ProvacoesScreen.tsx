@@ -29,6 +29,7 @@ const DESTINOS: Readonly<Record<ProvacaoId, string>> = {
   'chefe-mundial': '/chefe-mundial',
   labirinto: '/labirinto',
   poco: '/poco',
+  'torre-invertida': '/torre-invertida',
 };
 
 /** Quantas provações cabem em cada página do livro. */

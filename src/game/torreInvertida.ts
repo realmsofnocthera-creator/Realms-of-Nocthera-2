@@ -1,6 +1,7 @@
 import type { MonsterDefinition } from '@/rules/monsters';
 import { NIVEL_DA_TORRE_INVERTIDA, TORRE_INVERTIDA } from '@/rules/torreInvertida';
-import { CHEFES_DA_TORRE_INVERTIDA } from '@/rules/chefesDaTorreInvertida';
+import { DADOS_CACADA_MAP } from '@/rules/cacada';
+import { CHEFES_DA_TORRE_INVERTIDA, CHEFES_DA_TORRE_INVERTIDA_DADOS } from '@/rules/chefesDaTorreInvertida';
 import { escalarMonstro, estrelasDoAndar, monstrosPorEstrela } from './labirinto';
 
 /**
@@ -46,6 +47,12 @@ export function montarMonstroDaTorreInvertida(andar: number): MonsterDefinition 
   const escala = escalaDoAndarInvertido(andar) * (chefe && andar < TORRE_INVERTIDA.andares ? TORRE_INVERTIDA.bonusDoChefe : 1);
   const escalado = escalarMonstro(base, escala, false);
   return { ...escalado, xpConcedido: 0, ouroConcedido: { min: 0, max: 0 }, ...(chefe ? { chefe: true, enfurecido: true } : {}) };
+}
+
+/** A estrela do monstro do andar (10 a 12), para o fundo e o título da luta. */
+export function estrelaDoAndarInvertido(andar: number): number {
+  const id = monstroBaseDoAndarInvertido(andar).id;
+  return CHEFES_DA_TORRE_INVERTIDA_DADOS.find((d) => d.id === id)?.estrela ?? DADOS_CACADA_MAP[id]?.estrela ?? 10;
 }
 
 export interface RecompensaInvertida {

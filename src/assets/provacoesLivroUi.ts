@@ -17,6 +17,7 @@ import imgCartaChefe from './images/provacoes/livro/carta-chefe-mundial.webp';
 import imgCartaBatalha from './images/provacoes/livro/carta-batalha-sangrenta.webp';
 import imgCartaEquipe from './images/provacoes/livro/carta-teste-equipe.webp';
 import imgCartaLabirinto from './images/provacoes/livro/carta-labirinto.webp';
+import imgCartaTorreInvertida from './images/provacoes/livro/carta-torre-invertida.webp';
 import imgCartaPoco from './images/provacoes/livro/carta-poco.webp';
 
 /**
@@ -64,4 +65,6 @@ export const CARTAS_DAS_PROVACOES: Readonly<Record<ProvacaoId, { src: string; la
   labirinto: { src: srcDaImagem(imgCartaLabirinto), largura: 384, altura: 216 },
   /** Arte final do Yuri (07/12/2026). */
   poco: { src: srcDaImagem(imgCartaPoco), largura: 384, altura: 216 },
+  /** Provisória do Claude (08/12/2026): a carta da Torre Celestial de cabeça para baixo e tingida de violeta. */
+  'torre-invertida': { src: srcDaImagem(imgCartaTorreInvertida), largura: 384, altura: 216 },
 };
