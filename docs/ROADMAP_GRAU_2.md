@@ -66,7 +66,7 @@ Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do 
   Ganchos: sem cura e Ultimate proibida entram aqui.
 
 ### Fase F — As 6 expansões dos modos atuais
-Torre Invertida (−1 a −100), Provação do Guerreiro 11–15, Teste de Equipe com party de 4 e dificuldade Abismo, os 7 Chefes Mundiais
+Torre Invertida (−1 a −100; **regras prontas, ver `docs/TORRE_INVERTIDA.md`**, falta servidor e tela), Provação do Guerreiro 11–15, Teste de Equipe com party de 4 e dificuldade Abismo, os 7 Chefes Mundiais
 definitivos com fases, Expedição Abissal (nível 35), Arena por faixa de Grau com temporada mensal. Cada uma já tem a recompensa
 definida em `GRAU_2_MODOS_E_MECANICAS.md` seção 10.
 
