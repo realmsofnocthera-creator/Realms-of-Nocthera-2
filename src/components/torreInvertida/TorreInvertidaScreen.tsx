@@ -143,7 +143,7 @@ export function TorreInvertidaScreen({ character, onCharacterChange, tokenFresco
         <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${fundo})`, backgroundSize: 'cover', backgroundPosition: 'right bottom', transform: 'scaleY(-1)', filter: FILTRO_DO_FUNDO, ...pixel }} />
         <header className="relative z-10 flex items-center gap-1 px-2 pt-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={TORRE_UI.iconeTorre} alt="" className="w-14 h-14 shrink-0" style={{ ...pixel, transform: 'scaleY(-1)', filter: FILTRO_DO_FUNDO }} draggable={false} />
+          <img src={TORRE_UI.iconeTorre} alt="" className="w-14 h-14 shrink-0" style={{ ...pixel, transform: 'scaleY(-1)' }} draggable={false} />
           <div className="relative flex-1 min-w-0 -ml-2 flex flex-col items-center justify-center" style={{ height: 46, backgroundImage: `url(${TORRE_UI.barraTitulo})`, backgroundSize: '100% 100%', ...pixel }}>
             <span className="font-cinzel font-black text-[13px] tracking-widest uppercase leading-none" style={{ color: '#F5E3B3' }}>{T.titulo}</span>
             <span className="font-cinzel font-bold text-[10px] leading-none mt-0.5" role="progressbar" aria-valuemin={0} aria-valuemax={TORRE_INVERTIDA.andares} aria-valuenow={torre.vencidos} style={{ color: '#C8A8F0' }}>{T.progresso(torre.vencidos, TORRE_INVERTIDA.andares)}</span>
