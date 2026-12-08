@@ -1,6 +1,6 @@
 # Roadmap do Grau II (níveis 31–60)
 
-Escrito em 02/12/2026 (atualizado em 06/12/2026: Árvore dos Caminhos e Labirinto; antes, em 03/12/2026: Gemas e Poder Total) a partir de `ANALISE_E_GRAU_2.md`, `GRAU_2_MODOS_E_MECANICAS.md`, `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`,
+Escrito em 02/12/2026 (atualizado em 08/12/2026: Poço sem Fundo e Runas; em 06/12/2026: Árvore dos Caminhos e Labirinto; antes, em 03/12/2026: Gemas e Poder Total) a partir de `ANALISE_E_GRAU_2.md`, `GRAU_2_MODOS_E_MECANICAS.md`, `GEMAS_E_HABILIDADES_EXCLUSIVAS.md`,
 `CONJUNTOS_DE_EQUIPAMENTO.md` e do que já está no código. **A ordem, os tamanhos e tudo marcado "proposta" são sugestão do
 Claude, a confirmar pelo Yuri.** As decisões já tomadas pelo Yuri estão nos documentos citados e não mudam aqui.
 
@@ -23,8 +23,9 @@ golden master verde; tela nova carrega sob demanda.
 | Poder Total | **Todo bônus dá Poder (03/12/2026, proposta a confirmar)**: HP e Defesa das peças, percentuais, gemas, emblemas e conjunto Divino; máximo simulado de 2.416 a 2.447 sem a Árvore. **Desde 05/12/2026 a Árvore também conta**: ganchos pesam 12 (Modificador), 7 (condicional) e 20 (Pedra angular), e a redução de dano só conta até o teto de 80% (decidido pelo Yuri); no melhor caso a Árvore soma de +527 a +552 por classe (≈ +22%, máximo de 2.943 a 2.998; `ARVORE_MELHOR_CASO.md`). |
 | Labirinto das Raízes | **No código (03–04/12/2026)**: Normal (15 andares) e Infernal (30), itens, corrida diária, mapas e os 2 Guardiões do Yuri; ícones provisórios; sem ranking. Os itens (Fragmento, Núcleo, Seiva, Âmago) são a moeda da Árvore. |
 | Árvore dos Caminhos | **Feita nas 6 classes (05–06/12/2026)**: 3 Caminhos × 27 nós por classe, 60 pontos (2 por nível de 31 a 60), servidor com transação (abrir nó, refazer por 100 Diamantes), 100% dos ganchos no motor (lotes 1–7, golden master verde), Poder e simulação do melhor caso, e a tela como seção do Desenvolvimento (abaixo de Maestrias), no kit da Forja, testada no navegador (prévia `/previa/arvore`). Ícones e glifos **provisórios** (`scripts/arte/arvore.px.js`). A ficha mostra os bônus de gema e os ganchos com nome legível. |
+| Poço sem Fundo + Runas | **Feito (07–08/12/2026)**: corrida infinita com bônus do dia, 12 cartas, ranking do dia com fechamento à 0h de Brasília e caixas de runa por posição; tela no modelo dos outros modos (saguão com o fundo do Yuri, luta direto no mapa do Poço, escolha de carta, próxima luta); 108 Runas com 7 raridades (equipar, inventário com cópias, tela de Runas); **as 24 runas valem no combate** (gatilhos da Especial e da Ultimate nas 6 classes, golden master sem mudança), **Poder das runas** (pesos aprovados) e o **selo da runa na luta**. Arte final do Yuri (mapa, fundo, pódio, medalhas); ícones de cartas, caixa, efeitos e molduras **provisórios**, feitos por código. |
 
-**Não existe ainda**: Runas, Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
+**Não existe ainda**: Despertar, Afinidades, Cartas Abissais, os 6 modos novos, as 6
 expansões dos modos atuais, Rito da Ascensão, marcos 35–60 de classe e a maior parte da qualidade de vida.
 
 ## 2. Fases (proposta)
@@ -49,9 +50,9 @@ Fonte: modo 1 (caminho ramificado, HP que passa de sala). Mecânica: **Árvore d
 Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do Yuri: abrir a mecânica só com o texto aprovado
 (proposta: entregar por classe, uma de cada vez).
 
-### Fase D — Runas + Poço sem Fundo, e Despertar + Sombra do Apocalipse
+### Fase D — Runas + Poço sem Fundo (feitos), e Despertar + Sombra do Apocalipse (falta)
 > **Fonte a redefinir (02/12/2026):** sem os modos novos; ver nota da Fase C.
-- **Poço sem Fundo** (redesenhado em 06/12/2026: corrida infinita com bônus do dia e cartas; ver `POCO_SEM_FUNDO.md`) → **108 Runas** com raridade, 2 por habilidade, da classe e das subclasses, em caixas do ranking diário.
+- **Poço sem Fundo** (**feito em 07–08/12/2026**; redesenhado em 06/12/2026: corrida infinita com bônus do dia e cartas; ver `POCO_SEM_FUNDO.md`) → **108 Runas** com raridade, 2 por habilidade, da classe e das subclasses, em caixas do ranking diário.
 - **Sombra do Apocalipse** (Quebra de Barreira) → **12 Despertares de Subclasse** (Tiers 5 e 6, nível 45/55).
   Gancho de Barreira no motor entra aqui.
 - Marcos de classe do `ANALISE`: nível 35 Habilidade Especial II, 40 Passiva III, 45 Tier 5, 50 Despertar, 55 Tier 6, 60 Ultimate
@@ -102,6 +103,7 @@ Sangrenta, Cerco na Fase F junto das Guildas).
 
 - Final dos 20 retratos 10★–12★ e dos 3 mapas (hoje provisórios, ElevenLabs em 3/4 + pixelagem leve; **nunca gerar vídeo no ElevenLabs**).
 - Ícones das 20 habilidades exclusivas e 10 das demais; arte de armaduras Míticas/Divinas e da aba "G. superior" (só Ranque Mestre, futuro).
+- Ícones das cartas do Poço, caixa de runa, 24 efeitos e 7 molduras (provisórios, por código).
 - Texto e nome: 30 gemas, 24 runas, 486 nós, 12 Despertares, 27 cartas, 7 chefes definitivos.
 
 ## 6. Riscos
@@ -118,3 +120,23 @@ Sangrenta, Cerco na Fase F junto das Guildas).
 2. Quais **sistemas de apoio** da seção 4 entram, se algum.
 3. Se a **QoL 1–3** (velocidade, Central do Dia, Varredura) sobe para antes da Fase B.
 4. A fonte das mecânicas que dependiam dos Abissais (Árvore, Runas, Despertar, Afinidades, Cartas Abissais).
+
+## 8. Próximos passos (08/12/2026, proposta a confirmar)
+
+**Curto prazo: fechar o que ficou aberto**
+1. **Decisões das runas** (pedem o Yuri): escolha de elemento da Elemental e da Tempestade (hoje só dão dano a mais; precisa de tela), se a Purga também tira Veneno, Queimadura e Sangramento, e se o Ímpeto conta "sem ser atingido" (como está) ou "sem errar".
+2. **Textos e nomes** das 24 runas, das 12 cartas do Poço e da tela do Poço (provisórios).
+3. **Mercado negociar runas** (hoje só gemas).
+4. **Teste com login no jogo real** do Poço, das Runas e da Árvore (cobrança, gravação, caixa no Correio): até aqui só prévia, testes e build.
+5. **Merge no `main`**: Gemas, Árvore, Labirinto, Poço e Runas seguem na branch de desenvolvimento; nenhum jogador usou nada. É o momento de decidir quando abrir.
+
+**Médio prazo: a Fase D que falta**
+6. **Sombra do Apocalipse e os 12 Despertares de Subclasse** (Tiers 5 e 6, níveis 45/55), com o gancho de Barreira no motor. É a próxima mecânica grande de classe e reaproveita o padrão que a Árvore e as Runas criaram (ids no mapa do motor, golden master verde, Poder).
+7. **Marcos de classe 35–60**: Especial II, Passiva III, Despertar, Ultimate Desperta, Provação da Linhagem e Rito da Ascensão.
+
+**Depois**
+8. **Fase E** (Afinidades + Portais, Cartas Abissais + Salão das Memórias), **Fase F** (6 expansões dos modos atuais) e **Fase G** (calibração "melhor caso" com gemas + runas + árvore, painel de economia, Playwright, desempenho).
+
+**Qualidade de vida em paralelo** (seção 3): a mais barata e de maior ganho agora é a **prévia da luta** com o Poder recomendado de cada conteúdo, porque o Poder já soma tudo (gemas, árvore e runas).
+
+**Pendências de arte** que não bloqueiam código: ícones finais do Poço e das runas, arte final dos nós da Árvore e dos ícones do Labirinto.
