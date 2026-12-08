@@ -115,7 +115,7 @@ import {
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
 import { dispararPedrasDaArvore, EstadoDaPedra, pedraAtivaEm, reducaoDaPassivaDaArvore, retaliacaoExtraDoJuramentoDaArvore, valorDosGanchos, AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
-import { acaoDaRunaNoGolpe, ajustesComRunas, bonusDanoDasRunas, CUSTO_DAS_RUNAS, curaDaUltimateDaRuna, custoDoAniquilar, ecoDaRuna, gritoDaRuna, penetracaoDasRunas, purgaDaRuna, quebraDoEscudoDaRuna, reverberacaoDaRuna, RODADAS_DO_GRITO, rouboDeVidaDasRunas, sobreescudoDasRunas, statusDasRunas, temRunaNoMotor } from './combate/runasCombate';
+import { acaoDaRunaNoGolpe, ajustesComRunas, bonusDanoDasRunas, CUSTO_DAS_RUNAS, curaDaUltimateDaRuna, custoDoAniquilar, ecoDaRuna, gritoDaRuna, penetracaoDasRunas, purgaDaRuna, quebraDoEscudoDaRuna, reverberacaoDaRuna, RODADAS_DO_GRITO, rouboDeVidaDasRunas, sobreescudoDasRunas, statusDasRunas, temRunaNoMotor, runasQueMexeramNoDano } from './combate/runasCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -606,6 +606,8 @@ export interface AtaqueLog {
   acaoExtra?: boolean;
   /** Ímpeto Imprudente estava ativo neste golpe. */
   impetoImprudenteAtivo?: boolean;
+  /** Runas de Habilidade que agiram neste ataque (ids de efeito, para o efeito na tela). */
+  runasAcionadas?: string[];
   /** Efeitos de Cura e restauração que a habilidade aplicou em quem a usou. */
   efeitosCuraAplicados?: TipoEfeitoCura[];
   /** HP recuperado pelas curas da habilidade. */
@@ -3300,6 +3302,7 @@ function turnoDeCombateInterno(
       }
     }
 
+    const runasAcionadas = new Set<string>();
     // Árvore dos Caminhos: o que o ataque base ganha (a habilidade equipada que trocou o ataque já foi tratada acima)
     if (acaoCausaDano && !resultadoHabilidadeInterceptada) {
       const armaduraDaArvore = atacante.equipamento?.habilidadesArmadura;
@@ -3320,6 +3323,7 @@ function turnoDeCombateInterno(
       const acaoDaRunaBase = acaoDaRunaNoGolpe(atacante.classeId, habilidadeAcionada);
       const fracaoDoEco = acaoDaRunaBase ? ecoDaRuna(armaduraDaArvore, acaoDaRunaBase) : 0;
       if (fracaoDoEco > 0 && danoBruto > 0) {
+        runasAcionadas.add('eco');
         const golpesAntes = golpes && golpes.length > 0 ? golpes : [danoBruto];
         golpes = [...golpesAntes, Math.max(GAME_CONFIG.DANO_MINIMO, Math.floor(golpesAntes.reduce((acc, val) => acc + val, 0) * fracaoDoEco))];
         numeroGolpes = golpes.length;
@@ -3338,7 +3342,10 @@ function turnoDeCombateInterno(
     const runasDoAtacante = temRunaNoMotor(atacante.equipamento?.habilidadesArmadura) ? atacante.equipamento?.habilidadesArmadura : undefined;
     if (acaoCausaDano && acaoDaRuna && runasDoAtacante) {
       const statusDaRuna = statusDasRunas(runasDoAtacante, acaoDaRuna, (idx) => opcoesTurno?.sorteioCritico?.(i, idx));
-      if (statusDaRuna.length > 0) statusForcadosNoAlvo = [...(statusForcadosNoAlvo ?? []), ...statusDaRuna];
+      if (statusDaRuna.length > 0) {
+        statusForcadosNoAlvo = [...(statusForcadosNoAlvo ?? []), ...statusDaRuna];
+        runasAcionadas.add(acaoDaRuna === 'basico' ? 'contagio' : 'corte');
+      }
     }
     // Árvore dos Caminhos (defesa): o que a habilidade acionada concede a quem a usou
     if (acaoCausaDano && atacante.equipamento?.habilidadesArmadura) {
@@ -3379,14 +3386,17 @@ function turnoDeCombateInterno(
       const sorteioDaRuna = (idx: number) => opcoesTurno?.sorteioCritico?.(i, idx);
       const escudoDaRuna = sobreescudoDasRunas(runasDoAtacante, acaoDaRuna, estadoDaRuna.runaBasicos ?? 0);
       if (escudoDaRuna > 0) {
+        runasAcionadas.add(acaoDaRuna === 'basico' ? 'escudo' : 'barreira');
         const ganho = Math.ceil((atacante.hpMax * escudoDaRuna) / 100);
         const teto = atacante.equipamento?.sobreescudoMaximo ?? 0;
         atacante.sobreescudo = teto > 0 ? Math.min(Math.max(teto, atacante.sobreescudo), atacante.sobreescudo + ganho) : atacante.sobreescudo + ganho;
       }
       if (purgaDaRuna(runasDoAtacante, acaoDaRuna, sorteioDaRuna) && (atacante.debuffs?.length ?? 0) > 0) {
+        runasAcionadas.add('purga');
         atacante.debuffs = atacante.debuffs!.slice(1);
       }
       if (reverberacaoDaRuna(runasDoAtacante, acaoDaRuna, sorteioDaRuna)) {
+        runasAcionadas.add('reverb');
         const teto = ajustesComRunas(runasDoAtacante).limiarDaUltimate - 1;
         const adiantar = (c: number) => Math.min(teto, c + 1);
         if (ehBarbaroAtacante) contadorIra = adiantar(contadorIra);
@@ -3398,11 +3408,13 @@ function turnoDeCombateInterno(
       }
       const curaDaRuna = curaDaUltimateDaRuna(runasDoAtacante, acaoDaRuna);
       if (curaDaRuna > 0 && hpAtacanteAtual > 0) {
+        runasAcionadas.add('renasc');
         const fator = Math.max(0, fatorCuraPercentual(atacante.debuffs)) / 100;
         hpAtacanteAtual = Math.min(atacante.hpMax, hpAtacanteAtual + Math.floor((atacante.hpMax * curaDaRuna * fator) / 100));
       }
       const grito = acaoCausaDano ? gritoDaRuna(runasDoAtacante, acaoDaRuna) : 0;
       if (grito > 0) {
+        runasAcionadas.add('grito');
         const atual = defensor.debuffs?.find((d) => d.tipo === 'enfraquecimento');
         if (!atual || (atual.percentual ?? 0) <= grito) defensor.debuffs = adicionarDebuffs(defensor.debuffs, [{ tipo: 'enfraquecimento', percentual: grito, rodadas: RODADAS_DO_GRITO }]);
       }
@@ -3652,6 +3664,9 @@ function turnoDeCombateInterno(
             alvoComSobreescudo: sobreescudoAtual > 0,
           })
         : 0);
+      if (acaoDaRuna && runasDoAtacante) {
+        for (const id of runasQueMexeramNoDano(runasDoAtacante, { tipoDeAcao: acaoDaRuna, golpesSemSerAtingido: atacante.gemasNaLuta?.runaImpeto ?? 0, hpAlvo: hpAtual, hpMaxAlvo: defensor.hpMax, hpAtacante: hpAtacanteAtual, hpMaxAtacante: atacante.hpMax, alvoComSobreescudo: sobreescudoAtual > 0 })) runasAcionadas.add(id);
+      }
       // Runa Quebra-escudo: a Ultimate tira metade do Sobreescudo do alvo antes do golpe
       const quebra = acaoDaRuna && runasDoAtacante ? quebraDoEscudoDaRuna(runasDoAtacante, acaoDaRuna) : 0;
       if (quebra > 0 && sobreescudoAtual > 0) sobreescudoAtual = Math.floor(sobreescudoAtual * (1 - quebra));
@@ -4348,6 +4363,7 @@ function turnoDeCombateInterno(
       ...(danoRetaliado > 0 ? { danoRetaliado } : {}),
       ...(danoAcumulativoUsado !== undefined ? { danoAcumulativoPercentual: danoAcumulativoUsado } : {}),
       ...(impetoNesteAtaque ? { impetoImprudenteAtivo: true } : {}),
+      ...(runasAcionadas.size > 0 ? { runasAcionadas: [...runasAcionadas] } : {}),
       ...(acaoCausaDano && focoNesteAtaque > 0 ? { focoPercentual: focoNesteAtaque } : {}),
       ...(buffsAplicados ? { buffsAplicados } : {}),
       ...(debuffsAplicados ? { debuffsAplicados } : {}),

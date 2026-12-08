@@ -302,7 +302,7 @@ Código em `src/assets/mapasDoPoco.ts`.
 **Arte provisória do Claude, por código (07/12/2026; fontes `scripts/arte/poco.px.js` e `poco-efeitos.px.js`, instalador `instalar-poco.py`):**
 os 12 ícones das cartas (24 x 24, na tela do Poço), a caixa de runa fechada e aberta (32 x 32, na tabela de caixas), os 24 ícones dos efeitos
 de runa (16 x 16, no canto da pedra) e as 7 molduras de raridade (32 x 32, por cima da pedra; no lugar do aro em CSS). Tudo provisório até o Yuri mandar a final.
-Ainda falta só o efeito visual das runas no combate (o efeito em si já vale desde o lote D6).
+O efeito visual das runas no combate está feito (seção 13).
 
 ### O fluxo da tela (07/12/2026, corrigido a pedido do Yuri: "olhe como os outros modos já são feitos")
 
@@ -367,4 +367,12 @@ Pedra angular da Árvore). A Ritmo não soma aqui, porque a Agilidade dela já c
 Especial e da Ultimate, Aniquilar, Sede e Barreira).
 
 **Decisões em aberto para o Yuri:** (1) a escolha de elemento da Elemental e da Tempestade (precisa de tela); (2) se a Purga também tira os
-status de dano contínuo; (3) os pesos do Poder das runas; (4) se o Ímpeto conta "sem ser atingido" (como está) ou "sem errar".
+status de dano contínuo; (4) se o Ímpeto conta "sem ser atingido" (como está) ou "sem errar".
+
+### O efeito visual no combate (08/12/2026)
+
+Cada ataque do herói traz no registro as runas que agiram (`runasAcionadas`, ids de efeito): as que somaram ou tiraram dano ou defesa do alvo
+na hora (só as que cumpriram a condição), e as que dispararam por sorteio ou contagem (Contágio, Corte Profundo, Escudo, Barreira, Purga,
+Reverberação, Renascimento, Grito, Eco). Na luta, um **selo dourado** com o ícone e o nome da runa sobe sobre o herói, um depois do outro (até 3 por ataque),
+na velocidade da luta (câmera lenta e 2x). Só aparece para quem tem runa equipada. Código: `AvisoDeRunas` em `src/components/cacada/EfeitosDeLuta.tsx`.
+Prévia: `/previa/luta?monstro=gravoskar&mapa=poco&runas=1`. **Pesos do Poder das runas aprovados pelo Yuri (08/12/2026).**

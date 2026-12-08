@@ -1,6 +1,7 @@
 import type { HabilidadesArmaduraAtivas } from './habilidadesArmaduraCombate';
 import { ajustesDaArvore, type AjustesDaArvore } from './arvoreCombate';
 import { obterSlotAcionado } from './habilidades/slot';
+import { EFEITOS_DE_RUNA_MAP } from '@/rules/runas';
 
 /**
  * Runas de Habilidade no combate (Grau II, lote D6). O motor lê o mesmo mapa das habilidades de armadura: cada runa equipada
@@ -175,3 +176,23 @@ export function acaoDaRunaNoGolpe(classeId: string | undefined, habilidade: stri
 
 /** O personagem tem alguma runa no motor. */
 export const temRunaNoMotor = (h: HabilidadesArmaduraAtivas | undefined): boolean => !!h && Object.keys(h).some((k) => k.startsWith(PREFIXO_DA_RUNA_NO_MOTOR) && (h[k] ?? 0) > 0);
+
+/** Os efeitos das runas equipadas que pertencem a essa habilidade (ids de efeito). */
+export function runasEquipadasNaAcao(h: HabilidadesArmaduraAtivas | undefined, acao: AcaoDaRuna): string[] {
+  if (!h) return [];
+  return Object.keys(h)
+    .filter((k) => k.startsWith(PREFIXO_DA_RUNA_NO_MOTOR) && (h[k] ?? 0) > 0)
+    .map((k) => k.slice(PREFIXO_DA_RUNA_NO_MOTOR.length))
+    .filter((id) => EFEITOS_DE_RUNA_MAP[id]?.espaco === (acao === 'basico' ? 'basico' : acao));
+}
+
+/**
+ * As runas que mexeram no dano ou na defesa do alvo neste golpe (o efeito mostrado na tela): as que somaram ou tiraram dano
+ * (só as que cumpriram a condição), as que ignoram defesa e a Sede.
+ */
+export function runasQueMexeramNoDano(h: HabilidadesArmaduraAtivas | undefined, e: EstadoDoGolpeDaRuna): string[] {
+  return runasEquipadasNaAcao(h, e.tipoDeAcao).filter((id) => {
+    const so = { [PREFIXO_DA_RUNA_NO_MOTOR + id]: valorDaRuna(h, id) };
+    return bonusDanoDasRunas(so, e) !== 0 || penetracaoDasRunas(so, e.tipoDeAcao) > 0 || rouboDeVidaDasRunas(so, e.tipoDeAcao) > 0;
+  });
+}

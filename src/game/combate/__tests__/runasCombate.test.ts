@@ -202,4 +202,13 @@ describe('runas no motor de combate', () => {
     expect(escudoDepoisDaEspecial({})).toBe(0);
     expect(escudoDepoisDaEspecial({ [R + 'barreira']: 10 })).toBeGreaterThan(0);
   });
+
+  it('o registro do ataque diz quais runas agiram (para o efeito na tela)', () => {
+    const l = ataques({ [R + 'aniquilar']: 25, [R + 'sede']: 8, [R + 'barreira']: 10 });
+    const doHeroi = l.filter((a) => a.atacante === 'Herói');
+    expect(doHeroi[0].runasAcionadas).toEqual(['sede']);
+    expect(doHeroi.find((a) => a.habilidadeAcionada === 'Fúria Selvagem')!.runasAcionadas).toEqual(['barreira']);
+    expect(doHeroi.find((a) => a.habilidadeAcionada === 'Ira do Bárbaro')!.runasAcionadas).toEqual(['aniquilar']);
+    expect(ataques({}).every((a) => a.runasAcionadas === undefined)).toBe(true);
+  });
 });

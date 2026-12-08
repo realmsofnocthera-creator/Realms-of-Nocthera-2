@@ -70,6 +70,8 @@ export interface AcaoDaLuta {
   cura: number;
   /** o golpe não causou dano */
   bloqueado: boolean;
+  /** runas de habilidade que agiram (ids de efeito) */
+  runas?: string[];
 }
 
 export interface QuadroLuta {
@@ -145,6 +147,7 @@ export function acaoDoAtaque(a: AtaqueLog, de: 'jogador' | 'monstro'): AcaoDaLut
     ...(reacao ? { reacao: reacao === 'resistência' ? ('resistencia' as const) : reacao } : {}),
     cura: Math.max(0, Math.round((a.curaHp ?? 0) + (a.curaHabilidade ?? 0))),
     bloqueado: dano === 0 || !!a.imortalidadeBreve,
+    ...(a.runasAcionadas?.length ? { runas: a.runasAcionadas } : {}),
   };
 }
 

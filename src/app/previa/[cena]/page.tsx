@@ -19,7 +19,9 @@ export default async function PaginaDePrevia({ params, searchParams }: { params:
   const monstro = cena !== 'luta' ? undefined : guardiao ? guardiaoDoLabirinto(guardiao) : MONSTROS_CACADA.find((m) => m.id === (opcoes.monstro ?? 'kragmoor'));
   if (cena === 'luta' && !monstro) notFound();
   const heroiDeTeste: Combatente | null = monstro
-    ? { nome: 'Aria', hp: 60000, hpMax: 60000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 50, atributos: { vigor: 300, sorte: 20, forca: 900, vitalidade: 300, arcano: 0, inteligencia: 0, agilidade: 60 } }
+    ? { nome: 'Aria', hp: 60000, hpMax: 60000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 50, atributos: { vigor: 300, sorte: 20, forca: 900, vitalidade: 300, arcano: 0, inteligencia: 0, agilidade: 60 },
+        // ?runas=1: com runas equipadas (Escudo, Perfurante, Barreira, Renascimento, Grito), para ver o efeito na luta
+        ...(opcoes.runas ? { equipamento: { bonusDanoFisicoPercentual: 0, bonusDanoMagicoPercentual: 0, bonusChanceCriticoPontos: 0, bonusChanceEfeitosPontos: 0, statusArma: [], elementosArma: [], sobreescudoMaximo: 20000, habilidadesArmadura: { 'runa:escudo': 4, 'runa:perfurante': 8, 'runa:barreira': 8, 'runa:renasc': 8, 'runa:grito': 12 } } } : {}) }
     : null;
   const luta = monstro && heroiDeTeste ? { resultado: resolverCombate(heroiDeTeste, monstro, 7), monstro } : undefined;
   return <Previa cena={cena} opcoes={opcoes} luta={luta} />;
