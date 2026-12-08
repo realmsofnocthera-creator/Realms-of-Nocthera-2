@@ -319,6 +319,8 @@ export function statusExtraDaArvore(h: HabilidadesArmaduraAtivas | undefined, ha
 export interface AjustesDaArvore {
   /** A cada quantos ataques básicos dispara a Ultimate (7, ou 6 com o nó). */
   limiarDaUltimate: number;
+  /** A cada quantos ataques básicos dispara a Especial (3; só as runas de gatilho mudam). */
+  limiarDaEspecial: number;
   /** Cargas a mais no limite da passiva II (Acúmulo Arcano, Sede de Sangue, Fé Inabalável, Foco Absoluto). */
   cargasExtras: number;
   /** Pontos de dano a mais por carga do Foco Absoluto do Samurai. */
@@ -337,12 +339,13 @@ export interface AjustesDaArvore {
 const GATILHOS_A_CADA_6 = ['juramento-gatilho-curto', 'feit-cataclismo-cada-6', 'ban-danca-cada-6', 'prof-milagre-cada-6', 'sam-vazio-cada-6'] as const;
 const CARGAS_EXTRAS = ['feit-acumulo-mais-carga', 'ban-sede-mais-carga', 'sac-fe-mais-carga', 'ken-foco-mais-carga'] as const;
 
-export const AJUSTES_PADRAO_DA_ARVORE: AjustesDaArvore = { limiarDaUltimate: 7, cargasExtras: 0, danoExtraPorCarga: 0, forcaExtraDaFuria: 0, curaExtraDaBencao: 0, curaExtraDoMilagre: 0, eficaciaExtraPorCarga: 0, danoDaBencao: 0 };
+export const AJUSTES_PADRAO_DA_ARVORE: AjustesDaArvore = { limiarDaUltimate: 7, limiarDaEspecial: 3, cargasExtras: 0, danoExtraPorCarga: 0, forcaExtraDaFuria: 0, curaExtraDaBencao: 0, curaExtraDoMilagre: 0, eficaciaExtraPorCarga: 0, danoDaBencao: 0 };
 
 export function ajustesDaArvore(h: HabilidadesArmaduraAtivas | undefined): AjustesDaArvore {
   if (!h) return AJUSTES_PADRAO_DA_ARVORE;
   return {
     limiarDaUltimate: valorDosGanchos(h, GATILHOS_A_CADA_6) > 0 ? 6 : 7,
+    limiarDaEspecial: 3,
     cargasExtras: valorDosGanchos(h, CARGAS_EXTRAS),
     danoExtraPorCarga: valorDosGanchos(h, ['sam-foco-mais-dano']),
     forcaExtraDaFuria: valorDosGanchos(h, ['bar-furia-forca-mais']),

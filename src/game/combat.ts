@@ -115,6 +115,7 @@ import {
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
 import { dispararPedrasDaArvore, EstadoDaPedra, pedraAtivaEm, reducaoDaPassivaDaArvore, retaliacaoExtraDoJuramentoDaArvore, valorDosGanchos, AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
+import { acaoDaRunaNoGolpe, ajustesComRunas, bonusDanoDasRunas, CUSTO_DAS_RUNAS, curaDaUltimateDaRuna, custoDoAniquilar, ecoDaRuna, gritoDaRuna, penetracaoDasRunas, purgaDaRuna, quebraDoEscudoDaRuna, reverberacaoDaRuna, RODADAS_DO_GRITO, rouboDeVidaDasRunas, sobreescudoDasRunas, statusDasRunas, temRunaNoMotor } from './combate/runasCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';
 import { aplicarEfeitoControle, estaImuneAoStatus, imunidadesDeChefe } from './combate/efeitosControle';
@@ -514,6 +515,9 @@ export interface Combatente {
     marcaDoApocalipseAplicada?: boolean;
     /** O contador inicial da Especial (bônus secundário) já foi sorteado. */
     contadorInicialSorteado?: boolean;
+    /** Runas: golpes seguidos sem ser atingido (Ímpeto) e ataques básicos na luta (Escudo). */
+    runaImpeto?: number;
+    runaBasicos?: number;
   };
 }
 
@@ -754,7 +758,9 @@ export function aplicarSedeDeSangue(
  */
 export function processarFuriaSelvagem(
   contadorAtual: number,
-  nivel: number = 5
+  nivel: number = 5,
+  /** A cada quantos ataques básicos dispara (3; as runas de gatilho mudam). */
+  limiar: number = 3
 ): {
   acionada: boolean;
   novoContador: number;
@@ -771,7 +777,7 @@ export function processarFuriaSelvagem(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 3) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -798,7 +804,9 @@ export function processarIraDoBarbaro(
   contadorAtual: number,
   hpAtual: number,
   hpMax: number,
-  nivel: number = 30
+  nivel: number = 30,
+  /** A cada quantos ataques básicos dispara (7; as runas de gatilho mudam). */
+  limiar: number = 7
 ): {
   acionada: boolean;
   novoContador: number;
@@ -821,7 +829,7 @@ export function processarIraDoBarbaro(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 7) {
+  if (proximo >= limiar) {
     const abaixoDe30 = hpMax > 0 && hpAtual > 0 && (hpAtual / hpMax) * 100 < 30;
     return {
       acionada: true,
@@ -877,9 +885,9 @@ export function calcularGolpeBarbaro(params: {
   const bonusDanoExtraPercentual = params.bonusDanoExtraPercentual ?? 0;
 
   const instinto = calcularInstintoSobrevivencia(hpAtual, hpMax, nivel, params.bonusNivel?.passivaI);
-  const furia = processarFuriaSelvagem(contadorFuria, nivel);
+  const furia = processarFuriaSelvagem(contadorFuria, nivel, params.ajustes?.limiarDaEspecial);
   if (furia.acionada) furia.bonusForcaTemporario += params.ajustes?.forcaExtraDaFuria ?? 0;
-  const ira = processarIraDoBarbaro(contadorIra, hpAtual, hpMax, nivel);
+  const ira = processarIraDoBarbaro(contadorIra, hpAtual, hpMax, nivel, params.ajustes?.limiarDaUltimate);
 
   let forcaEfetiva = calcularDanoFisico(forcaBase) + instinto.bonusForca;
   let percentualBonusTotal = instinto.percentualBonusDano + bonusDanoExtraPercentual;
@@ -921,7 +929,9 @@ export function calcularGolpeBarbaro(params: {
  */
 export function processarPosturaDoGuardiao(
   contadorAtual: number,
-  nivel: number = 5
+  nivel: number = 5,
+  /** A cada quantos ataques básicos dispara (3; as runas de gatilho mudam). */
+  limiar: number = 3
 ): {
   acionada: boolean;
   novoContador: number;
@@ -942,7 +952,7 @@ export function processarPosturaDoGuardiao(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 3) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -1090,7 +1100,7 @@ export function calcularAtaqueCavaleiro(params: {
   ativouJuramento: boolean;
 } {
   const { forcaBase, nivel, contadorPostura, contadorJuramento } = params;
-  const postura = processarPosturaDoGuardiao(contadorPostura, nivel);
+  const postura = processarPosturaDoGuardiao(contadorPostura, nivel, params.ajustes?.limiarDaEspecial);
   const juramento = processarJuramentoDoGuardiao(contadorJuramento, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Golpe do Guardião' | 'Postura do Guardião' | 'Juramento do Guardião' =
@@ -1273,7 +1283,9 @@ export function aplicarDefesaCavaleiro(params: {
  */
 export function processarExplosaoArcana(
   contadorAtual: number,
-  nivel: number = 5
+  nivel: number = 5,
+  /** A cada quantos ataques básicos dispara (3; as runas de gatilho mudam). */
+  limiar: number = 3
 ): {
   acionada: boolean;
   novoContador: number;
@@ -1290,7 +1302,7 @@ export function processarExplosaoArcana(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 3) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -1505,7 +1517,7 @@ export function calcularGolpeFeiticeiro(params: {
   const consumo = aplicarCargasAcumuloArcano(danoMagicoBruto, cargasAcumulo, nivel, params.bonusNivel?.passivaII, 3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras);
 
   // Processa os 3 contadores independentes (A: Explosão Arcana, B: Acúmulo Arcano, C: Cataclismo Arcano)
-  const explosao = processarExplosaoArcana(contadorExplosao, nivel);
+  const explosao = processarExplosaoArcana(contadorExplosao, nivel, params.ajustes?.limiarDaEspecial);
   const acumulo = processarAcumuloArcano(contadorAcumulo, consumo.cargasRestantes, nivel, 3 + (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).cargasExtras);
   const cataclismo = processarCataclismoArcano(contadorCataclismo, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
@@ -1563,7 +1575,9 @@ export function calcularGolpeFeiticeiro(params: {
  */
 export function processarRajadaDeGolpes(
   contadorAtual: number,
-  nivel: number = 5
+  nivel: number = 5,
+  /** A cada quantos ataques básicos dispara (3; as runas de gatilho mudam). */
+  limiar: number = 3
 ): {
   acionada: boolean;
   novoContador: number;
@@ -1582,7 +1596,7 @@ export function processarRajadaDeGolpes(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 3) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -1811,7 +1825,7 @@ export function calcularGolpeBandido(params: {
   });
 
   // Avalia contadores A (Rajada de Golpes) e C (Dança das Lâminas)
-  const rajada = processarRajadaDeGolpes(contadorRajada, nivel);
+  const rajada = processarRajadaDeGolpes(contadorRajada, nivel, params.ajustes?.limiarDaEspecial);
   const danca = processarDancaDasLaminas(contadorDanca, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Golpe Rápido' | 'Rajada de Golpes' | 'Dança das Lâminas' =
@@ -1901,7 +1915,9 @@ export function calcularGolpeBandido(params: {
  */
 export function processarBencaoDivina(
   contadorAtual: number,
-  nivel: number = 5
+  nivel: number = 5,
+  /** A cada quantos ataques básicos dispara (3; as runas de gatilho mudam). */
+  limiar: number = 3
 ): {
   acionada: boolean;
   novoContador: number;
@@ -1916,7 +1932,7 @@ export function processarBencaoDivina(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 3) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -2127,7 +2143,7 @@ export function calcularAcaoProfeta(params: {
   });
 
   // Avalia contadores A (Bênção Divina) e C (Milagre Divino)
-  const bencao = processarBencaoDivina(contadorBencao, nivel);
+  const bencao = processarBencaoDivina(contadorBencao, nivel, params.ajustes?.limiarDaEspecial);
   const ajustesProfeta = params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE;
   const milagre = processarMilagreDivino(contadorMilagre, nivel, ajustesProfeta.limiarDaUltimate);
 
@@ -2213,7 +2229,9 @@ export function calcularAcaoProfeta(params: {
  */
 export function processarIaijutsu(
   contadorAtual: number,
-  nivel: number = 5
+  nivel: number = 5,
+  /** A cada quantos ataques básicos dispara (3; as runas de gatilho mudam). */
+  limiar: number = 3
 ): {
   acionada: boolean;
   novoContador: number;
@@ -2230,7 +2248,7 @@ export function processarIaijutsu(
   }
 
   const proximo = contadorAtual + 1;
-  if (proximo >= 3) {
+  if (proximo >= limiar) {
     return {
       acionada: true,
       novoContador: 0,
@@ -2415,7 +2433,7 @@ export function calcularGolpeSamurai(params: {
   });
 
   // Avalia contadores A (Iaijutsu) e C (Corte do Vazio)
-  const iaijutsu = processarIaijutsu(contadorIaijutsu, nivel);
+  const iaijutsu = processarIaijutsu(contadorIaijutsu, nivel, params.ajustes?.limiarDaEspecial);
   const corteDoVazio = processarCorteDoVazio(contadorCorteDoVazio, nivel, (params.ajustes ?? AJUSTES_PADRAO_DA_ARVORE).limiarDaUltimate);
 
   let habilidadeAcionada: 'Corte Preciso' | 'Iaijutsu' | 'Corte do Vazio' = 'Corte Preciso';
@@ -2884,7 +2902,7 @@ function turnoDeCombateInterno(
 
     if (ehBarbaroAtacante) {
       const golpe = calcularGolpeBarbaro({
-        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
+        ajustes: ajustesComRunas(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         hpAtual: hpAtacanteAtual,
         hpMax: atacante.hpMax,
@@ -2902,7 +2920,7 @@ function turnoDeCombateInterno(
       iraAbaixo30Ativo = golpe.iraAbaixo30Ativo;
     } else if (ehCavaleiroAtacante) {
       const golpeCavaleiro = calcularAtaqueCavaleiro({
-        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
+        ajustes: ajustesComRunas(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         nivel: nivelAtacante,
         contadorPostura,
@@ -2927,7 +2945,7 @@ function turnoDeCombateInterno(
       }
     } else if (ehFeiticeiroAtacante) {
       const golpeFeiticeiro = calcularGolpeFeiticeiro({
-        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
+        ajustes: ajustesComRunas(atacante.equipamento?.habilidadesArmadura),
         inteligenciaBase: atacante.atributos.inteligencia,
         nivel: nivelAtacante,
         contadorExplosao,
@@ -2951,7 +2969,7 @@ function turnoDeCombateInterno(
       bonusSobreescudoCataclismoAtivo = golpeFeiticeiro.bonusSobreescudoCataclismoAtivo;
     } else if (ehBandidoAtacante) {
       const golpeBandido = calcularGolpeBandido({
-        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
+        ajustes: ajustesComRunas(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         nivel: nivelAtacante,
         contadorRajada,
@@ -2977,7 +2995,7 @@ function turnoDeCombateInterno(
       ignorarDefesaFisicaPercentual = golpeBandido.ignorarDefesaFisicaPercentual;
     } else if (ehProfetaAtacante) {
       const acaoProfeta = calcularAcaoProfeta({
-        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
+        ajustes: ajustesComRunas(atacante.equipamento?.habilidadesArmadura),
         inteligenciaBase: atacante.atributos.inteligencia,
         hpAtual: hpAtacanteAtual,
         hpMax: atacante.hpMax,
@@ -3013,7 +3031,7 @@ function turnoDeCombateInterno(
       cargasFeInabalavelRestantes = acaoProfeta.novasCargasFeInabalavel;
     } else if (ehSamuraiAtacante) {
       const golpeSamurai = calcularGolpeSamurai({
-        ajustes: ajustesDaArvore(atacante.equipamento?.habilidadesArmadura),
+        ajustes: ajustesComRunas(atacante.equipamento?.habilidadesArmadura),
         forcaBase: atacante.atributos.forca,
         nivel: nivelAtacante,
         contadorIaijutsu,
@@ -3298,12 +3316,29 @@ function turnoDeCombateInterno(
         numeroGolpes = golpes.length;
         danoBruto = golpes.reduce((acc, val) => acc + val, 0);
       }
+      // Runa Eco: a Especial se repete com parte do dano (um golpe a mais na mesma ação)
+      const acaoDaRunaBase = acaoDaRunaNoGolpe(atacante.classeId, habilidadeAcionada);
+      const fracaoDoEco = acaoDaRunaBase ? ecoDaRuna(armaduraDaArvore, acaoDaRunaBase) : 0;
+      if (fracaoDoEco > 0 && danoBruto > 0) {
+        const golpesAntes = golpes && golpes.length > 0 ? golpes : [danoBruto];
+        golpes = [...golpesAntes, Math.max(GAME_CONFIG.DANO_MINIMO, Math.floor(golpesAntes.reduce((acc, val) => acc + val, 0) * fracaoDoEco))];
+        numeroGolpes = golpes.length;
+        danoPorGolpe = golpes[0];
+        danoBruto = golpes.reduce((acc, val) => acc + val, 0);
+      }
     }
 
     // Pedra angular: a Queimadura garantida vai no próximo golpe que causa dano
     if (acaoCausaDano && atacante.gemasNaLuta?.arvorePedra?.queimaduraGarantida) {
       atacante.gemasNaLuta.arvorePedra.queimaduraGarantida = false;
       statusForcadosNoAlvo = [...(statusForcadosNoAlvo ?? []), 'queimadura'];
+    }
+    // Runas: Contágio (básico) e Corte Profundo (Especial) aplicam o status sorteado
+    const acaoDaRuna = acaoDaRunaNoGolpe(atacante.classeId, habilidadeAcionada);
+    const runasDoAtacante = temRunaNoMotor(atacante.equipamento?.habilidadesArmadura) ? atacante.equipamento?.habilidadesArmadura : undefined;
+    if (acaoCausaDano && acaoDaRuna && runasDoAtacante) {
+      const statusDaRuna = statusDasRunas(runasDoAtacante, acaoDaRuna, (idx) => opcoesTurno?.sorteioCritico?.(i, idx));
+      if (statusDaRuna.length > 0) statusForcadosNoAlvo = [...(statusForcadosNoAlvo ?? []), ...statusDaRuna];
     }
     // Árvore dos Caminhos (defesa): o que a habilidade acionada concede a quem a usou
     if (acaoCausaDano && atacante.equipamento?.habilidadesArmadura) {
@@ -3334,6 +3369,45 @@ function turnoDeCombateInterno(
           usos['especial-sobreescudo'] = (usos['especial-sobreescudo'] ?? 0) + 1;
           darSobreescudo(bonusEspecial);
         }
+      }
+    }
+
+    // Runas: o que a habilidade usada concede ou custa (Escudo, Barreira, Purga, Reverberação, Renascimento, Grito, Aniquilar)
+    if (acaoDaRuna && runasDoAtacante) {
+      const estadoDaRuna = (atacante.gemasNaLuta ??= { golpesSeguidos: 0 });
+      if (acaoDaRuna === 'basico') estadoDaRuna.runaBasicos = (estadoDaRuna.runaBasicos ?? 0) + 1;
+      const sorteioDaRuna = (idx: number) => opcoesTurno?.sorteioCritico?.(i, idx);
+      const escudoDaRuna = sobreescudoDasRunas(runasDoAtacante, acaoDaRuna, estadoDaRuna.runaBasicos ?? 0);
+      if (escudoDaRuna > 0) {
+        const ganho = Math.ceil((atacante.hpMax * escudoDaRuna) / 100);
+        const teto = atacante.equipamento?.sobreescudoMaximo ?? 0;
+        atacante.sobreescudo = teto > 0 ? Math.min(Math.max(teto, atacante.sobreescudo), atacante.sobreescudo + ganho) : atacante.sobreescudo + ganho;
+      }
+      if (purgaDaRuna(runasDoAtacante, acaoDaRuna, sorteioDaRuna) && (atacante.debuffs?.length ?? 0) > 0) {
+        atacante.debuffs = atacante.debuffs!.slice(1);
+      }
+      if (reverberacaoDaRuna(runasDoAtacante, acaoDaRuna, sorteioDaRuna)) {
+        const teto = ajustesComRunas(runasDoAtacante).limiarDaUltimate - 1;
+        const adiantar = (c: number) => Math.min(teto, c + 1);
+        if (ehBarbaroAtacante) contadorIra = adiantar(contadorIra);
+        else if (ehCavaleiroAtacante) contadorJuramento = adiantar(contadorJuramento);
+        else if (ehFeiticeiroAtacante) contadorCataclismo = adiantar(contadorCataclismo);
+        else if (ehBandidoAtacante) contadorDanca = adiantar(contadorDanca);
+        else if (ehProfetaAtacante) contadorMilagre = adiantar(contadorMilagre);
+        else if (ehSamuraiAtacante) contadorCorteVazio = adiantar(contadorCorteVazio);
+      }
+      const curaDaRuna = curaDaUltimateDaRuna(runasDoAtacante, acaoDaRuna);
+      if (curaDaRuna > 0 && hpAtacanteAtual > 0) {
+        const fator = Math.max(0, fatorCuraPercentual(atacante.debuffs)) / 100;
+        hpAtacanteAtual = Math.min(atacante.hpMax, hpAtacanteAtual + Math.floor((atacante.hpMax * curaDaRuna * fator) / 100));
+      }
+      const grito = acaoCausaDano ? gritoDaRuna(runasDoAtacante, acaoDaRuna) : 0;
+      if (grito > 0) {
+        const atual = defensor.debuffs?.find((d) => d.tipo === 'enfraquecimento');
+        if (!atual || (atual.percentual ?? 0) <= grito) defensor.debuffs = adicionarDebuffs(defensor.debuffs, [{ tipo: 'enfraquecimento', percentual: grito, rodadas: RODADAS_DO_GRITO }]);
+      }
+      if (custoDoAniquilar(runasDoAtacante, acaoDaRuna)) {
+        atacante.debuffs = adicionarDebuffs(atacante.debuffs, [{ tipo: 'reducaoDefesa', percentual: CUSTO_DAS_RUNAS.aniquilarMitigacao, rodadas: CUSTO_DAS_RUNAS.aniquilarRodadas }]);
       }
     }
 
@@ -3567,8 +3641,21 @@ function turnoDeCombateInterno(
         alvoSobStatus: (defensor.statusAtivos?.length ?? 0) > 0 || condicoesDoAlvo(defensor).length > 0,
         alvoMarcado: (defensor.marcas ?? 0) > 0,
         habilidade: habilidadeAcionada,
-      });
-      if (bonusDanoGemas > 0) {
+      }) + (acaoDaRuna && runasDoAtacante
+        ? bonusDanoDasRunas(runasDoAtacante, {
+            tipoDeAcao: acaoDaRuna,
+            golpesSemSerAtingido: atacante.gemasNaLuta?.runaImpeto ?? 0,
+            hpAlvo: hpAtual,
+            hpMaxAlvo: defensor.hpMax,
+            hpAtacante: hpAtacanteAtual,
+            hpMaxAtacante: atacante.hpMax,
+            alvoComSobreescudo: sobreescudoAtual > 0,
+          })
+        : 0);
+      // Runa Quebra-escudo: a Ultimate tira metade do Sobreescudo do alvo antes do golpe
+      const quebra = acaoDaRuna && runasDoAtacante ? quebraDoEscudoDaRuna(runasDoAtacante, acaoDaRuna) : 0;
+      if (quebra > 0 && sobreescudoAtual > 0) sobreescudoAtual = Math.floor(sobreescudoAtual * (1 - quebra));
+      if (bonusDanoGemas > 0 || (runasDoAtacante && bonusDanoGemas !== 0)) {
         const aplicarGemas = (v: number): number => Math.floor((v * (100 + bonusDanoGemas)) / 100);
         danoBruto = aplicarGemas(danoBruto);
         if (golpes && golpes.length > 0) {
@@ -3637,7 +3724,7 @@ function turnoDeCombateInterno(
 
     // Gemas: Penetração de defesa (golpe físico) e de resistência mágica (golpe mágico) ignoram parte da mitigação do alvo
     const penetracaoGemas = acaoCausaDano
-      ? Math.min(100, penetracaoDeGemas(atacante.equipamento?.habilidadesArmadura, ehDanoFisico) + penetracaoDaArvore(atacante.equipamento?.habilidadesArmadura, habilidadeAcionada))
+      ? Math.min(100, penetracaoDeGemas(atacante.equipamento?.habilidadesArmadura, ehDanoFisico) + penetracaoDaArvore(atacante.equipamento?.habilidadesArmadura, habilidadeAcionada) + (acaoDaRuna ? penetracaoDasRunas(runasDoAtacante, acaoDaRuna) : 0))
       : 0;
     if (penetracaoGemas > 0) mitigacaoParaAtaque = Math.floor((mitigacaoParaAtaque * (100 - penetracaoGemas)) / 100);
 
@@ -3948,6 +4035,7 @@ function turnoDeCombateInterno(
     if (acaoCausaDano && danoEfetivo > 0) {
       const estadoGemas = (defensor.gemasNaLuta ??= { golpesSeguidos: 0 });
       estadoGemas.ultimaRodadaDanoRecebido = numeroTurno;
+      estadoGemas.runaImpeto = 0;
       const gemasDefensor = defensor.equipamento?.habilidadesArmadura;
       if (hpAtual > 0 && gemasDefensor) {
         const casca = sobreescudoAoSofrerGolpeForteDeGemas(gemasDefensor, danoEfetivo, defensor.hpMax);
@@ -4062,7 +4150,7 @@ function turnoDeCombateInterno(
       if (disparoPedra) {
         if (disparoPedra.curaPercentualHp > 0) hpAtual = Math.min(defensor.hpMax, hpAtual + Math.floor((defensor.hpMax * disparoPedra.curaPercentualHp) / 100));
         if (disparoPedra.inimigoPerdeAcao) atacante.debuffs = adicionarDebuffs(atacante.debuffs, [{ tipo: 'distracao', acoes: 1 }]);
-        if (disparoPedra.cataclismoNaHora) defensor.contadorCataclismoArcano = ajustesDaArvore(defensor.equipamento.habilidadesArmadura).limiarDaUltimate - 1;
+        if (disparoPedra.cataclismoNaHora) defensor.contadorCataclismoArcano = ajustesComRunas(defensor.equipamento.habilidadesArmadura).limiarDaUltimate - 1;
         if (disparoPedra.iaijutsuNaHora) defensor.contadorIaijutsu = 2;
       }
     }
@@ -4085,7 +4173,7 @@ function turnoDeCombateInterno(
       hpAtacanteAtual = Math.min(atacante.hpMax, hpAtacanteAtual + Math.floor((atacante.hpMax * curaPorCritico * fatorCura) / 100));
     }
     // Manto de Urdumor (habilidade de armadura): parte do dano causado volta como HP
-    const rouboDeVida = acaoCausaDano ? rouboDeVidaDeArmadura(atacante.equipamento?.habilidadesArmadura) + (pedraAtivaEm(atacante.gemasNaLuta?.arvorePedra, numeroTurno)?.rouboDeVida ?? 0) : 0;
+    const rouboDeVida = acaoCausaDano ? rouboDeVidaDeArmadura(atacante.equipamento?.habilidadesArmadura) + (pedraAtivaEm(atacante.gemasNaLuta?.arvorePedra, numeroTurno)?.rouboDeVida ?? 0) + (acaoDaRuna ? rouboDeVidaDasRunas(runasDoAtacante, acaoDaRuna) : 0) : 0;
     if (rouboDeVida > 0 && hpAtacanteAtual > 0) {
       hpAtacanteAtual = aplicarSedeDeSangue(hpAtacanteAtual, atacante.hpMax, danoEfetivo, rouboDeVida * fatorCura);
     }
@@ -4212,6 +4300,7 @@ function turnoDeCombateInterno(
       // Ritmo Furioso (gema): golpes seguidos que causaram dano; zera quando o golpe não causa dano
       const estadoGemasAtacante = (atacante.gemasNaLuta ??= { golpesSeguidos: 0 });
       estadoGemasAtacante.golpesSeguidos = danoEfetivo > 0 ? estadoGemasAtacante.golpesSeguidos + 1 : 0;
+      if (runasDoAtacante && danoEfetivo > 0) estadoGemasAtacante.runaImpeto = (estadoGemasAtacante.runaImpeto ?? 0) + 1;
     }
     if (armaduraAtacante && (armaduraAtacante['bloqueio-ofensivo'] ?? 0) > 0 && efeitosDefensivosAplicados && efeitosDefensivosAplicados.length > 0) {
       atacante.bloqueioOfensivoPronto = true;

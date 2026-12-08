@@ -138,7 +138,7 @@ export function RunasPanel({ character, idToken, onCharacterChange, className = 
       </PainelDaForja>
 
       <p role="status" className={`${TEXTO_PIXEL} text-[2cqw] leading-snug ${erro && !selecionada ? 'text-[#FF9A8A]' : 'text-[#9BE3A0]'}`}>{!selecionada && (erro ?? aviso)}</p>
-      <p className={`${TEXTO_PIXEL} text-[1.8cqw] leading-snug text-[#6FA0C0]`}>{T.dica} {T.semGancho}</p>
+      <p className={`${TEXTO_PIXEL} text-[1.8cqw] leading-snug text-[#6FA0C0]`}>{T.dica} {T.ativas}</p>
 
       {selecionada && (
         <PopupDoKit titulo={selecionada.runa.nome} aoFechar={() => { setAberta(null); setErro(null); }}>

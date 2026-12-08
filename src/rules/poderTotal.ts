@@ -56,3 +56,8 @@ export const PODER_DO_GANCHO_MODIFICADOR = 12;
 export const PODER_DO_GANCHO_CONDICIONAL = 7;
 /** Pedra angular (1× por luta, abaixo de 30% de HP): o mesmo que uma passiva de conjunto menor. */
 export const PODER_DA_PEDRA_ANGULAR = 20;
+/**
+ * Runa de Habilidade equipada, por raridade (Comum a Divino). Proposta do Claude (08/12/2026), a confirmar: a Divina vale como a
+ * Pedra angular da Árvore. A Ritmo não entra aqui: a Agilidade dela já conta como ponto de atributo.
+ */
+export const PODER_DA_RUNA_POR_RARIDADE: readonly number[] = [4, 6, 8, 10, 13, 16, 20];

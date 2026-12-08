@@ -110,6 +110,8 @@ import { sortearDropsDeGema } from '@/game/gemasPersonagem';
 import { bonusDeGema } from '@/game/combate/gemasCombate';
 import type { GemaDoPersonagem, LojaDeGemasDoDia } from '@/game/gemasPersonagem';
 import { bonusDaArvore, type ArvoreDoPersonagem } from '@/game/arvorePersonagem';
+import { bonusDasRunas, somarBonusDoMotor } from '@/game/runasPersonagem';
+import { PREFIXO_DA_RUNA_NO_MOTOR } from '@/game/combate/runasCombate';
 import type { ContadoresDePity } from '@/rules/gemas';
 import { HABILIDADES_ARMADURA_NO_MOTOR, bonusDiversoDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
 import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
@@ -736,32 +738,37 @@ export function contarNoPatch(
 }
 
 /** Atributos que valem em combate e nos derivados: os gravados, o Reforço de Habilidade e o equipamento equipado. */
+/** O que a Árvore dos Caminhos e as runas equipadas somam na ficha (no formato do motor). */
+export function bonusDaArvoreEDasRunas(char: Partial<Pick<CharacterDocument, 'arvore' | 'classeId' | 'runas' | 'subclasseAtualId'>>): Record<string, number> {
+  return somarBonusDoMotor(bonusDaArvore(char.arvore, char.classeId), bonusDasRunas(char.runas, char.classeId, char.subclasseAtualId));
+}
+
 export function atributosEfetivos(
   char: Pick<CharacterDocument, 'atributos' | 'reforcoHabilidade'> &
-    Partial<Pick<CharacterDocument, 'equipamento' | 'armas' | 'armaduras' | 'emblemasItens' | 'emblemasEquipados' | 'cartasItens' | 'cartasEquipadas' | 'cartasDescobertas' | 'nivel' | 'colecionaveis' | 'maestrias' | 'gemas' | 'arvore' | 'classeId'>>
+    Partial<Pick<CharacterDocument, 'equipamento' | 'armas' | 'armaduras' | 'emblemasItens' | 'emblemasEquipados' | 'cartasItens' | 'cartasEquipadas' | 'cartasDescobertas' | 'nivel' | 'colecionaveis' | 'maestrias' | 'gemas' | 'arvore' | 'classeId' | 'runas' | 'subclasseAtualId'>>
 ): Attributes {
   const comReforco = aplicarReforcoAtributos(char.atributos, char.reforcoHabilidade);
   const emblemas = emblemasEquipadosDe(char);
   const alma = bonusDeAlmaDe(char);
   if (!char.equipamento && emblemas.length === 0 && !alma) return comReforco;
-  return aplicarEquipamentoAosAtributos(comReforco, calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemas, alma, char.gemas, bonusDaArvore(char.arvore, char.classeId)));
+  return aplicarEquipamentoAosAtributos(comReforco, calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemas, alma, char.gemas, bonusDaArvoreEDasRunas(char)));
 }
 
 /** Os bônus de XP, ouro e material raro das gemas engastadas (undefined se não há nenhum). */
 export function economiaDeGemasDe(char: CharacterDocument): { xp: number; ouro: number; materialRaro: number } | undefined {
   if (!char.gemas?.length) return undefined;
-  return calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvore(char.arvore, char.classeId)).economiaDeGemas;
+  return calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvoreEDasRunas(char)).economiaDeGemas;
 }
 
 /** O Poder Total do personagem (o mesmo número que fica guardado para o Ranking e que a ficha mostra). */
 export function poderTotalDe(char: CharacterDocument): number {
-  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvore(char.arvore, char.classeId));
+  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvoreEDasRunas(char));
   return calcularPoderTotal(atributosEfetivos(char)) + poderDasHabilidadesDeArmadura(ficha.habilidades) + poderDosBonus(ficha, mitigacaoDoEquipamento(ficha));
 }
 
 /** Derivados calculados com o Reforço e o equipamento (atributos, HP e defesa) e a Ascensão (nível das passivas). */
 function derivadosComReforco(char: CharacterDocument) {
-  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvore(char.arvore, char.classeId));
+  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvoreEDasRunas(char));
   const comReforco = aplicarReforcoAtributos(char.atributos, char.reforcoHabilidade);
   const efetivos = aplicarEquipamentoAosAtributos(comReforco, ficha);
   const derivados = calcularAtributosDerivados(efetivos, char.classeId, char.nivel, char);
@@ -1877,13 +1884,13 @@ function temPercentuais(ficha: ReturnType<typeof calcularFichaEquipamento>): boo
 /** Monta o personagem para o combate: HP cheio, Sobreescudo e atributos com o Reforço de Habilidade e o equipamento. */
 export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
   // A ficha de combate do equipamento: o motor só lê o que está aqui (arma: dano, tipo, elemento e status)
-  const ficha = calcularFichaEquipamento(current.equipamento, current.armas, current.armaduras, emblemasEquipadosDe(current), bonusDeAlmaDe(current), current.gemas, bonusDaArvore(current.arvore, current.classeId));
+  const ficha = calcularFichaEquipamento(current.equipamento, current.armas, current.armaduras, emblemasEquipadosDe(current), bonusDeAlmaDe(current), current.gemas, bonusDaArvoreEDasRunas(current));
   const arma = ficha.arma;
   const emblemasCombate = emblemasNoCombate(ficha.emblemas);
   // Habilidades de armadura que dependem do estado da luta (dano e crítico condicionais, Heroísmo)
   const habilidadesNoMotor = Object.fromEntries(
     [
-      ...Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id) || ehHabilidadeOuBonusDeGemaNoMotor(id)),
+      ...Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id) || ehHabilidadeOuBonusDeGemaNoMotor(id) || id.startsWith(PREFIXO_DA_RUNA_NO_MOTOR)),
       // passivas de conjunto Divino com efeito na luta (nível 1 = ativa)
       ...(ficha.passivasDeConjunto ?? []).map((id): [string, number] => [id, 1]),
     ]

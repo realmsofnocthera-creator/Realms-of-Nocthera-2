@@ -8,8 +8,8 @@ import { RARIDADES_DE_GEMA, type RaridadeDeGema } from '@/rules/gemas';
  * das gemas). Vêm das caixas do ranking do Poço sem Fundo; o jogador equipa 1 por habilidade.
  *
  * Os 24 efeitos abaixo vêm do banco de ideias de `GRAU_2_MODOS_E_MECANICAS.md` (seção 5). **Os números por raridade, os nomes e a
- * distribuição dos efeitos entre as classes são proposta do Claude, a confirmar; os textos são do Yuri.** As runas ainda não
- * mexem no combate (o gancho no motor é o lote D6).
+ * distribuição dos efeitos entre as classes são proposta do Claude, a confirmar; os textos são do Yuri.** No combate, entram
+ * pelo motor como `runa:<efeito>` (lote D6, 08/12/2026: `src/game/combate/runasCombate.ts` e `src/game/runasPersonagem.ts`).
  */
 
 export type EspacoDaRuna = 'basico' | 'especial' | 'ultimate';

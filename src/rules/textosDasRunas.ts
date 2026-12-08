@@ -14,7 +14,7 @@ export const TEXTOS_DAS_RUNAS = {
   outroDono: (nome: string) => `Runa de ${nome}: só vale para essa classe ou subclasse.`,
   custo: 'Custo',
   raridades: 'Em cada raridade',
-  semGancho: 'As runas ainda não mudam o combate (entram numa próxima atualização).',
+  ativas: 'Só valem as runas da sua classe e da subclasse atual.',
   equipou: (nome: string) => `${nome} equipada.`,
   tirou: (nome: string) => `${nome} removida.`,
   sessaoExpirada: 'Sua sessão expirou. Entre de novo.',

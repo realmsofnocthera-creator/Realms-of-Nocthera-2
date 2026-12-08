@@ -44,6 +44,12 @@ Partes do bônus do Bárbaro (1312): HP das peças 86, Defesa das peças 145, Da
 
 Os nós de gancho da Árvore contam no Poder: Modificador 12, Condicional 7, Pedra Angular 20 (`poderDosGanchosDaArvore`). No melhor caso (60 pontos) a Árvore soma de +527 a +552 por classe; veja `docs/ARVORE_MELHOR_CASO.md`.
 
+### Runas de Habilidade (08/12/2026, proposta a confirmar)
+
+Cada runa equipada (até 3, da classe ou da subclasse atual) soma pela raridade: Comum 4, Raro 6, Muito raro 8, Épico 10, Lendário 13,
+Mítico 16, Divino 20 (`poderDasRunas`). Com 3 Divinas, +60. A Ritmo não soma aqui: a Agilidade dela já conta como atributo. Detalhes em
+`docs/POCO_SEM_FUNDO.md`, seção 13.
+
 ## 3. Leitura e pontos a decidir
 
 - Os bônus passam a ser **~54% do Poder máximo**; as 11 gemas Divinas sozinhas valem 1100 (55 bônus no pico × 20). Se for demais, baixe o `PODER_NO_PICO_DO_BONUS`.

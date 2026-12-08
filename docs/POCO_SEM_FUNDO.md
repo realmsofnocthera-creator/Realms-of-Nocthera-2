@@ -101,7 +101,7 @@ qualidade compensa a quantidade, mas vale confirmar que é essa a intenção.
 | D3 | Ranking do dia e fechamento à 0h de Brasília, com a caixa de runas |
 | D4 | Runas com raridade: dados, sorteio sem repetir na caixa, equipar |
 | D5 | **Feito (07/12/2026):** tela do Poço no kit da Forja, com prévia `/previa/poco` (seção 12) |
-| D6 | Runas no motor (gancho) com golden master, e Poder das runas |
+| D6 | **Feito (08/12/2026):** runas no motor (gancho), golden master sem mudança, e Poder das runas (seção 13) |
 | Antes | Simulação por classe (`pocoSimulacao.ts`) para fixar rodadas, dificuldade e cartas |
 
 ## 7. Simulação por classe (07/12/2026, proposta a confirmar)
@@ -221,7 +221,7 @@ derrotados, 56 corridas por linha, estratégia de carta ofensiva:
 | --- | --- |
 | D3 | **Feito (07/12/2026):** ranking do dia, fechamento à 0h de Brasília e as caixas de runa por posição (seção 11) |
 | D4 | **Feito (07/12/2026):** as 108 runas com raridade, equipar e a tela de Runas (seção 10). Nomes e textos provisórios, a aprovar |
-| D6 | Runas no motor (gancho) com golden master e Poder das runas |
+| D6 | **Feito (08/12/2026):** runas no motor e Poder das runas (seção 13) |
 
 ## 10. As 108 runas e a tela de Runas (lote D4, 07/12/2026, proposta a confirmar)
 
@@ -239,7 +239,7 @@ usa a melhor cópia. O formato antigo (id → raridade) ainda é lido.
 **Tela:** item "Runas" no menu do Desenvolvimento (nível 31), com 3 espaços equipados, abas Ataque / Especial / Ultimate, pop-up
 com o efeito em todas as raridades. Prévia: `/previa/runas?estado=vazio|meio|cheio&aba=...&runa=<id>`.
 
-**Ainda não afeta o combate:** o gancho no motor, com golden master, é o lote D6.
+**No combate:** desde o lote D6 (08/12/2026), ver a seção 13.
 
 ## 11. Ranking do dia e caixas de runa (lote D3, 07/12/2026)
 
@@ -275,7 +275,7 @@ mais sorteios que isso, o que não acontece com a tabela atual.
 
 | Lote | Entrega |
 | --- | --- |
-| D6 | Runas no motor (gancho) com golden master e Poder das runas |
+| D6 | **Feito (08/12/2026):** runas no motor e Poder das runas (seção 13) |
 
 ## 12. A tela do Poço (lote D5, 07/12/2026)
 
@@ -302,7 +302,7 @@ Código em `src/assets/mapasDoPoco.ts`.
 **Arte provisória do Claude, por código (07/12/2026; fontes `scripts/arte/poco.px.js` e `poco-efeitos.px.js`, instalador `instalar-poco.py`):**
 os 12 ícones das cartas (24 x 24, na tela do Poço), a caixa de runa fechada e aberta (32 x 32, na tabela de caixas), os 24 ícones dos efeitos
 de runa (16 x 16, no canto da pedra) e as 7 molduras de raridade (32 x 32, por cima da pedra; no lugar do aro em CSS). Tudo provisório até o Yuri mandar a final.
-Ainda falta só o efeito visual das runas no combate (depende do lote D6).
+Ainda falta só o efeito visual das runas no combate (o efeito em si já vale desde o lote D6).
 
 ### O fluxo da tela (07/12/2026, corrigido a pedido do Yuri: "olhe como os outros modos já são feitos")
 
@@ -315,3 +315,56 @@ Ainda falta só o efeito visual das runas no combate (depende do lote D6).
 4. Caiu, acabaram as rodadas ou desistiu: volta ao saguão com o resultado.
 
 Prévia: `/previa/poco?estado=inicio|luta|carta|fim[&placar=1][&caixas=1]` e o combate no mapa do Poço em `/previa/luta?monstro=gravoskar&mapa=poco`.
+
+## 13. As runas no combate e no Poder (lote D6, 08/12/2026, proposta a confirmar)
+
+**Como entram.** As runas equipadas viram entradas do motor `runa:<efeito>` com o valor da raridade (`src/game/runasPersonagem.ts`), somadas
+às da Árvore dos Caminhos na ficha do personagem. **Só valem as runas da classe e da subclasse atual**: quem troca de subclasse continua
+com a runa antiga equipada, mas ela fica parada até voltar. A **Ritmo** (+% de Agilidade) entra como o bônus de gema de Agilidade, então
+aparece nos atributos e no Poder como qualquer Agilidade.
+
+**O que cada uma faz no motor** (`src/game/combate/runasCombate.ts`; ligado em `src/game/combat.ts`). A runa só age na habilidade da classe
+do seu espaço: o ataque básico, a Especial ou a Ultimate (uma habilidade de subclasse que toma o lugar do ataque não dispara runa).
+
+| Espaço | Runa | No combate |
+| --- | --- | --- |
+| Básico | Sede | Cura v% do dano causado (como roubo de vida); −8% de dano no básico |
+| Básico | Ímpeto | +v% de dano por golpe seguido sem ser atingido, até 5 (zera quando o herói sofre dano) |
+| Básico | Perfurante | Ignora v% da defesa do alvo; −5% de dano |
+| Básico | Elemental | +v% de dano e −10% (soma: v − 10). **Simplificação:** ainda não há escolha de elemento; o golpe não muda de elemento |
+| Básico | Contágio | v% de chance de Sangramento, Veneno ou Queimadura (sorteado entre os 3) |
+| Básico | Escudo | A cada 4º básico da luta, Sobreescudo de v% do HP máximo (respeita o teto de Sobreescudo) |
+| Básico | Executor | +v% de dano com o alvo abaixo de 30%; −5% com o alvo acima de 70% |
+| Básico | Ritmo | +v% de Agilidade (na ficha) |
+| Especial | Gatilho Curto | A Especial dispara no 2º ataque; −v% de dano dela |
+| Especial | Gatilho Longo | A Especial dispara no 4º ataque; +v% de dano dela |
+| Especial | Eco | Um golpe a mais com v% do dano da Especial |
+| Especial | Corte Profundo | v% de chance de Sangramento |
+| Especial | Barreira | Sobreescudo de v% do HP máximo |
+| Especial | Purga | v% de chance de tirar 1 debuff do herói (Enfraquecimento, Cicatrização...). **Ainda não** tira Veneno, Queimadura e Sangramento |
+| Especial | Fenda | Ignora v% da defesa do alvo; −10% de dano da Especial |
+| Especial | Reverberação | v% de chance de adiantar em 1 o contador da Ultimate (nunca a ponto de pular o disparo) |
+| Ultimate | Gatilho Curto | A Ultimate dispara no 6º ataque; −v% de dano dela |
+| Ultimate | Gatilho Longo | A Ultimate dispara um ataque depois (8º); +v% de dano dela |
+| Ultimate | Renascimento | Cura v% do HP máximo (a Cicatrização reduz) |
+| Ultimate | Quebra-escudo | Tira 50% do Sobreescudo do alvo antes do golpe; +v% de dano se ele tinha Sobreescudo |
+| Ultimate | Grito | Enfraquecimento de v% no alvo por 3 rodadas (não troca um mais forte) |
+| Ultimate | Última Vontade | +v% de dano com o HP do herói abaixo de 30% |
+| Ultimate | Aniquilar | +v% de dano; o herói perde 8% de defesa por 2 rodadas |
+| Ultimate | Tempestade | +v% de dano. **Simplificação:** entra como dano a mais, não como dano do elemento à parte |
+
+O dano das runas entra no **mesmo grupo das gemas** (depois da fraqueza do corpo e antes da defesa). Os gatilhos curto e longo valem para as
+6 classes (a Ira do Bárbaro ganhou o limiar ajustável, como as outras Ultimates já tinham pela Árvore). As chances usam o sorteio do ataque
+(índices 90 a 94), então a mesma luta dá sempre o mesmo resultado.
+
+**Golden master:** não mudou. Nenhum combatente do golden master tem runa, e sem runa o combate é idêntico (há teste para isso).
+
+**Poder:** cada runa equipada soma pela raridade: Comum 4, Raro 6, Muito raro 8, Épico 10, Lendário 13, Mítico 16, **Divino 20** (o mesmo da
+Pedra angular da Árvore). A Ritmo não soma aqui, porque a Agilidade dela já conta como atributo. Parte "Runas de Habilidade" do Poder
+(`poderDasRunas` em `src/game/poderDosBonus.ts`; pesos em `src/rules/poderTotal.ts`).
+
+**Testes:** `src/game/combate/__tests__/runasCombate.test.ts` (funções puras, personagem → motor, Poder e o motor de verdade: gatilhos da
+Especial e da Ultimate, Aniquilar, Sede e Barreira).
+
+**Decisões em aberto para o Yuri:** (1) a escolha de elemento da Elemental e da Tempestade (precisa de tela); (2) se a Purga também tira os
+status de dano contínuo; (3) os pesos do Poder das runas; (4) se o Ímpeto conta "sem ser atingido" (como está) ou "sem errar".

@@ -4,6 +4,8 @@ import { ELEMENTOS } from '@/rules/elements';
 import { GAME_CONFIG } from '@/rules/config';
 import { BONUS_DE_GEMA_MAP, PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR } from '@/rules/gemas';
 import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR } from '@/game/combate/arvoreCombate';
+import { PREFIXO_DA_RUNA_NO_MOTOR } from '@/game/combate/runasCombate';
+import { EFEITOS_DE_RUNA_MAP } from '@/rules/runas';
 import { ehGanchoCondicional, tipoDoNoDoGancho } from '@/rules/arvoreDosCaminhos';
 import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
 import {
@@ -13,6 +15,7 @@ import {
   HP_POR_PONTO_DE_PODER,
   PODER_DA_PASSIVA_DE_CONJUNTO,
   PODER_DA_PEDRA_ANGULAR,
+  PODER_DA_RUNA_POR_RARIDADE,
   PODER_DO_GANCHO_CONDICIONAL,
   PODER_DO_GANCHO_MODIFICADOR,
   PODER_DA_PASSIVA_UNICA_DE_CONJUNTO,
@@ -53,6 +56,18 @@ export function poderDosGanchosDaArvore(habilidades: Readonly<Record<string, num
     const tipo = tipoDoNoDoGancho(id);
     if (!tipo) continue;
     total += tipo === 'pedra' ? PODER_DA_PEDRA_ANGULAR : ehGanchoCondicional(id) ? PODER_DO_GANCHO_CONDICIONAL : PODER_DO_GANCHO_MODIFICADOR;
+  }
+  return total;
+}
+
+/** O Poder das runas equipadas (`runa:<efeito>` na ficha): pela raridade, que sai do valor do efeito. */
+export function poderDasRunas(habilidades: Readonly<Record<string, number>>): number {
+  let total = 0;
+  for (const [chave, valor] of Object.entries(habilidades)) {
+    if (!chave.startsWith(PREFIXO_DA_RUNA_NO_MOTOR) || !(valor > 0)) continue;
+    const efeito = EFEITOS_DE_RUNA_MAP[chave.slice(PREFIXO_DA_RUNA_NO_MOTOR.length)];
+    const indice = efeito ? efeito.valores.indexOf(valor as (typeof efeito.valores)[number]) : -1;
+    if (indice >= 0) total += PODER_DA_RUNA_POR_RARIDADE[indice];
   }
   return total;
 }
@@ -108,6 +123,7 @@ export function partesDoPoderDosBonus(ficha: FichaEquipamento, mitigacaoDoEquipa
 
   // Árvore dos Caminhos: os nós de gancho (os de bônus já entraram acima, pelo pico do bônus de gema)
   somar('Árvore: ganchos', poderDosGanchosDaArvore(ficha.habilidades));
+  somar('Runas de Habilidade', poderDasRunas(ficha.habilidades));
 
   // Habilidade principal das gemas de assinatura (as que são de armadura já contam na tabela das habilidades de armadura)
   let assinaturas = 0;
