@@ -59,6 +59,7 @@ Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do 
   Desperta; **Provação da Linhagem** das raças no 40 e **Rito da Ascensão** (cadeia da Campanha + Eco da classe).
 
 ### Fase E — Afinidades + Portais, e Cartas Abissais + Salão das Memórias
+> **Estado (08/12/2026):** a parte 1 (Afinidades + Portais) começou: lote E1 feito (regras e funções puras, testes); E2 a E4 e o plano em `AFINIDADES_E_PORTAIS.md`. A parte 2 (Cartas Abissais + Salão) vem depois.
 > **Fonte a redefinir (02/12/2026):** sem os modos novos; ver nota da Fase C.
 - **Portais Dimensionais** (regra do portal e elemento do dia) → **Afinidades Elementais** (níveis 1–10).
 - **Salão das Memórias** (restrição de montagem) → **27 Cartas Abissais** e o **10º espaço da Alma** (nível 50).
