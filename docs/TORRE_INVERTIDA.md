@@ -1,6 +1,6 @@
 # Torre Invertida (Fase F, lotes F1 e F2: regras e servidor)
 
-Proposta do Claude, **a confirmar pelo Yuri** (08/12/2026). Regras e servidor estão no código; a tela ainda não.
+Proposta do Claude, **a confirmar pelo Yuri** (08/12/2026). Regras, servidor e tela estão no código. Falta a arte (chefes, arena, carta).
 
 ## O que é
 A Torre Celestial ao contrário: andares **−1 a −100**, uma luta por andar, mesmo monstro para todos, vida e escudo voltam ao máximo, derrota só perde a luta, recompensa só uma vez. Exige **nível 31** (Grau II).
@@ -42,6 +42,14 @@ O −100 é o mais forte em vida (escala final 4,2) e enfurece cedo (60% de vida
 - Árvore dos Caminhos: os pontos totais passam a ser os do nível mais `arvorePontosExtras`. Os extras **não se perdem ao refazer a Árvore** (só os nós são desfeitos).
 - Sistema `torreInvertida` na lista de sistemas, para o Dono ligar e desligar.
 - Não conta nas missões da Torre Celestial.
+
+## Tela e batalha (F3)
+- Rota `/torre-invertida`, no livro das Provações (nível 31). A luta é a mesma da Caçada (`CombateCacada`): replay animado numa arena, com herói, monstro, golpes e habilidades.
+- **Arena:** hoje usa o mapa do Poço (provisório). **Chefes:** sem arte, aparecem como silhueta.
+- Prévia: `/previa/torre-invertida?estado=torre|resultado|derrota|completa&andar=N` e `/previa/luta?monstro=<id do chefe>&mapa=poco`.
+
+## Arte que falta
+Retrato, parado (8 quadros) e ataque (12) dos 10 chefes; mapas de arena próprios; carta final do livro; fundo, cenários e ícone da tela; ícone do ponto da Árvore.
 
 ## Arquivos
 `src/rules/torreInvertida.ts`, `src/rules/chefesDaTorreInvertida.ts`, `src/game/torreInvertida.ts`, `src/server/characterService.ts`, `src/app/api/torre-invertida/iniciar/route.ts`, testes em `src/game/__tests__/torreInvertida.test.ts` e `src/server/__tests__/torreInvertida.test.ts`.

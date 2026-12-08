@@ -66,7 +66,7 @@ Entram os 4 pontos da Torre Invertida (Fase E) depois. Texto dos 486 nós é do 
   Ganchos: sem cura e Ultimate proibida entram aqui.
 
 ### Fase F — As 6 expansões dos modos atuais
-Torre Invertida (−1 a −100; **regras prontas, ver `docs/TORRE_INVERTIDA.md`**, falta servidor e tela), Provação do Guerreiro 11–15, Teste de Equipe com party de 4 e dificuldade Abismo, os 7 Chefes Mundiais
+Torre Invertida (−1 a −100; **regras, servidor e tela prontos, ver `docs/TORRE_INVERTIDA.md`**; falta a arte, ver seção 5), Provação do Guerreiro 11–15, Teste de Equipe com party de 4 e dificuldade Abismo, os 7 Chefes Mundiais
 definitivos com fases, Expedição Abissal (nível 35), Arena por faixa de Grau com temporada mensal. Cada uma já tem a recompensa
 definida em `GRAU_2_MODOS_E_MECANICAS.md` seção 10.
 
@@ -105,6 +105,13 @@ Sangrenta, Cerco na Fase F junto das Guildas).
 - Final dos 20 retratos 10★–12★ e dos 3 mapas (hoje provisórios, ElevenLabs em 3/4 + pixelagem leve; **nunca gerar vídeo no ElevenLabs**).
 - Ícones das 20 habilidades exclusivas e 10 das demais; arte de armaduras Míticas/Divinas e da aba "G. superior" (só Ranque Mestre, futuro).
 - Ícones das cartas do Poço, caixa de runa, 24 efeitos e 7 molduras (provisórios, por código).
+- **Torre Invertida (08/12/2026), tudo provisório ou ausente:**
+  - **10 chefes sem arte** (retrato, parado de 8 quadros e ataque de 12): Orvakhul, Myrrhakai, Gorthenak, Ilvharanza, Zeruthal, Khazdorun, Vaeloth, Sorrathyn, Ulmarkhaan e Nocthyrel. Hoje caem na silhueta. Fluxo: ElevenLabs em 3/4, pixelagem leve, folhas do Yuri (nunca vídeo).
+  - **Arena de luta própria** (hoje reusa o mapa do Poço): 1 mapa por faixa de andares (−1 a −33, −34 a −66, −67 a −100) ou um por chefe, no mesmo formato dos mapas do Labirinto.
+  - **Carta do livro das Provações**: provisória (a da Torre Celestial virada e tingida de violeta); falta a final.
+  - **Fundo, cenários e ícone da tela**: provisórios (os da Torre Celestial virados e tingidos por filtro de cor); faltam os próprios.
+  - **Ícone do ponto da Árvore** nas recompensas (hoje um ícone genérico de árvore).
+  - Ícone e carta da prova no Hub, se o Yuri quiser.
 - Texto e nome: 30 gemas, 24 runas, 486 nós, 12 Despertares, 27 cartas, 7 chefes definitivos.
 
 ## 6. Riscos
@@ -123,6 +130,9 @@ Sangrenta, Cerco na Fase F junto das Guildas).
 4. A fonte das mecânicas que dependiam dos Abissais (Árvore, Runas, Despertar, Afinidades, Cartas Abissais).
 
 ## 8. Próximos passos (08/12/2026, proposta a confirmar)
+
+**Torre Invertida: o que falta (pedem o Yuri)**
+0. Aprovar habilidades e números dos 10 chefes e o XP e ouro por andar; mandar a arte (seção 5): retratos e folhas dos chefes, mapas de arena e carta do livro. Depois: missões, conquistas e ranking da Torre, se ele quiser.
 
 **Curto prazo: fechar o que ficou aberto**
 1. **Decisões das runas** (pedem o Yuri): escolha de elemento da Elemental e da Tempestade (hoje só dão dano a mais; precisa de tela), se a Purga também tira Veneno, Queimadura e Sangramento, e se o Ímpeto conta "sem ser atingido" (como está) ou "sem errar".

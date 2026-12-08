@@ -1,3 +1,5 @@
+import { CHEFES_DA_TORRE_INVERTIDA } from '@/rules/chefesDaTorreInvertida';
+import { montarMonstroDaTorreInvertida } from '@/game/torreInvertida';
 import { notFound } from 'next/navigation';
 import { Previa } from '@/components/previa/Previa';
 import { resolverCombate, type Combatente } from '@/game/combat';
@@ -16,7 +18,7 @@ export default async function PaginaDePrevia({ params, searchParams }: { params:
   // a luta de verdade (o motor puro) de um herói de teste contra o monstro pedido: ?monstro=<id>, para ver a arte animada no combate
   // os Guardiões do Labirinto também: ?monstro=besta-das-raizes ou viuva-alada (a luta usa o mapa do Labirinto)
   const guardiao = (['normal', 'infernal'] as const).find((d) => GUARDIAO[d].id === opcoes.monstro);
-  const monstro = cena !== 'luta' ? undefined : guardiao ? guardiaoDoLabirinto(guardiao) : MONSTROS_CACADA.find((m) => m.id === (opcoes.monstro ?? 'kragmoor'));
+  const monstro = cena !== 'luta' ? undefined : guardiao ? guardiaoDoLabirinto(guardiao) : (CHEFES_DA_TORRE_INVERTIDA.some((m) => m.id === opcoes.monstro) ? montarMonstroDaTorreInvertida((CHEFES_DA_TORRE_INVERTIDA.findIndex((m) => m.id === opcoes.monstro) + 1) * 10) : MONSTROS_CACADA.find((m) => m.id === (opcoes.monstro ?? 'kragmoor')));
   if (cena === 'luta' && !monstro) notFound();
   const heroiDeTeste: Combatente | null = monstro
     ? { nome: 'Aria', hp: 60000, hpMax: 60000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 50, atributos: { vigor: 300, sorte: 20, forca: 900, vitalidade: 300, arcano: 0, inteligencia: 0, agilidade: 60 },
