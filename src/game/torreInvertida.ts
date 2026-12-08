@@ -1,5 +1,6 @@
 import type { MonsterDefinition } from '@/rules/monsters';
-import { ESTRELA_DO_CHEFE_DA_TORRE_INVERTIDA, NIVEL_DA_TORRE_INVERTIDA, TORRE_INVERTIDA } from '@/rules/torreInvertida';
+import { NIVEL_DA_TORRE_INVERTIDA, TORRE_INVERTIDA } from '@/rules/torreInvertida';
+import { CHEFES_DA_TORRE_INVERTIDA } from '@/rules/chefesDaTorreInvertida';
 import { escalarMonstro, estrelasDoAndar, monstrosPorEstrela } from './labirinto';
 
 /**
@@ -29,14 +30,9 @@ export function escalaDoAndarInvertido(andar: number): number {
 /** O número do chefe (1 a 10) de um andar de chefe. */
 const numeroDoChefe = (andar: number): number => andar / TORRE_INVERTIDA.andaresPorChefe;
 
-/** O monstro-base do andar: sorteio fixo pelo número do andar entre os da faixa de estrelas (10★ no começo, 12★ no fim). Os chefes-chave da Caçada ficam para os andares de chefe. */
+/** O monstro-base do andar: sorteio fixo pelo número do andar entre os da faixa de estrelas (10★ no começo, 12★ no fim). Os 10 chefes são únicos da Torre (`CHEFES_DA_TORRE_INVERTIDA`); os andares comuns usam o bestiário sem os chefes-chave. */
 export function monstroBaseDoAndarInvertido(andar: number): MonsterDefinition {
-  if (ehAndarDeChefeInvertido(andar)) {
-    const estrela = ESTRELA_DO_CHEFE_DA_TORRE_INVERTIDA[numeroDoChefe(andar) - 1];
-    const todos = monstrosPorEstrela(estrela, estrela);
-    const lista = todos.filter((m) => m.chefe).length > 0 ? todos.filter((m) => m.chefe) : todos;
-    return lista[(numeroDoChefe(andar) - 1) % lista.length];
-  }
+  if (ehAndarDeChefeInvertido(andar)) return CHEFES_DA_TORRE_INVERTIDA[numeroDoChefe(andar) - 1];
   const [de, ate] = estrelasDoAndar(andar, TORRE_INVERTIDA.andares);
   const todos = monstrosPorEstrela(de, ate);
   const lista = todos.filter((m) => !m.chefe).length > 0 ? todos.filter((m) => !m.chefe) : todos;

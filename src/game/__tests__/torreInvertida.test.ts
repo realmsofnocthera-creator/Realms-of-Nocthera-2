@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { andarAtualInvertido, conferirEntradaInvertida, ehAndarDeChefeInvertido, escalaDoAndarInvertido, montarMonstroDaTorreInvertida, monstroBaseDoAndarInvertido, pontosDaArvoreAteOAndar, recompensaDoAndarInvertido } from '@/game/torreInvertida';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
+import { CHEFES_DA_TORRE_INVERTIDA_DADOS } from '@/rules/chefesDaTorreInvertida';
+import { ESTRELA_DO_CHEFE_DA_TORRE_INVERTIDA } from '@/rules/torreInvertida';
 import { nomeDoAndarInvertido, TORRE_INVERTIDA } from '@/rules/torreInvertida';
 
 describe('Torre Invertida', () => {
@@ -30,7 +32,7 @@ describe('Torre Invertida', () => {
     for (let a = 1; a <= 100; a++) {
       const m = montarMonstroDaTorreInvertida(a);
       const base = monstroBaseDoAndarInvertido(a);
-      expect(DADOS_CACADA_MAP[base.id].estrela, `andar ${a}`).toBeGreaterThanOrEqual(10);
+      if (!ehAndarDeChefeInvertido(a)) expect(DADOS_CACADA_MAP[base.id].estrela, `andar ${a}`).toBeGreaterThanOrEqual(10);
       expect(m.id).toBe(base.id);
       expect(m.xpConcedido).toBe(0);
       expect(!!m.chefe).toBe(ehAndarDeChefeInvertido(a));
@@ -48,9 +50,20 @@ describe('Torre Invertida', () => {
     expect(media(91, 99)).toBeGreaterThan(media(61, 69));
   });
 
-  it('os chefes são 3 de 10★, 3 de 11★ e 4 de 12★', () => {
-    const estrelas = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((a) => DADOS_CACADA_MAP[monstroBaseDoAndarInvertido(a).id].estrela);
-    expect(estrelas).toEqual([10, 10, 10, 11, 11, 11, 12, 12, 12, 12]);
+  it('os 10 chefes são únicos da Torre (fora da Caçada), com os nomes aprovados e 3/3/4 de 10★/11★/12★', () => {
+    const chefes = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((a) => monstroBaseDoAndarInvertido(a));
+    expect(new Set(chefes.map((c) => c.id)).size).toBe(10);
+    for (const c of chefes) {
+      expect(DADOS_CACADA_MAP[c.id], c.id).toBeUndefined();
+      expect(c.nome).toMatch(/^[A-Z][a-z]+, /);
+      expect(c.chefe).toBe(true);
+      expect(c.habilidades?.length ?? 0).toBeGreaterThanOrEqual(2);
+    }
+    expect(chefes.map((c) => c.id)).toEqual(['orvakhul', 'myrrhakai', 'gorthenak', 'ilvharanza', 'zeruthal', 'khazdorun', 'vaeloth', 'sorrathyn', 'ulmarkhaan', 'nocthyrel']);
+    expect(CHEFES_DA_TORRE_INVERTIDA_DADOS.map((d) => d.estrela)).toEqual(ESTRELA_DO_CHEFE_DA_TORRE_INVERTIDA);
+    const hps = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((a) => montarMonstroDaTorreInvertida(a).hp);
+    expect(hps[9]).toBe(Math.max(...hps));
+    expect(hps[9]).toBeGreaterThan(hps[0] * 2);
   });
 
   it('recompensas: XP e ouro por andar (chefe ×5) e 6 pontos da Árvore, sem material', () => {
