@@ -53,16 +53,21 @@ export function montarMonstroDaTorreInvertida(andar: number): MonsterDefinition 
 }
 
 export interface RecompensaInvertida {
-  /** O monstro cujos materiais o andar de chefe solta (proposta: a Torre paga o material 10★ do chefe derrotado). */
-  materiaisDoMonstro?: string;
-  /** Pontos da Árvore: 1 a cada 25 andares. Dependem de a Árvore aceitar pontos de fonte extra (hoje só há os do nível). */
+  /** Pontos da Árvore: 1 nos andares de `andaresComPontoDaArvore` (6 no total). Dependem de a Árvore aceitar pontos de fonte extra. */
   pontosDaArvore: number;
+  xp: number;
+  ouro: number;
 }
 
 export function recompensaDoAndarInvertido(andar: number): RecompensaInvertida {
-  const pontos = andar > 0 && andar <= TORRE_INVERTIDA.andares && andar % TORRE_INVERTIDA.andaresPorPontoDaArvore === 0 ? 1 : 0;
-  return { ...(ehAndarDeChefeInvertido(andar) ? { materiaisDoMonstro: monstroBaseDoAndarInvertido(andar).id } : {}), pontosDaArvore: pontos };
+  if (andar < 1 || andar > TORRE_INVERTIDA.andares) return { pontosDaArvore: 0, xp: 0, ouro: 0 };
+  const mult = ehAndarDeChefeInvertido(andar) ? TORRE_INVERTIDA.multiplicadorDoChefe : 1;
+  return {
+    pontosDaArvore: (TORRE_INVERTIDA.andaresComPontoDaArvore as readonly number[]).includes(andar) ? 1 : 0,
+    xp: TORRE_INVERTIDA.xpPorAndar * mult,
+    ouro: (TORRE_INVERTIDA.ouroBasePorAndar + TORRE_INVERTIDA.ouroPorAndar * andar) * mult,
+  };
 }
 
-/** Total de pontos da Árvore até um andar vencido (0 a 4). */
-export const pontosDaArvoreAteOAndar = (andarVencido: number): number => Math.min(4, Math.floor(Math.max(0, andarVencido) / TORRE_INVERTIDA.andaresPorPontoDaArvore));
+/** Total de pontos da Árvore até um andar vencido (0 a 6). */
+export const pontosDaArvoreAteOAndar = (andarVencido: number): number => TORRE_INVERTIDA.andaresComPontoDaArvore.filter((a) => a <= andarVencido).length;

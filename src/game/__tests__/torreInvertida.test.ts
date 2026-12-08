@@ -53,15 +53,15 @@ describe('Torre Invertida', () => {
     expect(estrelas).toEqual([10, 10, 10, 11, 11, 11, 12, 12, 12, 12]);
   });
 
-  it('recompensas: material nos chefes e 1 ponto da Árvore a cada 25 andares (4)', () => {
-    expect(recompensaDoAndarInvertido(7)).toEqual({ pontosDaArvore: 0 });
-    expect(recompensaDoAndarInvertido(10).materiaisDoMonstro).toBe(monstroBaseDoAndarInvertido(10).id);
-    expect(recompensaDoAndarInvertido(25).pontosDaArvore).toBe(1);
-    expect(recompensaDoAndarInvertido(100).pontosDaArvore).toBe(1);
+  it('recompensas: XP e ouro por andar (chefe ×5) e 6 pontos da Árvore, sem material', () => {
+    expect(recompensaDoAndarInvertido(7)).toEqual({ pontosDaArvore: 0, xp: 120, ouro: 340 });
+    expect(recompensaDoAndarInvertido(10).xp).toBe(600);
+    expect(recompensaDoAndarInvertido(15).pontosDaArvore).toBe(1);
+    expect(recompensaDoAndarInvertido(0).xp).toBe(0);
     const total = Array.from({ length: TORRE_INVERTIDA.andares }, (_, i) => recompensaDoAndarInvertido(i + 1).pontosDaArvore).reduce((a, b) => a + b, 0);
-    expect(total).toBe(4);
-    expect(pontosDaArvoreAteOAndar(24)).toBe(0);
-    expect(pontosDaArvoreAteOAndar(60)).toBe(2);
-    expect(pontosDaArvoreAteOAndar(500)).toBe(4);
+    expect(total).toBe(6);
+    expect(pontosDaArvoreAteOAndar(14)).toBe(0);
+    expect(pontosDaArvoreAteOAndar(60)).toBe(4);
+    expect(pontosDaArvoreAteOAndar(500)).toBe(6);
   });
 });

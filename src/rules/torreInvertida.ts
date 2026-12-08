@@ -11,8 +11,13 @@ export const TORRE_INVERTIDA = {
   escala: { primeiro: 1.4, ultimoComum: 3.4, chefeFinal: 4.2 },
   /** O chefe de cada 10 andares é um pouco mais forte que um monstro comum do mesmo andar. */
   bonusDoChefe: 1.15,
-  /** Pontos da Árvore: 1 a cada 25 andares (25, 50, 75 e 100), 4 no total. */
-  andaresPorPontoDaArvore: 25,
+  /** Pontos da Árvore: 6 no total, 1 em cada um destes andares (decidido pelo Yuri em 08/12/2026: 6 pontos; os andares são proposta, a confirmar). */
+  andaresComPontoDaArvore: [15, 30, 45, 60, 80, 100],
+  /** XP e ouro por andar vencido (proposta, a confirmar); o chefe paga o multiplicador. Sem material de monstro (decidido pelo Yuri). */
+  xpPorAndar: 120,
+  ouroBasePorAndar: 200,
+  ouroPorAndar: 20,
+  multiplicadorDoChefe: 5,
 } as const;
 
 /** A Torre Invertida abre depois do Grau II, junto da Caçada 10★. */
