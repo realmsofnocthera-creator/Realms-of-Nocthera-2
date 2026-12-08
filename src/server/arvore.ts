@@ -19,7 +19,7 @@ export interface RespostaDaArvore {
 export const ERROS_DE_REGRA_DA_ARVORE: ReadonlySet<string> = new Set(Object.values(MENSAGEM_DA_ARVORE));
 
 function estadoDaArvore(c: CharacterDocument): EstadoDaArvore {
-  return { classeId: c.classeId, nivel: c.nivel, arvore: normalizarArvore(c.arvore, c.classeId), inventario: c.inventario ?? {}, diamantes: c.diamantes ?? 0 };
+  return { classeId: c.classeId, nivel: c.nivel, arvore: normalizarArvore(c.arvore, c.classeId), pontosExtras: c.arvorePontosExtras ?? 0, inventario: c.inventario ?? {}, diamantes: c.diamantes ?? 0 };
 }
 
 function exigir<T>(plano: PlanoDaArvore<T>): asserts plano is { ok: true } & T {

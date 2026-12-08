@@ -10,6 +10,7 @@ export const SISTEMAS = [
   { id: 'cacada', nome: 'Provação da Caçada' },
   { id: 'batalhaSangrenta', nome: 'Provação da Batalha Sangrenta' },
   { id: 'torre', nome: 'Provação da Torre Celestial' },
+  { id: 'torreInvertida', nome: 'Torre Invertida (Grau II)' },
   { id: 'labirinto', nome: 'Labirinto das Raízes (Grau II)' },
   { id: 'poco', nome: 'Poço sem Fundo (Grau II)' },
   { id: 'guerreiro', nome: 'Provação do Guerreiro' },

@@ -63,12 +63,12 @@ export interface ArvoreNaTela {
   caminhos: CaminhoNaTela[];
 }
 
-export function arvoreDaTela(c: Pick<CharacterDocument, 'classeId' | 'nivel' | 'arvore' | 'inventario'>): ArvoreNaTela {
+export function arvoreDaTela(c: Pick<CharacterDocument, 'classeId' | 'nivel' | 'arvore' | 'inventario' | 'arvorePontosExtras'>): ArvoreNaTela {
   const arvore = normalizarArvore(c.arvore, c.classeId);
   const inventario = c.inventario ?? {};
   const lista = caminhosDaClasse(c.classeId);
-  const pontosTotais = pontosDaArvore(c.nivel);
-  const pontosLivres = pontosDisponiveis(c.nivel, arvore);
+  const pontosTotais = pontosDaArvore(c.nivel) + (c.arvorePontosExtras ?? 0);
+  const pontosLivres = pontosDisponiveis(c.nivel, arvore, c.arvorePontosExtras);
   const base = { pontosTotais, pontosLivres, pontosGastos: arvore.nos.length };
   if (c.nivel < NIVEL_QUE_ABRE_A_ARVORE) return { ...base, disponivel: false, motivo: 'nivelBaixo', caminhos: [] };
   if (!CLASSES_COM_ARVORE_ABERTA.includes(c.classeId) || lista.length === 0) return { ...base, disponivel: false, motivo: 'classeSemArvore', caminhos: [] };

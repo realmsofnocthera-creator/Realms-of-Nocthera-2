@@ -157,6 +157,12 @@ import {
   recompensaDoAndar,
   TORRE,
 } from '@/game/torreCelestial';
+import {
+  conferirEntradaInvertida,
+  montarMonstroDaTorreInvertida,
+  recompensaDoAndarInvertido,
+} from '@/game/torreInvertida';
+import { MENSAGEM_DA_TORRE_INVERTIDA, TORRE_INVERTIDA, nomeDoAndarInvertido } from '@/rules/torreInvertida';
 import { ESTRELAS_CACADA, MONSTROS_CACADA_MAP } from '@/rules/cacada';
 import { CHEFES_ESPECIAIS_MAP } from '@/rules/chefesEspeciais';
 import {
@@ -194,6 +200,7 @@ import {
   RegistroCombate,
   ResumoGuerreiroRegistro,
   ResumoTorreRegistro,
+  ResumoTorreInvertidaRegistro,
   repositorio,
 } from './persistencia';
 import { buscarNoMapa } from '@/lib/mapaSeguro';
@@ -254,6 +261,10 @@ export interface CharacterDocument {
   batalhaSangrentaVencidas?: string[];
   /** Torre Celestial: o andar mais alto já vencido (o personagem enfrenta o seguinte). */
   torreAndar?: number;
+  /** Torre Invertida: o andar mais fundo já vencido (1 a 100; o personagem enfrenta o seguinte). */
+  torreInvertidaAndar?: number;
+  /** Pontos da Árvore dos Caminhos que vieram da Torre Invertida (0 a 6), além dos do nível. */
+  arvorePontosExtras?: number;
   /** Campanha (5.5): mapa, posição e baús abertos. Sem o campo, o jogador ainda não entrou no mundo. */
   campanha?: ProgressoDaCampanha;
   /** Provação do Guerreiro: o dia (em Brasília) da última tentativa em cada dificuldade (1 tentativa por dia por chefe). */
@@ -619,6 +630,8 @@ function mesclarPersonagem(
     ...((updates.runas ?? current.runas) ? { runas: updates.runas ?? current.runas } : {}),
     ...((updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas) ? { batalhaSangrentaVencidas: updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas } : {}),
     ...((updates.torreAndar ?? current.torreAndar) !== undefined ? { torreAndar: updates.torreAndar ?? current.torreAndar } : {}),
+    ...((updates.torreInvertidaAndar ?? current.torreInvertidaAndar) ? { torreInvertidaAndar: updates.torreInvertidaAndar ?? current.torreInvertidaAndar } : {}),
+    ...((updates.arvorePontosExtras ?? current.arvorePontosExtras) ? { arvorePontosExtras: updates.arvorePontosExtras ?? current.arvorePontosExtras } : {}),
     ...((updates.campanha ?? current.campanha) ? { campanha: updates.campanha ?? current.campanha } : {}),
     ...((updates.guerreiroTentativas ?? current.guerreiroTentativas) ? { guerreiroTentativas: updates.guerreiroTentativas ?? current.guerreiroTentativas } : {}),
     ...((updates.guerreiroExtras ?? current.guerreiroExtras) ? { guerreiroExtras: updates.guerreiroExtras ?? current.guerreiroExtras } : {}),
@@ -2638,6 +2651,116 @@ export async function executarTorre(uid: string, opcoes: OpcoesCombate): Promise
       criadoEm: new Date().toISOString(),
       entrada: { combatente: entradaCombatente, monstroId: identidade.monstroId, andar, seed: opcoes.seed, modo: 'torre' },
       resposta: { resultado, levelUps, ...(transaction ? { transaction } : {}), mensagens, torre },
+    };
+    ctx.gravarCombate(registro);
+
+    return { character, combateId, repetido: false, resultado, levelUps, ...(transaction ? { transaction } : {}), mensagens, torre };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Torre Invertida (Grau II, Fase F)
+// ---------------------------------------------------------------------------
+
+export interface RespostaTorreInvertida {
+  character: CharacterDocument;
+  combateId: string;
+  repetido: boolean;
+  resultado: ResultadoCombate;
+  levelUps: number;
+  transaction?: TransactionDocument;
+  mensagens: string[];
+  torre: ResumoTorreInvertidaRegistro;
+}
+
+/**
+ * Torre Invertida: o mesmo molde da Torre Celestial, de −1 a −100 (nível 31). Vitória: avança o andar e dá XP e ouro do andar (o chefe
+ * paga mais) e, nos andares marcados, 1 ponto da Árvore dos Caminhos (6 no total, guardados em `arvorePontosExtras`). Sem material.
+ * Derrota: só perde a luta. Reenvio com o mesmo combateId devolve o resultado gravado.
+ */
+export async function executarTorreInvertida(uid: string, opcoes: OpcoesCombate): Promise<RespostaTorreInvertida> {
+  await exigirSistemaLigado(uid, 'torreInvertida');
+  const combateId = opcoes.combateId ?? `tin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const idRegistro = idDoRegistroCombate(uid, combateId);
+
+  return repositorio.executarTransacao('torreInvertida', async (ctx) => {
+    const anterior = await ctx.lerCombate(idRegistro);
+    const current = await carregarPersonagem(ctx, uid, 'Personagem não encontrado. Crie um personagem antes de descer a Torre Invertida.');
+
+    if (anterior) {
+      const resumo = anterior.resposta.torreInvertida;
+      if (!resumo) throw new Error('Identificador de combate já usado fora da Torre Invertida.');
+      return {
+        character: current,
+        combateId,
+        repetido: true,
+        resultado: anterior.resposta.resultado as ResultadoCombate,
+        levelUps: anterior.resposta.levelUps,
+        ...(anterior.resposta.transaction ? { transaction: anterior.resposta.transaction } : {}),
+        mensagens: anterior.resposta.mensagens,
+        torre: resumo,
+      };
+    }
+
+    const entrada = conferirEntradaInvertida(current.nivel, current.torreInvertidaAndar);
+    if (!entrada.ok) throw new Error(entrada.motivo === 'nivelInsuficiente' ? MENSAGEM_DA_TORRE_INVERTIDA.nivel : MENSAGEM_DA_TORRE_INVERTIDA.completa);
+    const andar = entrada.andar;
+    const monstro = montarMonstroDaTorreInvertida(andar);
+    const nomeDoAndar = nomeDoAndarInvertido(andar);
+
+    const combatentePersonagem = combatenteDoPersonagem(current);
+    const entradaCombatente = structuredClone(combatentePersonagem);
+    const resultado = resolverCombate(combatentePersonagem, monstro, opcoes.seed);
+    const venceu = resultado.vencedor === 'personagem';
+
+    const recompensa = recompensaDoAndarInvertido(andar);
+    resultado.xpGanho = venceu ? calcularXpComBonusRacial(recompensa.xp, current.racaId) : 0;
+    resultado.ouroGanho = venceu ? recompensa.ouro : 0;
+
+    let character = current;
+    let levelUps = 0;
+    let transaction: TransactionDocument | undefined;
+    const mensagens: string[] = [...resultado.mensagens];
+
+    if (venceu) {
+      const pos = aplicarResultadoCombateEm(ctx, current, resultado, monstro.nome, monstro.id, monstro.chefe === true, monstro);
+      character = pos.character;
+      levelUps = pos.levelUps;
+      transaction = pos.transaction;
+      mensagens.splice(0, mensagens.length, ...pos.mensagens);
+
+      const extras = Math.min(TORRE_INVERTIDA.andaresComPontoDaArvore.length, (character.arvorePontosExtras ?? 0) + recompensa.pontosDaArvore);
+      character = salvarPersonagem(ctx, character, { torreInvertidaAndar: andar, arvorePontosExtras: extras });
+
+      mensagens.push(`Torre Invertida: andar ${nomeDoAndar} vencido${monstro.chefe ? ` (chefe ${monstro.nome})` : ''}.`);
+      if (recompensa.pontosDaArvore > 0) mensagens.push('Recompensa: +1 ponto da Árvore dos Caminhos.');
+      if (andar >= TORRE_INVERTIDA.andares) mensagens.push('Você chegou ao fundo da Torre Invertida!');
+    } else {
+      mensagens.push(`Você caiu no andar ${nomeDoAndar} da Torre Invertida. Pode tentar de novo.`);
+    }
+
+    const torre: ResumoTorreInvertidaRegistro = {
+      andar,
+      chefe: monstro.chefe === true,
+      monstroId: monstro.id,
+      nome: monstro.nome,
+      venceu,
+      xpGanho: venceu ? resultado.xpGanho : 0,
+      ouroGanho: venceu ? resultado.ouroGanho : 0,
+      pontosDaArvore: venceu ? recompensa.pontosDaArvore : 0,
+      proximoAndar: venceu ? (andar < TORRE_INVERTIDA.andares ? andar + 1 : null) : andar,
+    };
+    const registro: RegistroCombate = {
+      id: idRegistro,
+      uid,
+      monstroId: monstro.id,
+      seed: opcoes.seed,
+      vencedor: resultado.vencedor,
+      xpGanho: torre.xpGanho,
+      ouroGanho: torre.ouroGanho,
+      criadoEm: new Date().toISOString(),
+      entrada: { combatente: entradaCombatente, monstroId: monstro.id, andar, seed: opcoes.seed, modo: 'torreInvertida' },
+      resposta: { resultado, levelUps, ...(transaction ? { transaction } : {}), mensagens, torreInvertida: torre },
     };
     ctx.gravarCombate(registro);
 

@@ -1,6 +1,6 @@
-# Torre Invertida (Fase F, lote F1: regras puras)
+# Torre Invertida (Fase F, lotes F1 e F2: regras e servidor)
 
-Proposta do Claude, **a confirmar pelo Yuri** (08/12/2026). Só as regras existem no código; servidor e tela ainda não.
+Proposta do Claude, **a confirmar pelo Yuri** (08/12/2026). Regras e servidor estão no código; a tela ainda não.
 
 ## O que é
 A Torre Celestial ao contrário: andares **−1 a −100**, uma luta por andar, mesmo monstro para todos, vida e escudo voltam ao máximo, derrota só perde a luta, recompensa só uma vez. Exige **nível 31** (Grau II).
@@ -35,14 +35,21 @@ Cada chefe é um monstro só da Torre (`src/rules/chefesDaTorreInvertida.ts`), f
 
 O −100 é o mais forte em vida (escala final 4,2) e enfurece cedo (60% de vida).
 
+## Servidor (F2)
+- `executarTorreInvertida` (`src/server/characterService.ts`): uma transação por luta, como a Torre Celestial. Confere nível 31 e o andar, luta contra o monstro do andar, paga XP (com bônus racial) e ouro e, nos andares marcados, o ponto da Árvore. Reenvio com o mesmo `combateId` devolve o resultado gravado e não paga duas vezes.
+- Rota: `POST /api/torre-invertida/iniciar` (semente do servidor, limite de taxa como nas outras provações).
+- Personagem: `torreInvertidaAndar` (o andar mais fundo vencido, 1 a 100) e `arvorePontosExtras` (0 a 6), gravados no Firestore.
+- Árvore dos Caminhos: os pontos totais passam a ser os do nível mais `arvorePontosExtras`. Os extras **não se perdem ao refazer a Árvore** (só os nós são desfeitos).
+- Sistema `torreInvertida` na lista de sistemas, para o Dono ligar e desligar.
+- Não conta nas missões da Torre Celestial.
+
 ## Arquivos
-`src/rules/torreInvertida.ts`, `src/rules/chefesDaTorreInvertida.ts`, `src/game/torreInvertida.ts`, `src/game/__tests__/torreInvertida.test.ts` (7 testes).
+`src/rules/torreInvertida.ts`, `src/rules/chefesDaTorreInvertida.ts`, `src/game/torreInvertida.ts`, `src/server/characterService.ts`, `src/app/api/torre-invertida/iniciar/route.ts`, testes em `src/game/__tests__/torreInvertida.test.ts` e `src/server/__tests__/torreInvertida.test.ts`.
 
 ## Decisões em aberto
-1. **Fonte dos 6 pontos:** hoje a Árvore só tem pontos por nível. Precisa aceitar uma fonte extra (campo no personagem). Proposta: `pontosExtrasDaArvore`, somado em `pontosDaArvore`.
-2. **Chefes únicos:** aprovar habilidades e números (propostos acima) e mandar a arte, que hoje cai na silhueta.
-3. **Textos** dos andares e dos chefes.
-4. **Tela:** no livro das Provações, no mesmo molde da Torre Celestial (com prévia e print).
+1. **Chefes únicos:** aprovar habilidades e números (propostos acima) e mandar a arte, que hoje cai na silhueta.
+2. **Textos** dos andares e dos chefes.
+3. **Tela:** no livro das Provações, no mesmo molde da Torre Celestial (com prévia e print).
 
 ## Próximos lotes
-F2 servidor (progresso `andarVencido`, transação, recompensa única, rota) · F3 tela + prévia.
+F3 tela (no livro das Provações, no molde da Torre Celestial) com prévia e print · missões, conquistas e ranking da Torre Invertida, se o Yuri quiser.

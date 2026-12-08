@@ -78,3 +78,14 @@ describe('Torre Invertida', () => {
     expect(pontosDaArvoreAteOAndar(500)).toBe(6);
   });
 });
+
+describe('Árvore: pontos extras da Torre Invertida', () => {
+  it('somam aos pontos do nível e não somem ao refazer a Árvore', async () => {
+    const { pontosDisponiveis, ARVORE_VAZIA, planejarRedistribuir } = await import('@/game/arvorePersonagem');
+    expect(pontosDisponiveis(31, ARVORE_VAZIA)).toBe(2);
+    expect(pontosDisponiveis(31, ARVORE_VAZIA, 6)).toBe(8);
+    expect(pontosDisponiveis(31, { nos: ['x'], escolhas: {} }, 6)).toBe(7);
+    const plano = planejarRedistribuir({ classeId: 'cavaleiro', nivel: 31, arvore: { nos: ['x'], escolhas: {} }, pontosExtras: 6, inventario: {}, diamantes: 1_000_000 });
+    if (plano.ok) expect(pontosDisponiveis(31, plano.arvore, 6)).toBe(8);
+  });
+});

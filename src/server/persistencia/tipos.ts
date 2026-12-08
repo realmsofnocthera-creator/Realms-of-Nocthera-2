@@ -54,6 +54,8 @@ export interface RegistroCombate {
     campanha?: ResumoCampanhaRegistro;
     /** Torre Celestial: o andar, o monstro e o que a vitória deu. */
     torre?: ResumoTorreRegistro;
+    /** Torre Invertida: o andar, o chefe e o que a vitória deu. */
+    torreInvertida?: ResumoTorreInvertidaRegistro;
     /** Provação do Guerreiro: o chefe, o resultado e os emblemas. */
     guerreiro?: ResumoGuerreiroRegistro;
   };
@@ -68,6 +70,20 @@ export interface ResumoGuerreiroRegistro {
   primeiraVitoria: boolean;
   /** Os 4 emblemas ganhos (vazio na derrota). */
   emblemas: { tipoId: string; nome: string; raridade: string }[];
+}
+
+export interface ResumoTorreInvertidaRegistro {
+  /** O andar como número positivo (1 a 100); na tela é −N. */
+  andar: number;
+  chefe: boolean;
+  monstroId: string;
+  nome: string;
+  venceu: boolean;
+  xpGanho: number;
+  ouroGanho: number;
+  pontosDaArvore: number;
+  /** O andar que o personagem enfrenta depois (null depois do 100). */
+  proximoAndar: number | null;
 }
 
 export interface ResumoTorreRegistro {

@@ -35,6 +35,8 @@ export interface EstadoDaArvore {
   classeId: string;
   nivel: number;
   arvore: ArvoreDoPersonagem;
+  /** Pontos que não vêm do nível (Torre Invertida: até 6). Não se perdem ao refazer a Árvore. */
+  pontosExtras?: number;
   inventario: Readonly<Record<string, number>>;
   diamantes: number;
 }
@@ -103,7 +105,7 @@ export function pontosGastosPorCaminho(arvore: ArvoreDoPersonagem): Record<strin
   return r;
 }
 
-export const pontosDisponiveis = (nivel: number, arvore: ArvoreDoPersonagem): number => Math.max(0, pontosDaArvore(nivel) - arvore.nos.length);
+export const pontosDisponiveis = (nivel: number, arvore: ArvoreDoPersonagem, pontosExtras = 0): number => Math.max(0, pontosDaArvore(nivel) + Math.max(0, Math.floor(pontosExtras)) - arvore.nos.length);
 
 /** Quantos nós de uma moeda o Caminho já tem abertos (a posição na tabela de custos). */
 function abertosDaMoeda(arvore: ArvoreDoPersonagem, caminhoId: string, moeda: MoedaDaArvore): number {
@@ -134,7 +136,7 @@ export function planejarAbrirNo(estado: EstadoDaArvore, pedido: { noId: unknown;
   if (!achado || achado.caminho.classeId !== estado.classeId) return falha('noNaoEncontrado');
   const { caminho, no } = achado;
   if (estado.arvore.nos.includes(no.id)) return falha('noJaAberto');
-  if (pontosDisponiveis(estado.nivel, estado.arvore) < 1) return falha('semPontos');
+  if (pontosDisponiveis(estado.nivel, estado.arvore, estado.pontosExtras) < 1) return falha('semPontos');
   const gastosNoCaminho = pontosGastosPorCaminho(estado.arvore)[caminho.id] ?? 0;
   if (gastosNoCaminho < pontosParaAbrirALinha(no.linha)) return falha('linhaFechada');
   let opcao: 0 | 1 | undefined;
