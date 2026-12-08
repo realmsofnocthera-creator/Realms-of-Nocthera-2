@@ -32,7 +32,7 @@ export type EtapaInvertida =
 const TINTA = '#3B2412';
 const pixel = { imageRendering: 'pixelated' } as const;
 /** A torre de cabeça para baixo: o fundo da Torre Celestial virado e tingido de violeta (provisório, feito por código). */
-const FILTRO_DO_FUNDO = 'hue-rotate(255deg) saturate(0.9) brightness(0.7)';
+const FILTRO_DO_FUNDO = 'hue-rotate(60deg) saturate(0.85) brightness(0.7)';
 
 /** XP, ouro e o ponto da Árvore de um andar, em quadros pequenos. */
 function Recompensa({ r, tamanho = 38 }: { r: RecompensaInvertidaTela; tamanho?: number }) {
@@ -184,7 +184,6 @@ export function TorreInvertidaScreen({ character, onCharacterChange, tokenFresco
                     <div>
                       {torre.proximoChefe && !torre.chefe && <div>{T.proximoChefe(torre.proximoChefe.nome, torre.proximoChefe.andar, torre.proximoChefe.faltam)}</div>}
                       {torre.proximoPonto && torre.proximoPonto.faltam > 0 && <div style={{ color: '#C8A8F0' }}>{T.proximoPonto(torre.proximoPonto.andar, torre.proximoPonto.faltam)}</div>}
-                      <div style={{ color: '#C8A8F0' }}>{T.pontosGanhos(torre.pontosGanhos, TORRE_INVERTIDA.andaresComPontoDaArvore.length)}</div>
                     </div>
                   </div>
                 </div>
@@ -200,6 +199,7 @@ export function TorreInvertidaScreen({ character, onCharacterChange, tokenFresco
                 <span className="font-cinzel font-black text-base tracking-widest uppercase" style={{ color: '#F5E3B3', textShadow: '0 2px 0 #000' }}>{ocupado ? T.descendo : T.descer}</span>
               </button>
               <p className="mt-1.5 text-[10px] leading-snug text-center font-semibold" style={{ opacity: 0.8 }}>{T.regra}</p>
+              <p className="mt-0.5 text-[10px] leading-snug text-center font-cinzel font-black" style={{ color: '#5a2a8a' }}>{T.pontosGanhos(torre.pontosGanhos, TORRE_INVERTIDA.andaresComPontoDaArvore.length)}</p>
             </>
           )}
 
