@@ -196,6 +196,15 @@ export const CAPITULOS_DO_TUTORIAL: readonly CapituloDoTutorial[] = [
       { rota: '/poco', titulo: 'Poço sem Fundo', texto: 'A cada inimigo derrotado você escolhe 1 de 3 cartas (até 15). As rodadas são poucas e os inimigos só crescem. Vale a melhor corrida do dia; à 0h de Brasília o ranking fecha e a caixa de runas chega ao Correio.' },
     ],
   },
+  {
+    id: 'torre-invertida',
+    nivel: 31,
+    nome: 'Torre Invertida',
+    passos: [
+      ...abrirProvacao('torre-invertida', 'Torre Invertida', 'A Torre Invertida desce 100 andares, com um chefe único a cada 10 e pontos extras para a Árvore dos Caminhos.'),
+      { rota: '/torre-invertida', titulo: 'Torre Invertida', texto: 'Um andar por vez, sem voltar: você ganha XP e ouro a cada andar e, em 6 andares, 1 ponto da Árvore dos Caminhos. Se cair, só perde a luta e pode tentar de novo.' },
+    ],
+  },
 ];
 
 export const CAPITULO_MAP: Readonly<Record<string, CapituloDoTutorial>> = mapaDeEntradas(CAPITULOS_DO_TUTORIAL.map((c) => [c.id, c]));
