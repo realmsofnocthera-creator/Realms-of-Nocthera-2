@@ -66,3 +66,17 @@ export function censurarOfensas(texto: string): { texto: string; mudou: boolean 
   if (temOfensa(saida)) saida = '***';
   return { texto: saida, mudou: saida !== texto };
 }
+
+/**
+ * Aviso do nome no passo 1 da criação (ciclo de testes, 09/12/2026): antes, o passo 1 dizia "Nome válido para consagração"
+ * para um nome com ofensa, e o servidor só recusava no passo 5, depois de o jogador escolher raça, classe e aparência.
+ * A recusa de verdade continua no servidor (createCharacter); aqui é só a prévia, com as mesmas regras.
+ */
+export function avisoDoNomeNaCriacao(nome: string): { valido: boolean; mensagem: string } {
+  const limpo = nome.trim();
+  if (limpo.length === 0) return { valido: false, mensagem: '2 a 32 caracteres' };
+  if (limpo.length < 2) return { valido: false, mensagem: 'Mínimo de 2 caracteres' };
+  if (limpo.length > 32) return { valido: false, mensagem: 'Máximo de 32 caracteres' };
+  if (temOfensa(limpo)) return { valido: false, mensagem: MENSAGEM_DE_NOME_PROIBIDO };
+  return { valido: true, mensagem: 'Nome válido para consagração' };
+}

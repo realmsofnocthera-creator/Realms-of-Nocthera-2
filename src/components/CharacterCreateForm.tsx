@@ -34,6 +34,7 @@ import type { AceiteDoCliente } from '@/rules/termos';
 import { SkillIcon } from '@/components/skills';
 import { getRaceSkillIcon, getClassSkillIcon } from '@/rules/skillIcons';
 import { auth } from '@/lib/firebase';
+import { avisoDoNomeNaCriacao } from '@/rules/nomesProibidos';
 
 interface CharacterCreateFormProps {
   idToken: string;
@@ -583,7 +584,8 @@ export function CharacterCreateForm({
 
   // Validações por etapa (inalteradas)
   const nomeLimpo = nome.trim();
-  const isStep1Valid = nomeLimpo.length >= 2 && nomeLimpo.length <= 32;
+  const avisoDoNome = avisoDoNomeNaCriacao(nome);
+  const isStep1Valid = avisoDoNome.valido;
   const isStep2Valid =
     Boolean(selectedRaceId) &&
     (selectedRaceId !== 'draconiano' || Boolean(selectedLinhagem));
@@ -954,11 +956,7 @@ export function CharacterCreateForm({
                   className="absolute inset-x-10 top-[57.5%] z-10 flex items-center justify-between text-[11px] sm:text-xs font-cinzel text-[#E2D6B6] drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]"
                 >
                   <span>
-                    {nomeLimpo.length === 0
-                      ? '2 a 32 caracteres'
-                      : nomeLimpo.length < 2
-                        ? 'Mínimo de 2 caracteres'
-                        : 'Nome válido para consagração'}
+                    {avisoDoNome.mensagem}
                   </span>
                   <span className="tabular-nums font-bold text-[#F5C542]">
                     {nomeLimpo.length}/32
