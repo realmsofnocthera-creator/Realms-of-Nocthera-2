@@ -131,7 +131,7 @@ export function LinhasDaArma({ tipoDano, subtipo, dano, danoBase, elementos, sta
 }
 
 /** O pop-up de uma arma que o personagem tem: reforjar (sorteia os pontos de novo) e, nas Míticas, customizar. */
-export function FolhaMinhaArma({ detalhe: d, ocupado, erro, onFechar, onReforjar, onCustomizar, onReciclar }: {
+export function FolhaMinhaArma({ detalhe: d, ocupado, erro, onFechar, onReforjar, onCustomizar, onReciclar, onEquipar }: {
   detalhe: DetalheMinhaArmaTela;
   ocupado: boolean;
   erro: string | null;
@@ -139,6 +139,8 @@ export function FolhaMinhaArma({ detalhe: d, ocupado, erro, onFechar, onReforjar
   onReforjar: () => void;
   onCustomizar: (opcao: OpcaoCustomizacao) => void;
   onReciclar: () => void;
+  /** Equipar a arma daqui mesmo, sem ir à Ficha (BUG-FORJA-01). */
+  onEquipar?: () => void;
 }) {
   const receita = [...d.reforja.materiais, ...(d.reforja.diversos ? [d.reforja.diversos] : [])];
   const cust = d.customizacao;
@@ -151,6 +153,11 @@ export function FolhaMinhaArma({ detalhe: d, ocupado, erro, onFechar, onReforjar
         <span style={{ color: d.cor }}>{d.raridadeNome}</span> · {d.categoriaNome} · <span className="text-[#E7C46A]">{estrelas(d.estrela)}</span> {d.monstroNome}
       </p>
       <CaixaDeArteDaArma categoria={d.categoria} baseId={d.baseId} cor={d.cor} />
+      {d.reciclagem.equipada ? (
+        <p className={`${TEXTO_PIXEL} text-[12px] font-bold text-center`} style={{ color: VERDE }}>Equipada</p>
+      ) : (
+        onEquipar && <BotaoDoKit disabled={ocupado} onClick={onEquipar} className="w-full py-1">Equipar</BotaoDoKit>
+      )}
 
       <div className="flex flex-col gap-1">
         <LinhasDaArma tipoDano={d.tipoDano} dano={d.danoFixo} danoBase={d.danoFixoBase} elementos={d.elementos} status={d.status} />

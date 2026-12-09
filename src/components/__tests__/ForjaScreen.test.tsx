@@ -188,6 +188,26 @@ describe('Minhas armas: reforjar e customizar', () => {
     expect(renderToStaticMarkup(<PainelDaArma d={d2} categoria="espadaGrande" />)).toContain('Elemento');
   });
 
+  it('a folha da aba Minhas equipa a arma ali mesmo, e diz quando ela já está equipada (BUG-FORJA-01)', async () => {
+    const { FolhaMinhaArma } = await import('@/components/forja/ForjaScreen');
+    const { detalheDaMinhaArma } = await import('@/lib/forjaTela');
+    const solta = { ...personagem, armas: [armaComum] } as unknown as CharacterDocument;
+    const html = renderToStaticMarkup(<FolhaMinhaArma detalhe={detalheDaMinhaArma('a1', solta)!} ocupado={false} erro={null} onFechar={nada} onReforjar={nada} onCustomizar={nada} onReciclar={nada} onEquipar={nada} />);
+    expect(html).toMatch(/<button[^>]*>Equipar<\/button>/);
+    const equipada = { ...solta, equipamento: { armaId: 'a1' } } as unknown as CharacterDocument;
+    const h2 = renderToStaticMarkup(<FolhaMinhaArma detalhe={detalheDaMinhaArma('a1', equipada)!} ocupado={false} erro={null} onFechar={nada} onReforjar={nada} onCustomizar={nada} onReciclar={nada} onEquipar={nada} />);
+    expect(h2).not.toMatch(/>Equipar<\/button>/);
+    expect(h2).toContain('Equipada');
+  });
+
+  it('o pop-up da arma forjada oferece Equipar ao lado de Ótimo! (BUG-FORJA-01)', () => {
+    const base = { titulo: 'ARMA FORJADA!', nome: 'Ferro de Caçada', categoria: 'espadaGrande' as const, linhas: [], aoFechar: nada };
+    const com = renderToStaticMarkup(<AnimacaoDeForja {...base} fase="revelada" raridade="comum" equipar={{ acao: nada }} />);
+    expect(com).toMatch(/<button[^>]*>Equipar<\/button>/);
+    expect(com).toContain('Ótimo!');
+    expect(renderToStaticMarkup(<AnimacaoDeForja {...base} fase="revelada" raridade="comum" />)).not.toContain('Equipar');
+  });
+
   it('animação de forjar: martelando mostra o ferreiro e as faíscas; revelada mostra o resultado, com raios só nas lendárias e míticas', () => {
     const base = { titulo: 'ARMA FORJADA!', nome: 'Ferro de Caçada', categoria: 'espadaGrande' as const, linhas: [{ rotulo: 'Força', antes: '+4', depois: '+9', subiu: true }], aoFechar: nada };
     const martelando = renderToStaticMarkup(<AnimacaoDeForja {...base} fase="martelando" raridade="comum" />);

@@ -66,6 +66,8 @@ export function ForjaScreen({ character, onCharacterChange, tokenFresco, categor
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [animacao, setAnimacao] = useState<Animacao | null>(null);
+  /** A arma que acabou de sair da Forja, para o pop-up oferecer "Equipar" (BUG-FORJA-01). */
+  const [armaForjada, setArmaForjada] = useState<{ id: string; nome: string } | null>(null);
 
   const cat = categoria ?? 'espadaGrande';
   const arvores = useMemo(() => (categoria ? arvoresVisiveis(cat, character) : []), [categoria, cat, character]);
@@ -134,6 +136,7 @@ export function ForjaScreen({ character, onCharacterChange, tokenFresco, categor
     try {
       const r = await chamar<RespostaForjaTela>('/api/forja/fabricar', { baseId: d.baseId, categoria: cat, armaAnteriorId: d.armaAnteriorId ?? undefined }, TEMPO_DA_MARTELADA_MS);
       onCharacterChange(r.character);
+      setArmaForjada(r.character.equipamento?.armaId === r.arma.id ? null : { id: r.arma.id, nome: d.nome });
       const linhas: LinhaDoResultado[] = [
         { rotulo: NOME_ATRIBUTO[r.arma.atributo] ?? r.arma.atributo, depois: `+${r.arma.pontos}` },
         { rotulo: d.tipoDano, depois: `${d.danoFixo}` },
@@ -204,6 +207,24 @@ export function ForjaScreen({ character, onCharacterChange, tokenFresco, categor
       setAviso(`${d.nome}: +1 ponto em ${nomeDaOpcao(opcao)}`);
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Erro na Forja.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  /** Equipa a arma pela mesma rota da Ficha (BUG-FORJA-01: antes só dava para equipar lá). */
+  const equiparArma = async (id: string, nome: string) => {
+    if (ocupado) return;
+    setOcupado(true);
+    setErro(null);
+    try {
+      const r = await chamar<{ character: CharacterDocument }>('/api/equipamento/equipar', { tipo: 'arma', id }, 0);
+      onCharacterChange(r.character);
+      setAnimacao(null);
+      setArmaForjada(null);
+      setAviso(`${nome} equipada`);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Erro ao equipar.');
     } finally {
       setOcupado(false);
     }
@@ -333,9 +354,16 @@ export function ForjaScreen({ character, onCharacterChange, tokenFresco, categor
           onReforjar={() => void reforjarArma(detalheMinha)}
           onCustomizar={(opcao) => void customizarArma(detalheMinha, opcao)}
           onReciclar={() => void reciclarArma(detalheMinha)}
+          onEquipar={() => void equiparArma(detalheMinha.id, detalheMinha.nome)}
         />
       )}
-      {animacao && <AnimacaoDeForja {...animacao} aoFechar={() => setAnimacao(null)} />}
+      {animacao && (
+        <AnimacaoDeForja
+          {...animacao}
+          aoFechar={() => { setAnimacao(null); setArmaForjada(null); }}
+          equipar={animacao.fase === 'revelada' && armaForjada ? { acao: () => void equiparArma(armaForjada.id, armaForjada.nome), desligado: ocupado } : undefined}
+        />
+      )}
     </main>
   );
 }

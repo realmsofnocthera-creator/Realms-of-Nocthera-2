@@ -25,6 +25,8 @@ export interface AnimacaoDeForjaProps {
   baseId?: string;
   linhas: readonly LinhaDoResultado[];
   aoFechar: () => void;
+  /** Equipar a arma recém-forjada sem ir à Ficha (BUG-FORJA-01). Sem ele, só o "Ótimo!". */
+  equipar?: { acao: () => void; desligado?: boolean };
 }
 
 /** O tempo mínimo da martelada antes de mostrar o resultado (zero com movimento reduzido). */
@@ -47,7 +49,7 @@ const FAISCAS = [
  * A animação de forjar: o ferreiro martela a bigorna (faíscas voando e a tela tremendo) e, quando o servidor
  * responde, a arma sobe com um clarão na cor da raridade (raios nas lendárias e míticas) e as linhas do resultado.
  */
-export function AnimacaoDeForja({ fase, titulo, nome, raridade, categoria, baseId, linhas, aoFechar }: AnimacaoDeForjaProps) {
+export function AnimacaoDeForja({ fase, titulo, nome, raridade, categoria, baseId, linhas, aoFechar, equipar }: AnimacaoDeForjaProps) {
   const cor = BRILHO_DA_ARMA[raridade];
   const grande = raridade === 'lendario' || raridade === 'mitico' || raridade === 'divino';
   return (
@@ -93,8 +95,9 @@ export function AnimacaoDeForja({ fase, titulo, nome, raridade, categoria, baseI
               </li>
             ))}
           </ul>
-          <div className="fx-aparece w-full" style={{ animationDelay: `${0.6 + linhas.length * 0.2}s` }}>
-            <BotaoDoKit onClick={aoFechar} className="w-full py-1">Ótimo!</BotaoDoKit>
+          <div className="fx-aparece w-full flex gap-2" style={{ animationDelay: `${0.6 + linhas.length * 0.2}s` }}>
+            {equipar && <BotaoDoKit onClick={equipar.acao} disabled={equipar.desligado} className="flex-1 py-1">Equipar</BotaoDoKit>}
+            <BotaoDoKit onClick={aoFechar} className="flex-1 py-1">Ótimo!</BotaoDoKit>
           </div>
         </div>
       )}
