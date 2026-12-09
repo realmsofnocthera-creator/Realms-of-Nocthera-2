@@ -72,7 +72,7 @@ npx next dev -p 3100 &                                   # deixe ligado; a 1ª v
 node scripts/previa/capturar.cjs <pasta> "livro?e=11" "grau2?estado=pronto" "mochila" "bestiario"
 ```
 
-Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `gemas?aba=gemas` (com os filtros de tipo, raridade e habilidade), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`, `labirinto?estado=inicio|portas|portas2|altar|mercador|fim[&d=infernal]`, `provacoes[?nivel=N]`, `luta?monstro=<id>` (inclui `besta-das-raizes` e `viuva-alada`, no mapa do Labirinto). Ao criar uma tela ou seção nova, acrescente a cena em
+Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `gemas?aba=gemas` (com os filtros de tipo, raridade e habilidade), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`, `labirinto?estado=inicio|trancado|portas|portas2|altar|mercador|fim[&d=infernal]`, `provacoes[?nivel=N]`, `luta?monstro=<id>` (inclui `besta-das-raizes` e `viuva-alada`, no mapa do Labirinto). Ao criar uma tela ou seção nova, acrescente a cena em
 `Previa.tsx`. Confira o print antes de enviar, e mande-o ao Yuri (ou diga que a mudança não tem parte visual).
 
 ### Arte do Grau II e arte provisória

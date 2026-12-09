@@ -45,6 +45,8 @@ export interface RespostaDoLabirinto {
   corrida?: EstadoDaCorrida;
   tentativas: Record<DificuldadeDoLabirinto, TentativasDoLabirinto>;
   vencidas: DificuldadeDoLabirinto[];
+  /** Se o personagem já pode entrar (Grau II e nível 31). A tela tranca as portas quando é false (ciclo de testes, 09/12/2026). */
+  aberto: boolean;
   /** A luta do passo (para a tela mostrar o combate) e o que ela deu. */
   resultado?: ResultadoCombate;
   /** O monstro da luta do passo (escalado) e o HP com que o personagem entrou nela, para a tela animar o combate. */
@@ -80,8 +82,13 @@ export function tentativasDoDia(r: RegistroDoLabirinto): Record<DificuldadeDoLab
   return { normal: um('normal'), infernal: um('infernal') };
 }
 
+/** Grau II e nível 31: a mesma regra que iniciarLabirinto confere. */
+export function labirintoAberto(c: Pick<CharacterDocument, 'grau' | 'nivel'>): boolean {
+  return c.grau === 2 && c.nivel >= NIVEL_DO_LABIRINTO;
+}
+
 function resposta(character: CharacterDocument, r: RegistroDoLabirinto, extra: Partial<RespostaDoLabirinto> = {}): RespostaDoLabirinto {
-  return { character, corrida: r.corrida, tentativas: tentativasDoDia(r), vencidas: r.vencidas, mensagens: [], ...extra };
+  return { character, corrida: r.corrida, tentativas: tentativasDoDia(r), vencidas: r.vencidas, aberto: labirintoAberto(character), mensagens: [], ...extra };
 }
 
 /** O estado do Labirinto do jogador (leitura). */
@@ -101,7 +108,7 @@ export async function iniciarLabirinto(uid: string, pedido: { dificuldade: unkno
     let c = await carregarPersonagem(ctx, uid);
     if (!ehDificuldadeDoLabirinto(pedido.dificuldade)) throw new Error(MENSAGEM_DO_LABIRINTO.dificuldade);
     const dif = pedido.dificuldade;
-    if (c.grau !== 2 || c.nivel < NIVEL_DO_LABIRINTO) throw new Error(MENSAGEM_DO_LABIRINTO.nivel);
+    if (!labirintoAberto(c)) throw new Error(MENSAGEM_DO_LABIRINTO.nivel);
     const r = registroDoDia(c, agora);
     if (r.corrida && r.corrida.fase !== 'fim') throw new Error(MENSAGEM_DO_LABIRINTO.emAndamento);
     if (dif === 'infernal' && !r.vencidas.includes('normal')) throw new Error(MENSAGEM_DO_LABIRINTO.infernalBloqueado);

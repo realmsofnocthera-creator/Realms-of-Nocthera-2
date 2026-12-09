@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { CharacterDocument } from '@/server/characterService';
 import type { RespostaDoLabirinto } from '@/server/labirinto';
 import type { AcaoDoLabirinto, EstadoDaCorrida } from '@/game/labirinto';
-import { valorDaBencao } from '@/game/labirinto';
+import { MENSAGEM_DO_LABIRINTO, valorDaBencao } from '@/game/labirinto';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
 import { BENCAOS_DAS_RAIZES_MAP, DEFINICOES_DO_LABIRINTO, GUARDIAO, ITENS_DO_LABIRINTO, NOME_DA_RARIDADE_DA_BENCAO, NOME_DA_SALA, PRECOS_DO_MERCADOR, RESINA_AO_RECUSAR_BENCAO, type DificuldadeDoLabirinto, type TipoDeSala } from '@/rules/labirinto';
@@ -183,7 +183,8 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
           {corrida && corrida.fase === 'fim' && <ResumoDaCorrida corrida={corrida} />}
           {DEFINICOES_DO_LABIRINTO.map((def, ordem) => {
             const t = dados.tentativas[def.id];
-            const trancado = def.id === 'infernal' && !dados.vencidas.includes('normal');
+            const semNivel = dados.aberto === false;
+            const trancado = semNivel || (def.id === 'infernal' && !dados.vencidas.includes('normal'));
             const semGratis = t.usadas >= t.gratis + t.extrasCompradas;
             const podeExtra = semGratis && t.extrasCompradas < t.extrasPossiveis;
             const cor = COR_DA_DIFICULDADE[def.id];
@@ -208,7 +209,7 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
                   </div>
                   <div className="mt-auto flex flex-col gap-2 max-w-[54%]">
                     <p className="text-xs" style={{ color: trancado ? '#ffb4a8' : colors.text.secondary, textShadow: '0 1px 3px #000' }}>
-                      {trancado ? `🔒 ${T.infernalTrancado}` : semGratis ? T.tentativaUsada : T.tentativaGratis}
+                      {semNivel ? `🔒 ${MENSAGEM_DO_LABIRINTO.nivel}` : trancado ? `🔒 ${T.infernalTrancado}` : semGratis ? T.tentativaUsada : T.tentativaGratis}
                     </p>
                     <button
                       type="button"

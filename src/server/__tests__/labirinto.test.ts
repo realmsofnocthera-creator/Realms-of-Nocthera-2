@@ -26,6 +26,15 @@ describe('Labirinto das Raízes (servidor)', () => {
     await expect(iniciarLabirinto('l0', { dificuldade: 'normal' }, { agora: DIA1 })).rejects.toThrow(MENSAGEM_DO_LABIRINTO.nivel);
   });
 
+  it('o estado diz se o Labirinto está aberto, para a tela trancar as portas antes do nível 31 (BUG-LAB-01)', async () => {
+    await setup('lA', { grau: 1, nivel: 3 });
+    expect((await estadoDoLabirinto('lA', { agora: DIA1 })).aberto).toBe(false);
+    await updateCharacter('lA', { grau: 2, nivel: 30 });
+    expect((await estadoDoLabirinto('lA', { agora: DIA1 })).aberto).toBe(false);
+    await updateCharacter('lA', { nivel: 31 });
+    expect((await estadoDoLabirinto('lA', { agora: DIA1 })).aberto).toBe(true);
+  });
+
   it('inicia, grava a corrida e gasta a tentativa grátis; a segunda do dia só com Diamantes', async () => {
     await setup('l1');
     const r = await iniciarLabirinto('l1', { dificuldade: 'normal' }, { agora: DIA1 });
