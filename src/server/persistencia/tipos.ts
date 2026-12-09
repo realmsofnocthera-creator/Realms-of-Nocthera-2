@@ -18,6 +18,7 @@ import type { AnuncioDoMercado } from '@/rules/mercado';
 import type { LeilaoDoDia } from '@/rules/leilao';
 import type { EntradaDeRevisao } from '@/rules/integridade';
 import type { CadastrosDaRede } from '@/server/integridade';
+import type { EstadoDaHistoria } from '@/game/historia/estado';
 
 /**
  * Registro de um combate resolvido (0.5-B1/B3): guarda a semente e a entrada para
@@ -163,6 +164,9 @@ export interface ContextoTransacao {
   /** Contas criadas numa rede nas últimas 24 horas (6.5-6). */
   lerCadastrosDaRede(marca: string): Promise<CadastrosDaRede | null>;
   gravarCadastrosDaRede(c: CadastrosDaRede): void;
+  /** Modo História: o estado narrativo (`historias/{uid}`), que só o servidor lê. Sem documento = estado vazio. */
+  lerHistoria(uid: string): Promise<EstadoDaHistoria>;
+  gravarHistoria(uid: string, estado: EstadoDaHistoria): void;
   /** Troca entre jogadores (7.2): o anúncio e os preços das últimas vendas de um item. */
   lerAnuncioDoMercado(id: string): Promise<AnuncioDoMercado | null>;
   gravarAnuncioDoMercado(a: AnuncioDoMercado): void;
@@ -260,6 +264,7 @@ export interface Repositorio {
   executarTransacao<T>(operacao: string, fn: (ctx: ContextoTransacao) => Promise<T>): Promise<T>;
   lerPersonagem(uid: string): Promise<CharacterDocument | null>;
   lerDonoDoNome(chaveNome: string): Promise<string | null>;
+  lerHistoria(uid: string): Promise<EstadoDaHistoria>;
   /**
    * Instante (epoch em segundos) do último logout no servidor, ou null se nunca houve (0.5-A4).
    * Tokens cujo auth_time seja menor ou igual a esse valor são recusados.

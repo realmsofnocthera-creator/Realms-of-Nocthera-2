@@ -1,0 +1,99 @@
+import { CENAS_DA_HISTORIA_MAP, HISTORIA_LIBERADA, capituloDaHistoria, romano } from '@/rules/historia';
+import { ErroDaHistoria, MAXIMO_DE_USOS_GUARDADOS, MENSAGEM_DA_HISTORIA, type EstadoDaHistoria } from '@/game/historia/estado';
+import { cenaDisponivel, executarCena, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
+import { visaoDaHistoria, type VisaoDaHistoria } from '@/game/historia/visao';
+import { repositorio } from '@/server/persistencia';
+import { exigirSistemaLigado } from '@/server/sistemasLeitura';
+
+/**
+ * Modo História no servidor (PLANO_DA_LORE 5.7, com o motor próprio). O navegador nunca recebe o estado: recebe o
+ * mapa já resolvido e, durante a cena, só os passos que o jogador já alcançou. Ao fim, o servidor roda a cena de
+ * novo a partir do estado salvo, confere o caminho e grava tudo numa transação (uma gravação por cena).
+ */
+
+export { ErroDaHistoria };
+export const ERROS_DE_REGRA_DA_HISTORIA: ReadonlySet<string> = new Set(Object.values(MENSAGEM_DA_HISTORIA));
+export const MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA = 'Personagem não encontrado. Crie um personagem antes de começar a história.';
+
+export interface CenaNaTela {
+  cena: { id: string; titulo: string; fundo: string; capitulo: string };
+  passos: PassoDaCena[];
+  pendente: boolean;
+  fim: boolean;
+}
+
+export interface RespostaDaConclusao {
+  visao: VisaoDaHistoria;
+  repetido: boolean;
+  resumo: { titulo: string; lembram: string[]; capituloNovo?: { romano: string; titulo: string } };
+}
+
+/** Confere o formato das respostas vindas do navegador (o conteúdo é conferido pelo motor). */
+export function respostasValidas(v: unknown): v is RespostaDaCena[] {
+  const id = (x: unknown) => typeof x === 'string' && x.length > 0 && x.length <= 40;
+  return Array.isArray(v) && v.length <= 60 && v.every((r) => id(r) || (Array.isArray(r) && r.length <= 12 && r.every(id)));
+}
+
+export function codigoDeConclusaoValido(v: unknown): v is string {
+  return typeof v === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(v);
+}
+
+function cenaParaJogar(cenaId: string, estado: EstadoDaHistoria) {
+  const cena = CENAS_DA_HISTORIA_MAP[cenaId];
+  if (!cena) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.cenaInexistente);
+  if (cena.capitulo > HISTORIA_LIBERADA.capitulo || !cenaDisponivel(cena, estado)) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.cenaIndisponivel);
+  return cena;
+}
+
+export async function lerVisaoDaHistoria(uid: string): Promise<VisaoDaHistoria> {
+  await exigirSistemaLigado(uid, 'historia');
+  return visaoDaHistoria(await repositorio.lerHistoria(uid));
+}
+
+/** Roda a cena até a próxima decisão (sem gravar nada): o navegador mostra os passos e manda a resposta seguinte. */
+export async function mostrarCenaDaHistoria(uid: string, cenaId: string, respostas: RespostaDaCena[]): Promise<CenaNaTela> {
+  await exigirSistemaLigado(uid, 'historia');
+  const estado = await repositorio.lerHistoria(uid);
+  const cena = cenaParaJogar(cenaId, estado);
+  const r = executarCena(cena, estado, respostas);
+  return {
+    cena: { id: cena.id, titulo: cena.titulo, fundo: cena.fundo, capitulo: `Capítulo ${romano(cena.capitulo)}` },
+    passos: r.passos,
+    pendente: r.pendente,
+    fim: r.fim,
+  };
+}
+
+/** Conclui a cena: reexecuta, aplica os efeitos, marca como vista e grava. Repetir o mesmo código não aplica de novo. */
+export async function concluirCenaDaHistoria(uid: string, cenaId: string, respostas: RespostaDaCena[], codigo: string): Promise<RespostaDaConclusao> {
+  await exigirSistemaLigado(uid, 'historia');
+  return repositorio.executarTransacao('historiaConcluirCena', async (ctx) => {
+    const personagem = await ctx.lerPersonagem(uid);
+    if (!personagem) throw new Error(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
+    const estado = await ctx.lerHistoria(uid);
+    const titulo = CENAS_DA_HISTORIA_MAP[cenaId]?.titulo ?? '';
+
+    if (estado.usos.some((u) => u.codigo === codigo && u.cena === cenaId)) {
+      return { visao: visaoDaHistoria(estado), repetido: true, resumo: { titulo, lembram: [] } };
+    }
+
+    const cena = cenaParaJogar(cenaId, estado);
+    const r = executarCena(cena, estado, respostas);
+    if (!r.fim) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.cenaIncompleta);
+
+    const novo: EstadoDaHistoria = {
+      ...r.estado,
+      vistas: [...r.estado.vistas, cena.id],
+      usos: [...r.estado.usos, { codigo, cena: cena.id }].slice(-MAXIMO_DE_USOS_GUARDADOS),
+    };
+    ctx.gravarHistoria(uid, novo);
+
+    const lembram = [...new Set(r.passos.flatMap((p) => (p.tipo === 'escolha' ? p.lembram ?? [] : [])))];
+    const cap = novo.capitulo > estado.capitulo ? capituloDaHistoria(novo.capitulo) : undefined;
+    return {
+      visao: visaoDaHistoria(novo),
+      repetido: false,
+      resumo: { titulo: cena.titulo, lembram, ...(cap ? { capituloNovo: { romano: romano(cap.n), titulo: cap.titulo } } : {}) },
+    };
+  });
+}

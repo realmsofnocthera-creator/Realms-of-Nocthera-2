@@ -11,6 +11,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { CharacterDocument, TransactionDocument } from '@/server/characterService';
 import { fecharExtrato, tratarDivergencias } from '@/server/extrato';
 import { observarJogadores, type CadastrosDaRede } from '@/server/integridade';
+import { historiaDoDocumento, type EstadoDaHistoria } from '@/game/historia/estado';
 import type { EntradaDeRevisao } from '@/rules/integridade';
 import type { AnuncioDoMercado } from '@/rules/mercado';
 import type { LeilaoDoDia } from '@/rules/leilao';
@@ -59,6 +60,7 @@ interface Estado {
   correioGeral: Map<string, MensagemGeral>;
   revisoes: Map<string, EntradaDeRevisao>;
   cadastrosDaRede: Map<string, CadastrosDaRede>;
+  historias: Map<string, EstadoDaHistoria>;
   anuncios: Map<string, AnuncioDoMercado>;
   precosDoMercado: Map<string, number[]>;
   leiloes: Map<string, LeilaoDoDia>;
@@ -90,6 +92,7 @@ const estado: Estado = {
   correioGeral: new Map(),
   revisoes: new Map(),
   cadastrosDaRede: new Map(),
+  historias: new Map(),
   anuncios: new Map(),
   precosDoMercado: new Map(),
   leiloes: new Map(),
@@ -252,6 +255,14 @@ class ContextoMemoria implements ContextoTransacao {
     const m = estado.correioGeral.get(id);
     return m ? structuredClone(m) : null;
   }
+  historias = new Map<string, EstadoDaHistoria>();
+  async lerHistoria(uid: string) {
+    const h = this.historias.get(uid) ?? estado.historias.get(uid);
+    return h ? structuredClone(h) : historiaDoDocumento(undefined);
+  }
+  gravarHistoria(uid: string, h: EstadoDaHistoria) {
+    this.historias.set(uid, structuredClone(h));
+  }
   cadastrosDaRede = new Map<string, CadastrosDaRede>();
   async lerCadastrosDaRede(marca: string) {
     const c = this.cadastrosDaRede.get(marca) ?? estado.cadastrosDaRede.get(marca);
@@ -349,6 +360,7 @@ export const repositorio: Repositorio = {
         estado.transacoes.push(...extrato.transacoes);
         for (const r of revisoes) estado.revisoes.set(r.id, structuredClone(r));
         for (const [marca, c] of ctx.cadastrosDaRede) estado.cadastrosDaRede.set(marca, c);
+        for (const [uid, h] of ctx.historias) estado.historias.set(uid, h);
         for (const [id, a] of ctx.anuncios) (a ? estado.anuncios.set(id, a) : estado.anuncios.delete(id));
         for (const [chave, p] of ctx.precos) estado.precosDoMercado.set(chave, p);
         for (const [dia, l] of ctx.leiloes) estado.leiloes.set(dia, l);
@@ -361,6 +373,11 @@ export const repositorio: Repositorio = {
     );
     fila = execucao.catch(() => undefined);
     return execucao;
+  },
+
+  async lerHistoria(uid: string) {
+    const h = estado.historias.get(uid);
+    return h ? structuredClone(h) : historiaDoDocumento(undefined);
   },
 
   async lerPersonagem(uid: string) {
@@ -700,6 +717,7 @@ export function resetCharacterStore(): void {
   estado.correioGeral.clear();
   estado.revisoes.clear();
   estado.cadastrosDaRede.clear();
+  estado.historias.clear();
   estado.anuncios.clear();
   estado.precosDoMercado.clear();
   estado.leiloes.clear();

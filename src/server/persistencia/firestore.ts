@@ -19,6 +19,7 @@ import type { Attributes } from '@/rules/attributes';
 import type { CharacterDocument, TransactionDocument } from '@/server/characterService';
 import { descreverErro, registrarLog } from '@/server/log';
 import { fecharExtrato, tratarDivergencias } from '@/server/extrato';
+import { historiaDoDocumento, type EstadoDaHistoria } from '@/game/historia/estado';
 import { cadastrosDaRedeDoDocumento, observarJogadores, type CadastrosDaRede } from '@/server/integridade';
 import { ehPapelMestre } from '@/rules/mestre';
 import { ehTipoDeConteudo } from '@/rules/conteudo';
@@ -674,6 +675,7 @@ class ContextoFirestore implements ContextoTransacao {
   /** Como cada personagem estava no banco antes desta transação (para fechar o extrato, 6.5-3). */
   private lidos = new Map<string, CharacterDocument | null>();
   private cadastrosDaRede = new Map<string, CadastrosDaRede>();
+  private historias = new Map<string, EstadoDaHistoria>();
   /** null = apagar. */
   private anuncios = new Map<string, AnuncioDoMercado | null>();
   private precos = new Map<string, number[]>();
@@ -779,6 +781,17 @@ class ContextoFirestore implements ContextoTransacao {
     if (pendente) return structuredClone(pendente);
     const snap = await this.tx.get(this.db.collection('cadastrosDaRede').doc(marca));
     return snap.exists ? cadastrosDaRedeDoDocumento(marca, snap.data()) : null;
+  }
+
+  async lerHistoria(uid: string): Promise<EstadoDaHistoria> {
+    const pendente = this.historias.get(uid);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('historias').doc(uid));
+    return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+  }
+
+  gravarHistoria(uid: string, estado: EstadoDaHistoria): void {
+    this.historias.set(uid, structuredClone(estado));
   }
 
   gravarCadastrosDaRede(c: CadastrosDaRede): void {
@@ -918,6 +931,7 @@ class ContextoFirestore implements ContextoTransacao {
     tratarDivergencias(operacao, extrato.divergencias);
     const revisoes = observarJogadores(operacao, this.lidos, this.personagens, extrato.transacoes, extrato.divergencias);
     for (const r of revisoes) this.tx.set(this.db.collection('revisao').doc(r.id), semUndefined(r));
+    for (const [uid, h] of this.historias) this.tx.set(this.db.collection('historias').doc(uid), semUndefined(h));
     for (const c of this.cadastrosDaRede.values()) this.tx.set(this.db.collection('cadastrosDaRede').doc(c.marca), { contas: c.contas });
     for (const [id, a] of this.anuncios) {
       const ref = this.db.collection('mercado').doc(id);
@@ -1039,6 +1053,13 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
         });
         throw new ErroPersistencia(operacao, error);
       }
+    },
+
+    async lerHistoria(uid: string) {
+      return lerComRetry(`lerHistoria:${uid}`, async () => {
+        const snap = await db.collection('historias').doc(uid).get();
+        return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+      });
     },
 
     async lerPersonagem(uid: string) {
