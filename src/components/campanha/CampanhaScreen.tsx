@@ -437,7 +437,7 @@ export function CampanhaScreen({ tokenFresco }: { tokenFresco: Token }) {
   return (
     <main className="h-dvh w-full flex flex-col select-none" style={{ backgroundColor: colors.background.primary, color: colors.text.primary }}>
       <header className="flex items-center gap-2 px-2 py-1.5 border-b" style={{ borderColor: `${OURO}44` }}>
-        <Link href="/hud" aria-label="Voltar ao hub" className="inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-cinzel font-bold" style={{ borderColor: OURO, color: '#E6C775' }}>
+        <Link href="/hub" aria-label="Voltar ao hub" className="inline-flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-cinzel font-bold" style={{ borderColor: OURO, color: '#E6C775' }}>
           <ArrowLeft className="w-3.5 h-3.5" /> Hub
         </Link>
         <h1 className="text-[13px] font-cinzel font-bold truncate" style={{ color: '#F5E3B3' }}>{mundo?.nome ?? 'História'}</h1>

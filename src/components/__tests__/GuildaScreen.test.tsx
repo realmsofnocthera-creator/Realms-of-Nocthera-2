@@ -19,7 +19,7 @@ describe('Tela da Guilda (praça em pixel)', () => {
   it('abre com o título, a volta ao Hub, a praça e o aviso de carregamento', () => {
     const html = renderToStaticMarkup(<GuildaScreen tokenFresco={async () => 't'} />);
     expect(html).toContain(T.titulo);
-    expect(html).toContain('href="/hud"');
+    expect(html).toContain('href="/hub"');
     expect(html).toContain(`aria-label="${T.voltar}"`);
     expect(html).toContain(T.carregando);
     expect(html).toContain(PRACA_DA_GUILDA.imagem);
