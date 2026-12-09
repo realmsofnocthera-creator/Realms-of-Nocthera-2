@@ -42,7 +42,7 @@ function PopupDoEncaixe({ escolha, livres, comparacoes, ocupado, erro, aoFechar,
                 <TextoDaGema g={escolha.gema} />
               </div>
               <BotaoDoKit disabled={ocupado} onClick={() => aoTirar(escolha.gema)} className="w-full min-h-[8cqw]">{ocupado ? 'Tirando...' : 'Tirar a gema'}</BotaoDoKit>
-              <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Tirar é de graça: a gema volta para as suas gemas livres.</p>
+              <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1] leading-snug`}>Tirar é de graça: a gema volta para as suas gemas livres.</p>
             </>
           ) : livres.length === 0 ? (
             <div role="status" className="flex flex-col items-center gap-[2cqw] py-[2cqw] text-center">
@@ -136,7 +136,7 @@ export function EncaixesDoItem({ character, item, aoMudarPersonagem, tokenFresco
           ))}
         </ul>
       )}
-      {cheios < total && livres.length === 0 && <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Encaixe vazio: toque nele para ver as gemas livres.</p>}
+      {cheios < total && livres.length === 0 && <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1] leading-snug`}>Encaixe vazio: toque nele para ver as gemas livres.</p>}
       {erro && !escolha && <p role="alert" className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#FF8A8A]`}>{erro}</p>}
       {escolha && (
         <PopupDoEncaixe

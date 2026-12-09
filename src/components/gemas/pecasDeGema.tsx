@@ -65,7 +65,7 @@ export function TextoDaGema({ g, compacto = false, comparar }: { g: GemaTela; co
           ))}
         </ul>
       )}
-      {compacto && g.secundarios.length > 0 && <span className={`${TEXTO_PIXEL} text-[2.1cqw] leading-snug text-[#7BE08C]`}>{g.secundarios.length} bônus</span>}
+      {compacto && g.secundarios.length > 0 && <span className={`${TEXTO_PIXEL} text-[2.2cqw] leading-snug text-[#7BE08C]`}>{g.secundarios.length} bônus</span>}
     </div>
   );
 }

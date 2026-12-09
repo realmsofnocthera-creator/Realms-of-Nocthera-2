@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { LIVRO_DAS_PROVACOES as L, PAGINAS_DO_LIVRO } from '@/assets/provacoesLivroUi';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DAS_PROVACOES as T } from '@/rules/textosDasProvacoes';
+import { ALVO_DE_TOQUE_DA_SETA } from '@/lib/alvoDeToque';
 
 /** Uma abertura do livro: o que vai na página da esquerda e na da direita. */
 export interface AberturaDoLivro {
@@ -39,7 +40,7 @@ export function BotaoDePagina({ lado, ativo, rotulo, aoClicar }: { lado: 'esq' |
       onClick={aoClicar}
       disabled={!ativo}
       aria-label={rotulo}
-      className={`relative block w-[13cqw] shrink-0 before:absolute before:-inset-[1.6cqw] before:content-[''] ${ativo ? 'cursor-pointer active:translate-y-px' : 'cursor-not-allowed'}`}
+      className={`relative block w-[13cqw] shrink-0 ${ALVO_DE_TOQUE_DA_SETA} ${ativo ? 'cursor-pointer active:translate-y-px' : 'cursor-not-allowed'}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" aria-hidden="true" draggable={false} className="block w-full h-auto pointer-events-none" style={pixel} />

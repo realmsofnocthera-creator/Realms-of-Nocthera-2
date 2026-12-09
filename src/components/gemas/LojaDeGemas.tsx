@@ -63,7 +63,7 @@ export function LojaDeGemas({ character, aoMudarPersonagem, tokenFresco, aoAvisa
               return (
                 <div key={q} className="flex flex-col gap-[0.4cqw]">
                   <BotaoDoKit disabled={!!motivo || ocupado} onClick={() => void comprar(p.estado, q, p.nome)} className="w-full min-h-[8cqw]">Comprar ×{q}</BotaoDoKit>
-                  <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-center ${motivo ? 'text-[#FF8A8A]' : 'text-[#C9B27A]'}`}>{motivo ?? `${p.preco * q} Diamantes`}</span>
+                  <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-center ${motivo ? 'text-[#FF8A8A]' : 'text-[#C9B27A]'}`}>{motivo ?? `${p.preco * q} Diamantes`}</span>
                 </div>
               );
             })}

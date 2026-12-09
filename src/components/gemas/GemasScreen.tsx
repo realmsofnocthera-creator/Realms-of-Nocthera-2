@@ -64,7 +64,7 @@ function PopupDeChances({ raridade, nomeDaRaridade, travados, aoFechar }: { rari
                 <li key={l.bonusId} className="grid grid-cols-[1fr_auto] gap-x-[2cqw] py-[0.5cqw] border-b border-dashed border-[#2B3F5C]">
                   <span className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#E9DDC0] leading-tight`}>{l.nome}</span>
                   <span className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#6FE3EE] tabular-nums text-right`}>{pct(l.chance)}</span>
-                  <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-[#8FB3D1] leading-tight col-span-2`}>Faixa {l.min} a {l.max} · máximo {pct(l.chanceDoMaximo)} · metade de cima {pct(l.chanceDeFicarNaMetadeDeCima)}</span>
+                  <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-[#8FB3D1] leading-tight col-span-2`}>Faixa {l.min} a {l.max} · máximo {pct(l.chanceDoMaximo)} · metade de cima {pct(l.chanceDeFicarNaMetadeDeCima)}</span>
                 </li>
               ))}
             </ul>
@@ -278,7 +278,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                     <span className={`${TEXTO_PIXEL} text-[2.8cqw] font-bold text-[#F5F3E0] tabular-nums`}>{pity.divino} {pity.divino === 1 ? 'purificação' : 'purificações'}</span>
                   </div>
                 </div>
-                <p className={`${TEXTO_PIXEL} text-[2cqw] leading-snug text-[#8FB3D1]`}>A gema Danificada não dá Divino e por isso não conta para o Divino garantido (conta para o Mítico).</p>
+                <p className={`${TEXTO_PIXEL} text-[2.2cqw] leading-snug text-[#8FB3D1]`}>A gema Danificada não dá Divino e por isso não conta para o Divino garantido (conta para o Mítico).</p>
                 {pur.linhas.map((l) => (
                   <div key={l.estado} className="flex flex-col gap-[1cqw] border border-[#1F3550] bg-[#080C16]/80 p-[1.6cqw]">
                     <div className="flex items-center gap-[1.6cqw]">
@@ -292,13 +292,13 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
                       {l.opcoes.map((o) => (
                         <div key={o.quantidade} className="flex flex-col gap-[0.4cqw]">
                           <BotaoDoKit disabled={!!o.motivoDeNao || ocupado} onClick={() => void purificar(l.estado, o.quantidade)} className="w-full min-h-[8cqw]">×{o.quantidade}</BotaoDoKit>
-                          <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-center leading-tight ${o.motivoDeNao ? 'text-[#FF8A8A]' : 'text-[#C9B27A]'}`}>{o.motivoDeNao ?? `${formatarCompacto(o.ouro)} de ouro`}</span>
+                          <span className={`${TEXTO_PIXEL} text-[2.3cqw] text-center leading-tight ${o.motivoDeNao ? 'text-[#FF8A8A]' : 'text-[#C9B27A]'}`}>{o.motivoDeNao ?? `${formatarCompacto(o.ouro)} de ouro`}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 ))}
-                <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Espaço para gemas: {todas.length}/{LIMITE_DE_GEMAS_GUARDADAS}. Derreta as que não quer para abrir espaço e ganhar Pó.</p>
+                <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1] leading-snug`}>Espaço para gemas: {todas.length}/{LIMITE_DE_GEMAS_GUARDADAS}. Derreta as que não quer para abrir espaço e ganhar Pó.</p>
               </div>
             )}
 
@@ -419,7 +419,7 @@ export function GemasScreen({ character, onCharacterChange, tokenFresco, abaInic
         <div className="px-[3.4cqw] pt-[1.2cqw] pb-[3cqw] min-h-[10cqw]">
           {erro && <p role="alert" className={`${TEXTO_PIXEL} text-[2.5cqw] text-[#FF8A8A] leading-snug`}>{erro}</p>}
           {!erro && aviso && <p role="status" className={`${TEXTO_PIXEL} text-[2.5cqw] text-[#7BE08C] leading-snug`}>{aviso}</p>}
-          {!erro && !aviso && <p className={`${TEXTO_PIXEL} text-[2.1cqw] text-[#8FB3D1] leading-snug`}>Engaste na <Link href="/forja" className="text-[#6FE3EE] underline">Forja</Link> (aba Minhas, na arma) ou em <Link href="/armaduras" className="text-[#6FE3EE] underline">Armaduras</Link> (aba Minhas, na peça): só Míticas e Divinas têm encaixes. Só vale a gema engastada no que está equipado.</p>}
+          {!erro && !aviso && <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#8FB3D1] leading-snug`}>Engaste na <Link href="/forja" className="text-[#6FE3EE] underline">Forja</Link> (aba Minhas, na arma) ou em <Link href="/armaduras" className="text-[#6FE3EE] underline">Armaduras</Link> (aba Minhas, na peça): só Míticas e Divinas têm encaixes. Só vale a gema engastada no que está equipado.</p>}
         </div>
       </PalcoDaForja>
 

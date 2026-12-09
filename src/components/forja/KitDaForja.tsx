@@ -6,6 +6,7 @@ import { KIT_DA_FORJA, MOLDURA_ESCOLHIDA, MOLDURAS_DE_SLOT, PLACAS_DE_RARIDADE }
 import { HUD_ICONS } from '@/assets/hud';
 import type { RaridadeArma } from '@/rules/armas';
 import { formatarCompacto, formatarTotal } from '@/rules/numerosCompactos';
+import { ALVO_DE_TOQUE } from '@/lib/alvoDeToque';
 
 /** Cores do kit da Forja (azul e dourado). */
 export const AZUL_CLARO = '#BFE3FF';
@@ -114,7 +115,7 @@ export function PlacaDeRaridade({ raridade, children, className = '' }: { rarida
 /** Botão redondo do kit: fechar, voltar. */
 export function BotaoRedondo({ tipo, rotulo, onClick, className = 'w-9 h-9' }: { tipo: 'x' | 'voltar'; rotulo: string; onClick?: () => void; className?: string }) {
   return (
-    <button type="button" aria-label={rotulo} onClick={onClick} className={`cursor-pointer active:translate-y-px ${className}`}>
+    <button type="button" aria-label={rotulo} onClick={onClick} className={`${/\b(absolute|fixed)\b/.test(className) ? '' : 'relative '}cursor-pointer active:translate-y-px ${ALVO_DE_TOQUE} ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={KIT_DA_FORJA[tipo]} alt="" aria-hidden="true" className="w-full h-full object-contain" style={pixel} />
     </button>
