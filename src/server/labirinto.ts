@@ -60,7 +60,6 @@ export interface OpcoesDoLabirinto {
   sorteio?: Sorteio;
 }
 
-const DIFICULDADES: readonly DificuldadeDoLabirinto[] = ['normal', 'infernal'];
 
 /** O registro do dia: se o dia mudou, as tentativas voltam (a corrida em andamento continua até o jogador terminar). */
 function registroDoDia(c: CharacterDocument, agora: Date): RegistroDoLabirinto {

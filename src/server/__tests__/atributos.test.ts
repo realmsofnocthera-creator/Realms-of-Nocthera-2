@@ -27,7 +27,7 @@ describe('ORDEM 39 — Distribuição de Pontos e Reset de Atributos (Servidor)'
   });
 
   it('distribuir 3 pontos em Vigor aumenta atributos.vigor em 3, hpMax em 3 × HP_POR_PONTO_VIGOR, reduz pontosDisponiveis e registra em pontosAlocadosPorNivel', async () => {
-    const char = await createCharacter('user_attr_1', {
+    await createCharacter('user_attr_1', {
       nome: 'Valerius',
       racaId: 'humano',
       classeId: 'barbaro',

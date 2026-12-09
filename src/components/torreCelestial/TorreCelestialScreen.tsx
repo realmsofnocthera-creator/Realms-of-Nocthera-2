@@ -30,7 +30,6 @@ export type Etapa =
   | { tipo: 'combate'; antes: CharacterDocument; resposta: RespostaTorre }
   | { tipo: 'resultado'; antes: CharacterDocument; resposta: RespostaTorre };
 
-const OURO = '#C8A656';
 const TINTA = '#3B2412';
 
 const ICONE_DA_RECOMPENSA: Readonly<Record<string, string | undefined>> = {

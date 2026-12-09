@@ -81,6 +81,7 @@ describe('attributeState - Funções puras de estado de distribuição', () => {
       agilidade: 1,
     };
 
+    expect(calcularTotalPendente(pendente)).toBe(11);
     const limpo = limparPendente();
     expect(limpo).toEqual(ZEROS_PENDENTE);
     expect(calcularTotalPendente(limpo)).toBe(0);

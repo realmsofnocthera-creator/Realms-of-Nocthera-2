@@ -53,7 +53,7 @@ export function AlmaScreen({ personagem, tokenFresco }: { personagem: CharacterD
   const equipadas = char.cartasEquipadas ?? [];
   const poeira = char.poeiraDeAlma ?? 0;
   const cacos = char.cacosDeAlma ?? 0;
-  const bonus = useMemo(() => bonusDasCartas(itens, equipadas, char.cartasDescobertas ?? [], char.nivel), [itens, equipadas, char.cartasDescobertas, char.nivel]);
+  const bonus = useMemo(() => bonusDasCartas(char.cartasItens ?? [], char.cartasEquipadas ?? [], char.cartasDescobertas ?? [], char.nivel), [char.cartasItens, char.cartasEquipadas, char.cartasDescobertas, char.nivel]);
 
   const agir = async (acao: string, extra: Record<string, unknown> = {}) => {
     setOcupado(true);

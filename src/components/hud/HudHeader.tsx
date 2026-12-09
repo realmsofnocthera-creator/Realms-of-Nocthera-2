@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Lock, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { onAuthStateChanged, sendEmailVerification, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';

@@ -339,7 +339,7 @@ describe('ORDEM 44 — Desbloqueio, Reset e uma Subclasse por Personagem (Servid
         body: JSON.stringify({ subclasseId: 'berserker' }),
       });
 
-      const res = await POST(req as any);
+      const res = await POST(req as never);
       expect(res.status).toBe(401);
       const data = await res.json();
       expect(data.error).toContain('Não autorizado');
@@ -360,7 +360,7 @@ describe('ORDEM 44 — Desbloqueio, Reset e uma Subclasse por Personagem (Servid
         body: JSON.stringify({ subclasseId: 'berserker' }),
       });
 
-      const res = await POST(req as any);
+      const res = await POST(req as never);
       expect(res.status).toBe(400);
       const data = await res.json();
       expect(data.error).toBe('Nível insuficiente');
@@ -381,7 +381,7 @@ describe('ORDEM 44 — Desbloqueio, Reset e uma Subclasse por Personagem (Servid
         body: JSON.stringify({ subclasseId: 'berserker' }),
       });
 
-      const res = await POST(req as any);
+      const res = await POST(req as never);
       expect(res.status).toBe(200);
       const data = await res.json();
       expect(data.character).toBeDefined();

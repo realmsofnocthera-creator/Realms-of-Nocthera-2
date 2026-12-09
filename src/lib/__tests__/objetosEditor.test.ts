@@ -63,7 +63,7 @@ describe('Edição dos objetos do mapa', () => {
     h = desfazer(mapa, h);
     expect(mapa.objetos).toEqual([]);
     h = refazer(mapa, h);
-    h = refazer(mapa, h);
+    refazer(mapa, h);
     expect(mapa.objetos[0]).toMatchObject({ x: 4, y: 4 });
   });
 

@@ -160,7 +160,6 @@ export function TesteEquipeScreen({ tokenFresco }: { tokenFresco: Token }) {
   const teste = estado?.testes.find((t) => t.categoria === categoria);
   const escolhida = teste?.dificuldades.find((d) => d.dificuldade === dificuldade);
   const souLider = !!party?.souLider;
-  const pronto = (uid: string) => !!party?.membros.find((m) => m.uid === uid)?.pronto;
   const nivelBaixo = !!estado && estado.meuNivel < estado.nivelNecessario;
   const pode = !!estado && !!party && !!escolhida && podeIniciar({ souLider, membros: party.membros.length, todosProntos: party.membros.every((m) => m.pronto), liberada: escolhida.liberada, custo: escolhida.custo, chaves: estado.chaves.gratisRestantes + estado.chaves.guardadas, selos: estado.selos });
 

@@ -36,7 +36,8 @@ describe('PainelDeObjetos (renderização)', () => {
 
   it('quem edita vê os tipos para colocar; quem só vê, não', () => {
     const html = render([], null);
-    for (const t of TIPOS_DE_OBJETO) expect(html).toContain(`aria-label="Tipo de objeto"`);
+    expect(TIPOS_DE_OBJETO.length).toBeGreaterThan(0);
+    expect(html).toContain(`aria-label="Tipo de objeto"`);
     expect(html).toContain('Início do jogador');
     expect(html).toContain('Área de monstros');
     expect(html).toContain('Nenhum objeto selecionado');

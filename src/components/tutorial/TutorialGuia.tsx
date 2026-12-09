@@ -84,7 +84,9 @@ export function TutorialGuia() {
     return () => window.clearTimeout(id);
   }, [chave]);
 
-  // onde está o destaque
+  // onde está o destaque: mede a cada render de propósito (o alvo muda de lugar sem avisar); o setCaixa devolve o mesmo
+  // valor quando nada mudou, então não há laço
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (!alvo) {
       alvoRef.current = null;

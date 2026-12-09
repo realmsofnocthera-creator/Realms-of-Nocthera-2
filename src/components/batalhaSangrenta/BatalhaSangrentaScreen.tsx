@@ -263,7 +263,6 @@ function Resultado({ etapa, porDia, dificuldades, aoVoltar }: { etapa: Extract<E
   const { resposta } = etapa;
   const venceu = resposta.chefeVencido;
   const d = dificuldades.find((x) => x.id === resposta.dificuldade) ?? dificuldades[0];
-  const q = QUADROS[d.id];
   const nos = Array.from({ length: 4 + d.chefes.length }, (_, i) => {
     const onda = resposta.ondas[i];
     return !onda ? 'pend' : onda.vencedor === 'personagem' ? 'ok' : 'perdeu';

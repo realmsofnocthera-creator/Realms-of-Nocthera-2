@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Check, Lock } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import type { CharacterDocument, RespostaGuerreiro } from '@/server/characterService';
 import type { ResumoGuerreiroRegistro } from '@/server/persistencia/tipos';
 import { montarChefeGuerreiro } from '@/game/guerreiro';

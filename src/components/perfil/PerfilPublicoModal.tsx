@@ -2,11 +2,8 @@
 
 import React, { useState } from 'react';
 import {
-  ArrowLeft,
   Check,
-  Crown,
   Flame,
-  Frame,
   Lock,
   Pencil,
   RefreshCw,
@@ -14,8 +11,6 @@ import {
   Shield,
   Sparkles,
   User as UserIcon,
-  UserCircle2,
-  X,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { calcularPoderTotal } from '@/game';

@@ -19,7 +19,6 @@ import type { EstadoDoChefeMundial } from '@/server/chefeMundial';
 
 type Token = () => Promise<string | null>;
 const CREME = '#F5E3B3';
-const DOURADO = '#FFD76A';
 const pixel = { imageRendering: 'pixelated' } as const;
 /** Um tamanho da arte (grade de 360 x 540) em pixels da tela: a tela escala com o menor lado. */
 const u = (n: number) => `calc(var(--u) * ${n})`;

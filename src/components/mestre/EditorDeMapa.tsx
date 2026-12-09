@@ -6,7 +6,7 @@ import { ArrowLeft, BoxSelect, Brush, Gamepad2, MapPinned, Eraser, Grid3x3, Hand
 import { areaDoCarimbo, carimbar, copiarArea, espelharCarimbo, expandirPincel, girarCarimbo, origemDoCarimbo, pontosDoRetangulo, retanguloEntre, TAMANHOS_DO_PINCEL, type Carimbo, type TamanhoDoPincel } from '@/lib/carimbo';
 import { apagarComBorda, pintarComBorda, regraDoValor, type RegrasDoMapa } from '@/lib/autoTile';
 import { CAMADAS_DO_MAPA, MAXIMO_DE_TILESETS, NOME_DA_CAMADA, tileDoValor, valorDoTile, type CamadaDoMapa, type MapaDados } from '@/rules/mapa';
-import { recorteDoTile, type TilesetDados } from '@/rules/tileset';
+import { recorteDoTile } from '@/rules/tileset';
 import {
   celulaDoPonto,
   copiarMapa,

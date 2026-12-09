@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { formatarPontosVip, NIVEIS_DO_VIP, nivelDoVip, pontosDoVip } from '@/rules/vip';
 import { RECOMPENSAS_DO_VIP, recompensaDisponivel, recompensasDoNivel, recompensasParaResgatar, resgatadosDoDocumento, type RecompensaDoVip } from '@/rules/vipRecompensas';
 import { TITULOS } from '@/rules/titulos';

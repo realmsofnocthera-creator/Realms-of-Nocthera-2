@@ -464,7 +464,7 @@ export async function estornarPedido(uid: string, pedidoId: unknown, agora = new
  * Desfaz um Passe estornado: tira 30 dias do fim (o Passe some se não sobra nenhum), apaga as entregas do Correio que
  * ainda não foram resgatadas e retira do que o jogador ainda tem o que já tinha sido entregue nesses dias.
  */
-function desfazerPasse(ctx: ContextoTransacao, c: CharacterDocument, info: NonNullable<PedidoDeCompra['passe']>, agora: Date): { doc: CharacterDocument; passes: PassesDoJogador | undefined; faltou: EntregaDoPacote } {
+function desfazerPasse(ctx: ContextoTransacao, c: CharacterDocument, info: NonNullable<PedidoDeCompra['passe']>, _agora: Date): { doc: CharacterDocument; passes: PassesDoJogador | undefined; faltou: EntregaDoPacote } {
   const def = DEFINICOES_DOS_PASSES.find((d) => d.id === info.id)!;
   const estado = c.passes?.[info.id];
   if (!estado) return { doc: c, passes: c.passes, faltou: {} };

@@ -23,7 +23,7 @@ describe('ORDEM 47 — Interface, Registro e Resolução de Habilidades', () => 
       const habilidadeMock: DefinicaoHabilidade = {
         id: 'habilidade_teste_1',
         espaco: 'basico',
-        executar: (ctx) => ({
+        executar: () => ({
           nome: 'Golpe de Teste',
           tipoDano: 'fisico',
           percentualDano: 100,

@@ -14,8 +14,6 @@ import {
 } from '@/assets/expedicaoUi';
 
 type Token = () => Promise<string | null>;
-const VERMELHO = '#FF8A80';
-const VERDE = '#9BE39F';
 const TINTA = '#3B2412';
 const CREME = '#F5E3B3';
 const pixel = { imageRendering: 'pixelated' } as const;

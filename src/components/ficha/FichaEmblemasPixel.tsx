@@ -134,7 +134,6 @@ export function FichaEmblemasPixel({ character, onEmblemaAcao, onFundirEmblemas,
               <button key={s.indice} type="button" onClick={() => setAberto(true)} aria-label={s.emblema ? `${textoDaFicha(t.espaco, { n: s.indice + 1 })}: Emblema ${s.emblema.nome}. Trocar` : `${textoDaFicha(t.espaco, { n: s.indice + 1 })}: ${t.vazio.toLowerCase()}`} className="absolute flex flex-col items-center justify-center cursor-pointer active:translate-y-px" style={{ left: `${x}%`, top: `${y}%`, width: `${ESPACOS_DO_CIRCULO.lado}%`, aspectRatio: '1', transform: 'translate(-50%, -50%)' }}>
                 {s.emblema ? (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <IconeDoEmblema tipo={s.emblema.tipo} estrelas={s.emblema.estrelas} className="w-[88%] h-[88%] object-contain" style={{ ...pixel, filter: `drop-shadow(0 0 1.6cqw ${s.emblema.cor})` }} />
                     <Estrelas n={s.emblema.estrelas} className="absolute -bottom-[0.6cqw] text-[2.6cqw] leading-none [text-shadow:0_0_2px_#05070D,0_0_2px_#05070D]" />
                   </>

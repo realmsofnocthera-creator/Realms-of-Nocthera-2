@@ -24,7 +24,7 @@ import { contarVitorias, type ContratosDoDia } from '@/game/contratos';
 import { ATTRIBUTES, AttributeName, Attributes } from '@/rules/attributes';
 import { GAME_CONFIG } from '@/rules/config';
 import { bonusSortePassivaRacial, getRaceById } from '@/rules/races';
-import { GRAU_2, MENSAGEM_BLOQUEIO_GRAU_2, estadoDoGrau2, nivelMaximoDoPersonagem, type Grau } from '@/rules/grau';
+import { nivelMaximoDoPersonagem, type Grau } from '@/rules/grau';
 import { getClassById } from '@/rules/classes';
 import { avatarLiberado, getAvatarById } from '@/rules/avatars';
 import { HabilidadesEquipadas } from '@/rules/habilidadesEquipadas';

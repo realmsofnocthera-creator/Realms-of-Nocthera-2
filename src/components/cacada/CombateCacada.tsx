@@ -64,7 +64,6 @@ interface CombateCacadaProps {
 }
 
 const OURO = '#C8A656';
-const FUNDO_PAINEL = 'rgba(14, 11, 14, 0.9)';
 
 const ICONE_STATUS: Record<EfeitoStatus, { Icone: typeof Flame; cor: string }> = {
   sangramento: { Icone: Droplet, cor: '#E5484D' },
@@ -198,7 +197,7 @@ function alturaSemLimiteDeTopo(monstroId: string, larguraDaArena: number, g: Ret
  * (um por golpe) e, no crítico, a estrela, o aviso e o tremor da tela. A barra de vida desce na hora do impacto e deixa um
  * rastro claro. No último golpe tudo vai em câmera lenta e a criatura se desfaz.
  */
-export function CombateCacada({ resultado, personagem, monstro, titulo, estrela, hpInicialJogador, onFim, telaDeFim, mapa, cena, melhorDoDia, semAbertura, efeitoDeEntrada, aura, skin }: CombateCacadaProps) {
+export function CombateCacada({ resultado, personagem, monstro, estrela, hpInicialJogador, onFim, telaDeFim, mapa, cena, melhorDoDia, semAbertura, efeitoDeEntrada, aura, skin }: CombateCacadaProps) {
   const quadros: QuadroLuta[] = useMemo(() => montarQuadros(resultado, personagem, monstro, 5, hpInicialJogador), [resultado, personagem, monstro, hpInicialJogador]);
   const [indice, setIndice] = useState(0);
   // a abertura de batalha (a cena do Yuri) toca antes de a luta começar

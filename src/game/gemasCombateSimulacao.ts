@@ -12,7 +12,6 @@ import { criarSorteioDaSemente, sortearSecundarios, pesosDosValoresDaFaixa, valo
 import { totalDeEncaixes } from '@/game/gemasSimulacao';
 import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR, BONUS_DE_GEMA_MAP } from '@/rules/gemas';
 import { ATTRIBUTES, type Attributes } from '@/rules/attributes';
-import { GAME_CONFIG } from '@/rules/config';
 import type { MonsterDefinition } from '@/rules/monsters';
 
 /**

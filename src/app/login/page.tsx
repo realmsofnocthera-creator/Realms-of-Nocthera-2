@@ -147,6 +147,8 @@ export default function LoginPage() {
     });
 
     return () => unsubscribe();
+    // a inscrição no Auth é uma só; aplicarRespostaDoPersonagem só usa setters de estado e o router
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   /** Mensagem de erro se a data de nascimento não chega a 16 anos ou os Termos não foram aceitos; senão null. */

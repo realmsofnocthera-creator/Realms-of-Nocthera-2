@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Combatente, resolverCombate, turnoDeCombate } from '@/game/combat';
 import { MONSTERS_MAP } from '@/rules/monsters';
-import { CLASSES, getClassById } from '@/rules/classes';
+import { CLASSES } from '@/rules/classes';
 import {
   DefinicaoHabilidade,
   registrarHabilidade,

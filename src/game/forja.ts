@@ -22,7 +22,6 @@ import { MATERIAIS_MAP } from '@/rules/materiais';
 import { ORBES_ARMADURA_MAP } from '@/rules/armaduras';
 import { MATERIAIS_MUNDO, MATERIAIS_MUNDO_MAP, type RaridadeMundo } from '@/rules/materiaisArmas';
 import { GRAU_2 } from '@/rules/grau';
-import { RaridadeMaterial } from '@/rules/raridades';
 import { temId, buscarNoMapa } from '@/lib/mapaSeguro';
 
 /**

@@ -15,6 +15,7 @@ export function IconeDoEmblema({ tipo, estrelas = 1, tamanho = 64, className, st
 }) {
   const parado = iconeDoEmblema(tipo, tamanho);
   const animado = iconeAnimadoDoEmblema(tipo, estrelas);
+  // eslint-disable-next-line @next/next/no-img-element
   const img = <img src={animado ?? parado} alt={alt} aria-hidden={alt ? undefined : true} draggable={false} className={className} style={{ imageRendering: 'pixelated', ...style }} />;
   if (!animado) return img;
   return (

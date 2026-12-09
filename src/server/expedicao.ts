@@ -5,7 +5,6 @@ import { SELOS_DE_BUSCA, type SelosDoJogador } from '@/rules/colecionaveis';
 import {
   AVANCO_MS,
   expedicaoPronta,
-  HORA_MS,
   NIVEL_DA_EXPEDICAO,
   turnoDeHoras,
   TURNOS_DE_EXPEDICAO,

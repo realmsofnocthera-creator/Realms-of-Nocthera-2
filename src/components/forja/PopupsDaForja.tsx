@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
-import { ATTRIBUTE_ICONS } from '@/assets/icons';
 import { HUD_ICONS } from '@/assets/hud';
 import { IconesDeElementos } from '@/components/IconeDeElemento';
 import type { OpcaoCustomizacao } from '@/rules/armas';
@@ -13,7 +12,7 @@ import { IconeCategoria } from './IconeDeCategoria';
 import { IconeDoMaterial, EtiquetaDeStatus } from './IconeDoMaterial';
 import { ICONE_BILHETE, ICONE_DANO_FISICO, ICONE_DANO_MAGICO } from '@/assets/forjaItens';
 import { ReciclarEquipamento } from './ReciclarEquipamento';
-import { AZUL_CLARO, BotaoDoKit, BotaoRedondo, DivisorDaForja, PainelDaForja, PlacaDeRaridade, SlotDeArma, TEXTO_PIXEL } from './KitDaForja';
+import { BotaoDoKit, BotaoRedondo, DivisorDaForja, PainelDaForja, PlacaDeRaridade, SlotDeArma, TEXTO_PIXEL } from './KitDaForja';
 
 const VERDE = '#7BE08C';
 const VERMELHO = '#FF7A7A';

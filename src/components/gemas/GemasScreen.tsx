@@ -6,7 +6,7 @@ import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { FUNDO_DA_MOCHILA } from '@/assets/mochilaUi';
 import { HUD_ICONS } from '@/assets/hud';
 import { ICONE_DA_GEMA_BRUTA, ICONE_DO_PO_PRISMATICO, ICONE_DO_SELO_DE_FIXACAO } from '@/assets/gemasUi';
-import { Abas, BarraDeTitulo, BotaoDoKit, BotaoRedondo, FundoDaForja, PainelDaForja, PalcoDaForja, PlacaDeRaridade, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
+import { Abas, BarraDeTitulo, BotaoDoKit, FundoDaForja, PainelDaForja, PalcoDaForja, PlacaDeRaridade, TEXTO_PIXEL } from '@/components/forja/KitDaForja';
 import { CabecalhoDaSecao, Info } from '@/components/forja/PainelDaArma';
 import type { CharacterDocument } from '@/server/characterService';
 import { poAoDerreter } from '@/game/gemas';

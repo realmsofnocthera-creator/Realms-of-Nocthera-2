@@ -114,7 +114,7 @@ import {
   reducaoRecebidaDeGemas,
   sobreescudoAoSofrerGolpeForteDeGemas,
 } from './combate/gemasCombate';
-import { dispararPedrasDaArvore, EstadoDaPedra, pedraAtivaEm, reducaoDaPassivaDaArvore, retaliacaoExtraDoJuramentoDaArvore, valorDosGanchos, AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, ajustesDaArvore, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
+import { dispararPedrasDaArvore, EstadoDaPedra, pedraAtivaEm, reducaoDaPassivaDaArvore, retaliacaoExtraDoJuramentoDaArvore, valorDosGanchos, AjustesDaArvore, AJUSTES_PADRAO_DA_ARVORE, fatorDoJuramentoDaArvore, ataqueDuploDaArvore, comModificadoresDaArvore, golpeExtraDaArvore, penetracaoDaArvore, statusExtraDaArvore } from './combate/arvoreCombate';
 import { acaoDaRunaNoGolpe, ajustesComRunas, bonusDanoDasRunas, CUSTO_DAS_RUNAS, curaDaUltimateDaRuna, custoDoAniquilar, ecoDaRuna, gritoDaRuna, penetracaoDasRunas, purgaDaRuna, quebraDoEscudoDaRuna, reverberacaoDaRuna, RODADAS_DO_GRITO, rouboDeVidaDasRunas, sobreescudoDasRunas, statusDasRunas, temRunaNoMotor, runasQueMexeramNoDano } from './combate/runasCombate';
 import { aplicarBonusElemental } from './combate/bonusElemento';
 import { decidirDesfecho } from './combate/desfecho';

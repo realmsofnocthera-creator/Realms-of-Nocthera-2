@@ -101,7 +101,7 @@ export function FichaAlmaPixel({ character, onAlmaAcao, className = '' }: FichaA
   const equipadas = character.cartasEquipadas ?? [];
   const poeira = character.poeiraDeAlma ?? 0;
   const cacos = character.cacosDeAlma ?? 0;
-  const bonus = useMemo(() => bonusDasCartas(itens, equipadas, character.cartasDescobertas ?? [], character.nivel), [itens, equipadas, character.cartasDescobertas, character.nivel]);
+  const bonus = useMemo(() => bonusDasCartas(character.cartasItens ?? [], character.cartasEquipadas ?? [], character.cartasDescobertas ?? [], character.nivel), [character.cartasItens, character.cartasEquipadas, character.cartasDescobertas, character.nivel]);
   const bloqueada = character.nivel < NIVEL_DA_ALMA;
 
   const categoriaDe = (c: CartaItem) => TIPO_DE_CARTA_MAP[c.tipo].categoria;

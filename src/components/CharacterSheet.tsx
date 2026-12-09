@@ -6,7 +6,7 @@ import { CharacterDocument } from '@/server/characterService';
 import type { SlotHabilidade } from '@/rules/habilidadesEquipadas';
 import { FICHA_UI } from '@/assets/personagemUi';
 import { getClassById } from '@/rules/classes';
-import { TEXTOS_DA_FICHA, textoDaFicha } from '@/rules/textosDaFicha';
+import { TEXTOS_DA_FICHA } from '@/rules/textosDaFicha';
 import {
   AbaFicha,
   FichaHero,

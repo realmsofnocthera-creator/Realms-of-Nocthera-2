@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Frame, MessageSquare, Palette, Shirt, Sparkles, UserSquare2, Wand2 } from 'lucide-react';
 import { ARENA_UI, peca } from '@/assets/arenaUi';
-import { EFEITOS, PASTA_DOS_EFEITOS, type NomeDoEfeito } from '@/assets/efeitosPixelfx';
+import { type NomeDoEfeito } from '@/assets/efeitosPixelfx';
 import { getAvatarFaceStyle, resolveAvatarSrc } from '@/assets/avatars';
 import { TELAS_UI, GEMA_DA_RARIDADE } from '@/assets/telasSociaisUi';
 import { MolduraDoAvatar } from '@/components/perfil/MolduraDoAvatar';
@@ -173,7 +173,6 @@ function Vitrine({ raridade, children, titulo }: { raridade: RaridadeDaLoja; chi
 function PreviaDoCosmetico({ item, indice }: { item: ItemCosmetico; indice: number }) {
   const t = tema(item.tema);
   const classe = CLASSES_DE_PREVIA[indice % CLASSES_DE_PREVIA.length];
-  const fx = EFEITOS[t.efeito];
   switch (item.tipo) {
     case 'moldura': {
       const id = MOLDURAS_DE_PREVIA[item.raridade][item.tema === TEMAS_PROVISORIOS[item.raridade][0] ? 0 : 1];

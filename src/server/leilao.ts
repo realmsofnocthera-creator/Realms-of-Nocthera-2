@@ -7,7 +7,6 @@ import { PECAS_ARMADURA } from '@/rules/armadurasCatalogo';
 import { sortearAtributoDaArmadura, sortearPontosDaArmadura } from '@/rules/armaduras';
 import { armaDesativada, pecaDesativada } from '@/rules/catalogoAoVivo';
 import type { PresenteDoCorreio } from '@/rules/correio';
-import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
 import { TIPOS_EMBLEMA } from '@/rules/emblemasCatalogo';
 import {
   inicioDoItem,

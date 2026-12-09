@@ -1,6 +1,5 @@
 import { MATERIAIS_MUNDO, type RaridadeMundo } from './materiaisArmas';
 import { mesDeBrasilia, type ComprasNaLoja } from './loja';
-import type { RaridadeMaterial } from './raridades';
 
 /**
  * Loja de Moedas VIP (8.5, decidida pelo Yuri em 27/10/2026). As Moedas VIP vêm dos Passes (Premium: 10 por dia;
