@@ -54,6 +54,9 @@ const PRECO_DO_MATERIAL: Readonly<Record<RaridadeDaLoja, { preco: number; limite
 /** Quantos materiais da Caçada de cada raridade entram na rotação (8 por semana). */
 const MATERIAIS_DA_SEMANA: Readonly<Record<RaridadeDaLoja, number>> = { comum: 2, raro: 2, muitoRaro: 2, epico: 2 };
 
+/** Fragmentos de Alma que a Loja vende por mês (proposta, a confirmar; ver BAL-04). */
+export const LIMITE_MENSAL_DE_FRAGMENTOS_DE_ALMA = 50;
+
 const RECURSOS: readonly { id: RecursoFixo; moeda: MoedaDaLoja; preco: number; limite: number }[] = [
   { id: 'selo:desgastado', moeda: 'ouro', preco: 200, limite: 50 },
   { id: 'selo:encantado', moeda: 'ouro', preco: 1_500, limite: 10 },
@@ -61,7 +64,9 @@ const RECURSOS: readonly { id: RecursoFixo; moeda: MoedaDaLoja; preco: number; l
   { id: 'cacosDeAlma', moeda: 'ouro', preco: 100, limite: 50 },
   { id: 'poeiraDeAlma', moeda: 'ouro', preco: 300, limite: 30 },
   { id: 'essenciaHabilidade', moeda: 'ouro', preco: 500, limite: 30 },
-  { id: 'fragmentosAlma', moeda: 'ouro', preco: 1_000, limite: 20 },
+  // 50 por mês (eram 20): a Subclasse pede 30 para abrir e 15 no 1º nível, e a Batalha Sangrenta, a outra fonte, é dura no
+  // nível 20 (BAL-04, ciclo de testes de 09/12/2026). Proposta, a confirmar pelo Yuri.
+  { id: 'fragmentosAlma', moeda: 'ouro', preco: 1_000, limite: LIMITE_MENSAL_DE_FRAGMENTOS_DE_ALMA },
   { id: 'fragmentosAscensao', moeda: 'diamantes', preco: 15, limite: 5 },
   { id: 'pedrasDaRecordacao', moeda: 'diamantes', preco: 20, limite: 3 },
 ];
