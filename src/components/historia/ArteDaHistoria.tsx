@@ -217,7 +217,106 @@ const CENAS: Record<string, () => React.ReactElement> = {
       ))}
     </>
   ),
+  estrada: () => (
+    <>
+      <Ceu de="#2a2440" para="#b0683a" chao="#4a4228" nivel={52} />
+      <R x={112} y={30} w={8} h={8} c="#f0c070" />
+      <Brilho x={116} y={34} r={18} cor="#f0a050" forca={0.25} />
+      <Floresta base={54} cores={['#2a2a30']} semente={9} />
+      <polygon points="66,52 94,52 140,90 20,90" fill="#6a5a3a" />
+      <polygon points="76,52 84,52 96,90 64,90" fill="#7a6a48" />
+      {[0, 1, 2].map((i) => <R key={i} x={124 + i * 2} y={60 - i * 6} w={2} h={12 + i * 4} c="#3a3226" />)}
+      <R x={118} y={66} w={10} h={14} c="#8a8270" />
+      <R x={120} y={68} w={6} h={1} c="#5a5446" />
+      <R x={28} y={62} w={24} h={9} c="#5a3d22" />
+      <R x={28} y={60} w={24} h={2} c="#7a5a32" />
+      <R x={30} y={71} w={4} h={4} c="#2a1a0c" />
+      <R x={46} y={71} w={4} h={4} c="#2a1a0c" />
+      <Fogueira x={74} y={76} />
+    </>
+  ),
+  salao: () => (
+    <>
+      <Parede cor="#4a3e36" escura="#2a221c" nivel={58} />
+      {[18, 58, 98, 138].map((x) => <R key={x} x={x} y={0} w={6} h={58} c="#5a4e44" />)}
+      {[36, 76, 116].map((x, i) => (
+        <g key={x}>
+          <R x={x} y={6} w={10} h={22} c={['#8a2a2a', '#a8893a', '#5a3b7a'][i]} />
+          <polygon points={`${x},28 ${x + 5},24 ${x + 10},28`} fill="#4a3e36" />
+        </g>
+      ))}
+      <ellipse cx={80} cy={66} rx={56} ry={10} fill="#6a6258" />
+      <ellipse cx={80} cy={64} rx={56} ry={9} fill="#8a8274" />
+      <R x={76} y={58} w={8} h={4} c="#c9b98a" />
+      <Brilho x={80} y={20} r={30} cor="#fcd34d" forca={0.12} />
+    </>
+  ),
+  'salao-noite': () => (
+    <>
+      <Parede cor="#2a2420" escura="#1a1512" nivel={60} />
+      <R x={56} y={30} w={48} h={30} c="#3a2e24" />
+      <R x={60} y={34} w={40} h={26} c="#120c08" />
+      <Fogueira x={80} y={60} />
+      <R x={30} y={48} w={14} h={20} c="#5a3d22" />
+      <R x={30} y={44} w={14} h={6} c="#7a5a32" />
+      <R x={124} y={10} w={14} h={22} c="#1a2236" />
+      <R x={130} y={10} w={1} h={22} c="#1a1512" />
+      <R x={132} y={14} w={2} h={2} c="#e8e2c8" />
+    </>
+  ),
+  terraco: () => (
+    <>
+      <Ceu de="#3a2a4a" para="#d08a5a" chao="#5a5244" nivel={56} />
+      {[4, 22, 40, 98, 118, 138].map((x, i) => <R key={x} x={x} y={32 + (i % 3) * 6} w={16} h={26} c="#7a6e60" />)}
+      <R x={66} y={18} w={14} h={40} c="#8a7e70" />
+      <polygon points="64,20 73,8 82,20" fill="#8a2a2a" />
+      {[10, 46, 104, 124].map((x) => <R key={x} x={x + 6} y={36} w={2} h={3} c="#fcd34d" />)}
+      <R x={0} y={62} w={160} h={4} c="#8a8274" />
+      {Array.from({ length: 14 }, (_, i) => <R key={i} x={4 + i * 11} y={66} w={4} h={10} c="#8a8274" />)}
+      <R x={0} y={76} w={160} h={14} c="#4a4236" />
+    </>
+  ),
+  jardim: () => (
+    <>
+      <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
+      {[20, 52, 90, 136].map((x, i) => <R key={x} x={x} y={5 + (i % 2) * 6} w={1} h={1} c="#d5c7a4" />)}
+      <R x={96} y={8} w={8} h={8} c="#e8e2c8" />
+      <Brilho x={100} y={12} r={14} cor="#e8e2c8" forca={0.12} />
+      <R x={0} y={44} w={160} h={2} c="#3a4a3a" />
+      <R x={0} y={46} w={160} h={14} c="#22301f" />
+      <R x={10} y={54} w={70} h={10} c="#6a6458" />
+      <R x={10} y={52} w={70} h={2} c="#8a8274" />
+      <Arvore x={124} base={66} alt={50} cor="#1a2a1e" />
+      <R x={118} y={34} w={6} h={8} c="#0a0a10" />
+      {[0, 1, 2, 3].map((i) => <R key={i} x={i * 40 + 4} y={70} w={30} h={8} c="#1e2c20" />)}
+      <R x={40} y={44} w={6} h={10} c="#7a5a9a" />
+      <R x={41} y={40} w={4} h={4} c="#c9a886" />
+    </>
+  ),
+  lanternas: () => (
+    <>
+      <Ceu de="#04060a" para="#121c1e" chao="#0e1a18" nivel={50} />
+      <R x={0} y={50} w={160} h={8} c="#1a2a26" />
+      <R x={0} y={58} w={160} h={32} c="#0c1816" />
+      {Array.from({ length: 6 }, (_, i) => <R key={i} x={0} y={62 + i * 5} w={160} h={1} c="#14241f" />)}
+      {[16, 48, 84, 120, 148].map((x, i) => (
+        <g key={x}>
+          <R x={x} y={38 + (i % 2) * 4} w={1} h={16} c="#3a2a1a" />
+          <R x={x - 1} y={36 + (i % 2) * 4} w={3} h={3} c="#fcd34d" />
+          <Brilho x={x} y={37 + (i % 2) * 4} r={10} cor="#fcd34d" forca={0.35} />
+          <R x={x - 1} y={66 + (i % 3) * 4} w={3} h={1} c="#8a7a3a" />
+        </g>
+      ))}
+      <R x={98} y={40} w={4} h={12} c="#2a2a30" />
+      <R x={98} y={36} w={4} h={4} c="#8a7a6a" />
+      <R x={98} y={52} w={1} h={4} c="#2a2a30" />
+      <R x={101} y={52} w={1} h={4} c="#2a2a30" />
+    </>
+  ),
 };
+
+/** Os fundos que existem (o teste do conteúdo confere que toda cena e localidade usa um destes). */
+export const FUNDOS_DA_HISTORIA: readonly string[] = Object.keys(CENAS);
 
 /** Ilustração provisória de uma localidade ou cena (preenche o pai, 16:9). */
 export function FundoDaHistoria({ fundo, escuro = 0 }: { fundo: string; escuro?: number }) {

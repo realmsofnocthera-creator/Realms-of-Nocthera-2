@@ -1,5 +1,7 @@
 import type { CenaDaHistoria } from './tipos';
 import { CENAS_DO_CAPITULO_4 } from './cenas/cap04';
+import { CENAS_DO_CAPITULO_4_ROTA_A } from './cenas/cap04a';
+import { CENAS_DO_CAPITULO_4_ROTA_B } from './cenas/cap04b';
 
 export * from './tipos';
 export * from './npcs';
@@ -8,7 +10,7 @@ export * from './mundo';
 export * from './capitulos';
 
 /** Todas as cenas do modo História, na ordem em que aparecem. */
-export const CENAS_DA_HISTORIA: readonly CenaDaHistoria[] = [...CENAS_DO_CAPITULO_4];
+export const CENAS_DA_HISTORIA: readonly CenaDaHistoria[] = [...CENAS_DO_CAPITULO_4, ...CENAS_DO_CAPITULO_4_ROTA_A, ...CENAS_DO_CAPITULO_4_ROTA_B];
 
 export const CENAS_DA_HISTORIA_MAP: Readonly<Record<string, CenaDaHistoria>> = Object.fromEntries(CENAS_DA_HISTORIA.map((c) => [c.id, c]));
 

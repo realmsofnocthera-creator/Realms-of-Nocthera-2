@@ -1,6 +1,6 @@
 # Modo História — motor próprio, mapa e cenas
 
-**Data:** 09/12/2026. **Status:** lote 1 no código (motor, servidor, telas e o começo do Capítulo IV). As falas e os números marcados como proposta esperam a aprovação do Yuri.
+**Data:** 09/12/2026. **Status:** o **Capítulo IV inteiro** está no código, nas duas rotas (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B). O lote 1 foi **aprovado pelo Yuri em 09/12/2026**; as falas e os números do lote 2 marcados como proposta esperam a aprovação dele.
 
 Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SECUNDARIAS.md` e `docs/narrativa/` (trazidos do branch da narrativa). Pedido do Yuri: o botão **História** (acima de Arena) abre um modo próprio, em estilo **visual novel com point-and-click**, com um **motor novo** (não o do Painel do Mestre) e o progresso salvo no Firestore.
 
@@ -16,7 +16,7 @@ Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SE
 
 | Camada | Onde | O que tem |
 |---|---|---|
-| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts`) e a liberação (`HISTORIA_LIBERADA`) |
+| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts` comum, `cap04a.ts` Rota A, `cap04b.ts` Rota B) e a liberação (`HISTORIA_LIBERADA`) |
 | Motor puro | `src/game/historia/` | `estado.ts` (estado, leitura tolerante, condições, efeitos e as regras do plano 5.4), `cena.ts` (executar a cena, validar o conteúdo, listar todos os caminhos), `visao.ts` (o mapa resolvido que vai para a tela) |
 | Servidor | `src/server/historia.ts` | Ler o mapa, mostrar a cena até a próxima decisão, concluir a cena numa transação |
 | API | `src/app/api/historia/` | `GET /api/historia`, `POST /api/historia/cena`, `POST /api/historia/cena/concluir` |
@@ -25,9 +25,9 @@ Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SE
 
 **Cena.** Uma lista de telas: `narracao`, `fala`, `escolha` (2 a 5 opções, condição opcional, efeitos e rótulo para onde vai), `investigar` (pontos sobre a ilustração, cada um com texto e efeitos, e um mínimo), `ramo` (destino condicional e ecos de secundária), `efeito` (pontos fixos), `ir` e `fim`. O texto aceita `{apelido:<npc>}`, que vira o nome que aquele personagem usa para o Guardião naquele momento (Edran: "Novato" abaixo de 25 e "Parceiro" a partir de 25, como no cânone).
 
-**Efeitos e condições:** os do plano (5.4): flag, contador, relação, ruptura, tendência, apelido, morte, rota, capítulo e verbete; condições por flag, relação, rota, capítulo, vivo ou morto, cena vista e "ou". Regras testadas: relação entre 0 e 50 (25 depois de ruptura), tendência das secundárias até +3 por eixo, Saber só conta na Rota A e Fuga só na B (o resto fica guardado), âncora não morre, capítulo só avança, rota só se define uma vez, flag fora do glossário é erro.
+**Efeitos e condições:** os do plano (5.4): flag, contador, relação, ruptura, tendência, apelido, morte, rota, capítulo e verbete; condições por flag, relação, **diferença entre dois contadores** (a regra do Conselho, H − C), rota, capítulo, vivo ou morto, cena vista e "ou". Regras testadas: relação entre 0 e 50 (25 depois de ruptura), tendência das secundárias até +3 por eixo, Saber só conta na Rota A e Fuga só na B (o resto fica guardado), âncora não morre, capítulo só avança, rota só se define uma vez, flag fora do glossário é erro.
 
-**Validação do conteúdo** (roda nos testes, em todas as cenas): rótulos existentes e únicos, flags e personagens nos catálogos, toda escolha com uma opção sempre visível, investigação com mínimo possível, pontos dentro da ilustração, e **todo caminho de toda cena termina**.
+**Validação do conteúdo** (roda nos testes, em todas as cenas): rótulos existentes e únicos, flags e personagens nos catálogos, toda escolha com uma opção sempre visível, investigação com mínimo possível, pontos dentro da ilustração, todo fundo existe na arte, e **todo caminho de toda cena termina**. Os testes também jogam as duas rotas do prólogo ao fim do capítulo e conferem as fronteiras R1, R2 e R3 nas duas rotas.
 
 ## 3. Segurança e Firestore
 
@@ -36,7 +36,9 @@ Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SE
 - **Ao concluir**, o servidor roda a cena de novo a partir do estado salvo, recusa caminho impossível (opção que não existia, investigação abaixo do mínimo, cena fora de ordem ou já vista) e grava tudo numa transação: **uma gravação por cena**. Um código de uso único torna o pedido idempotente (repetir não aplica duas vezes).
 - O sistema `historia` entrou na lista de sistemas que o Dono liga e desliga no Painel.
 
-## 4. Conteúdo do lote 1
+## 4. Conteúdo
+
+### 4.1 Lote 1 (aprovado pelo Yuri em 09/12/2026)
 
 | Cena | Onde | O que acontece |
 |---|---|---|
@@ -46,16 +48,53 @@ Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SE
 | A menina e a cria preservada (`e4_wren`) | Estação, sala da cria | Investigação da sala; escolha de Wren (+2 / +3 e `wren_notebook` / Maren +1 e Vesemir +1) |
 | Fechando o relatório (`e4_report`) | Estação, sala de Godric | **Escolha importante:** C+1 / H+2, Poder +1 / C+2, Laço +1 |
 | No acampamento (`choice1`) | Acampamento | **Escolha importante:** Rota A ou Rota B (na B, H+1 de base) |
-| A despedida de Edran (Rota A) | Acampamento, Edran | Reconhecer o trabalho / frio / prometer voltar |
+| A despedida de Edran (Rota A) | Acampamento, Edran | Reconhecer o trabalho (+2) / frio (−2) / prometer voltar (+1) |
 | Godric e Vesemir partem (Rota B) | Acampamento | O pedido a Godric (`godric_letter` / Godric +2 e C+1 / nada) |
 
-Depois disso, "A história segue em breve". Também há observações para explorar na estação, no acampamento e na floresta de Velária.
+Aprovados junto: as falas, o prólogo em narração (em vez do Ato I jogável), as flags `edran_despedida`, `wren_ressentida`, `viu_marcas_da_cria` e `leu_carta_de_alaric`, e os números da despedida de Edran.
 
-**Proposta, a confirmar pelo Yuri:**
-- As **falas** de todas as cenas (a árvore e o `CAP_IV.md` trazem o que acontece, não o diálogo).
-- O **prólogo** resume o Ato I em narração, em vez de cenas completas dos Caps. I a III. Se o Yuri quiser o Ato I jogável, ele entra como cenas novas antes do Cap. IV (o motor já serve).
-- Flags novas: `edran_despedida` (promessa, fria, reconheceu; o `CAP_V.md` lê as três), `wren_ressentida`, `viu_marcas_da_cria`, `leu_carta_de_alaric`.
-- Os números da despedida de Edran (+2, −2, +1), que a árvore não fixa.
+### 4.2 Lote 2, Rota A: a viagem, Eldervar e o Conselho
+
+| Cena | Onde | O que acontece |
+|---|---|---|
+| Partida de Velária (`e4_departure`, `e4_road_conversation`) | Acampamento, carroça | Godric e Vesemir na estrada: o Conselho vai ler o relatório pelas próprias fronteiras |
+| Uma conversa reservada com Vesemir | Estrada para Eldervar | **Escolha importante:** Vesemir +2 / +3 / +1 |
+| Enquanto isso: Edran sozinho (`a_edran_alone`) | Floresta de Velária | Cena de corte. Muda conforme a despedida (marcas na casca, nenhuma marca, olhar para a estrada). O pó do leito seco e o zumbido nas árvores: Edran contrai a enfermidade (ponto fixo da Rota A, sem flag) |
+| Chegada a Eldervar | Eldervar, portões | Investigação (estandartes da Igreja, carroças do Norte, guardas); escolha: Godric +1 / Vesemir +1 / `eldervar_observada` |
+| Os anfitriões do Sul | Paço real | Hugh, Brenna e Ilaria; a corte dividida |
+| Encontro com Evelyne | Terraço | "Isso é um ofício. Não é um nome." Escolha: Evelyne +2 / +1 / +3 e `lucan_notice`; o contexto de Nocthera e da perseguição à magia |
+| Preparação para o Conselho | Aposentos da comitiva | Godric +2, `godric_support` e C+1 / Vesemir +2 (o medo de que o Conselho queira sangue) / descansar |
+| O Conselho das Coroas | Salão das Coroas | Investigação de quem está à mesa (mínimo 2 de 5); a apresentação reage ao relatório; **escolha importante, o testemunho:** C+2, Vesemir +2, Laço +1 / Godric +2, Saber +1 / H+2, Vesemir −1, Severan +1, Poder +1 / Godric +1, Fuga +1; as posições; o Auxílio de Caça |
+| O jardim: Lysenne | Jardim | "Quieto". Lysenne +2 / +3, `lysenne_bond` e Fuga +1 / +1 |
+| Orlan Mereth (opcional) | Galeria | "Eu estive." Pista pequena |
+| A audiência privada com Alaric | Aposentos do rei | **Escolha importante:** H+2 e Poder +1 / C+2, Alaric +2 e Laço +1 / Alaric +3 e Saber +1 |
+| A resolução do Conselho | Salão das Coroas | **R1, R2 ou R3** pela regra de `SISTEMAS.md` 3.1, guardada na flag `conselho` |
+| Carta de Velária | Pátio | Edran não voltou; "Ele disse que você viria" se houve promessa. Fim do capítulo: o jogador passa ao Capítulo V |
+
+### 4.3 Lote 2, Rota B: o campo com Edran
+
+| Cena | Onde | O que acontece |
+|---|---|---|
+| Salgueira (`b_journey`, `b_salgueira`) | Salgueira, casa dos Hawkins | Segunda cena de Wren (reage a `wren_ressentida` e a `wren_notebook`); Edran ensina a ler o chão (investigação); escolha: a mensagem de Godric (Maren +2, só com `godric_letter`) / Maren +1 / calar |
+| Os locais não examinados | Floresta, trilha dos herbívoros | Investigação dos três lugares e das botas de Ansel (mínimo 3): "Isso não é fuga. É procissão." |
+| A noite: Edran e o terreno | Floresta, fogueira de Edran | Perguntar sobre o mapa: Edran +2 e `edran_terreno` / não perguntar |
+| A fronteira de Namar | Charcos de Namar, posto dos vigias | Bram e Nerys: "Esse também andou." |
+| A Chamada | Lanternas do lago | **Escolha importante:** Nerys +3, Edran +2, Laço +1 / Nerys −2, `edran_hardened`, Saber +1 (dormente na B) e a Caverna Muda / Bram +2 |
+| O que Namar sabe | Casa de Nerys | O pedido de silêncio de Nythara; "o bicho que mora dentro"; Nerys pede as amostras de Vesemir |
+| Notícias do Conselho | Posto dos vigias | As cartas de Godric e Vesemir; **R1, R2 ou R3** decidido sem o Guardião (base H+1, relatório e pedido a Godric) |
+| O caminho da Caverna Muda | Trilha para o norte | Com `wren_notebook`, as datas de Wren apontam para a mesma serra. Fim do capítulo: o jogador passa ao Capítulo V |
+
+Depois do fim do capítulo, o objetivo vira "A estrada continua no próximo capítulo. A história segue em breve." (o Capítulo V ainda não está liberado).
+
+### 4.4 Proposta, a confirmar pelo Yuri (lote 2)
+
+- As **falas** de todas as cenas do lote 2.
+- **Hugh +1 e Brenna −1** quando o Guardião diz ao rei para aceitar a ajuda (a árvore diz "Hugh aprova; Brenna reprova", sem número).
+- Flags novas: `conselho` (R1, R2 ou R3, guardada para a hostilidade do Cap. VII, `SISTEMAS.md` 3.2) e `edran_terreno` (Edran contou do terreno perto de Trigalva na Rota B; prepara `edran_land_invite` do Cap. VIII). `eldervar_observada` vem da árvore.
+- **Rota B, "as relações"**: o `CAP_IV.md` diz que na B a resolução depende do relatório, da despedida "e das relações", sem dizer como as relações pesam. Por ora só contam H e C (base H+1, relatório e pedido a Godric), e as três resoluções são alcançáveis. Se o Yuri quiser que as relações pesem, falta a regra.
+- A cena **Enquanto isso: Edran sozinho** é jogada como corte (o Guardião não está lá) e fica na Floresta de Velária.
+- **Orlan** é cena opcional (não marca objetivo).
+- O eco da secundária IN-04 ("O Veneno do Jardim") fica para quando as secundárias existirem.
 
 ## 5. Decisões do plano (D1 a D8) como ficaram
 
@@ -73,21 +112,21 @@ Depois disso, "A história segue em breve". Também há observações para explo
 ## 6. Arte que falta (toda a atual é provisória, desenhada por código)
 
 - **Mapa do continente** de Vhaldoria (as cinco áreas, com a costa e os mares).
-- **Mapa do Sul** com as localidades (Estação, Acampamento, Floresta de Velária, Salgueira, Eldervar, Charcos de Namar, Altos de Kharven).
-- **Ilustrações das localidades**, em 3/4, 16:9, com espaço para os pontos: Estação de Velária (pátio), Acampamento, Floresta de Velária; depois Salgueira, Eldervar, Charcos de Namar.
-- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite).
-- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois a corte do Sul, Nocthera, o Império, Nythara e as Ilhas.
+- **Mapa do Sul** com as localidades (Estação, Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar, Charcos de Namar, Altos de Kharven).
+- **Ilustrações das localidades**, em 3/4, 16:9, com espaço para os pontos: Estação de Velária (pátio), Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar (a cidade e o paço), Charcos de Namar.
+- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar.
+- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan.
 - Ícones dos tipos de localidade e dos pontos de interesse.
 
 ## 7. Próximos passos (propostos)
 
-1. O Yuri lê e aprova as falas e os números do lote 1 (e decide sobre o Ato I).
-2. **Lote 2:** o resto do Capítulo IV nas duas rotas (Eldervar e o Conselho com a regra R1/R2/R3; Salgueira, Namar e a Chamada), abrindo Eldervar, Salgueira e os Charcos no mapa.
+1. O Yuri lê e aprova as falas e os números do lote 2 (seção 4.4).
+2. **Capítulo V** (O Silêncio Chama) nas duas rotas, subindo `HISTORIA_LIBERADA` para 5.
 3. **Diário:** as missões principais e o códex (verbetes) numa aba do modo.
-4. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos.
+4. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos (o primeiro eco já tem lugar: IN-04 no Conselho).
 5. **Lutas da história na arena:** quando uma cena pedir combate, ele acontece na arena com replay visual (como na Caçada), nunca só em texto.
-6. Arte final (seção 6), começando pelos retratos do núcleo e pela Estação.
+6. Arte final (seção 6), começando pelos retratos do núcleo, pela Estação e por Eldervar.
 
 ## 8. Prévia (prints)
 
-`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelo Cap. IV (`src/game/historia/roteiroDeTeste.ts`). Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).
+`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelo Cap. IV (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do capítulo (`ate` conta as cenas: 5 do comum, mais até 15 na Rota A ou 10 na B). Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).

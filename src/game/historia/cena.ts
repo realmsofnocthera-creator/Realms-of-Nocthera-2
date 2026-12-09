@@ -177,6 +177,9 @@ function errosDaCondicao(c: Condicao | undefined, onde: string, cenasConhecidas:
   const erros: string[] = [];
   if (c.flag && !FLAGS_DA_HISTORIA_MAP[c.flag.id]) erros.push(`${onde}: flag fora do glossário (${c.flag.id})`);
   if (c.semFlag && !FLAGS_DA_HISTORIA_MAP[c.semFlag]) erros.push(`${onde}: flag fora do glossário (${c.semFlag})`);
+  for (const id of c.diferenca ? [c.diferenca.de, c.diferenca.menos] : []) {
+    if (FLAGS_DA_HISTORIA_MAP[id]?.tipo !== 'N') erros.push(`${onde}: diferença precisa de flags numéricas (${id})`);
+  }
   for (const npc of [c.relacao?.npc, c.vivo, c.morto]) if (npc && !NPCS_DA_HISTORIA_MAP[npc]) erros.push(`${onde}: personagem fora do elenco (${npc})`);
   for (const id of [c.vista, c.naoVista]) if (id && !cenasConhecidas.has(id)) erros.push(`${onde}: cena inexistente (${id})`);
   for (const o of c.ou ?? []) erros.push(...errosDaCondicao(o, onde, cenasConhecidas));

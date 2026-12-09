@@ -4,7 +4,9 @@ import type { CenaDaHistoria } from '../tipos';
  * Prólogo e Capítulo IV — Conselho das Coroas (parte comum e o começo das duas rotas).
  * Fonte: `docs/narrativa/CAP_IV.md` (aprovado em 29/11/2026), os nós `e4a`…`b_family_choice` da árvore e
  * `SISTEMAS.md` (3.1 e 4.3). Os números (relações, H e C, tendência) são os aprovados; as falas foram escritas na
- * implementação a partir dos nós e são **proposta, a confirmar** pelo Yuri. O que é proposta nos efeitos está comentado.
+ * implementação a partir dos nós; as do lote 1 (prólogo até a despedida das rotas) foram aprovadas pelo Yuri em 09/12/2026,
+ * e as do lote 2 (a viagem, Eldervar e o Conselho; Salgueira e Namar) são **proposta, a confirmar**. O que é proposta
+ * nos efeitos está comentado.
  */
 
 const PROLOGO: CenaDaHistoria = {
@@ -106,7 +108,7 @@ const WREN: CenaDaHistoria = {
       opcoes: [
         { id: 'a', texto: 'Deixá-la terminar o desenho.', efeitos: [{ tipo: 'relacao', npc: 'wren', n: 2 }], ir: 'terminar' },
         { id: 'b', texto: 'Perguntar sobre o caderno e as datas.', efeitos: [{ tipo: 'relacao', npc: 'wren', n: 3 }, { tipo: 'flag', id: 'wren_notebook', valor: true }], ir: 'caderno' },
-        // a flag wren_ressentida é proposta (a ficha diz que ela fica ressentida)
+        // a flag wren_ressentida foi aprovada em 09/12/2026 (a ficha diz que ela fica ressentida)
         { id: 'c', texto: 'Levá-la de volta para a mãe.', efeitos: [{ tipo: 'relacao', npc: 'maren', n: 1 }, { tipo: 'relacao', npc: 'vesemir', n: 1 }, { tipo: 'flag', id: 'wren_ressentida', valor: true }], ir: 'mae' },
       ],
     },
@@ -216,7 +218,7 @@ const DESPEDIDA_DE_EDRAN: CenaDaHistoria = {
       id: 'despedida',
       pergunta: 'O que você diz a Edran?',
       opcoes: [
-        // efeitos de relação propostos (a árvore diz só "cada opção terá efeito próprio no relacionamento")
+        // efeitos de relação aprovados pelo Yuri em 09/12/2026 (a árvore diz só "cada opção terá efeito próprio no relacionamento")
         { id: 'a', texto: '"O que a gente achou é nosso. Leia os sinais por mim enquanto eu estiver fora."', efeitos: [{ tipo: 'relacao', npc: 'edran', n: 2 }, { tipo: 'flag', id: 'edran_despedida', valor: 'reconheceu' }], ir: 'reconheceu' },
         { id: 'b', texto: '"É só uma viagem. Você dá conta sozinho."', efeitos: [{ tipo: 'relacao', npc: 'edran', n: -2 }, { tipo: 'flag', id: 'edran_despedida', valor: 'fria' }], ir: 'fria' },
         { id: 'c', texto: '"Eu volto. Prometo."', efeitos: [{ tipo: 'relacao', npc: 'edran', n: 1 }, { tipo: 'flag', id: 'edran_despedida', valor: 'promessa' }], ir: 'promessa' },

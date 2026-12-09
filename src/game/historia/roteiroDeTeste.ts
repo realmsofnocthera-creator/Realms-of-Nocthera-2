@@ -4,18 +4,45 @@ import { executarCena, type RespostaDaCena } from './cena';
 import { visaoDaHistoria, type VisaoDaHistoria } from './visao';
 
 /**
- * Um caminho fixo pelo Cap. IV, para a prévia (prints) e para os testes: joga as N primeiras cenas e devolve o estado.
+ * Um caminho fixo pelo Cap. IV (o comum e as duas rotas até o fim do capítulo), para a prévia (prints) e para os testes: joga as N primeiras cenas e devolve o estado.
  * Só roda no servidor (a página da prévia é um componente de servidor).
  */
-const ROTEIRO_COMUM: [string, RespostaDaCena[]][] = [
+export const ROTEIRO_COMUM: [string, RespostaDaCena[]][] = [
   ['c00-prologo', []],
   ['c04-e4a', [['carta', 'mapa']]],
   ['c04-e4b', []],
   ['c04-e4-wren', [['corpo', 'marcas'], 'b']],
   ['c04-e4-report', ['c']],
 ];
-const ROTEIRO_A: [string, RespostaDaCena[]][] = [['c04-choice1', ['a']], ['c04-a-edran-hurt', ['c']]];
-const ROTEIRO_B: [string, RespostaDaCena[]][] = [['c04-choice1', ['b']], ['c04-b-godric-vesemir', ['a']]];
+export const ROTEIRO_A: [string, RespostaDaCena[]][] = [
+  ['c04-choice1', ['a']],
+  ['c04-a-edran-hurt', ['c']],
+  ['c04-e4-departure', []],
+  ['c04-e4-vesemir-private', ['b']],
+  ['c04-a-edran-alone', []],
+  ['c04-e4-arrival', [['estandartes'], 'c']],
+  ['c04-e4-hosts', []],
+  ['c04-e4-evelyne-meeting', ['c']],
+  ['c04-e4-preparation', ['a']],
+  ['c04-e4-council-session', [['severan', 'tamsyn'], 'a']],
+  ['c04-e4-garden', ['b']],
+  ['c04-e4-orlan', []],
+  ['c04-e4-alaric-private', ['c']],
+  ['c04-e4-resolution', []],
+  ['c04-e4-closing', []],
+];
+export const ROTEIRO_B: [string, RespostaDaCena[]][] = [
+  ['c04-choice1', ['b']],
+  ['c04-b-godric-vesemir', ['a']],
+  ['c04-b-salgueira', [['raposa', 'cascos'], 'a']],
+  ['c04-b-unexamined', [['leito', 'bosque', 'trilha', 'botas']]],
+  ['c04-b-night-edran', ['a']],
+  ['c04-b-namar', []],
+  ['c04-b-chamada', ['a']],
+  ['c04-b-namar-knows', []],
+  ['c04-b-council-news', []],
+  ['c04-b-end', []],
+];
 
 export function estadoDoRoteiro(cenas: number, rota: 'A' | 'B' = 'A'): EstadoDaHistoria {
   let e = estadoInicialDaHistoria();

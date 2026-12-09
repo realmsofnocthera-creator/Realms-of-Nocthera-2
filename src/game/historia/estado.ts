@@ -129,6 +129,12 @@ export function avaliarCondicao(c: Condicao | undefined, estado: EstadoDaHistori
     if (c.relacao.minimo !== undefined && v < c.relacao.minimo) return false;
     if (c.relacao.maximo !== undefined && v > c.relacao.maximo) return false;
   }
+  if (c.diferenca) {
+    const num = (id: string) => (typeof estado.flags[id] === 'number' ? (estado.flags[id] as number) : 0);
+    const d = num(c.diferenca.de) - num(c.diferenca.menos);
+    if (c.diferenca.minimo !== undefined && d < c.diferenca.minimo) return false;
+    if (c.diferenca.maximo !== undefined && d > c.diferenca.maximo) return false;
+  }
   if (c.rota && estado.rota !== c.rota) return false;
   if (c.capitulo) {
     if (c.capitulo.minimo !== undefined && estado.capitulo < c.capitulo.minimo) return false;

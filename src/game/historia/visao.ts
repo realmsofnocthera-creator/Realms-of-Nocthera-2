@@ -2,7 +2,6 @@ import {
   CENAS_DA_HISTORIA,
   HISTORIA_LIBERADA,
   LOCALIDADES_DA_HISTORIA,
-  LOCALIDADES_DA_HISTORIA_MAP,
   REGIOES_DO_CONTINENTE,
   capituloDaHistoria,
   romano,
@@ -126,7 +125,11 @@ export function visaoDaHistoria(estado: EstadoDaHistoria): VisaoDaHistoria {
   const cap = capituloDaHistoria(estado.capitulo);
   const continuaEmBreve = !principal;
   const objetivo = principal
-    ? { texto: `${principal.p.cena!.titulo} — ${LOCALIDADES_DA_HISTORIA_MAP[principal.l.id].nome}`, localidade: principal.l.id }
+    ? {
+        // "Salgueira — Salgueira" não: quando a cena tem o nome do lugar, basta um
+        texto: principal.p.cena!.titulo === principal.l.nome ? principal.l.nome : `${principal.p.cena!.titulo} — ${principal.l.nome}`,
+        localidade: principal.l.id,
+      }
     : { texto: HISTORIA_LIBERADA.texto };
 
   return {

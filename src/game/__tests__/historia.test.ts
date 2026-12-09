@@ -12,6 +12,8 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
+import { ROTEIRO_A, ROTEIRO_B, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
 
@@ -198,7 +200,7 @@ describe('Modo História: o mapa', () => {
     for (const proibido of ['relacoes', 'tendencia', 'flags', 'condicao', 'efeitos', '"H"', 'valor']) expect(texto).not.toContain(proibido);
   });
 
-  it('depois da despedida da rota, a história "continua em breve"', () => {
+  it('depois da despedida da Rota B, o objetivo vai para Salgueira', () => {
     let e = jogar(vazio(), 'c00-prologo', []);
     e = jogar(e, 'c04-e4a', [['carta']]);
     e = jogar(e, 'c04-e4b', []);
@@ -209,6 +211,136 @@ describe('Modo História: o mapa', () => {
     const v = visaoDaHistoria(e);
     expect(v.localidades.find((l) => l.id === 'acampamento-velaria')?.pontos.some((p) => p.id === 'edran-na-cerca')).toBe(false);
     e = jogar(e, 'c04-b-godric-vesemir', ['c']);
+    expect(visaoDaHistoria(e)).toMatchObject({ continuaEmBreve: false, objetivo: { localidade: 'salgueira' } });
+  });
+});
+
+/** Joga uma lista de cenas (cada uma precisa estar disponível e terminar). */
+function jogarLista(estado: EstadoDaHistoria, lista: [string, (string | string[])[]][]): EstadoDaHistoria {
+  return lista.reduce((e, [id, r]) => {
+    expect(visaoDaHistoria(e).localidades.some((l) => l.pontos.some((p) => p.cena?.id === id)), `${id} disponível no mapa`).toBe(true);
+    return jogar(e, id, r);
+  }, estado);
+}
+
+/** O comum com o relatório escolhido, já com a rota decidida. */
+function ateARota(relatorio: 'a' | 'b' | 'c', rota: 'a' | 'b'): EstadoDaHistoria {
+  const comum = ROTEIRO_COMUM.map(([id, r]) => (id === 'c04-e4-report' ? ([id, [relatorio]] as [string, (string | string[])[]]) : [id, r] as [string, (string | string[])[]]));
+  return jogarLista(vazio(), [...comum, ['c04-choice1', [rota]]]);
+}
+
+/** Rota A até o Conselho com as respostas dadas (preparação, testemunho, rei) e a resolução. */
+function conselhoNaRotaA(relatorio: 'a' | 'b' | 'c', preparacao: string, testemunho: string, rei: string): EstadoDaHistoria {
+  return jogarLista(ateARota(relatorio, 'a'), [
+    ['c04-a-edran-hurt', ['a']],
+    ['c04-e4-departure', []],
+    ['c04-e4-vesemir-private', ['a']],
+    ['c04-a-edran-alone', []],
+    ['c04-e4-arrival', [['guardas'], 'a']],
+    ['c04-e4-hosts', []],
+    ['c04-e4-evelyne-meeting', ['a']],
+    ['c04-e4-preparation', [preparacao]],
+    ['c04-e4-council-session', [['severan', 'lucan'], testemunho]],
+    ['c04-e4-garden', ['a']],
+    ['c04-e4-alaric-private', [rei]],
+    ['c04-e4-resolution', []],
+  ]);
+}
+
+/** Rota B até as notícias do Conselho, com o pedido feito a Godric. */
+function conselhoNaRotaB(relatorio: 'a' | 'b' | 'c', pedido: string): EstadoDaHistoria {
+  return jogarLista(ateARota(relatorio, 'b'), [
+    ['c04-b-godric-vesemir', [pedido]],
+    ['c04-b-salgueira', [['raposa', 'bota'], 'b']],
+    ['c04-b-unexamined', [['leito', 'bosque', 'trilha']]],
+    ['c04-b-night-edran', ['b']],
+    ['c04-b-namar', []],
+    ['c04-b-chamada', ['c']],
+    ['c04-b-namar-knows', []],
+    ['c04-b-council-news', []],
+  ]);
+}
+
+describe('Modo História: o Conselho das Coroas (SISTEMAS.md 3.1)', () => {
+  it('Rota A: H − C ≥ 2 dá R1, C − H ≥ 2 dá R2 e o resto R3, nas fronteiras exatas', () => {
+    // relatório b (H+2), testemunho b (0), preparação b, rei c (0): H − C = 2
+    expect(conselhoNaRotaA('b', 'b', 'b', 'c').flags).toMatchObject({ H: 2, conselho: 'R1' });
+    // relatório c (C+2), resto neutro: C − H = 2
+    expect(conselhoNaRotaA('c', 'b', 'b', 'c').flags).toMatchObject({ C: 2, conselho: 'R2' });
+    // relatório a (C+1), resto neutro: diferença 1
+    expect(conselhoNaRotaA('a', 'b', 'b', 'c').flags).toMatchObject({ C: 1, conselho: 'R3' });
+    // empate: relatório b (H+2) e testemunho a (C+2)
+    expect(conselhoNaRotaA('b', 'b', 'a', 'c').flags.conselho).toBe('R3');
+    // tudo pela caça e tudo pela cautela
+    expect(conselhoNaRotaA('b', 'c', 'c', 'a').flags).toMatchObject({ H: 6, conselho: 'R1' });
+    expect(conselhoNaRotaA('c', 'a', 'a', 'b').flags).toMatchObject({ C: 7, conselho: 'R2', godric_support: true });
+  });
+
+  it('Rota B: base H+1; só contam o relatório e o pedido a Godric', () => {
+    expect(conselhoNaRotaB('b', 'c').flags).toMatchObject({ H: 3, conselho: 'R1' });
+    expect(conselhoNaRotaB('c', 'b').flags).toMatchObject({ H: 1, C: 3, conselho: 'R2' });
+    expect(conselhoNaRotaB('c', 'c').flags.conselho).toBe('R3');
+    expect(conselhoNaRotaB('a', 'b').flags.conselho).toBe('R3');
+  });
+
+  it('os pesos de tendência do Cap. IV (SISTEMAS.md 4.3), com Saber dormente na Rota B', () => {
+    const a = conselhoNaRotaA('b', 'b', 'd', 'c');
+    expect(a.tendencia).toMatchObject({ poder: 1, fuga: 1, saber: 1 });
+    const b = jogarLista(ateARota('a', 'b'), [
+      ['c04-b-godric-vesemir', ['c']],
+      ['c04-b-salgueira', [['raposa', 'bota'], 'c']],
+      ['c04-b-unexamined', [['leito', 'bosque', 'trilha']]],
+      ['c04-b-night-edran', ['b']],
+      ['c04-b-namar', []],
+      ['c04-b-chamada', ['b']],
+    ]);
+    expect(b.flags.edran_hardened).toBe(true);
+    expect(b.tendencia.saber).toBe(1);
+    expect(tendenciaQueConta(b).saber).toBe(0);
+  });
+});
+
+describe('Modo História: o Cap. IV inteiro', () => {
+  it('Rota A do prólogo à carta de Velária: capítulo V e "continua em breve"', () => {
+    const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A]);
+    expect(e.capitulo).toBe(5);
+    expect(e.flags).toMatchObject({ conselho: 'R2', lucan_notice: true, lysenne_bond: true, godric_support: true });
+    expect(valorDaRelacao(e, 'alaric')).toBe(18);
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('V');
+  });
+
+  it('Rota B do prólogo ao caminho da Caverna Muda', () => {
+    const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B]);
+    expect(e.capitulo).toBe(5);
+    expect(e.flags).toMatchObject({ conselho: 'R3', godric_letter: true, edran_terreno: true });
+    expect(valorDaRelacao(e, 'maren')).toBe(14);
+    expect(valorDaRelacao(e, 'nerys')).toBe(13);
     expect(visaoDaHistoria(e).continuaEmBreve).toBe(true);
+  });
+
+  it('cada rota só vê o seu lado do mapa', () => {
+    const a = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 3)]));
+    expect(a.localidades.find((l) => l.id === 'estrada-de-eldervar')?.aberta).toBe(true);
+    expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(false);
+    const b = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B.slice(0, 2)]));
+    expect(b.localidades.some((l) => l.id === 'estrada-de-eldervar')).toBe(false);
+    expect(b.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(true);
+    expect(b.localidades.find((l) => l.id === 'eldervar')?.aberta).toBe(false);
+  });
+
+  it('a opção da carta de Godric em Salgueira só aparece com godric_letter', () => {
+    const sem = jogarLista(ateARota('a', 'b'), [['c04-b-godric-vesemir', ['c']]]);
+    expect(() => executarCena(CENAS_DA_HISTORIA_MAP['c04-b-salgueira'], sem, [['raposa', 'bota'], 'a'])).toThrow();
+    const r = executarCena(CENAS_DA_HISTORIA_MAP['c04-b-salgueira'], sem, [['raposa', 'bota']]);
+    const escolha = r.passos[r.passos.length - 1];
+    expect(escolha.tipo === 'escolha' && escolha.opcoes.map((o) => o.id)).toEqual(['b', 'c']);
+  });
+
+  it('todo fundo de cena e de localidade existe na arte provisória', () => {
+    const fundos = new Set(FUNDOS_DA_HISTORIA);
+    for (const c of CENAS_DA_HISTORIA) expect(fundos.has(c.fundo), c.id).toBe(true);
+    for (const l of LOCALIDADES_DA_HISTORIA) expect(fundos.has(l.fundo), l.id).toBe(true);
   });
 });

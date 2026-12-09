@@ -27,6 +27,8 @@ export interface Condicao {
   flag?: { id: string; igual?: ValorDeFlag; minimo?: number; maximo?: number };
   semFlag?: string;
   relacao?: { npc: string; minimo?: number; maximo?: number };
+  /** Diferença entre duas flags numéricas (sem valor = 0): a regra do Conselho, H − C ≥ 2 (`SISTEMAS.md` 3.1). */
+  diferenca?: { de: string; menos: string; minimo?: number; maximo?: number };
   rota?: Rota;
   capitulo?: { minimo?: number; maximo?: number };
   vivo?: string;
