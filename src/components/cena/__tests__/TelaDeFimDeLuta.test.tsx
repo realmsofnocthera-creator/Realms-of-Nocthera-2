@@ -40,6 +40,17 @@ describe('telas de vitória e de derrota', () => {
     expect(h).toContain('Voltar ao livro');
     expect(h).toContain('Derrota');
   });
+  it('a derrota sem botões do modo (Guerreiro, Torre...) tem um "Continuar" de verdade e cobre o botão pintado que não faz nada (BUG-FIM-01)', () => {
+    const h = renderToStaticMarkup(<TelaDeFimDeLuta tipo="derrota" retrato="/x.webp" aoAcabar={nada} />);
+    expect(h.match(/<button/g)?.length).toBe(1);
+    expect(h).toMatch(/<button[^>]*>Continuar<\/button>/);
+    expect(h).toContain('data-cobre-botao-pintado');
+  });
+  it('a derrota com só um botão cobre o outro buraco pintado', () => {
+    const h = renderToStaticMarkup(<TelaDeFimDeLuta tipo="derrota" retrato="/x.webp" voltar={{ rotulo: 'Voltar', acao: nada }} />);
+    expect(h).toContain('data-cobre-botao-pintado');
+    expect(h).not.toContain('>Continuar<');
+  });
 });
 
 function B(b: { x: number; y: number; l: number; a: number }) {

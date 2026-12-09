@@ -43,6 +43,9 @@ export const BURACOS = {
   },
 } as const;
 
+/** A cor do painel da derrota no vídeo, para cobrir um botão pintado que o modo não usa. */
+const PAINEL_DA_DERROTA = '#180f13';
+
 const L = 1024;
 const A = 1536;
 const caixa = (b: Omit<Buraco, 't'>): React.CSSProperties => ({ left: `${(b.x / L) * 100}%`, top: `${(b.y / A) * 100}%`, width: `${(b.l / L) * 100}%`, height: `${(b.a / A) * 100}%` });
@@ -142,6 +145,9 @@ export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso,
     };
   }, [fimDoVideo]);
 
+  // BUG-FIM-01: o vídeo da derrota já traz "Tentar novamente" e "Voltar à cidade" desenhados. Um modo sem botões (Guerreiro, Torre,
+  // Batalha Sangrenta...) ganha um "Continuar" de verdade no lugar do primeiro, e o buraco sem botão é coberto com a cor do painel.
+  const repetirDaDerrota = repetir ?? (!voltar && aoAcabar ? { rotulo: T.continuar, acao: sair } : undefined);
   const visivel = (t: number): React.CSSProperties => ({ opacity: tempo >= t ? 1 : 0, transform: tempo >= t ? 'scale(1)' : 'scale(.85)', transition: 'opacity 200ms ease-out, transform 200ms ease-out' });
   const B = BURACOS;
   const botao = (b: BotaoDoFim, destaque: boolean, estilo: React.CSSProperties) => (
@@ -210,8 +216,16 @@ export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso,
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={retrato} alt="" aria-hidden="true" className="absolute object-cover bg-[#1a1016]" style={{ ...caixa(B.derrota.retrato), ...visivel(B.derrota.retrato.t), filter: 'grayscale(.75) brightness(.8)' }} />
-            {repetir && <div className="absolute" style={{ ...caixa(B.derrota.repetir), ...visivel(B.derrota.repetir.t) }}>{botao(repetir, true, { width: '100%', height: '100%' })}</div>}
-            {voltar && <div className="absolute" style={{ ...caixa(B.derrota.voltar), ...visivel(B.derrota.voltar.t) }}>{botao(voltar, false, { width: '100%', height: '100%' })}</div>}
+            {repetirDaDerrota ? (
+              <div className="absolute" style={{ ...caixa(B.derrota.repetir), ...visivel(B.derrota.repetir.t) }}>{botao(repetirDaDerrota, true, { width: '100%', height: '100%' })}</div>
+            ) : (
+              <div data-cobre-botao-pintado aria-hidden="true" className="absolute" style={{ ...caixa(B.derrota.repetir), ...visivel(B.derrota.repetir.t), background: PAINEL_DA_DERROTA }} />
+            )}
+            {voltar ? (
+              <div className="absolute" style={{ ...caixa(B.derrota.voltar), ...visivel(B.derrota.voltar.t) }}>{botao(voltar, false, { width: '100%', height: '100%' })}</div>
+            ) : (
+              <div data-cobre-botao-pintado aria-hidden="true" className="absolute" style={{ ...caixa(B.derrota.voltar), ...visivel(B.derrota.voltar.t), background: PAINEL_DA_DERROTA }} />
+            )}
           </>
         )}
 
