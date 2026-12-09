@@ -18,7 +18,8 @@ function securityHeaders(dev: boolean) {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''} https://apis.google.com https://www.gstatic.com https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://i.ibb.co https://i.supaimg.com https://picsum.photos https://lh3.googleusercontent.com ${origensDeImagemDoArmazenamento(process.env.R2_PUBLIC_URL).join(' ')}`,
+    // www.google.com: o canal de rede do Firestore testa a conexão com images/cleardot.gif (BUG-CSP-01; só imagem)
+    `img-src 'self' data: blob: https://www.google.com https://i.ibb.co https://i.supaimg.com https://picsum.photos https://lh3.googleusercontent.com ${origensDeImagemDoArmazenamento(process.env.R2_PUBLIC_URL).join(' ')}`,
     "font-src 'self' data:",
     `connect-src 'self' https://*.googleapis.com https://apis.google.com wss://*.firebaseio.com https://*.firebaseio.com https://challenges.cloudflare.com${dev ? ' ws: wss:' : ''}${emulador}`,
     // challenges.cloudflare.com: o anti-bot da criação de personagem (Turnstile, 6.5-5)
