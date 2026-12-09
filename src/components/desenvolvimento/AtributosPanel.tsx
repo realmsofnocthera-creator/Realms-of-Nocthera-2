@@ -27,12 +27,18 @@ interface AtributosPanelProps {
 }
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
+/**
+ * A área de toque do + e do −: na largura, nunca menos de 44 px (num celular de 360 px o botão desenhado tem ~29 px;
+ * BUG-A11Y-02); na altura, só 1cqw de cada lado, porque as linhas ficam a ~36 px uma da outra e 44 px tomariam o toque
+ * da linha vizinha. Fica acima do mínimo de 24 px do WCAG 2.2 (2.5.8).
+ */
+export const ALVO_DE_TOQUE_DO_AJUSTE = "before:absolute before:content-[''] before:inset-y-[-1cqw] before:inset-x-[min(-1cqw,calc((100%_-_44px)/2))]";
 
 /** Botão + ou − em pixel art (aceso ou apagado). */
 function BotaoDeAjuste({ tipo, ativo, rotulo, onClick }: { tipo: 'mais' | 'menos'; ativo: boolean; rotulo: string; onClick: () => void }) {
   const src = tipo === 'mais' ? (ativo ? BOTOES_DE_ATRIBUTO.mais : BOTOES_DE_ATRIBUTO.maisApagado) : ativo ? BOTOES_DE_ATRIBUTO.menos : BOTOES_DE_ATRIBUTO.menosApagado;
   return (
-    <button type="button" onClick={onClick} disabled={!ativo} aria-label={rotulo} className={`relative block w-[8.4cqw] h-[8.4cqw] shrink-0 before:absolute before:-inset-[1cqw] before:content-[''] ${ativo ? 'cursor-pointer active:translate-y-px' : 'cursor-not-allowed'}`}>
+    <button type="button" onClick={onClick} disabled={!ativo} aria-label={rotulo} className={`relative block w-[8.4cqw] h-[8.4cqw] shrink-0 ${ALVO_DE_TOQUE_DO_AJUSTE} ${ativo ? 'cursor-pointer active:translate-y-px' : 'cursor-not-allowed'}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" aria-hidden="true" draggable={false} className="block w-full h-full pointer-events-none" style={pixel} />
     </button>

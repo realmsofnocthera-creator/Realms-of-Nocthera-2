@@ -12,6 +12,7 @@ import type { CharacterDocument } from '@/server/characterService';
 import { BestiarioScreen } from '@/components/bestiario/BestiarioScreen';
 import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
 import { DesenvolvimentoMenu } from '@/components/desenvolvimento/DesenvolvimentoMenu';
+import { AtributosPanel } from '@/components/desenvolvimento/AtributosPanel';
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
 import { GemasScreen } from '@/components/gemas/GemasScreen';
 import { ResgateScreen } from '@/components/resgate/ResgateScreen';
@@ -191,6 +192,23 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
             : { ...base, andar: 6, hp: 8800, resina: 2, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }], portas: ['luta', 'elite', 'fonte'] as ('luta' | 'elite' | 'fonte')[] };
     const dados = { character: c, corrida, aberto: estado !== 'trancado', tentativas: { normal: { gratis: 1, usadas: corrida ? 1 : 0, extrasCompradas: 0, extrasPossiveis: 3, custoDaExtra: 20 }, infernal: { gratis: 1, usadas: 0, extrasCompradas: 0, extrasPossiveis: 3, custoDaExtra: 20 } }, vencidas: ['normal' as const], mensagens: [] };
     return <LabirintoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} />;
+  }
+  if (cena === 'atributos') {
+    // a distribuição de atributos: ?pontos=N disponíveis (padrão 5), com 2 em Força já escolhidos para ver o − aceso
+    const c = heroi({ pontosDisponiveis: Number(opcoes.pontos ?? 5), hpMax: 4200, sobreescudoMax: 900, atributos: { vigor: 40, sorte: 10, forca: 120, vitalidade: 40, arcano: 5, inteligencia: 5, agilidade: 30 } });
+    const pendente = { vigor: 0, sorte: 0, forca: Math.min(2, c.pontosDisponiveis), vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 0 };
+    return (
+      <Moldura>
+        <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>
+          <aside style={{ width: '19cqw', flexShrink: 0 }}>
+            <DesenvolvimentoMenu secaoAtiva="atributos" onSelectSecao={() => {}} pontosDisponiveis={c.pontosDisponiveis} nivel={c.nivel} grau2Pronto={false} />
+          </aside>
+          <section style={{ flex: 1, minWidth: 0 }}>
+            <AtributosPanel character={c} pendente={pendente} onAdjust={() => {}} onLimpar={() => {}} onConfirmar={() => {}} isSubmitting={false} isResetting={false} feedback={null} />
+          </section>
+        </div>
+      </Moldura>
+    );
   }
   if (cena === 'grau2') {
     const estado = opcoes.estado ?? 'pronto';

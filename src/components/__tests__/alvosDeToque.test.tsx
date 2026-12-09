@@ -31,3 +31,17 @@ describe('alvos de toque no celular (BUG-UI-03)', () => {
     }
   });
 });
+
+describe('o + e o − da distribuição de atributos (BUG-A11Y-02)', () => {
+  it('têm área de toque de 44 px na largura (na altura, a folga não invade a linha vizinha), com o rótulo para o leitor de tela', async () => {
+    const { AtributosPanel, ALVO_DE_TOQUE_DO_AJUSTE } = await import('@/components/desenvolvimento/AtributosPanel');
+    expect(ALVO_DE_TOQUE_DO_AJUSTE).toMatch(/inset-x-\[min\(-1cqw,calc\(\(100%_-_44px\)\/2\)\)\]/);
+    expect(ALVO_DE_TOQUE_DO_AJUSTE).toContain("inset-y-[-1cqw]");
+    const character = { nivel: 40, pontosDisponiveis: 5, hpMax: 900, sobreescudoMax: 100, atributos: { vigor: 1, sorte: 1, forca: 1, vitalidade: 1, arcano: 1, inteligencia: 1, agilidade: 1 } } as never;
+    const zero = { vigor: 0, sorte: 0, forca: 1, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 0 };
+    const h = html(<AtributosPanel character={character} pendente={zero} onAdjust={nada} onLimpar={nada} onConfirmar={nada} isSubmitting={false} isResetting={false} feedback={null} />);
+    const botoes = [...h.matchAll(/<button[^>]*aria-label="(Aumentar|Diminuir)[^"]*"[^>]*>/g)].map((m) => m[0]);
+    expect(botoes).toHaveLength(14);
+    for (const b of botoes) expect(b).toContain(ALVO_DE_TOQUE_DO_AJUSTE);
+  });
+});
