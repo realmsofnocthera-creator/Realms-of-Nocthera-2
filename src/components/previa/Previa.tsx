@@ -10,7 +10,7 @@ import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
 import type { CharacterDocument } from '@/server/characterService';
 import { BestiarioScreen } from '@/components/bestiario/BestiarioScreen';
-import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
+import { LivroDaCacada, lugarInicial, lugarInicialDoPersonagem, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
 import { DesenvolvimentoMenu } from '@/components/desenvolvimento/DesenvolvimentoMenu';
 import { AtributosPanel } from '@/components/desenvolvimento/AtributosPanel';
 import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
@@ -63,12 +63,15 @@ const GEMAS_DE_TESTE = [
   { id: 'g6', tipo: 'magica', raridade: 'lendario', habilidadeId: 'gema-prisma-elemental', secundarios: [{ bonusId: 'dano-fisico', valor: 2 }, { bonusId: 'dano-magico', valor: 4 }, { bonusId: 'dano-elemental', valor: 2.5 }], criadaEm: '2026-12-02T00:00:00.000Z' },
 ];
 
-function Livro({ estrela, nivel }: { estrela: number; nivel: number }) {
-  const ranque = estrela <= 5 ? 'baixo' : 'alto';
-  const [lugar, setLugar] = useState<LugarNoLivro>({ ranque, estrela, monstroId: primeiroMonstro(estrela) });
+/** Sem `estrela`, o livro abre onde abre para o jogador: no monstro-chave que falta vencer (BAL-10). */
+function Livro({ estrela, nivel, chaves }: { estrela?: number; nivel: number; chaves?: number[] }) {
+  const personagem = heroi({ nivel, ...(chaves ? { cacadaChavesVencidas: chaves } : {}) });
+  const [lugar, setLugar] = useState<LugarNoLivro>(() =>
+    estrela ? { ranque: estrela <= 5 ? 'baixo' : 'alto', estrela, monstroId: primeiroMonstro(estrela) } : lugarInicialDoPersonagem(personagem),
+  );
   return (
     <div style={{ width: 'min(100vw, 640px)', margin: '0 auto', padding: '8px 0' }}>
-      <LivroDaCacada personagem={heroi({ nivel })} lugar={lugar} aoMudarLugar={setLugar} ocupado={false} aoCacar={() => {}} />
+      <LivroDaCacada personagem={personagem} lugar={lugar} aoMudarLugar={setLugar} ocupado={false} aoCacar={() => {}} />
     </div>
   );
 }
@@ -96,7 +99,11 @@ function RunasDaPrevia({ inicial, aba, runa }: { inicial: CharacterDocument; aba
 
 export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition } }) {
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
-  if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
+  // livro?e=<estrela> abre na estrela; livro?chaves=1,2 (ou chaves=) abre no monstro-chave que falta vencer
+  if (cena === 'livro') {
+    const chaves = opcoes.chaves !== undefined ? opcoes.chaves.split(',').filter(Boolean).map(Number) : undefined;
+    return <Livro estrela={chaves && !opcoes.e ? undefined : n('e', 10)} nivel={n('nivel', 40)} chaves={chaves} />;
+  }
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
   if (cena === 'ficha' || cena === 'arma' || cena === 'minha-arma' || cena === 'minha-peca') {
     // um personagem com o conjunto Divino do Seraphyel: `pecas` peças de armadura equipadas e, com `arma=1`, a arma Divina como a 6ª
