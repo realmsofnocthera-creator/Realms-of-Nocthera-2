@@ -18,8 +18,6 @@ import {
   type MensagemGeral,
   type PresenteDoCorreio,
 } from '@/rules/correio';
-import { MATERIAIS_MAP } from '@/rules/materiais';
-import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { comTitulos, ehTitulo } from '@/rules/titulos';
 import { CARTAS_MAXIMAS } from '@/rules/almas';
 import { espacosExtrasDoVip } from '@/rules/vip';
@@ -32,6 +30,7 @@ import { alterarSaldoEm, carregarPersonagem, contarNoPatch, salvarPersonagem, ty
 import { comRegistro, ErroMestre, exigir, type SessaoMestre } from '@/server/mestre';
 import { repositorio, type ContextoTransacao } from '@/server/persistencia';
 import { comLimiteSilencioso } from '@/server/sancoes';
+import { itemDeInventarioConhecido } from '@/game/forja';
 
 /**
  * Correio: as mensagens com presentes. As do jogador ficam no personagem; as para todos, em correioGeral (lidas com um
@@ -462,7 +461,7 @@ function presenteDoPedido(campos: unknown, materiais: unknown, titulos?: unknown
   if (ids.length > MAXIMO_DE_MATERIAIS_POR_PEDIDO) throw new ErroMestre(400, `No máximo ${MAXIMO_DE_MATERIAIS_POR_PEDIDO} materiais por mensagem.`);
   for (const id of ids) {
     const v = m[id];
-    if (!MATERIAIS_MAP[id] && !MATERIAIS_MUNDO_MAP[id]) throw new ErroMestre(400, `Material desconhecido: ${id}.`);
+    if (!itemDeInventarioConhecido(id)) throw new ErroMestre(400, `Material desconhecido: ${id}.`);
     if (typeof v !== 'number' || !Number.isInteger(v) || v <= 0 || v > LIMITE_DE_MATERIAL_POR_PEDIDO) throw new ErroMestre(400, `Material ${id}: informe um inteiro positivo, até ${LIMITE_DE_MATERIAL_POR_PEDIDO}.`);
   }
   if (ids.length) bruto.materiais = Object.fromEntries(ids.map((id) => [id, m[id]]));

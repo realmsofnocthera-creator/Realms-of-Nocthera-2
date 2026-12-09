@@ -77,6 +77,23 @@ export function nomeDoItem(id: string): string {
   return MATERIAIS_MAP[id]?.nome ?? MATERIAIS_MUNDO_MAP[id]?.nome ?? ORBES_ARMADURA_MAP[id]?.nome ?? id;
 }
 
+/**
+ * Se o id é de um item que existe na mochila do jogo (materiais, orbes, bilhetes, o Selo da Travessia, os itens das gemas e do
+ * Labirinto): o que o Painel do Mestre e o Correio podem dar. Usa as mesmas listas que `nomeDoItem` (BUG-MESTRE-01).
+ */
+export function itemDeInventarioConhecido(id: string): boolean {
+  return (
+    id === BILHETE_DE_MELHORIA.id ||
+    id === BILHETE_DIVINO.id ||
+    id === GRAU_2.SELO_ID ||
+    !!NOMES_DOS_ITENS_DE_GEMA[id] ||
+    !!ITENS_DO_LABIRINTO[id] ||
+    !!MATERIAIS_MAP[id] ||
+    !!MATERIAIS_MUNDO_MAP[id] ||
+    !!ORBES_ARMADURA_MAP[id]
+  );
+}
+
 export type MotivoBloqueioForja =
   | 'armaInvalida'
   | 'armaDesativada'

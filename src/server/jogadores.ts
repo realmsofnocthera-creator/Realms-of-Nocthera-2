@@ -20,8 +20,6 @@ import {
 import type { PapelMestre } from '@/rules/mestre';
 import { ajustarPersonagemPorMestre, zerarProgressaoPorMestre, type AjusteDoMestre, type CharacterDocument, type Moeda, type TransactionDocument } from '@/server/characterService';
 import { CAMPOS_DOS_COLECIONAVEIS, ehCampoDeAjuste, ehCampoDosColecionaveis, LIMITE_DE_MATERIAL_POR_PEDIDO, LIMITE_POR_CAMPO, MAXIMO_DE_MATERIAIS_POR_PEDIDO, NOME_DO_CAMPO } from '@/rules/ajustes';
-import { MATERIAIS_MAP } from '@/rules/materiais';
-import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { adminAuth } from '@/server/firebaseAdmin';
 import { conferirExtrato, type ConferenciaDoExtrato } from '@/server/extrato';
 import { registrarLog } from '@/server/log';
@@ -31,6 +29,8 @@ import { repositorio } from '@/server/persistencia';
 import { chaveDoNome } from '@/server/persistencia/tipos';
 import { atualizarCacheDeSancao, esquecerLimitados } from '@/server/sancoes';
 import type { RegistroCombate } from '@/server/persistencia/tipos';
+import { itemDeInventarioConhecido } from '@/game/forja';
+import { GRAU_2 } from '@/rules/grau';
 
 /**
  * Gestão de jogadores no Painel do Mestre (3.5.4): busca e ficha (3.5.4.1) e sanções (3.5.4.3).
@@ -334,7 +334,7 @@ export async function ajustarJogador(sessao: SessaoMestre, uidAlvo: unknown, ped
   if (idsDeMateriais.length) ajuste.materiais = {};
   for (const id of idsDeMateriais) {
     const valor = mats[id];
-    if (!MATERIAIS_MAP[id] && !MATERIAIS_MUNDO_MAP[id]) throw new ErroMestre(400, `Material desconhecido: ${id}.`);
+    if (!itemDeInventarioConhecido(id)) throw new ErroMestre(400, `Material desconhecido: ${id}.`);
     if (!inteiroNaoZero(valor) || Math.abs(valor) > LIMITE_DE_MATERIAL_POR_PEDIDO) {
       throw new ErroMestre(400, `Material ${id}: informe um inteiro diferente de zero, até ${LIMITE_DE_MATERIAL_POR_PEDIDO} por ajuste.`);
     }
@@ -345,6 +345,10 @@ export async function ajustarJogador(sessao: SessaoMestre, uidAlvo: unknown, ped
 
   const antes = await repositorio.lerPersonagem(uidAlvo);
   if (!antes) throw new ErroMestre(404, 'Nenhum jogador com esse identificador.');
+  // no nível 60 (o teto do jogo hoje) o XP só se acumularia sem efeito (BUG-MESTRE-02)
+  if (ajuste.xp && antes.nivel >= GRAU_2.NIVEL_MAXIMO) {
+    throw new ErroMestre(400, `O jogador já está no nível máximo (${GRAU_2.NIVEL_MAXIMO}): o XP não teria efeito. Nada foi alterado.`);
+  }
 
   await comRegistro(sessao, { acao: 'jogador.ajustar', alvo: uidAlvo, antes: { nivel: antes.nivel, xp: antes.xpAtual }, depois: resumo, motivo, ip }, async () => {
     try {

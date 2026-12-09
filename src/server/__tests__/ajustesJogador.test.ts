@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST as ajustar } from '@/app/api/mestre/jogadores/[uid]/ajustes/route';
 import { limparCacheRevogacao } from '@/server/auth';
-import { createCharacter } from '@/server/characterService';
+import { createCharacter, updateCharacter } from '@/server/characterService';
 import { ajustarJogador } from '@/server/jogadores';
 import { DONOS_DO_PROJETO, type SessaoMestre } from '@/server/mestre';
 import { repositorio } from '@/server/persistencia';
@@ -51,6 +51,18 @@ describe('Ajustes do Painel do Mestre (3.5.4.2)', () => {
     const f = await ajustarJogador(dono, 'j1', { campos: { xp: 100_000 }, motivo: 'Recompensa de evento' });
     expect(f.personagem.nivel).toBeGreaterThan(1);
     expect(f.personagem.pontosDisponiveis).toBeGreaterThan(0);
+  });
+
+  it('itens do Grau II, das gemas e do Labirinto podem ser dados (BUG-MESTRE-01)', async () => {
+    const f = await ajustarJogador(dono, 'j1', { materiais: { 'selo-da-travessia': 1, 'gema-bruta': 2, 'po-prismatico': 3, 'fragmento-de-raizes': 4 }, motivo: 'Ajuda no portão do Grau II' });
+    expect(f.personagem.inventario).toMatchObject({ 'selo-da-travessia': 1, 'gema-bruta': 2, 'po-prismatico': 3, 'fragmento-de-raizes': 4 });
+    await expect(ajustarJogador(dono, 'j1', { materiais: { 'item-que-nao-existe': 1 }, motivo: 'Teste de item' })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('XP no nível 60 é recusado: não teria efeito (BUG-MESTRE-02)', async () => {
+    await updateCharacter('j1', { nivel: 60, grau: 2, xpAtual: 0 });
+    await expect(ajustarJogador(dono, 'j1', { campos: { xp: 5000 }, motivo: 'Recompensa de evento' })).rejects.toMatchObject({ status: 400, message: expect.stringMatching(/nível máximo/) });
+    expect((await repositorio.lerPersonagem('j1'))!.xpAtual).toBe(0);
   });
 
   it('XP negativo é recusado', async () => {
