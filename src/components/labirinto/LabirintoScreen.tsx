@@ -243,16 +243,29 @@ function Guardiao({ dificuldade, trancado }: { dificuldade: DificuldadeDoLabirin
   );
 }
 
-function ResumoDaCorrida({ corrida }: { corrida: EstadoDaCorrida }) {
+/** O fim da corrida: quantos andares passou (com ou sem luta), os itens ganhos e as bênçãos. */
+export function ResumoDaCorrida({ corrida }: { corrida: EstadoDaCorrida }) {
   const texto = corrida.resultado === 'vitoria' ? T.vitoria : corrida.resultado === 'desistiu' ? T.desistiu : T.derrota;
+  const itens = Object.entries(corrida.ganhos);
   return (
     <div className="rounded border p-3 text-sm" style={{ borderColor: '#F3C769', backgroundColor: PAINEL }}>
-      <p className="font-bold">{texto} ({corrida.andaresVencidos} andares)</p>
+      <p className="font-bold">{texto} ({T.andaresPassados(corrida.andaresVencidos)})</p>
       <p className="mt-1">{T.ganhou}:</p>
-      <ul className="ml-1 flex flex-col gap-1">
-        {Object.entries(corrida.ganhos).map(([id, q]) => <li key={id} className="flex items-center gap-1">{ICONE_DO_ITEM_DO_LABIRINTO[id] && <Icone src={ICONE_DO_ITEM_DO_LABIRINTO[id]} tamanho={24} />}{q}× {ITENS_DO_LABIRINTO[id]?.nome ?? nomeDoItem(id)}</li>)}
-        {Object.keys(corrida.ganhos).length === 0 && <li>—</li>}
-      </ul>
+      {itens.length > 0 ? (
+        <ul className="ml-1 flex flex-col gap-1">
+          {itens.map(([id, q]) => <li key={id} className="flex items-center gap-1">{ICONE_DO_ITEM_DO_LABIRINTO[id] && <Icone src={ICONE_DO_ITEM_DO_LABIRINTO[id]} tamanho={24} />}{q}× {ITENS_DO_LABIRINTO[id]?.nome ?? nomeDoItem(id)}</li>)}
+        </ul>
+      ) : (
+        <p className="ml-1 opacity-80">{T.semItens}</p>
+      )}
+      {corrida.bencaos.length > 0 && (
+        <>
+          <p className="mt-2">{T.bencaosDaCorrida}:</p>
+          <ul className="ml-1 flex flex-col gap-1">
+            {corrida.bencaos.map((b, i) => <li key={`${b.id}-${i}`} className="flex items-center gap-1"><Icone src={iconeDaBencao(b.id)} tamanho={24} />{BENCAOS_DAS_RAIZES_MAP[b.id]?.nome ?? b.id} ({NOME_DA_RARIDADE_DA_BENCAO[b.raridade]})</li>)}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

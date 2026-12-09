@@ -165,4 +165,19 @@ describe('Labirinto das Raízes (a corrida)', () => {
     expect(curado.resina).toBe(0);
     expect(() => passoDoLabirinto(curado, { tipo: 'comprar', oferta: 'cura' }, PERDE, sorteio())).toThrow(/Resina/);
   });
+
+  it('andares passados sem luta (fonte, altar, mercador) contam no fim da corrida (BUG-LAB-03)', () => {
+    const base = novaCorrida('normal', '2026-12-03', 1000);
+    let e: EstadoDaCorrida = { ...base, portas: ['fonte'] };
+    e = passoDoLabirinto(e, { tipo: 'porta', indice: 0 }, PERDE, sorteio()).estado;
+    expect(e.andar).toBe(2);
+    expect(e.andaresVencidos).toBe(1);
+    e = passoDoLabirinto({ ...e, fase: 'altar', portas: [], oferta: sortearOfertaDeBencaos(sorteio()) }, { tipo: 'recusar' }, PERDE, sorteio()).estado;
+    expect(e.andaresVencidos).toBe(2);
+    e = passoDoLabirinto({ ...e, fase: 'mercador', portas: [] }, { tipo: 'sair' }, PERDE, sorteio()).estado;
+    expect(e.andaresVencidos).toBe(3);
+    const fim = passoDoLabirinto({ ...e, portas: ['luta'] }, { tipo: 'porta', indice: 0 }, PERDE, sorteio()).estado;
+    expect(fim.resultado).toBe('derrota');
+    expect(fim.andaresVencidos).toBe(3);
+  });
 });

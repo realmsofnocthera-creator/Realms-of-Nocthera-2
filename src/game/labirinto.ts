@@ -52,7 +52,7 @@ export interface EstadoDaCorrida {
   /** Tudo o que a corrida já deu (os itens ficam com o jogador mesmo que ele perca). */
   ganhos: Record<string, number>;
   resultado?: 'vitoria' | 'derrota' | 'desistiu';
-  /** O andar mais fundo vencido. */
+  /** Quantos andares o jogador já passou nesta corrida, com ou sem luta (fonte, altar e mercador contam). */
   andaresVencidos: number;
 }
 
@@ -258,7 +258,9 @@ export function novaCorrida(dificuldade: DificuldadeDoLabirinto, dia: string, hp
 
 const seedDeLuta = (e: EstadoDaCorrida) => (Math.imul(e.semente, 31) + e.andar) >>> 0;
 
-function irParaOProximoAndar(e: EstadoDaCorrida): EstadoDaCorrida {
+function irParaOProximoAndar(anterior: EstadoDaCorrida): EstadoDaCorrida {
+  // sair do andar conta como passar por ele, com ou sem luta (fonte, altar, mercador: BUG-LAB-03)
+  const e = { ...anterior, andaresVencidos: Math.max(anterior.andaresVencidos, anterior.andar) };
   const def = DEFINICOES_DO_LABIRINTO_MAP[e.dificuldade];
   if (e.andar >= def.andares) return { ...e, fase: 'fim', resultado: 'vitoria', portas: [], oferta: undefined };
   const andar = e.andar + 1;
