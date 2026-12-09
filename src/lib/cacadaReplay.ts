@@ -223,8 +223,9 @@ export function montarQuadros(
     nivel: monstro.nivel,
     hp: monstro.hp,
     hpMax: monstro.hp,
-    escudo: sobreescudoInicialDoMonstro(monstro.hp),
-    escudoMax: sobreescudoInicialDoMonstro(monstro.hp),
+    // o mesmo Sobreescudo inicial do motor (combat.ts): chefes de vida "sem fim" trazem o seu em sobreescudoInicial
+    escudo: monstro.sobreescudoInicial ?? sobreescudoInicialDoMonstro(monstro.hp),
+    escudoMax: monstro.sobreescudoInicial ?? sobreescudoInicialDoMonstro(monstro.hp),
     status: [],
     enfurecido: false,
   };
