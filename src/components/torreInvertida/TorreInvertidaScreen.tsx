@@ -8,6 +8,7 @@ import { estrelaDoAndarInvertido, montarMonstroDaTorreInvertida } from '@/game/t
 import { andaresDaListaInvertida, cenarioDoAndarInvertido, torreInvertidaDoPersonagem } from '@/lib/torreInvertidaTela';
 import type { RecompensaInvertidaTela } from '@/lib/torreInvertidaTela';
 import { TORRE_INVERTIDA } from '@/rules/torreInvertida';
+import { nivelMaximoDoPersonagem } from '@/rules/grau';
 import { TEXTOS_DA_TORRE_INVERTIDA as T } from '@/rules/textosDaTorreInvertida';
 import { CENARIOS_DA_TORRE, FUNDOS_DA_TORRE, TORRE_UI } from '@/assets/torreUi';
 import { MAPA_DO_POCO } from '@/assets/mapasDoPoco';
@@ -34,8 +35,11 @@ const pixel = { imageRendering: 'pixelated' } as const;
 /** A torre de cabeça para baixo: o fundo da Torre Celestial virado e tingido de violeta (provisório, feito por código). */
 const FILTRO_DO_FUNDO = 'hue-rotate(60deg) saturate(0.85) brightness(0.7)';
 
-/** XP, ouro e o ponto da Árvore de um andar, em quadros pequenos. */
-function Recompensa({ r, tamanho = 38 }: { r: RecompensaInvertidaTela; tamanho?: number }) {
+/**
+ * XP, ouro e o ponto da Árvore de um andar, em quadros pequenos. No nível máximo o XP não entra (o servidor descarta), então
+ * a tela diz isso em vez de prometer "XP +120" (BAL-09).
+ */
+export function Recompensa({ r, tamanho = 38, noTeto = false }: { r: RecompensaInvertidaTela; tamanho?: number; noTeto?: boolean }) {
   const quadro = { width: tamanho, height: tamanho, backgroundImage: `url(${TORRE_UI.molduraPequena})`, backgroundSize: '100% 100%', ...pixel } as const;
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
@@ -50,7 +54,7 @@ function Recompensa({ r, tamanho = 38 }: { r: RecompensaInvertidaTela; tamanho?:
           <span className="absolute -bottom-1 right-0 text-[9px] font-black leading-none px-0.5 rounded-sm" style={{ backgroundColor: '#000000cc', color: '#F5E3B3' }}>+1</span>
         </div>
       )}
-      <b className="text-[11px]">{T.xp(r.xp)}</b>
+      <b className="text-[11px]">{noTeto ? T.xpNoTeto : T.xp(r.xp)}</b>
     </div>
   );
 }
@@ -134,6 +138,7 @@ export function TorreInvertidaScreen({ character, onCharacterChange, tokenFresco
   }
 
   const torre = torreInvertidaDoPersonagem(character);
+  const noTeto = character.nivel >= nivelMaximoDoPersonagem(character);
   const fundo = FUNDOS_DA_TORRE[Math.min(3, Math.floor(((torre.andar ?? TORRE_INVERTIDA.andares) - 1) * 4 / TORRE_INVERTIDA.andares))];
   const emTorre = etapa.tipo === 'torre' && !torre.completa && torre.andar !== null;
 
@@ -190,7 +195,7 @@ export function TorreInvertidaScreen({ character, onCharacterChange, tokenFresco
               </section>
               <div className="mt-2 flex items-center gap-1.5">
                 <span className="text-[11px] font-cinzel font-black uppercase shrink-0">{T.recompensas}</span>
-                <div className="flex-1 min-w-0">{torre.recompensa && <Recompensa r={torre.recompensa} />}</div>
+                <div className="flex-1 min-w-0">{torre.recompensa && <Recompensa r={torre.recompensa} noTeto={noTeto} />}</div>
                 {torre.bloqueio && <span className="text-[11px] font-cinzel font-black text-right" style={{ color: '#7a1010' }}>{torre.bloqueio}</span>}
               </div>
               <button type="button" disabled={ocupado || !!torre.bloqueio} onClick={descer} aria-label={T.descer}
@@ -214,7 +219,7 @@ export function TorreInvertidaScreen({ character, onCharacterChange, tokenFresco
                 <div className="text-sm flex items-center justify-center gap-1 font-semibold">{t.chefe && <Crown className="w-3.5 h-3.5" style={{ color: '#9a6a00' }} />} {t.nome}</div>
                 {t.venceu ? (
                   <div className="flex justify-center">
-                    <Recompensa r={{ xp: t.xpGanho, ouro: t.ouroGanho, pontoDaArvore: t.pontosDaArvore > 0 }} tamanho={42} />
+                    <Recompensa r={{ xp: t.xpGanho, ouro: t.ouroGanho, pontoDaArvore: t.pontosDaArvore > 0 }} tamanho={42} noTeto={etapa.antes.nivel >= nivelMaximoDoPersonagem(etapa.antes)} />
                   </div>
                 ) : (
                   <div className="inline-flex items-center justify-center gap-1 text-sm font-semibold" style={{ color: '#7a1010' }}><Skull className="w-4 h-4" /> {T.nadaPerdido(t.andar)}</div>

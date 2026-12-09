@@ -9,6 +9,8 @@ export const TEXTOS_DA_TORRE_INVERTIDA = {
   chefe: 'Chefe',
   recompensas: 'Recompensas',
   xp: (n: number) => `XP +${n}`,
+  /** No nível máximo o XP não entra (proposta, a confirmar: trocar por outra recompensa no teto). */
+  xpNoTeto: 'XP: nível máximo',
   ouro: (n: number) => `Ouro +${n}`,
   pontoDaArvore: 'Ponto da Árvore dos Caminhos',
   proximoChefe: (nome: string, andar: number, faltam: number) => `Próximo chefe: ${nome} no andar −${andar} (faltam ${faltam})`,

@@ -159,10 +159,10 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     );
   }
   if (cena === 'torre-invertida') {
-    // a Torre Invertida sem login: estado=torre|resultado|derrota|completa, andar=N (o andar que o personagem enfrenta)
+    // a Torre Invertida sem login: estado=torre|resultado|derrota|completa, andar=N (o andar que o personagem enfrenta), nivel=N (60 = no teto)
     const estado = opcoes.estado ?? 'torre';
     const andar = n('andar', 1);
-    const c = heroi({ nivel: 45, grau: 2, torreInvertidaAndar: estado === 'completa' ? 100 : andar - 1, arvorePontosExtras: andar > 15 ? 1 : 0 });
+    const c = heroi({ nivel: n('nivel', 45), grau: 2, torreInvertidaAndar: estado === 'completa' ? 100 : andar - 1, arvorePontosExtras: andar > 15 ? 1 : 0 });
     const venceu = estado !== 'derrota';
     const r = recompensaDoAndarInvertido(andar);
     const monstro = montarMonstroDaTorreInvertida(andar);
