@@ -12,7 +12,8 @@ export const TEXTOS_DA_FICHA = {
     alma: 'Alma',
     almaBloqueada: 'Alma (abre no nível {nivel})',
   },
-  identidade: { nivelMaximo: 'Nível máximo', xp: 'XP', nivel: 'Nv. {nivel}/{max}' },
+  // xpNoTeto: o rótulo curto da barra de XP do Hub no nível máximo do Grau (proposta, a confirmar; BUG-HUD-01)
+  identidade: { nivelMaximo: 'Nível máximo', xp: 'XP', nivel: 'Nv. {nivel}/{max}', xpNoTeto: 'Máx.' },
   atributos: {
     titulo: 'Atributos',
     explicacoes: 'Explicações',

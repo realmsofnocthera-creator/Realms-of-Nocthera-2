@@ -11,6 +11,8 @@ import { xpParaProximoNivel } from '@/game';
 import { formatarCompacto, formatarTotal } from '@/rules/numerosCompactos';
 import { XP_TABLE } from '@/rules/xpTable';
 import { GAME_CONFIG } from '@/rules/config';
+import { nivelMaximoDoPersonagem } from '@/rules/grau';
+import { TEXTOS_DA_FICHA } from '@/rules/textosDaFicha';
 import { NOCTHERA_THEME } from '@/theme/theme';
 import { HUD_ICONS } from '@/assets/hud';
 import { MolduraDoAvatar } from '@/components/perfil/MolduraDoAvatar';
@@ -35,11 +37,15 @@ function obterXpProximoNivelSeguro(nivel: number): number {
 
 export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
   const { colors } = NOCTHERA_THEME;
-  const xpProximoNivel = obterXpProximoNivelSeguro(personagem.nivel);
-  const percentualXp =
-    xpProximoNivel > 0
+  // no teto do Grau (30 no Grau I, 60 no Grau II) não há próximo nível: a barra fica cheia e diz "Máx." (BUG-HUD-01)
+  const noTeto = personagem.nivel >= nivelMaximoDoPersonagem(personagem);
+  const xpProximoNivel = noTeto ? 0 : obterXpProximoNivelSeguro(personagem.nivel);
+  const percentualXp = noTeto
+    ? 100
+    : xpProximoNivel > 0
       ? Math.min(100, Math.max(0, Math.floor((personagem.xpAtual / xpProximoNivel) * 100)))
       : 0;
+  const { xpNoTeto, nivelMaximo } = TEXTOS_DA_FICHA.identidade;
 
   // Toque em Ouro, Diamantes ou XP: mostra o total por extenso por alguns segundos (a tela mostra K, M e B)
   const [totalAberto, setTotalAberto] = useState<'ouro' | 'diamantes' | 'xp' | null>(null);
@@ -164,15 +170,15 @@ export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
             <button
               type="button"
               onClick={() => alternarTotal('xp')}
-              aria-label={`XP: ${formatarTotal(personagem.xpAtual)} de ${formatarTotal(xpProximoNivel)}`}
+              aria-label={noTeto ? `XP: ${nivelMaximo}` : `XP: ${formatarTotal(personagem.xpAtual)} de ${formatarTotal(xpProximoNivel)}`}
               className="relative flex items-center gap-1.5 sm:gap-2 cursor-pointer min-w-0"
             >
               <div
                 className="barra-pixel relative w-7 sm:w-20 md:w-24 h-2 sm:h-2.5 shrink-0 overflow-hidden"
                 role="progressbar"
-                aria-valuenow={personagem.xpAtual}
+                aria-valuenow={noTeto ? 100 : personagem.xpAtual}
                 aria-valuemin={0}
-                aria-valuemax={xpProximoNivel}
+                aria-valuemax={noTeto ? 100 : xpProximoNivel}
                 aria-label="Progresso de XP"
               >
                 <div
@@ -185,11 +191,11 @@ export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
                 />
               </div>
               <span className="hidden sm:inline font-[family-name:var(--font-silk)] text-[10px] shrink-0 text-[#E2D6B6]">
-                {formatarCompacto(personagem.xpAtual)}/{formatarCompacto(xpProximoNivel)}
+                {noTeto ? xpNoTeto : `${formatarCompacto(personagem.xpAtual)}/${formatarCompacto(xpProximoNivel)}`}
               </span>
               {totalAberto === 'xp' && (
                 <span role="status" className="caixa-pixel absolute left-0 top-full z-40 mt-2 whitespace-nowrap px-2 py-1 text-[11px] text-[#F5F3E0]">
-                  XP {formatarTotal(personagem.xpAtual)} / {formatarTotal(xpProximoNivel)}
+                  {noTeto ? nivelMaximo : `XP ${formatarTotal(personagem.xpAtual)} / ${formatarTotal(xpProximoNivel)}`}
                 </span>
               )}
             </button>
