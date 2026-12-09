@@ -79,10 +79,11 @@ describe('Caçada (servidor)', () => {
     expect(de_novo.character.cacadaChavesVencidas).toEqual([1]);
   });
 
-  it('trava de XP: muito acima da estrela não ganha XP, mas ganha os drops', async () => {
+  it('trava de XP: muito acima da estrela ganha só o piso de XP (BAL-03), mas ganha os drops', async () => {
     await setup('c6', { nivel: 20 });
     const r = await executarCacada('c6', 'lobo-cinzento', { seed: 5 });
-    expect(r.cacada.xpGanho).toBe(0);
+    // o lobo (1★) dá 2 XP; 18 níveis acima, fica no piso: 25% arredondado para 1
+    expect(r.cacada.xpGanho).toBe(1);
     expect(r.cacada.drops.length).toBeGreaterThan(0);
   });
 

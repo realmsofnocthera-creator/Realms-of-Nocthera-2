@@ -44,11 +44,12 @@ describe('Liberação das estrelas', () => {
     expect(estadoDaEstrela(12, 50, [11])).toEqual({ liberada: true });
   });
 
-  it('na 10★ o XP cheio dura 8 níveis acima do mínimo, e depois cai 25% por nível', () => {
+  it('na 10★ o XP cheio dura 8 níveis acima do mínimo, e depois cai 25% por nível até o piso', () => {
     expect(xpDaCacada(112, 31, 39, 8)).toBe(112);
     expect(xpDaCacada(112, 31, 40, 8)).toBe(84);
     expect(xpDaCacada(112, 31, 42, 8)).toBe(28);
-    expect(xpDaCacada(112, 31, 43, 8)).toBe(0);
+    expect(xpDaCacada(112, 31, 43, 8)).toBe(28); // o piso de 25% (BAL-03): antes zerava
+    expect(xpDaCacada(112, 31, 60, 8)).toBe(28);
     expect(xpDaCacada(112, 31, 35)).toBe(84); // o padrão (3 níveis) continua valendo para as outras
   });
 
@@ -68,8 +69,15 @@ describe('Liberação das estrelas', () => {
 });
 
 describe('XP com a trava contra farm', () => {
-  it('cheio até o mínimo + 3, depois −25% por nível até zerar', () => {
-    expect([2, 5, 6, 7, 8, 9, 30].map((n) => xpDaCacada(100, 2, n))).toEqual([100, 100, 75, 50, 25, 0, 0]);
+  it('cheio até o mínimo + 3, depois −25% por nível até o piso de 25% (BAL-03: antes zerava)', () => {
+    expect([2, 5, 6, 7, 8, 9, 30].map((n) => xpDaCacada(100, 2, n))).toEqual([100, 100, 75, 50, 25, 25, 25]);
+  });
+  it('uma luta vencida nunca paga 0 XP: o piso arredonda para no mínimo 1', () => {
+    // a 1★ dá 2 XP: 25% seria 0,5
+    expect(xpDaCacada(2, 2, 30)).toBe(1);
+    expect(xpDaCacada(8, 8, 20)).toBe(2);
+    // quem não dá XP continua sem dar
+    expect(xpDaCacada(0, 2, 30)).toBe(0);
   });
 });
 

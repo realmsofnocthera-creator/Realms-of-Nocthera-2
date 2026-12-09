@@ -54,7 +54,10 @@ export const GAME_CONFIG = {
   ENFURECIDO_BONUS_DANO_PERCENTUAL: 20,
   // Todo monstro começa a luta com Sobreescudo igual a este % do HP dele (decidido pelo Yuri em 13/10/2026)
   SOBREESCUDO_MONSTRO_PERCENTUAL_HP: 10,
-  // Caçada: XP cheio até o nível mínimo da estrela + 3; depois cai 25% por nível (zera 4 níveis depois)
+  // Caçada: XP cheio até o nível mínimo da estrela + 3; depois cai 25% por nível até o piso
   CACADA_XP_NIVEIS_CHEIOS: 3,
   CACADA_XP_QUEDA_POR_NIVEL_PERCENTUAL: 25,
+  // Piso do XP da Caçada: a luta vencida nunca paga menos que 25% do XP dela (e pelo menos 1). Antes zerava 4 níveis depois
+  // e o jogador via "0 XP" (BAL-03, ciclo de testes de 09/12/2026). Proposta, a confirmar pelo Yuri.
+  CACADA_XP_PISO_PERCENTUAL: 25,
 } as const;

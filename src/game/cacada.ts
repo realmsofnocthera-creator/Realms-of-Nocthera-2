@@ -51,8 +51,9 @@ export function ranqueLiberado(ranque: RanqueCacada, nivel: number, chavesVencid
 }
 
 /**
- * XP curto da Caçada com a trava contra farm: cheio até o nível mínimo da estrela + 3 (ou os `niveisCheios` da estrela); depois cai 25% por nível.
- * Ex.: 1★ (nível 2): cheio do 2 ao 5, 75% no 6, 50% no 7, 25% no 8 e zero do 9 em diante.
+ * XP curto da Caçada com a trava contra farm: cheio até o nível mínimo da estrela + 3 (ou os `niveisCheios` da estrela); depois cai 25% por nível
+ * até o piso de 25% (`CACADA_XP_PISO_PERCENTUAL`, proposta a confirmar), nunca menos de 1 numa luta que dá XP.
+ * Ex.: 1★ (XP 2, nível 2): 2 do 2 ao 5; 1 do 6 em diante (antes zerava no 9).
  */
 export function xpDaCacada(
   xpBase: number,
@@ -62,8 +63,9 @@ export function xpDaCacada(
 ): number {
   const acima = nivelPersonagem - (nivelMinimoEstrela + niveisCheios);
   if (acima <= 0) return xpBase;
-  const percentual = Math.max(0, 100 - acima * GAME_CONFIG.CACADA_XP_QUEDA_POR_NIVEL_PERCENTUAL);
-  return Math.floor((xpBase * percentual) / 100);
+  if (xpBase <= 0) return 0;
+  const percentual = Math.max(GAME_CONFIG.CACADA_XP_PISO_PERCENTUAL, 100 - acima * GAME_CONFIG.CACADA_XP_QUEDA_POR_NIVEL_PERCENTUAL);
+  return Math.max(1, Math.floor((xpBase * percentual) / 100));
 }
 
 export interface DropSorteado {
