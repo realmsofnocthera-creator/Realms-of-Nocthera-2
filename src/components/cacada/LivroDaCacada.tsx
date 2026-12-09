@@ -3,10 +3,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { QuadrosDaVirada, useViradaDoLivro } from './useViradaDoLivro';
 import { Crown, Lock } from 'lucide-react';
-import type { RanqueCacada } from '@/rules/cacada';
+import { ESTRELAS_CACADA, type RanqueCacada } from '@/rules/cacada';
 import { LIVRO_DA_CACADA as L, caixaEmPorcento } from '@/assets/cacadaLivroUi';
 import { LIVRO_DAS_PROVACOES as P } from '@/assets/provacoesLivroUi';
-import { estrelasDoRanque, monstrosDaEstrela, ranquesDaCacada, type MonstroTela } from '@/lib/cacadaTela';
+import { estrelaDaProximaChave, estrelasDoRanque, monstroChaveDaEstrela, monstrosDaEstrela, ranquesDaCacada, type MonstroTela } from '@/lib/cacadaTela';
 import { estrelasDoGrupo, fitaDaEstrela, grupoDeFitas, gruposDeEstrelas, ladoNaPagina, paginasDeMonstros } from '@/lib/cacadaLivro';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DA_CACADA as T } from '@/rules/textosDaCacada';
@@ -45,6 +45,14 @@ export function primeiroMonstro(estrela: number): string {
 /** O lugar inicial do livro: ranque Baixo, 1★, primeiro monstro. */
 export function lugarInicial(): LugarNoLivro {
   return { ranque: 'baixo', estrela: 1, monstroId: primeiroMonstro(1) };
+}
+
+/** Onde o livro abre para este personagem: no monstro-chave que falta vencer (BAL-10) ou, sem nenhum, no começo. */
+export function lugarInicialDoPersonagem(c: Pick<CharacterDocument, 'nivel' | 'cacadaChavesVencidas'>): LugarNoLivro {
+  const estrela = estrelaDaProximaChave(c);
+  const chave = estrela ? monstroChaveDaEstrela(estrela) : undefined;
+  if (!estrela || !chave) return lugarInicial();
+  return { ranque: ESTRELAS_CACADA.find((e) => e.estrela === estrela)!.ranque, estrela, monstroId: chave.id };
 }
 
 function MonstroNaLista({ monstro, indice, escolhido, aoEscolher }: { monstro: MonstroTela; indice: number; escolhido: boolean; aoEscolher: () => void }) {

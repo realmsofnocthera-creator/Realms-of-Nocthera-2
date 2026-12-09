@@ -16,7 +16,7 @@ import { espoliosDaLuta } from './espolios';
 import { ICONE_MONSTRO } from '@/lib/cacadaArte';
 import { resolveAvatarSrc } from '@/assets/avatars';
 import { XP_TABLE } from '@/rules/xpTable';
-import { LivroDaCacada, lugarInicial, type LugarNoLivro } from './LivroDaCacada';
+import { LivroDaCacada, lugarInicialDoPersonagem, type LugarNoLivro } from './LivroDaCacada';
 
 interface CacadaScreenProps {
   character: CharacterDocument;
@@ -45,7 +45,7 @@ const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
  */
 export function CacadaScreen({ character, onCharacterChange, tokenFresco }: CacadaScreenProps) {
   const [fase, setFase] = useState<Fase>({ tipo: 'livro' });
-  const [lugar, setLugar] = useState<LugarNoLivro>(lugarInicial);
+  const [lugar, setLugar] = useState<LugarNoLivro>(() => lugarInicialDoPersonagem(character));
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 

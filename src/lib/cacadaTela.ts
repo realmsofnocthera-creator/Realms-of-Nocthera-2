@@ -52,6 +52,29 @@ export interface EstrelaTela {
   chave: string | null;
 }
 
+/** O monstro-chave de uma estrela (o dado da Caçada), ou undefined. */
+export const monstroChaveDaEstrela = (estrela: number) => MONSTROS_CACADA_DADOS.find((m) => m.estrela === estrela && m.chave === true);
+
+/** O aviso de estrela trancada pela chave, com o nome do monstro (BAL-10: antes só dizia a estrela). */
+function textoDoBloqueioPorChave(anterior: number): string {
+  const chave = monstroChaveDaEstrela(anterior);
+  return chave ? `Vença ${chave.nome.split(',')[0]}, o monstro-chave da ${anterior}★` : `Vença o monstro-chave da ${anterior}★`;
+}
+
+/**
+ * A estrela cujo monstro-chave o jogador precisa vencer agora: a mais alta já liberada cuja chave ainda não foi vencida e
+ * que abre a estrela seguinte. O livro abre nela, no monstro-chave (BAL-10: no ciclo de testes o robô fez 100 lutas na 1★
+ * sem achar a chave, que fica na última página). Sem nenhuma, null.
+ */
+export function estrelaDaProximaChave(c: Personagem): number | null {
+  const vencidas = c.cacadaChavesVencidas ?? [];
+  const candidatas = ESTRELAS_CACADA.filter((e) => {
+    const seguinte = ESTRELAS_CACADA.find((x) => x.estrela === e.estrela + 1);
+    return !!seguinte && !seguinte.semChaveAnterior && !vencidas.includes(e.estrela) && estadoDaEstrela(e.estrela, c.nivel, vencidas).liberada && !!monstroChaveDaEstrela(e.estrela);
+  });
+  return candidatas.length ? candidatas[candidatas.length - 1].estrela : null;
+}
+
 export function estrelasDoRanque(c: Personagem, ranque: RanqueCacada): EstrelaTela[] {
   return ESTRELAS_CACADA.filter((e) => e.ranque === ranque).map((e) => {
     const estado = estadoDaEstrela(e.estrela, c.nivel, c.cacadaChavesVencidas);
@@ -64,7 +87,7 @@ export function estrelasDoRanque(c: Personagem, ranque: RanqueCacada): EstrelaTe
         ? null
         : estado.motivo === 'nivelInsuficiente'
           ? `Requer nível ${e.nivelMinimo}`
-          : `Vença o monstro-chave da ${e.estrela - 1}★`,
+          : textoDoBloqueioPorChave(e.estrela - 1),
       chaveVencida: (c.cacadaChavesVencidas ?? []).includes(e.estrela),
       quantidadeMonstros: monstros.length,
       chave: monstros.find((m) => m.chave)?.nome ?? null,
