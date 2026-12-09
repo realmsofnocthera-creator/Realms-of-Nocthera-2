@@ -147,9 +147,10 @@ const CENA = { w: 1024, h: 1536, topo: 0.28, base: 0.94, monstroX: 0.4, monstroP
 /** Na cena de um chefe mundial o chefe fica no alto (onde a arte o desenhou) e o herói embaixo, no centro; a janela mostra a cena toda. */
 export function geometriaDaCena(largura: number, altura: number, alvoDoChefe?: AlvoDoChefe) {
   const cena = alvoDoChefe ? { ...CENA, topo: 0, base: 1, monstroX: alvoDoChefe.x, monstroPes: alvoDoChefe.pes, alturaMonstro: alvoDoChefe.altura, jogadorX: 0.5, jogadorPes: 0.88 } : CENA;
-  // cobre a tela (como `object-cover`), mas sem cortar a faixa da luta (topo a base): numa tela deitada, cobrir a largura
-  // deixava só ~37% da altura do mapa e os monstros saíam por cima (BUG-UI-06); aí o mapa fica no meio, com faixas dos lados
-  const escala = Math.min(Math.max(largura / cena.w, altura / cena.h), altura / ((cena.base - cena.topo) * cena.h));
+  // cobre a tela (como `object-cover`), mas sem cortar demais a faixa da luta (topo a base): numa tela deitada, cobrir a
+  // largura deixava só ~37% da altura do mapa e os monstros saíam por cima (BUG-UI-06). Se a faixa perderia mais de 10%,
+  // o mapa fica no meio, com faixas dos lados; caixas quase quadradas continuam cobertas
+  const escala = Math.min(Math.max(largura / cena.w, altura / cena.h), altura / (0.9 * (cena.base - cena.topo) * cena.h));
   const imgW = cena.w * escala;
   const imgH = cena.h * escala;
   const esq = (imgW - largura) / 2;
@@ -482,7 +483,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
 
       {/* canto de cima à esquerda: o turno e as opções */}
       <ControlesDaLuta turno={q.turno} rapido={rapido} alternarRapido={() => setRapido((r) => !r)} naAbertura={abertura}
-        pular={() => { setAbertura(false); setIndice(quadros.length - 1); }} dataTutorial="combate-controles" />
+        pular={() => { setAbertura(false); setIndice(quadros.length - 1); }} comTutorial />
 
       {/* canto de cima à direita: a vida do inimigo */}
       <div className="absolute right-2 top-[max(64px,calc(env(safe-area-inset-top)+56px))] z-20 w-[62%] max-w-[300px]" data-tutorial="combate-inimigo">
@@ -568,11 +569,11 @@ export const MOLDURA: React.CSSProperties = { backgroundColor: 'rgba(20, 8, 10, 
  * Durante a abertura (a camada de tela cheia em `z-[100]`), eles sobem para cima dela: antes, o toque no "pular" caía na
  * abertura, que só se fechava, e era preciso tocar de novo (BUG-UI-04). `pular` deve fechar a abertura e ir ao fim.
  */
-export function ControlesDaLuta({ turno, rapido, alternarRapido, pular, naAbertura, dataTutorial }: {
-  turno: number; rapido: boolean; alternarRapido: () => void; pular: () => void; naAbertura: boolean; dataTutorial?: string;
+export function ControlesDaLuta({ turno, rapido, alternarRapido, pular, naAbertura, comTutorial }: {
+  turno: number; rapido: boolean; alternarRapido: () => void; pular: () => void; naAbertura: boolean; /** marca o destaque do tutorial (só a Caçada) */ comTutorial?: boolean;
 }) {
   return (
-    <div className={`absolute left-2 top-[max(8px,env(safe-area-inset-top))] ${naAbertura ? 'z-[110]' : 'z-20'} flex items-center gap-1.5`} data-tutorial={dataTutorial}>
+    <div className={`absolute left-2 top-[max(8px,env(safe-area-inset-top))] ${naAbertura ? 'z-[110]' : 'z-20'} flex items-center gap-1.5`} data-tutorial={comTutorial ? 'combate-controles' : undefined}>
       <div className="h-10 pl-1.5 pr-3 flex items-center gap-1.5 border-2 font-cinzel font-black text-[18px] text-[#F3E6CC]" style={MOLDURA} aria-label={textoDaFicha(T.turno, { n: turno })}>
         <Hourglass className="w-5 h-5" style={{ color: '#E9B872' }} aria-hidden="true" />
         {turno}
