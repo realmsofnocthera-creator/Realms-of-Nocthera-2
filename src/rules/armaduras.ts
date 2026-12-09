@@ -68,6 +68,7 @@ export const FAIXA_SORTEIO_ARMADURA: Readonly<Record<RaridadeArma, { min: number
   epico: { min: 12, max: 20 },
   lendario: { min: 20, max: 30 },
   mitico: { min: 30, max: 45 },
+  divino: { min: 45, max: 60 }, // PROPOSTA, a confirmar (o Divino é um degrau acima do Mítico)
 };
 
 /** Níveis de habilidade do conjunto inteiro (5 peças), pela raridade. */
@@ -78,6 +79,7 @@ export const NIVEIS_HABILIDADE_CONJUNTO: Readonly<Record<RaridadeArma, number>> 
   epico: 10,
   lendario: 11,
   mitico: 12,
+  divino: 13, // PROPOSTA, a confirmar
 };
 
 function inteiroEntre(min: number, max: number, aleatorio: () => number): number {

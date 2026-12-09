@@ -2,6 +2,7 @@ import type { CharacterDocument } from '@/server/characterService';
 import { DADOS_CACADA_MAP, ESTRELAS_CACADA, MONSTROS_CACADA_DADOS, MONSTROS_CACADA_MAP, RanqueCacada } from '@/rules/cacada';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { RARIDADE_MAP, RaridadeMaterial } from '@/rules/raridades';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
 import { estadoDaEstrela, ranqueLiberado } from '@/game/cacada';
 import type { Elemento } from '@/rules/elements';
 import { CORPOS, NOMES_TIPO_GOLPE, type TipoGolpe } from '@/rules/corposMonstros';
@@ -16,7 +17,15 @@ export const NOME_ELEMENTO: Readonly<Record<Elemento, string>> = {
 
 export const COR_RARIDADE: Readonly<Record<RaridadeMaterial, string>> = {
   comum: '#B8B8B8', raro: '#5FCB6A', muitoRaro: '#5AA7F0', epico: '#C27BF0', lendario: '#F3B13C',
+  // Divino: branco-pérola, aprovado pelo Yuri em 01/12/2026 (vem com halo e selo "✦" nas telas, para a cor não ser o único sinal).
+  divino: '#FFF4D6',
 };
+
+/** As cores também valem para os materiais de mundo Míticos (vermelho, o mesmo das armas Míticas). */
+export const COR_RARIDADE_MUNDO: Readonly<Record<RaridadeMundo, string>> = { ...COR_RARIDADE, mitico: '#E5484D' };
+
+/** O nome de uma raridade de material de mundo (a Mítica não tem entrada na tabela de drops dos monstros). */
+export const NOME_RARIDADE_MUNDO = (r: RaridadeMundo): string => (r === 'mitico' ? 'Mítico' : RARIDADE_MAP[r].nome);
 
 export interface RanqueTela {
   ranque: RanqueCacada;
@@ -29,7 +38,7 @@ export interface RanqueTela {
 export function ranquesDaCacada(c: Personagem): RanqueTela[] {
   return [
     { ranque: 'baixo', nome: 'Ranque Baixo', faixa: '1★ a 5★', liberado: ranqueLiberado('baixo', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 2' },
-    { ranque: 'alto', nome: 'Ranque Alto', faixa: '6★ a 9★', liberado: ranqueLiberado('alto', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 20 e o monstro-chave da 5★' },
+    { ranque: 'alto', nome: 'Ranque Alto', faixa: '6★ a 12★', liberado: ranqueLiberado('alto', c.nivel, c.cacadaChavesVencidas), requisito: 'Nível 20 e o monstro-chave da 5★' },
   ];
 }
 
@@ -157,5 +166,5 @@ export function estrelaDoMonstro(id: string): number | null {
 
 /** Todas as criaturas do jogo, da 1★ à 9★ (a ordem em que aparecem na Caçada). */
 export function todosOsMonstros(): MonstroTela[] {
-  return Array.from({ length: 9 }, (_, i) => monstrosDaEstrela(i + 1)).flat();
+  return ESTRELAS_CACADA.flatMap((e) => monstrosDaEstrela(e.estrela));
 }

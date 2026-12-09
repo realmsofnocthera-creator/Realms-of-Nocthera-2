@@ -10,7 +10,8 @@ import {
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { RARIDADE_MAP, RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
-import { BILHETE_DE_MELHORIA, diversosDaRaridade } from './forja';
+import { BILHETE_DE_MELHORIA, BILHETE_DIVINO, diversosDaRaridade } from './forja';
+import { GRAU_2, grauDoPersonagem } from '@/rules/grau';
 import type { MonsterDefinition } from '@/rules/monsters';
 import { temId } from '@/lib/mapaSeguro';
 
@@ -33,7 +34,7 @@ export function estadoDaEstrela(
   const def = ESTRELAS_CACADA.find((e) => e.estrela === estrela);
   if (!def) return { liberada: false, motivo: 'estrelaInvalida' };
   if (nivel < def.nivelMinimo) return { liberada: false, motivo: 'nivelInsuficiente' };
-  if (estrela > 1 && !(chavesVencidas ?? []).includes(estrela - 1)) {
+  if (estrela > 1 && !def.semChaveAnterior && !(chavesVencidas ?? []).includes(estrela - 1)) {
     return { liberada: false, motivo: 'chaveAnteriorPendente' };
   }
   return { liberada: true };
@@ -50,11 +51,16 @@ export function ranqueLiberado(ranque: RanqueCacada, nivel: number, chavesVencid
 }
 
 /**
- * XP curto da Caçada com a trava contra farm: cheio até o nível mínimo da estrela + 3; depois cai 25% por nível.
+ * XP curto da Caçada com a trava contra farm: cheio até o nível mínimo da estrela + 3 (ou os `niveisCheios` da estrela); depois cai 25% por nível.
  * Ex.: 1★ (nível 2): cheio do 2 ao 5, 75% no 6, 50% no 7, 25% no 8 e zero do 9 em diante.
  */
-export function xpDaCacada(xpBase: number, nivelMinimoEstrela: number, nivelPersonagem: number): number {
-  const acima = nivelPersonagem - (nivelMinimoEstrela + GAME_CONFIG.CACADA_XP_NIVEIS_CHEIOS);
+export function xpDaCacada(
+  xpBase: number,
+  nivelMinimoEstrela: number,
+  nivelPersonagem: number,
+  niveisCheios: number = GAME_CONFIG.CACADA_XP_NIVEIS_CHEIOS
+): number {
+  const acima = nivelPersonagem - (nivelMinimoEstrela + niveisCheios);
   if (acima <= 0) return xpBase;
   const percentual = Math.max(0, 100 - acima * GAME_CONFIG.CACADA_XP_QUEDA_POR_NIVEL_PERCENTUAL);
   return Math.floor((xpBase * percentual) / 100);
@@ -93,7 +99,7 @@ const INDICE_SORTEIO_EXTRAS = 50;
 
 /**
  * Extras de uma vitória na Caçada: para cada raridade que o monstro dropa, 1% de cair um dos dois diversos
- * de mundo daquela raridade; nos monstros 9★, 1% de cair um Bilhete de melhoria.
+ * de mundo daquela raridade; nos monstros 9★ em diante, 1% de cair um Bilhete de melhoria; nos 12★, 1% de cair um Bilhete divino.
  * `bonusDiversoPontos` soma pontos percentuais à chance do diverso (Entomologista, habilidade de armadura).
  */
 export function sortearDropsExtras(
@@ -113,10 +119,26 @@ export function sortearDropsExtras(
       resultado.push({ materialId: opcoes[Math.min(opcoes.length - 1, Math.floor((escolha / 100) * opcoes.length))], quantidade: 1 });
     }
   }
-  if (estrela === 9 && sorteio(i) < CUSTOMIZACAO.chanceBilhete9EstrelasPercentual) {
+  if (estrela >= 9 && sorteio(i) < CUSTOMIZACAO.chanceBilhete9EstrelasPercentual) {
     resultado.push({ materialId: BILHETE_DE_MELHORIA.id, quantidade: 1 });
   }
+  // Bilhete divino (decidido pelo Yuri em 01/12/2026): só nos monstros 12★ (chance proposta, a confirmar).
+  if (estrela >= 12 && sorteio(i + 1) < CUSTOMIZACAO.chanceBilheteDivino12EstrelasPercentual) {
+    resultado.push({ materialId: BILHETE_DIVINO.id, quantidade: 1 });
+  }
   return resultado;
+}
+
+/** O sorteio do Selo da Travessia usa um índice só dele, para não mexer nos sorteios dos outros drops. */
+const INDICE_SORTEIO_SELO_DO_GRAU_2 = 120;
+
+/**
+ * Selo da Travessia (Grau II): os monstros 9★ dropam 1 com 10% de chance por vitória (sem bônus de Sorte, para a conta
+ * de "cerca de 100 vitórias para os 10 selos" valer para todos). Quem já liberou o Grau II não recebe mais.
+ */
+export function sortearSeloDoGrau2(estrela: number, sorteio: (indice: number) => number, personagem: { grau?: number }): DropSorteado[] {
+  if (grauDoPersonagem(personagem) === 2 || estrela !== GRAU_2.ESTRELA_DO_DROP) return [];
+  return sorteio(INDICE_SORTEIO_SELO_DO_GRAU_2) < GRAU_2.CHANCE_DO_DROP_PERCENTUAL ? [{ materialId: GRAU_2.SELO_ID, quantidade: 1 }] : [];
 }
 
 /** Gerador determinístico dos drops a partir da semente do combate (o drop é reproduzível e não vem do cliente). */

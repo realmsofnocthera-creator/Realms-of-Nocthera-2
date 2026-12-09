@@ -39,7 +39,7 @@ export function resolverDanoHabilidade(
     r.bonusContraCondicao && (ctx.alvo.condicoes ?? []).includes(r.bonusContraCondicao.condicao)
       ? r.bonusContraCondicao.percentual
       : 0,
-    r.bonusPorMarca ? bonusDanoPorMarcas(ctx.alvo.marcas) : 0,
+    r.bonusPorMarca ? bonusDanoPorMarcas(ctx.alvo.marcas, ctx.marcasExtras) : 0,
     r.bonusContraElementoAlvo && ctx.alvo.elemento === r.bonusContraElementoAlvo.elemento
       ? r.bonusContraElementoAlvo.percentual
       : 0,

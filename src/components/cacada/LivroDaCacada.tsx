@@ -7,7 +7,7 @@ import type { RanqueCacada } from '@/rules/cacada';
 import { LIVRO_DA_CACADA as L, caixaEmPorcento } from '@/assets/cacadaLivroUi';
 import { LIVRO_DAS_PROVACOES as P } from '@/assets/provacoesLivroUi';
 import { estrelasDoRanque, monstrosDaEstrela, ranquesDaCacada, type MonstroTela } from '@/lib/cacadaTela';
-import { fitaDaEstrela, ladoNaPagina, paginasDeMonstros } from '@/lib/cacadaLivro';
+import { estrelasDoGrupo, fitaDaEstrela, grupoDeFitas, gruposDeEstrelas, ladoNaPagina, paginasDeMonstros } from '@/lib/cacadaLivro';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DA_CACADA as T } from '@/rules/textosDaCacada';
 import type { CharacterDocument } from '@/server/characterService';
@@ -111,6 +111,12 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
     ir({ ...lugar, estrela, monstroId: primeiroMonstro(estrela) }, estrela > lugar.estrela ? 1 : -1);
   };
 
+  const grupos = gruposDeEstrelas(estrelas);
+  const irParaGrupo = (primeira: number) => {
+    if (grupoDeFitas(primeira) === grupoDeFitas(lugar.estrela)) return;
+    ir({ ...lugar, estrela: primeira, monstroId: primeiroMonstro(primeira) }, primeira > lugar.estrela ? 1 : -1);
+  };
+
   // setas do teclado
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -177,7 +183,7 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
         })}
 
         {/* as fitas da borda (estrelas) */}
-        {estrelas.map((e) => {
+        {estrelasDoGrupo(estrelas, lugar.estrela).map((e) => {
           const fita = L.fitas[fitaDaEstrela(e.estrela)];
           const ativa = e.estrela === lugar.estrela;
           return (
@@ -220,6 +226,38 @@ export function LivroDaCacada({ personagem, lugar, aoMudarLugar, ocupado, aoCaca
         {/* a página virando, por cima de tudo */}
         <QuadrosDaVirada virando={virando} quadro={quadro} />
       </div>
+
+      {/* o seletor dos grupos de 5 estrelas: só aparece quando o ranque passa de 5 estrelas (o Alto: 6★ a 10★, 11★ em diante) */}
+      {grupos.length > 1 && (
+        <div role="tablist" aria-label={T.grupos} className="flex items-center justify-center gap-[2cqw] mt-[2.6cqw]">
+          <span className="font-cinzel font-bold uppercase tracking-wider text-[2.6cqw] leading-none" style={{ color: '#C9B7A0', textShadow: SOMBRA_CLARA }}>{T.grupos}</span>
+          {grupos.map((g) => {
+            const aberto = g.grupo === grupoDeFitas(lugar.estrela);
+            const faixa = g.primeira === g.ultima ? textoDaFicha(T.grupoRotuloUnico, { n: g.primeira }) : textoDaFicha(T.grupoRotulo, { primeira: g.primeira, ultima: g.ultima });
+            return (
+              <button
+                key={g.grupo}
+                type="button"
+                role="tab"
+                aria-selected={aberto}
+                aria-label={textoDaFicha(g.liberado ? T.grupoAria : T.grupoBloqueadaAria, { faixa })}
+                onClick={() => irParaGrupo(g.primeira)}
+                className="flex items-center justify-center gap-[1cqw] min-h-[11cqw] px-[3.4cqw] font-cinzel font-black text-[3.6cqw] leading-none whitespace-nowrap cursor-pointer border-[0.5cqw] active:translate-y-px focus-visible:outline focus-visible:outline-[0.6cqw] focus-visible:outline-offset-[0.4cqw] focus-visible:outline-[#FFE9B0]"
+                style={{
+                  color: aberto ? '#FFE9B0' : g.liberado ? '#E7D2B0' : '#B7A58E',
+                  borderColor: aberto ? '#F3C769' : '#2A0F0A',
+                  background: aberto ? 'linear-gradient(#B3261E, #6E130F)' : 'linear-gradient(#5A3320, #34190F)',
+                  boxShadow: 'inset 0 0 0 0.4cqw rgba(243,199,105,0.45), 0 0.6cqw 0 #1A0805',
+                  textShadow: SOMBRA_CLARA,
+                }}
+              >
+                {!g.liberado && <Lock aria-hidden="true" style={{ width: '3.4cqw', height: '3.4cqw' }} />}
+                {faixa}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* os botões de página, a etiqueta e as ações */}
       <nav aria-label={T.livro} className="flex items-center justify-center gap-[4cqw] mt-[2.4cqw]">

@@ -70,9 +70,9 @@ export function bonusDanoPorStatus(
 }
 
 /** Marca: +3% de dano por marca, no máximo +15%. */
-export function bonusDanoPorMarcas(marcas: number | undefined): number {
+export function bonusDanoPorMarcas(marcas: number | undefined, marcasExtras = 0): number {
   return Math.min(
-    GAME_CONFIG.MARCA_BONUS_MAXIMO_PERCENTUAL,
+    GAME_CONFIG.MARCA_BONUS_MAXIMO_PERCENTUAL + marcasExtras * GAME_CONFIG.MARCA_BONUS_POR_MARCA_PERCENTUAL,
     Math.max(0, Math.floor(marcas ?? 0)) * GAME_CONFIG.MARCA_BONUS_POR_MARCA_PERCENTUAL
   );
 }
@@ -82,8 +82,8 @@ export const MARCAS_MAXIMAS = Math.floor(
 );
 
 /** Coloca marcas no alvo (cada golpe da habilidade marcadora = 1 marca), até o máximo que ainda soma bônus. */
-export function adicionarMarcas(alvo: { marcas?: number }, quantidade: number): void {
-  alvo.marcas = Math.min(MARCAS_MAXIMAS, (alvo.marcas ?? 0) + Math.max(0, Math.floor(quantidade)));
+export function adicionarMarcas(alvo: { marcas?: number }, quantidade: number, marcasExtras = 0): void {
+  alvo.marcas = Math.min(MARCAS_MAXIMAS + marcasExtras, (alvo.marcas ?? 0) + Math.max(0, Math.floor(quantidade)));
 }
 
 /** Sangramento e Maldição (instantâneos) deixam o alvo nesse estado até o fim da luta. */

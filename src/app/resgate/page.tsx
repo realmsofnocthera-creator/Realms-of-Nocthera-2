@@ -6,7 +6,7 @@ import { usePersonagemLogado } from '@/lib/usePersonagemLogado';
 import { NOCTHERA_THEME } from '@/theme/theme';
 
 export default function ResgatePage() {
-  const { character, loading, tokenFresco } = usePersonagemLogado();
+  const { character, setCharacter, loading, tokenFresco } = usePersonagemLogado();
   if (loading || !character) {
     const { colors } = NOCTHERA_THEME;
     return (
@@ -15,5 +15,5 @@ export default function ResgatePage() {
       </main>
     );
   }
-  return <ResgateScreen tokenFresco={tokenFresco} />;
+  return <ResgateScreen tokenFresco={tokenFresco} character={character} onCharacterChange={setCharacter} />;
 }

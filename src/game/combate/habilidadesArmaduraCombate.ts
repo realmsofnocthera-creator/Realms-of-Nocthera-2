@@ -1,6 +1,20 @@
+import { curaPorRodadaDaArvore } from './arvoreCombate';
 import { BONUS_ELEMENTO_ARMA_PERCENTUAL } from '@/rules/armas';
 import type { Elemento } from '@/rules/elements';
 import { EFEITOS_STATUS, EfeitoStatus } from '@/rules/statusEffects';
+import { PASSIVAS_COM_EFEITO_FIXO, PASSIVAS_PERIODICAS, type EfeitoFixoDePassiva } from '@/rules/bonusDeConjunto';
+import { IDS_DAS_GEMAS_DE_ASSINATURA } from '@/rules/gemasHabilidades';
+import {
+  bonusChanceStatusDeGemas,
+  bonusCuraDeGemas,
+  bonusDeGema,
+  bonusDanoDeStatusDeGemas,
+  imunidadeInicialDeGemas,
+  reflexoDeDanoDeGemas,
+  reflexoFisicoDeGemas,
+  regeneracaoDeGemas,
+  resistenciaAStatusDeGemas,
+} from './gemasCombate';
 
 /**
  * Habilidades de armadura que dependem do estado da luta (partes 2 e 3): dano e crítico condicionais, a mitigação do
@@ -35,8 +49,76 @@ export interface EstadoGolpeArmadura {
 const por = (valores: readonly number[], nivel: number): number => valores[Math.min(nivel, valores.length) - 1] ?? 0;
 const abaixo = (hp: number, hpMax: number, limitePercentual: number) => hpMax > 0 && hp * 100 < hpMax * limitePercentual;
 
+/**
+ * Exclusivas dos conjuntos Míticos e Divinos do Grau II (10★ a 12★, propostas de 01/12/2026, a confirmar): quais elementos cada uma reforça
+ * (+5%, +10% e +15% de dano) e que status ela deixa mais provável (bônus RELATIVO por nível). O resto de cada uma (Agilidade, mitigação,
+ * resistência e Sobreescudo inicial) vive em `habilidadesArmaduraEfeitos.ts`.
+ */
+const EXCLUSIVAS_DE_ELEMENTO: Readonly<Record<string, readonly Elemento[]>> = {
+  'brasa-de-nythralis': ['fogo', 'sombrio'],
+  'veu-de-umbrakhaan': ['sombrio'],
+  'sentenca-de-aurelhion': ['sagrado'],
+  'teia-de-nhyssara': ['gelo'],
+  'tempestade-de-veyranthor': ['relampago'],
+  'coroa-de-valdrakhor': ['vento'],
+  'asas-de-seraphyel': ['fogo', 'sagrado'],
+  'forja-de-kragmoor': ['fogo'],
+  'olhar-de-ishvaleth': ['sombrio'],
+  'mare-de-thyrmakar': ['relampago'],
+  'monte-de-vhorgrim': ['terra'],
+  'veus-de-nyxarael': ['sombrio'],
+  'geada-de-cryshanth': ['gelo'],
+  'cobranca-de-morgaroth': ['fogo', 'sombrio'],
+  'coro-de-elythrael': ['sagrado'],
+  'ruina-de-drazhkorath': ['fogo', 'vento'],
+  'julgamento-de-ozrakhael': ['sagrado', 'sombrio'],
+};
+const SO_NIVEL_3 = [0, 0, 10] as const;
+const DE_10_A_20 = [10, 15, 20] as const;
+const EXCLUSIVAS_DE_STATUS: Readonly<Record<string, { status: EfeitoStatus; porNivel: readonly number[] }>> = {
+  'brasa-de-nythralis': { status: 'queimadura', porNivel: SO_NIVEL_3 },
+  'veu-de-umbrakhaan': { status: 'maldicao', porNivel: SO_NIVEL_3 },
+  'fome-de-morthalak': { status: 'podridaoEscarlate', porNivel: SO_NIVEL_3 },
+  'sentenca-de-aurelhion': { status: 'loucura', porNivel: DE_10_A_20 },
+  'teia-de-nhyssara': { status: 'congelamento', porNivel: SO_NIVEL_3 },
+  'tempestade-de-veyranthor': { status: 'paralisia', porNivel: DE_10_A_20 },
+  'coroa-de-valdrakhor': { status: 'sono', porNivel: SO_NIVEL_3 },
+  'asas-de-seraphyel': { status: 'queimadura', porNivel: SO_NIVEL_3 },
+  'olhar-de-ishvaleth': { status: 'maldicao', porNivel: SO_NIVEL_3 },
+  'mare-de-thyrmakar': { status: 'paralisia', porNivel: DE_10_A_20 },
+  'monte-de-vhorgrim': { status: 'paralisia', porNivel: SO_NIVEL_3 },
+  'veus-de-nyxarael': { status: 'veneno', porNivel: SO_NIVEL_3 },
+  'geada-de-cryshanth': { status: 'congelamento', porNivel: DE_10_A_20 },
+  'instante-de-zhallurex': { status: 'sono', porNivel: DE_10_A_20 },
+  'cobranca-de-morgaroth': { status: 'sangramento', porNivel: DE_10_A_20 },
+  'coro-de-elythrael': { status: 'loucura', porNivel: SO_NIVEL_3 },
+  'ruina-de-drazhkorath': { status: 'queimadura', porNivel: DE_10_A_20 },
+  'julgamento-de-ozrakhael': { status: 'podridaoEscarlate', porNivel: SO_NIVEL_3 },
+};
+/** Exclusivas que somam +5% de dano com o HP de quem ataca abaixo de 50%, no nível 3. */
+const EXCLUSIVAS_DE_DANO_COM_POUCA_VIDA: readonly string[] = ['tempestade-de-veyranthor', 'mare-de-thyrmakar', 'geada-de-cryshanth', 'ruina-de-drazhkorath'];
+/** Exclusivas que devolvem HP pelo dano causado: % por nível. */
+const EXCLUSIVAS_DE_ROUBO_DE_VIDA: Readonly<Record<string, readonly number[]>> = {
+  'veu-de-umbrakhaan': [1, 2, 3],
+  'fome-de-morthalak': [2, 3, 5],
+  'olhar-de-ishvaleth': [1, 2, 3],
+  'cobranca-de-morgaroth': [0, 0, 3],
+  'julgamento-de-ozrakhael': [1, 2, 3],
+};
+
+/** As passivas de conjunto Divino ativas (ids `conjunto:<conjunto>:<peças>`, com nível 1) e o efeito fixo de cada uma. */
+function passivasDeConjuntoAtivas(h: HabilidadesArmaduraAtivas): EfeitoFixoDePassiva[] {
+  const lista: EfeitoFixoDePassiva[] = [];
+  for (const [id, nivel] of Object.entries(h)) {
+    if (nivel > 0 && id.startsWith('conjunto:') && PASSIVAS_COM_EFEITO_FIXO[id]) lista.push(PASSIVAS_COM_EFEITO_FIXO[id]);
+  }
+  return lista;
+}
+
 /** Habilidades que este módulo aplica no combate. */
 export const HABILIDADES_ARMADURA_NO_MOTOR: ReadonlySet<string> = new Set([
+  ...Object.keys(PASSIVAS_COM_EFEITO_FIXO),
+  ...Object.keys(PASSIVAS_PERIODICAS),
   'resistencia-a-veneno',
   'resistencia-a-paralisia',
   'resistencia-a-sono',
@@ -62,6 +144,15 @@ export const HABILIDADES_ARMADURA_NO_MOTOR: ReadonlySet<string> = new Set([
   'dominio-dos-ceus',
   'espinhos-de-dravakhar',
   'manto-de-urdumor',
+  ...Object.keys(EXCLUSIVAS_DE_ELEMENTO),
+  ...Object.keys(EXCLUSIVAS_DE_STATUS),
+  'fome-de-morthalak',
+  'tempestade-de-veyranthor',
+  'mare-de-thyrmakar',
+  'geada-de-cryshanth',
+  'ruina-de-drazhkorath',
+  'forja-de-kragmoor',
+  'instante-de-zhallurex',
   'reforco-critico',
   'saque-critico',
   'fortificar',
@@ -102,6 +193,8 @@ export const HABILIDADES_ARMADURA_NO_MOTOR: ReadonlySet<string> = new Set([
   'heroismo',
   'indignacao',
   'poder-maximo',
+  // Gemas (Grau II): as 30 de assinatura; os bônus secundários entram como `bonus:<id>` (ver gemasCombate.ts)
+  ...IDS_DAS_GEMAS_DE_ASSINATURA,
 ]);
 
 /** Dano % somado ao golpe de quem tem as habilidades. */
@@ -128,6 +221,11 @@ export function bonusDanoDeArmadura(h: HabilidadesArmaduraAtivas | undefined, e:
   if (nv('fortificar') > 0) total += 3 * pilhasDeFortificar(e.rodada ?? 1);
   // Poder de Diablos (nível 3): com o Sobreescudo zerado
   if (nv('poder-de-diablos') >= 3 && e.sobreescudoAtacante <= 0) total += 8;
+  // Exclusivas do Grau II: Fome de Morthalak (+4%, +8% e +12% de dano) e +5% de dano com o HP abaixo de 50% (nível 3)
+  if (nv('fome-de-morthalak') > 0) total += por([4, 8, 12], nv('fome-de-morthalak'));
+  for (const id of EXCLUSIVAS_DE_DANO_COM_POUCA_VIDA) if (nv(id) >= 3 && abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) total += 5;
+  // Bônus de conjunto Divino: +% de dano com o HP abaixo de 50%
+  if (abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) for (const fx of passivasDeConjuntoAtivas(h)) total += fx.danoComPoucaVida ?? 0;
   return total;
 }
 
@@ -139,6 +237,7 @@ export function bonusCriticoDeArmadura(h: HabilidadesArmaduraAtivas | undefined,
   // Saque Crítico: só o primeiro golpe da luta
   if (nv('saque-critico') > 0 && e.primeiraAcao && indiceGolpe === 0) total += por([18, 36, 60], nv('saque-critico'));
   if (nv('reforco-de-ataque') >= 4) total += 3;
+  total += bonusDeGema(h, 'chance-de-critico');
   if (nv('olho-critico') > 0) total += por([3, 6, 9, 12, 15, 18, 24], nv('olho-critico'));
   if (e.alvoEnfurecido && nv('agitador') > 0) total += por([3, 3, 4, 4, 6, 9, 12], nv('agitador'));
   if (contraFraqueza && nv('exploracao-de-fraqueza') > 0) {
@@ -159,7 +258,7 @@ export function bonusCriticoDeArmadura(h: HabilidadesArmaduraAtivas | undefined,
 /** % de mitigação somado à de quem se defende (Heroísmo: com o HP abaixo de 35%). */
 export function bonusMitigacaoDeArmadura(h: HabilidadesArmaduraAtivas | undefined, hp: number, hpMax: number, rodada = 1): number {
   const nivel = h?.heroismo ?? 0;
-  const heroismo = nivel > 0 && abaixo(hp, hpMax, 35) ? por([10, 10, 20, 20, 20, 30, 30], nivel) : 0;
+  const heroismo = (nivel > 0 && abaixo(hp, hpMax, 35) ? por([10, 10, 20, 20, 20, 30, 30], nivel) : 0) + bonusDeGema(h, 'mitigacao');
   // Fortificar: a cada 3 rodadas de luta, +5% de mitigação (acumula até 3 vezes)
   return heroismo + ((h?.fortificar ?? 0) > 0 ? 5 * pilhasDeFortificar(rodada) : 0);
 }
@@ -197,6 +296,13 @@ export function bonusDanoElementalDeArmadura(
   if (elemento === 'relampago' && (h['tormenta-de-reydras'] ?? 0) > 0) total += por([5, 10, 15], h['tormenta-de-reydras']);
   if (elemento === 'vento' && (h['dominio-dos-ceus'] ?? 0) > 0) total += por([5, 10, 15], h['dominio-dos-ceus']);
   if (elemento === 'fogo' && (h['manto-de-urdumor'] ?? 0) > 0) total += por([5, 10, 15], h['manto-de-urdumor']);
+  for (const [id, elementos] of Object.entries(EXCLUSIVAS_DE_ELEMENTO)) {
+    if ((h[id] ?? 0) > 0 && elementos.includes(elemento)) total += por([5, 10, 15], h[id]);
+  }
+  // Bônus de conjunto Divino: +% de dano do elemento
+  for (const fx of passivasDeConjuntoAtivas(h)) if (fx.danoElemental?.elementos.includes(elemento)) total += fx.danoElemental.percentual;
+  // Instante de Zhallurex nível 3: +10% de dano de Vento
+  if (elemento === 'vento' && (h['instante-de-zhallurex'] ?? 0) >= 3) total += 10;
   if ((h['coalescencia'] ?? 0) > 0 && abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) total += por([6, 12, 18], h['coalescencia']);
   return total;
 }
@@ -220,7 +326,15 @@ export function bonusChanceStatusRelativa(h: HabilidadesArmaduraAtivas | undefin
   }
   if (status === 'paralisia' && (h['tormenta-de-reydras'] ?? 0) > 0) total += por([10, 20, 30], h['tormenta-de-reydras']);
   if (status === 'queimadura' && (h['manto-de-urdumor'] ?? 0) > 0) total += por([0, 20, 40], h['manto-de-urdumor']);
+  // Bônus de conjunto Divino: pontos somados à chance base do status, convertidos em bônus relativo (como o resto desta função)
+  const baseDoStatus = EFEITOS_STATUS[status]?.chanceAtivacao ?? 0;
+  if (baseDoStatus > 0) for (const fx of passivasDeConjuntoAtivas(h)) if (fx.statusPontos?.status === status) total += (fx.statusPontos.pontos * 100) / baseDoStatus;
+  for (const [id, x] of Object.entries(EXCLUSIVAS_DE_STATUS)) {
+    if (x.status === status && (h[id] ?? 0) > 0) total += por(x.porNivel, h[id]);
+  }
   if ((h['coalescencia'] ?? 0) > 0 && abaixo(e.hpAtacante, e.hpMaxAtacante, 50)) total += por([10, 20, 30], h['coalescencia']);
+  // Gemas: Mordida Congelante e Fenda Estável
+  total += bonusChanceStatusDeGemas(h, status);
   return total;
 }
 
@@ -246,7 +360,7 @@ export function adicoesDeStatus(h: HabilidadesArmaduraAtivas | undefined, status
 /** Dano da Queimadura aplicada por quem tem a armadura: Bombardeiro (+10% a +50%) e Artilharia Pesada (+25% e +50%). */
 export function bonusDanoQueimaduraDeArmadura(h: HabilidadesArmaduraAtivas | undefined): number {
   if (!h) return 0;
-  return ((h['bombardeiro'] ?? 0) > 0 ? por([10, 20, 30, 40, 50], h['bombardeiro']) : 0);
+  return ((h['bombardeiro'] ?? 0) > 0 ? por([10, 20, 30, 40, 50], h['bombardeiro']) : 0) + bonusDanoDeStatusDeGemas(h).queimadura;
 }
 
 // ---------------------------------------------------------------------------
@@ -266,10 +380,12 @@ const TABELA_RESISTENCIA_CHANCE: readonly { id: string; status: EfeitoStatus; po
 ];
 
 /** % a menos na chance de sofrer o status (100 = imune), somado entre as habilidades. */
-export function reducaoChanceStatusDeArmadura(h: HabilidadesArmaduraAtivas | undefined, status: EfeitoStatus): number {
+export function reducaoChanceStatusDeArmadura(h: HabilidadesArmaduraAtivas | undefined, status: EfeitoStatus, rodada = 99): number {
   if (!h) return 0;
   let total = 0;
   for (const t of TABELA_RESISTENCIA_CHANCE) if (t.status === status && (h[t.id] ?? 0) > 0) total += por(t.porNivel, h[t.id]);
+  // Gemas: Resistência a status (secundário) e Raiz Profunda (imune a Sono, Paralisia e Congelamento nas primeiras rodadas)
+  total += resistenciaAStatusDeGemas(h) + imunidadeInicialDeGemas(h, status, rodada);
   return Math.min(100, total);
 }
 
@@ -310,7 +426,7 @@ export function bencaoDivinaDeArmadura(h: HabilidadesArmaduraAtivas | undefined,
 /** Eficácia das curas de quem tem a armadura: Aumento de Regeneração (+10% a +30%) e Sobrevivente (+5% a +10%), na mesma soma. */
 export function bonusCuraDeArmadura(h: HabilidadesArmaduraAtivas | undefined): number {
   if (!h) return 0;
-  return ((h['aumento-de-regeneracao'] ?? 0) > 0 ? por([10, 20, 30], h['aumento-de-regeneracao']) : 0) + ((h['sobrevivente'] ?? 0) > 0 ? por([5, 8, 10], h['sobrevivente']) : 0);
+  return bonusCuraDeGemas(h) + ((h['aumento-de-regeneracao'] ?? 0) > 0 ? por([10, 20, 30], h['aumento-de-regeneracao']) : 0) + ((h['sobrevivente'] ?? 0) > 0 ? por([5, 8, 10], h['sobrevivente']) : 0);
 }
 
 /** No Ar: +10% de dano nas habilidades de vários golpes (a ação com mais de um golpe). */
@@ -339,7 +455,7 @@ export function multiplicadorCriticoDeArmadura(base: number, h: HabilidadesArmad
   if (!h) return base;
   const reforco = (h['reforco-critico'] ?? 0) > 0 ? por([0.1, 0.15, 0.2], h['reforco-critico']) : 0;
   const elemental = golpeElemental ? ((h['brilho-critico'] ?? 0) >= 3 ? 10 : 0) + ((h['fulgor-critico'] ?? 0) >= 4 ? 20 : 0) : 0;
-  return ((base + reforco) * (100 + elemental)) / 100;
+  return ((base + reforco) * (100 + elemental + bonusDeGema(h, 'dano-critico'))) / 100;
 }
 
 /** Chama Restauradora (nível 3): % do HP máximo recuperado por golpe crítico. */
@@ -350,7 +466,7 @@ export function curaPorCriticoDeArmadura(h: HabilidadesArmaduraAtivas | undefine
 /** Velocidade de Regeneração (1% a 3%) e Regeneração Veloz (3% com o HP abaixo de 50%): % do HP máximo por rodada. */
 export function regeneracaoPorRodadaDeArmadura(h: HabilidadesArmaduraAtivas | undefined, hp: number, hpMax: number): number {
   if (!h) return 0;
-  return ((h['velocidade-de-regeneracao'] ?? 0) > 0 ? por([1, 2, 3], h['velocidade-de-regeneracao']) : 0)
+  return regeneracaoDeGemas(h) + curaPorRodadaDaArvore(h, hp, hpMax) + ((h['velocidade-de-regeneracao'] ?? 0) > 0 ? por([1, 2, 3], h['velocidade-de-regeneracao']) : 0)
     + ((h['regeneracao-veloz'] ?? 0) > 0 && abaixo(hp, hpMax, 50) ? 3 : 0);
 }
 
@@ -397,8 +513,15 @@ export function auraGelidaProntaDeArmadura(ultimaRodadaDeAtaque: number | undefi
 /** Espinhos de Dravakhar: % do dano recebido devolvido ao atacante (nível 1 só o dano físico; do nível 2 em diante, todo). */
 export function danoRefletidoDeArmadura(h: HabilidadesArmaduraAtivas | undefined, danoRecebido: number, ehDanoFisico: boolean): number {
   const nivel = h?.['espinhos-de-dravakhar'] ?? 0;
-  if (nivel <= 0 || danoRecebido <= 0 || (nivel < 2 && !ehDanoFisico)) return 0;
-  return Math.floor((danoRecebido * por([5, 10, 15], nivel)) / 100);
+  let percentual = 0;
+  if (nivel > 0 && !(nivel < 2 && !ehDanoFisico)) percentual += por([5, 10, 15], nivel);
+  // Forja de Kragmoor nível 3: devolve 5% do dano físico recebido
+  if ((h?.['forja-de-kragmoor'] ?? 0) >= 3 && ehDanoFisico) percentual += 5;
+  // Gemas: Pele de Obsidiana (nível 3, físico) e o reflexo de dano secundário
+  if (ehDanoFisico) percentual += reflexoFisicoDeGemas(h);
+  percentual += reflexoDeDanoDeGemas(h);
+  if (percentual <= 0 || danoRecebido <= 0) return 0;
+  return Math.floor((danoRecebido * percentual) / 100);
 }
 
 /** Espinhos de Dravakhar: chance (%) de o dano devolvido causar Sangramento no atacante. */
@@ -410,5 +533,8 @@ export function chanceSangramentoRefletidoDeArmadura(h: HabilidadesArmaduraAtiva
 /** Manto de Urdumor: % do dano causado que volta como HP. */
 export function rouboDeVidaDeArmadura(h: HabilidadesArmaduraAtivas | undefined): number {
   const nivel = h?.['manto-de-urdumor'] ?? 0;
-  return nivel > 0 ? por([1, 2, 3], nivel) : 0;
+  let total = (nivel > 0 ? por([1, 2, 3], nivel) : 0) + bonusDeGema(h, 'roubo-de-vida');
+  for (const [id, porNivel] of Object.entries(EXCLUSIVAS_DE_ROUBO_DE_VIDA)) if ((h?.[id] ?? 0) > 0) total += por(porNivel, h![id]);
+  if (h) for (const fx of passivasDeConjuntoAtivas(h)) total += fx.rouboDeVida ?? 0;
+  return total;
 }

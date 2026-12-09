@@ -1,4 +1,4 @@
-import { MATERIAIS_MUNDO } from './materiaisArmas';
+import { MATERIAIS_MUNDO, type RaridadeMundo } from './materiaisArmas';
 import { mesDeBrasilia, type ComprasNaLoja } from './loja';
 import type { RaridadeMaterial } from './raridades';
 
@@ -18,12 +18,12 @@ export interface ItemDaLojaVip {
   /** O id do material (vazio nos baús). */
   id: string;
   nome: string;
-  raridade: RaridadeMaterial | 'lendario';
+  raridade: RaridadeMundo | 'lendario';
   preco: number;
   limiteMensal: number;
 }
 
-const DO_MATERIAL: Readonly<Partial<Record<RaridadeMaterial, { preco: number; limite: number }>>> = {
+const DO_MATERIAL: Readonly<Partial<Record<RaridadeMundo, { preco: number; limite: number }>>> = {
   comum: { preco: 2, limite: 100 },
   raro: { preco: 5, limite: 60 },
   muitoRaro: { preco: 15, limite: 30 },

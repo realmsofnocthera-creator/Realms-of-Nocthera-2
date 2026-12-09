@@ -1,0 +1,30 @@
+import { CHEFES_DA_TORRE_INVERTIDA } from '@/rules/chefesDaTorreInvertida';
+import { montarMonstroDaTorreInvertida } from '@/game/torreInvertida';
+import { notFound } from 'next/navigation';
+import { Previa } from '@/components/previa/Previa';
+import { resolverCombate, type Combatente } from '@/game/combat';
+import { MONSTROS_CACADA } from '@/rules/cacada';
+import { guardiaoDoLabirinto } from '@/game/labirinto';
+import { GUARDIAO } from '@/rules/labirinto';
+
+/**
+ * Prévia das telas para tirar print (scripts/previa/capturar.cjs): renderiza a tela de verdade com um personagem de teste, sem login.
+ * Só existe em desenvolvimento: em produção a rota devolve 404.
+ */
+export default async function PaginaDePrevia({ params, searchParams }: { params: Promise<{ cena: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+  if (process.env.NODE_ENV === 'production') notFound();
+  const { cena } = await params;
+  const opcoes = await searchParams;
+  // a luta de verdade (o motor puro) de um herói de teste contra o monstro pedido: ?monstro=<id>, para ver a arte animada no combate
+  // os Guardiões do Labirinto também: ?monstro=besta-das-raizes ou viuva-alada (a luta usa o mapa do Labirinto)
+  const guardiao = (['normal', 'infernal'] as const).find((d) => GUARDIAO[d].id === opcoes.monstro);
+  const monstro = cena !== 'luta' ? undefined : guardiao ? guardiaoDoLabirinto(guardiao) : (CHEFES_DA_TORRE_INVERTIDA.some((m) => m.id === opcoes.monstro) ? montarMonstroDaTorreInvertida((CHEFES_DA_TORRE_INVERTIDA.findIndex((m) => m.id === opcoes.monstro) + 1) * 10) : MONSTROS_CACADA.find((m) => m.id === (opcoes.monstro ?? 'kragmoor')));
+  if (cena === 'luta' && !monstro) notFound();
+  const heroiDeTeste: Combatente | null = monstro
+    ? { nome: 'Aria', hp: 60000, hpMax: 60000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 50, atributos: { vigor: 300, sorte: 20, forca: 900, vitalidade: 300, arcano: 0, inteligencia: 0, agilidade: 60 },
+        // ?runas=1: com runas equipadas (Escudo, Perfurante, Barreira, Renascimento, Grito), para ver o efeito na luta
+        ...(opcoes.runas ? { equipamento: { bonusDanoFisicoPercentual: 0, bonusDanoMagicoPercentual: 0, bonusChanceCriticoPontos: 0, bonusChanceEfeitosPontos: 0, statusArma: [], elementosArma: [], sobreescudoMaximo: 20000, habilidadesArmadura: { 'runa:escudo': 4, 'runa:perfurante': 8, 'runa:barreira': 8, 'runa:renasc': 8, 'runa:grito': 12 } } } : {}) }
+    : null;
+  const luta = monstro && heroiDeTeste ? { resultado: resolverCombate(heroiDeTeste, monstro, 7), monstro } : undefined;
+  return <Previa cena={cena} opcoes={opcoes} luta={luta} />;
+}

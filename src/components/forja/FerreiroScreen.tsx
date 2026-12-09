@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Shield, Sparkles, Swords } from 'lucide-react';
+import { ArrowLeft, Gem, Shield, Swords } from 'lucide-react';
 import { FUNDO_DA_FERRARIA, SPRITES_DO_FERREIRO } from '@/assets/ferreiro';
 import { FALAS_SOLTAS_DO_FERREIRO, falaComNome, NOME_DO_FERREIRO, SAUDACOES_DO_FERREIRO } from '@/rules/falasDoFerreiro';
 import type { CharacterDocument } from '@/server/characterService';
@@ -27,7 +27,8 @@ const FAISCAS = [
 const OPCOES = [
   { id: 'armas', nome: 'Forjar arma', Icone: Swords, href: '/forja' as string | null },
   { id: 'armadura', nome: 'Armadura', Icone: Shield, href: '/armaduras' },
-  { id: 'cosmeticos', nome: 'Cosmético', Icone: Sparkles, href: null },
+  // O antigo "Cosmético (em breve)" virou as Gemas (decidido pelo Yuri em 02/12/2026): o 3º card, abaixo de Armadura
+  { id: 'gemas', nome: 'Gemas', Icone: Gem, href: '/gemas' },
 ];
 
 const semMovimento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -52,7 +53,7 @@ function Correntes({ altura }: { altura: number }) {
 /**
  * A ferraria: o fundo cobre a tela, o ferreiro martela no meio (folha de quadros animada), o fogo solta faíscas e,
  * ao abrir, ele fala umas linhas curtas. Depois da saudação aparecem, no alto à esquerda, as placas do menu
- * penduradas por correntes: Forjar arma, Armadura e Cosmético (em breve). Tocar no ferreiro faz ele falar de novo.
+ * penduradas por correntes: Forjar arma, Armadura e Gemas. Tocar no ferreiro faz ele falar de novo.
  */
 export function FerreiroScreen({ character }: { character: CharacterDocument }) {
   const [fala, setFala] = useState<Fala | null>(null);

@@ -359,7 +359,7 @@ export function calcularPoderTotal(atributosFinais: Attributes): number {
 export function xpParaProximoNivel(nivel: number): number {
   const xp = XP_TABLE[nivel];
   if (xp === undefined) {
-    throw new Error(`Nível ${nivel} fora da tabela de XP (1 a ${GAME_CONFIG.NIVEL_MAXIMO_GRAU_1}).`);
+    throw new Error(`Nível ${nivel} fora da tabela de XP (1 a 60).`);
   }
   return xp;
 }

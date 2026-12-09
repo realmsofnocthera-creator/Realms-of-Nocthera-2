@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   ArmaPersonagem,
   BILHETE_DE_MELHORIA,
+  BILHETE_DIVINO,
+  bilheteDaCustomizacao,
   EstadoForja,
   MAX_ARMAS_POR_PERSONAGEM,
   custoDaReceita,
@@ -167,6 +169,19 @@ describe('Drops extras da Caçada', () => {
     expect(extras).toHaveLength(6);
     expect(extras[5]).toBe(BILHETE_DE_MELHORIA.id);
     expect(sortearDropsExtras(oryndrak.drops, 9, (i) => (i < 60 ? 99 : 0.5)).map((d) => d.materialId)).toEqual([BILHETE_DE_MELHORIA.id]);
+  });
+
+  it('Bilhete divino: só nos monstros 12★ (decidido pelo Yuri em 01/12/2026), 1% por vitória', () => {
+    const ozrakhael = DADOS_CACADA_MAP['ozrakhael'];
+    const so12 = sortearDropsExtras(ozrakhael.drops, 12, (i) => (i < 60 ? 99 : 0.5)).map((d) => d.materialId);
+    // com todos os sorteios acertando: 1 diverso por raridade que o monstro dropa (os Divinos já existem) e os dois Bilhetes
+    expect(so12.slice(-2)).toEqual([BILHETE_DE_MELHORIA.id, BILHETE_DIVINO.id]);
+    expect(sortearDropsExtras(ozrakhael.drops, 12, () => 99)).toEqual([]);
+    const oryndrak = DADOS_CACADA_MAP['oryndrak'];
+    expect(sortearDropsExtras(oryndrak.drops, 9, () => 0).map((d) => d.materialId)).not.toContain(BILHETE_DIVINO.id);
+    expect(nomeDoItem(BILHETE_DIVINO.id)).toBe('Bilhete de customização divina');
+    expect(bilheteDaCustomizacao('mitico')).toBe(BILHETE_DE_MELHORIA);
+    expect(bilheteDaCustomizacao('divino')).toBe(BILHETE_DIVINO);
   });
 
   it('Entomologista soma pontos percentuais à chance do diverso', () => {

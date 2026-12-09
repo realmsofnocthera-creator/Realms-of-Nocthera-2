@@ -68,11 +68,12 @@ describe('Realms of Nocthera - Regras do Jogo e Lógica Pura', () => {
     it('XP do nível 1 = 20 e do nível 30 = 4200', () => {
       expect(xpParaProximoNivel(1)).toBe(20);
       expect(xpParaProximoNivel(30)).toBe(4200);
+      expect(xpParaProximoNivel(31)).toBe(4470); // Grau II: +6,5% sobre o nível anterior
     });
 
     it('deve lançar erro para níveis fora da tabela', () => {
       expect(() => xpParaProximoNivel(0)).toThrow();
-      expect(() => xpParaProximoNivel(31)).toThrow();
+      expect(() => xpParaProximoNivel(61)).toThrow(); // a tabela vai até o 60 (Grau II, 30/11/2026)
     });
   });
 

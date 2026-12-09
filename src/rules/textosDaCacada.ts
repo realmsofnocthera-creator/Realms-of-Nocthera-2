@@ -12,6 +12,12 @@ export const TEXTOS_DA_CACADA = {
   abaAlto: 'Rank Alto',
   abaAria: '{nome}, {faixa}',
   abaBloqueadaAria: '{nome}, {faixa}. Bloqueado: {requisito}',
+  /** O seletor dos grupos de 5 estrelas do ranque (o Alto passa de 5: 6★ a 10★, 11★ a 15★...). */
+  grupos: 'Estrelas do ranque',
+  grupoRotulo: '{primeira}★–{ultima}★',
+  grupoRotuloUnico: '{n}★',
+  grupoAria: 'Dificuldades de {faixa} estrelas',
+  grupoBloqueadaAria: 'Dificuldades de {faixa} estrelas. Bloqueadas',
   estrelaRotulo: '{n}★',
   estrelaAria: 'Dificuldade {n} estrelas',
   estrelaBloqueadaAria: 'Dificuldade {n} estrelas. Bloqueada: {requisito}',

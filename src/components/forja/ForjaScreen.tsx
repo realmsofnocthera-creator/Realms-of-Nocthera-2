@@ -303,7 +303,7 @@ export function ForjaScreen({ character, onCharacterChange, tokenFresco, categor
 
               {/* DIREITA: a arma escolhida, os materiais, o custo e as informações */}
               <div className="min-h-0 overflow-y-auto forja-rolagem">
-                {aba === 'minhas' ? (detalheMinha ? <PainelDaMinhaArma d={detalheMinha} /> : null) : detalhe ? <PainelDaArma d={detalhe} categoria={cat} /> : null}
+                {aba === 'minhas' ? (detalheMinha ? <PainelDaMinhaArma d={detalheMinha} gemas={{ character, aoMudarPersonagem: onCharacterChange, tokenFresco }} /> : null) : detalhe ? <PainelDaArma d={detalhe} categoria={cat} /> : null}
               </div>
             </div>
 

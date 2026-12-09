@@ -27,6 +27,10 @@ import { SubclassePanel } from './SubclassePanel';
 import { ReforcoPanel } from './ReforcoPanel';
 import { AscensaoPanel } from './AscensaoPanel';
 import { MaestriasPanel } from './MaestriasPanel';
+import { Grau2Panel } from './Grau2Panel';
+import { ArvorePanel } from '@/components/arvore/ArvorePanel';
+import { RunasPanel } from '@/components/runas/RunasPanel';
+import { estadoDoGrau2 } from '@/rules/grau';
 
 export function DesenvolvimentoScreen() {
   const router = useRouter();
@@ -239,7 +243,7 @@ export function DesenvolvimentoScreen() {
         {/* 3) MEIO: o menu das seções e o painel da seção aberta */}
         <div className="flex-1 min-h-0 flex items-stretch gap-[1.6cqw] px-[2cqw]">
           <aside className="w-[19cqw] shrink-0 overflow-y-auto forja-rolagem">
-            <DesenvolvimentoMenu secaoAtiva={secaoAtiva} onSelectSecao={setSecaoAtiva} pontosDisponiveis={pontosDisponiveisBase} />
+            <DesenvolvimentoMenu secaoAtiva={secaoAtiva} onSelectSecao={setSecaoAtiva} pontosDisponiveis={pontosDisponiveisBase} nivel={character.nivel} grau2Pronto={estadoDoGrau2(character).podeLiberar} />
           </aside>
           <section className="flex-1 min-w-0 overflow-y-auto forja-rolagem pr-[0.6cqw]">
             {secaoAtiva === 'atributos' && (
@@ -258,6 +262,9 @@ export function DesenvolvimentoScreen() {
             {secaoAtiva === 'melhorarHabilidade' && <ReforcoPanel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
             {secaoAtiva === 'avancoHabilidade' && <AscensaoPanel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
             {secaoAtiva === 'maestrias' && <MaestriasPanel character={character} />}
+            {secaoAtiva === 'arvore' && <ArvorePanel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
+            {secaoAtiva === 'runas' && <RunasPanel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
+            {secaoAtiva === 'grau2' && <Grau2Panel character={character} idToken={idToken} onCharacterChange={setCharacter} />}
           </section>
         </div>
 

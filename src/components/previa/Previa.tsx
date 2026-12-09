@@ -1,0 +1,297 @@
+'use client';
+
+import { TorreInvertidaScreen } from '@/components/torreInvertida/TorreInvertidaScreen';
+import { montarMonstroDaTorreInvertida, recompensaDoAndarInvertido } from '@/game/torreInvertida';
+import { LabirintoScreen } from '@/components/labirinto/LabirintoScreen';
+import { MAPA_DO_POCO } from '@/assets/mapasDoPoco';
+import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
+import { GUARDIAO } from '@/rules/labirinto';
+import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
+import React, { useState } from 'react';
+import type { CharacterDocument } from '@/server/characterService';
+import { BestiarioScreen } from '@/components/bestiario/BestiarioScreen';
+import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
+import { DesenvolvimentoMenu } from '@/components/desenvolvimento/DesenvolvimentoMenu';
+import { Grau2Panel } from '@/components/desenvolvimento/Grau2Panel';
+import { GemasScreen } from '@/components/gemas/GemasScreen';
+import { ResgateScreen } from '@/components/resgate/ResgateScreen';
+import { FerreiroScreen } from '@/components/forja/FerreiroScreen';
+import { ProvacoesScreen } from '@/components/provacoes/ProvacoesScreen';
+import { MochilaScreen } from '@/components/mochila/MochilaScreen';
+import { ArmaduraScreen } from '@/components/forja/ArmaduraScreen';
+import { PainelDaArma, PainelDaMinhaArma } from '@/components/forja/PainelDaArma';
+import { PainelDaMinhaPeca } from '@/components/forja/PainelDaPeca';
+import { minhaPecaTela } from '@/lib/armaduraTela';
+import { detalheDaMinhaArma } from '@/lib/forjaTela';
+import { FichaEquipamentoPixel } from '@/components/ficha/FichaEquipamentoPixel';
+import { detalheDaArma } from '@/lib/forjaTela';
+import { CombateCacada } from '@/components/cacada/CombateCacada';
+import type { ResultadoCombate } from '@/game/combat';
+import type { MonsterDefinition } from '@/rules/monsters';
+import { GRAU_2 } from '@/rules/grau';
+import { ArvorePanel } from '@/components/arvore/ArvorePanel';
+import { RunasPanel } from '@/components/runas/RunasPanel';
+import { PocoScreen } from '@/components/poco/PocoScreen';
+import { inimigoDoPoco, modificadoresDoDia, ofertaDoInimigo, type EstadoDoPoco } from '@/game/poco';
+import { FAIXAS_DO_POCO } from '@/rules/pocoRanking';
+import type { RespostaDoPoco } from '@/server/poco';
+import type { EspacoDaRuna } from '@/rules/runas';
+import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
+import { estadoDoGrau2 } from '@/rules/grau';
+
+/** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
+function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
+  return {
+    uid: 'previa', nome: 'Aria', avatarId: 'a1', racaId: 'humano', classeId: 'cavaleiro', nivel: 40, xpAtual: 3000, pontosDisponiveis: 0,
+    ouro: 52000, diamantes: 300, fragmentosAlma: 120, essenciaHabilidade: 40, fragmentosAscensao: 12,
+    cacadaChavesVencidas: [1, 2, 3, 4, 5, 6, 7, 8, 10], inventario: {}, bestiario: {}, monstrosDerrotados: [],
+    ...extra,
+  } as unknown as CharacterDocument;
+}
+
+/** Gemas de teste: uma de cada tipo e raridade, para ver a grade, o detalhe e os encaixes. */
+const GEMAS_DE_TESTE = [
+  // Divina: valor máximo de Dano final (pulsa), meio de Dano físico e mínimo de Dano da Especial (branco)
+  { id: 'g1', tipo: 'ofensiva', raridade: 'divino', habilidadeId: 'gema-garra-rasgante', secundarios: [{ bonusId: 'dano-final', valor: 2.4 }, { bonusId: 'dano-fisico', valor: 3 }, { bonusId: 'dano-da-habilidade-especial', valor: 3.5 }, { bonusId: 'dano-critico', valor: 5 }, { bonusId: 'forca-pontos', valor: 21 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g2', tipo: 'defensiva', raridade: 'mitico', habilidadeId: 'gema-couraca-abissal', secundarios: [{ bonusId: 'dano-fisico', valor: 1.2 }, { bonusId: 'dano-magico', valor: 3.5 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g3', tipo: 'magica', raridade: 'epico', habilidadeId: 'gema-veneno-abissal', secundarios: [{ bonusId: 'dano-magico', valor: 0.8 }, { bonusId: 'dano-final', valor: 1.2 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g4', tipo: 'ofensiva', raridade: 'comum', habilidadeId: 'olho-critico', secundarios: [], criadaEm: '2026-12-02T00:00:00.000Z' },
+  // Muito rara: pior valor (branco) e valor máximo (azul)
+  { id: 'g5', tipo: 'ofensiva', raridade: 'muitoRaro', habilidadeId: 'gema-pressa-fatal', secundarios: [{ bonusId: 'dano-fisico', valor: 1 }, { bonusId: 'dano-magico', valor: 2 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+  { id: 'g6', tipo: 'magica', raridade: 'lendario', habilidadeId: 'gema-prisma-elemental', secundarios: [{ bonusId: 'dano-fisico', valor: 2 }, { bonusId: 'dano-magico', valor: 4 }, { bonusId: 'dano-elemental', valor: 2.5 }], criadaEm: '2026-12-02T00:00:00.000Z' },
+];
+
+function Livro({ estrela, nivel }: { estrela: number; nivel: number }) {
+  const ranque = estrela <= 5 ? 'baixo' : 'alto';
+  const [lugar, setLugar] = useState<LugarNoLivro>({ ranque, estrela, monstroId: primeiroMonstro(estrela) });
+  return (
+    <div style={{ width: 'min(100vw, 640px)', margin: '0 auto', padding: '8px 0' }}>
+      <LivroDaCacada personagem={heroi({ nivel })} lugar={lugar} aoMudarLugar={setLugar} ocupado={false} aoCacar={() => {}} />
+    </div>
+  );
+}
+
+/** Uma moldura parecida com a da tela de Desenvolvimento: fundo escuro e a largura de 640 que as telas usam (as medidas em cqw dependem dela). */
+function Moldura({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ background: '#05070D', minHeight: '100dvh', padding: '3cqw' }}>
+      <div className="forja-palco" style={{ height: 'auto', padding: '4cqw 2cqw', gap: '2cqw' }}>{children}</div>
+    </div>
+  );
+}
+
+/** A Árvore da prévia com o personagem em estado local: o servidor não existe aqui, então abrir o nó só funciona se a rota for simulada no teste. */
+function ArvoreDaPrevia({ inicial, caminhoInicial, noInicial }: { inicial: CharacterDocument; caminhoInicial: number; noInicial?: string }) {
+  const [c, setC] = useState(inicial);
+  return <ArvorePanel character={c} idToken="previa" onCharacterChange={setC} caminhoInicial={caminhoInicial} noInicial={noInicial} />;
+}
+
+/** As Runas da prévia com o personagem em estado local (equipar chama a rota, que o teste simula). */
+function RunasDaPrevia({ inicial, aba, runa }: { inicial: CharacterDocument; aba: EspacoDaRuna; runa?: string }) {
+  const [c, setC] = useState(inicial);
+  return <RunasPanel character={c} idToken="previa" onCharacterChange={setC} abaInicial={aba} runaInicial={runa} />;
+}
+
+export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition } }) {
+  const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
+  if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
+  if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
+  if (cena === 'ficha' || cena === 'arma' || cena === 'minha-arma' || cena === 'minha-peca') {
+    // um personagem com o conjunto Divino do Seraphyel: `pecas` peças de armadura equipadas e, com `arma=1`, a arma Divina como a 6ª
+    const quantas = n('pecas', 3);
+    const espacos = ['elmo', 'peitoral', 'luvas', 'perneiras', 'botas'] as const;
+    const meuPersonagem = heroi({
+      nivel: 60, grau: 2,
+      armas: [{ id: 'w1', baseId: 'seraphyel-divina', categoria: 'espadaGrande', atributo: 'sorte', pontos: 180, reforjas: 0, gemas: ['g1', 'g3'], criadaEm: '2026-12-01T00:00:00.000Z' }],
+      armaduras: espacos.slice(0, quantas).map((e) => ({ id: `s-${e}`, pecaId: `seraphyel-divino-${e}`, atributo: 'vigor', pontos: 50, reforjas: 0, xp: 0, gemas: e === 'elmo' ? ['g2'] : [], criadaEm: '2026-12-01T00:00:00.000Z' })),
+      gemas: GEMAS_DE_TESTE,
+      equipamento: { armaId: opcoes.arma === '1' ? 'w1' : null, armadura: Object.fromEntries(espacos.slice(0, quantas).map((e) => [e, `s-${e}`])) },
+    });
+    if (cena === 'minha-arma') {
+      const d = detalheDaMinhaArma('w1', meuPersonagem);
+      return <Moldura>{d && <PainelDaMinhaArma d={d} gemas={{ character: meuPersonagem, aoMudarPersonagem: () => {}, tokenFresco: async () => null }} />}</Moldura>;
+    }
+    if (cena === 'minha-peca') {
+      const peca = (meuPersonagem.armaduras ?? [])[0];
+      return (
+        <Moldura>
+          {peca && <PainelDaMinhaPeca m={minhaPecaTela(peca)} espaco="elmo" estrela={12} character={meuPersonagem} ocupado={false} onUsarOrbes={() => {}} aoMudarPersonagem={() => {}} tokenFresco={async () => null} />}
+        </Moldura>
+      );
+    }
+    if (cena === 'arma') {
+      return (
+        <Moldura>
+          <PainelDaArma d={detalheDaArma(opcoes.base ?? 'seraphyel-divina', (opcoes.cat as 'espadaGrande') ?? 'espadaGrande', meuPersonagem)} categoria={(opcoes.cat as 'espadaGrande') ?? 'espadaGrande'} />
+        </Moldura>
+      );
+    }
+    return (
+      <div style={{ width: 'min(100vw, 640px)', margin: '0 auto', background: '#05070D', containerType: 'inline-size', display: 'flex', flexDirection: 'column' }}>
+        <FichaEquipamentoPixel character={meuPersonagem} onEquiparItem={async () => null} onDesequiparItem={async () => null} gemas={{ aoMudarPersonagem: () => {}, tokenFresco: async () => null }} />
+      </div>
+    );
+  }
+  if (cena === 'gemas') {
+    const c = heroi({
+      nivel: 60, grau: 2, ouro: 1200000, diamantes: 400,
+      inventario: { 'gema-bruta-danificada': 40, 'gema-bruta': 12, 'gema-bruta-perfeita': 3, 'po-prismatico': 80, 'selo-de-fixacao': 6 },
+      gemas: GEMAS_DE_TESTE, pityDeGemas: { semMitico: 37, semDivino: 120 },
+    });
+    return <GemasScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} abaInicial={(opcoes.aba as 'purificar') ?? 'purificar'} gemaAbertaInicial={opcoes.gema ?? null} novasIniciais={opcoes.novas ? ['g1', 'g2', 'g3'] : null} lapidandoInicial={opcoes.lapidar ?? null} />;
+  }
+  if (cena === 'resgate') {
+    // sem o servidor da loja: só a aba das gemas (a loja de gemas brutas) é real aqui
+    const c = heroi({ nivel: 60, grau: 2, diamantes: 400, lojaDeGemas: { dia: new Date().toISOString().slice(0, 10), comprados: { bruta: 5 } } });
+    return <ResgateScreen tokenFresco={async () => null} character={c} onCharacterChange={() => {}} abaInicial="gemas" />;
+  }
+  if (cena === 'ferreiro') return <FerreiroScreen character={heroi({ nivel: 60 })} />;
+  if (cena === 'armaduras') {
+    // o personagem derrotou o Seraphyel (12★) e tem materiais dele: o conjunto Divino aparece descoberto
+    const inv = { 'gema-da-chama-celeste': 4, 'coracao-do-serafim-caido': 3, 'essencia-do-serafim-caido': 2, 'mundo-osso-de-deus-caido': 3, 'mundo-minerio-divino': 3, 'mundo-flor-do-ultimo-sol': 1 };
+    const chaves = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11];
+    return (
+      <Moldura>
+        <ArmaduraScreen character={heroi({ nivel: 60, grau: 2, cacadaChavesVencidas: chaves, monstrosDerrotados: ['seraphyel'], inventario: inv })} onCharacterChange={() => {}} tokenFresco={async () => null} />
+      </Moldura>
+    );
+  }
+  if (cena === 'torre-invertida') {
+    // a Torre Invertida sem login: estado=torre|resultado|derrota|completa, andar=N (o andar que o personagem enfrenta)
+    const estado = opcoes.estado ?? 'torre';
+    const andar = n('andar', 1);
+    const c = heroi({ nivel: 45, grau: 2, torreInvertidaAndar: estado === 'completa' ? 100 : andar - 1, arvorePontosExtras: andar > 15 ? 1 : 0 });
+    const venceu = estado !== 'derrota';
+    const r = recompensaDoAndarInvertido(andar);
+    const monstro = montarMonstroDaTorreInvertida(andar);
+    const resposta = { character: c, combateId: 'previa', repetido: false, resultado: {} as ResultadoCombate, levelUps: 0, mensagens: [], torre: { andar, chefe: monstro.chefe === true, monstroId: monstro.id, nome: monstro.nome, venceu, xpGanho: venceu ? r.xp : 0, ouroGanho: venceu ? r.ouro : 0, pontosDaArvore: venceu ? r.pontosDaArvore : 0, proximoAndar: venceu ? andar + 1 : andar } };
+    return <TorreInvertidaScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} etapaInicial={estado === 'resultado' || estado === 'derrota' ? { tipo: 'resultado', antes: c, resposta } : undefined} />;
+  }
+  if (cena === 'provacoes') return <ProvacoesScreen personagem={heroi({ nivel: Number(opcoes.nivel ?? 45), grau: 2 })} />;
+  if (cena === 'mochila') {
+    const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3, 'fragmento-de-raizes': 12, 'nucleo-de-raizes': 1, 'seiva-abissal': 7, 'amago-da-arvore-morta': 1 };
+    return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;
+  }
+  if (cena === 'luta' && luta) {
+    // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
+    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: 'cavaleiro' })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
+  }
+  if (cena === 'labirinto') {
+    // o Labirinto das Raízes sem login: o estado da corrida vem montado aqui (estado=inicio|portas|altar|mercador|fim, d=normal|infernal)
+    const dif = (opcoes.d === 'infernal' ? 'infernal' : 'normal') as 'normal' | 'infernal';
+    const estado = opcoes.estado ?? 'portas';
+    const c = heroi({ nivel: 45, grau: 2 });
+    const base = novaCorridaDoLabirinto(dif, '2026-12-03', 12400);
+    const corrida = estado === 'inicio' ? undefined
+      : estado === 'altar' ? { ...base, andar: 5, fase: 'altar' as const, portas: [], hp: 9100, resina: 3, oferta: [{ id: 'seiva-amarga', raridade: 'lendaria' as const }, { id: 'raiz-faminta', raridade: 'rara' as const }, { id: 'casca-dupla', raridade: 'comum' as const }], bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }] }
+        : estado === 'mercador' ? { ...base, andar: 8, fase: 'mercador' as const, portas: [], hp: 6200, resina: 4, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }, { id: 'veu-de-musgo', raridade: 'comum' as const }] }
+          : estado === 'fim' ? { ...base, andar: 11, fase: 'fim' as const, portas: [], hp: 0, resultado: 'derrota' as const, andaresVencidos: 10, ganhos: { 'fragmento-de-raizes': 12, 'gema-bruta': 2, 'po-prismatico': 3 } }
+            : estado === 'portas2' ? { ...base, andar: dif === 'infernal' ? 30 : 15, hp: 5400, resina: 5, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }, { id: 'garra-de-raiz', raridade: 'lendaria' as const }, { id: 'broto-persistente', raridade: 'comum' as const }], portas: ['chefe'] as 'chefe'[] }
+            : { ...base, andar: 6, hp: 8800, resina: 2, bencaos: [{ id: 'olho-do-galho', raridade: 'rara' as const }], portas: ['luta', 'elite', 'fonte'] as ('luta' | 'elite' | 'fonte')[] };
+    const dados = { character: c, corrida, tentativas: { normal: { gratis: 1, usadas: corrida ? 1 : 0, extrasCompradas: 0, extrasPossiveis: 3, custoDaExtra: 20 }, infernal: { gratis: 1, usadas: 0, extrasCompradas: 0, extrasPossiveis: 3, custoDaExtra: 20 } }, vencidas: ['normal' as const], mensagens: [] };
+    return <LabirintoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} />;
+  }
+  if (cena === 'grau2') {
+    const estado = opcoes.estado ?? 'pronto';
+    const c = heroi(
+      estado === 'liberado' || estado === 'animando' ? { grau: 2, nivel: 41, xpAtual: 5200, inventario: {} }
+        : estado === 'faltam' ? { nivel: 30, ouro: 18000, inventario: { [GRAU_2.SELO_ID]: 4 } }
+          : { nivel: 30, ouro: 52000, inventario: { [GRAU_2.SELO_ID]: 10 } }
+    );
+    return (
+      <Moldura>
+        {/* o mesmo desenho da tela de Desenvolvimento: o menu na coluna da esquerda e o painel da seção ao lado */}
+        <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>
+          <aside style={{ width: '19cqw', flexShrink: 0 }}>
+            <DesenvolvimentoMenu secaoAtiva="grau2" onSelectSecao={() => {}} pontosDisponiveis={0} nivel={c.nivel} grau2Pronto={estadoDoGrau2(c).podeLiberar} />
+          </aside>
+          <section style={{ flex: 1, minWidth: 0 }}>
+            <Grau2Panel character={c} idToken="previa" onCharacterChange={() => {}} celebracaoInicial={estado === 'animando'} />
+          </section>
+        </div>
+      </Moldura>
+    );
+  }
+  if (cena === 'arvore') {
+    // a Árvore dos Caminhos sem login: estado=vazia|meio|cheia, caminho=0|1|2, no=<posição do nó no Caminho (0 a 26)> abre a tela do nó, cls=<classe>
+    const estado = opcoes.estado ?? 'meio';
+    const classeId = opcoes.cls ?? 'cavaleiro';
+    const caminhos = caminhosDaClasse(classeId);
+    const ids = (i: number, ate: number) => caminhos[i].nos.slice(0, ate).map((x) => x.id);
+    const nos = estado === 'vazia' ? [] : estado === 'cheia' ? [...ids(0, 27), ...ids(1, 27), ...ids(2, 6)] : [...ids(0, 12), ...ids(1, 3)];
+    const escolhas = Object.fromEntries(caminhos.flatMap((c) => c.nos).filter((x) => x.tipo === 'escolha' && nos.includes(x.id)).map((x) => [x.id, 0 as const]));
+    const c = heroi({
+      classeId, nivel: estado === 'vazia' ? 35 : estado === 'cheia' ? 60 : 50, arvore: { nos, escolhas },
+      inventario: { 'fragmento-de-raizes': estado === 'vazia' ? 30 : 140, 'nucleo-de-raizes': estado === 'vazia' ? 1 : 12, 'seiva-abissal': estado === 'vazia' ? 0 : 340, 'amago-da-arvore-morta': estado === 'vazia' ? 0 : 4 },
+    });
+    const i = Number(opcoes.caminho ?? 0);
+    const noInicial = opcoes.no !== undefined ? caminhos[i]?.nos[Number(opcoes.no)]?.id : undefined;
+    return (
+      <Moldura>
+        {/* o mesmo desenho da tela de Desenvolvimento: o menu na coluna da esquerda e a Árvore (abaixo de Maestrias) ao lado */}
+        <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>
+          <aside style={{ width: '19cqw', flexShrink: 0 }}>
+            <DesenvolvimentoMenu secaoAtiva="arvore" onSelectSecao={() => {}} pontosDisponiveis={0} nivel={c.nivel} />
+          </aside>
+          <section style={{ flex: 1, minWidth: 0 }}>
+            <ArvoreDaPrevia inicial={c} caminhoInicial={i} noInicial={noInicial} />
+          </section>
+        </div>
+      </Moldura>
+    );
+  }
+  if (cena === 'runas') {
+    // as Runas sem login: estado=vazio|meio|cheio, aba=basico|especial|ultimate, runa=<id da runa>|<raridade> abre o detalhe, sub=<subclasse>
+    const estado = opcoes.estado ?? 'meio';
+    const aba = (opcoes.aba ?? 'basico') as EspacoDaRuna;
+    const sub = opcoes.sub ?? 'bastiao';
+    const possuidas: Record<string, Record<string, number>> = estado === 'vazio' ? {} : Object.fromEntries(Object.entries({
+      'cavaleiro:basico:escudo': 'epico', 'cavaleiro:basico:perfurante': 'raro', 'bastiao:basico:sede': 'lendario',
+      'cavaleiro:especial:barreira': 'mitico', 'cavaleiro:especial:purga': 'comum', 'bastiao:especial:purga': 'muitoRaro',
+      'cavaleiro:ultimate:renasc': 'divino', 'cavaleiro:ultimate:grito': 'raro', 'barbaro:basico:sede': 'divino',
+      ...(estado === 'cheio' ? { 'bastiao:basico:escudo': 'comum', 'bastiao:ultimate:quebra': 'epico', 'bastiao:ultimate:renasc': 'lendario' } : {}),
+    }).map(([id, r]) => [id, { [r]: id === 'cavaleiro:basico:escudo' ? 2 : 1 }]));
+    const equipadas = estado === 'vazio' ? {} : { basico: { id: 'cavaleiro:basico:escudo', raridade: 'epico' }, especial: { id: 'cavaleiro:especial:barreira', raridade: 'mitico' }, ...(estado === 'cheio' ? { ultimate: { id: 'cavaleiro:ultimate:renasc', raridade: 'divino' } } : {}) };
+    const c = heroi({ nivel: 45, grau: 2, subclasseAtualId: sub, runas: { possuidas, equipadas } as never });
+    return (
+      <Moldura>
+        <div style={{ display: 'flex', gap: '1.6cqw', alignItems: 'flex-start' }}>
+          <aside style={{ width: '19cqw', flexShrink: 0 }}>
+            <DesenvolvimentoMenu secaoAtiva="runas" onSelectSecao={() => {}} pontosDisponiveis={0} nivel={c.nivel} />
+          </aside>
+          <section style={{ flex: 1, minWidth: 0 }}>
+            <RunasDaPrevia inicial={c} aba={aba} runa={opcoes.runa} />
+          </section>
+        </div>
+      </Moldura>
+    );
+  }
+  if (cena === 'poco') {
+    // o Poço sem Fundo sem login: estado=inicio|luta|carta|fim, caixas=1 abre a tabela das caixas, cartas=<0-15>
+    const estado = opcoes.estado ?? 'luta';
+    const dia = '2026-12-07';
+    const c = heroi({ nivel: 45, grau: 2, nome: 'Aria' });
+    const cartasDaCorrida = (['furia', 'vitalidade', 'couraca', 'furia', 'sede', 'olho-de-aguia', 'folego'] as const).slice(0, Math.min(7, n('cartas', 7)));
+    const base: EstadoDoPoco = { dia, fase: 'luta', inimigos: 6, rodadasUsadas: 31, hp: 21400, hpMaxBase: 30000, cartas: [...cartasDaCorrida], oferta: [], reviveu: false };
+    const corrida: EstadoDoPoco | undefined =
+      estado === 'inicio' ? undefined
+      : estado === 'carta' ? { ...base, fase: 'carta', oferta: ofertaDoInimigo(dia, 5) }
+      : estado === 'fim' ? { ...base, fase: 'fim', inimigos: 14, rodadasUsadas: 58, hp: 0, motivo: 'rodadas' }
+      : base;
+    const nomes = ['Selene', 'Korvath', 'Ilyra', 'Aria', 'Bramm', 'Tessaly', 'Ordun', 'Nyxa', 'Valdor', 'Eirin'];
+    const resposta: RespostaDoPoco = {
+      character: c, dia, modificadores: modificadoresDoDia(dia), corridasHoje: estado === 'inicio' ? 0 : 3, mensagens: [],
+      ...(corrida ? { corrida } : {}),
+      ...(corrida?.fase === 'luta' ? { proximoInimigo: inimigoDoPoco(dia, corrida.inimigos) } : {}),
+      ...(estado === 'inicio' ? {} : { melhorDoDia: { inimigos: 14, rodadas: 58, em: '2026-12-07T15:00:00.000Z' } }),
+      classificacao: {
+        agora: '2026-12-07T15:00:00.000Z', fechaEm: '2026-12-08T03:00:00.000Z', minhaPosicao: estado === 'inicio' ? null : 4, faixas: FAIXAS_DO_POCO,
+        ranking: nomes.map((nome, i) => ({ posicao: i + 1, nome, inimigos: 27 - i * 2, rodadas: 52 + i })),
+      },
+    };
+    return <PocoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={resposta} caixasAbertas={opcoes.caixas === '1'} placarAberto={opcoes.placar === '1'} descidaInicial={estado === 'carta'} />;
+  }
+  return <p style={{ color: '#fff', padding: 24 }}>Cena desconhecida: {cena}</p>;
+}
+
+export { lugarInicial };

@@ -41,7 +41,8 @@ describe('Regras da armadura', () => {
     expect([fixoDaPeca(9, 'peitoral'), fixoDaPeca(9, 'perneiras'), fixoDaPeca(9, 'elmo'), fixoDaPeca(9, 'luvas'), fixoDaPeca(9, 'botas')]).toEqual([42, 35, 141, 88, 18]);
     expect(fixoDaPeca(9, 'peitoral', 30)).toBe(55);
     expect(fixoDaPeca(9, 'peitoral', 99)).toBe(55);
-    expect(() => fixoDaPeca(10, 'elmo')).toThrow();
+    expect(() => fixoDaPeca(13, 'elmo')).toThrow();
+    expect(fixoDaPeca(12, 'elmo')).toBe(204); // 12★: 204 × 0,2 × 5 de Vida (proposta de 01/12/2026)
   });
 
   it('sorteio só entre Arcano, Vigor e Vitalidade, na faixa da raridade', () => {
@@ -82,12 +83,12 @@ describe('Regras da armadura', () => {
 });
 
 describe('Habilidades de armadura', () => {
-  it('86 habilidades com ids únicos, sem a Parte 6 original, e 4 exclusivas dos 9★', () => {
-    expect(HABILIDADES_ARMADURA).toHaveLength(86);
+  it('106 habilidades com ids únicos, sem a Parte 6 original, e 24 exclusivas (4 dos 9★, 4 dos 10★, 4 dos 11★ e 12 dos 12★)', () => {
+    expect(HABILIDADES_ARMADURA).toHaveLength(106);
     // sem itens consumíveis no combate (decidido pelo Yuri em 23/10/2026): Prolongar Item e Perícia em Ferramentas saíram
     expect(HABILIDADES_ARMADURA.some((h) => h.id === 'prolongar-item' || h.id === 'pericia-em-ferramentas')).toBe(false);
-    expect(new Set(HABILIDADES_ARMADURA.map((h) => h.id)).size).toBe(86);
-    expect(HABILIDADES_ARMADURA.filter((h) => h.exclusivaDe).map((h) => h.exclusivaDe)).toEqual(['oryndrak', 'reydras', 'dravakhar', 'urdumor']);
+    expect(new Set(HABILIDADES_ARMADURA.map((h) => h.id)).size).toBe(106);
+    expect(HABILIDADES_ARMADURA.filter((h) => h.exclusivaDe).map((h) => h.exclusivaDe)).toEqual(['oryndrak', 'reydras', 'dravakhar', 'urdumor', 'gravoskar', 'nythralis', 'umbrakhaan', 'morthalak', 'aurelhion', 'nhyssara', 'veyranthor', 'valdrakhor', 'seraphyel', 'kragmoor', 'ishvaleth', 'thyrmakar', 'vhorgrim', 'nyxarael', 'cryshanth', 'zhallurex', 'morgaroth', 'elythrael', 'drazhkorath', 'ozrakhael']);
     for (const h of HABILIDADES_ARMADURA) {
       expect(h.niveis[h.nivelMaximo], h.id).toBeTruthy();
       for (const k of Object.keys(h.niveis)) expect(Number(k)).toBeLessThanOrEqual(h.nivelMaximo);
@@ -96,20 +97,25 @@ describe('Habilidades de armadura', () => {
 });
 
 describe('Catálogo de armaduras', () => {
-  it('82 conjuntos de 5 peças (410), com ids e nomes únicos', () => {
-    expect(PECAS_ARMADURA).toHaveLength(410);
-    expect(new Set(PECAS_ARMADURA.map((p) => p.id)).size).toBe(410);
-    expect(new Set(PECAS_ARMADURA.map((p) => p.nome)).size).toBe(410);
+  it('102 conjuntos de 5 peças (510), com ids e nomes únicos', () => {
+    expect(PECAS_ARMADURA).toHaveLength(510);
+    expect(new Set(PECAS_ARMADURA.map((p) => p.id)).size).toBe(510);
+    expect(new Set(PECAS_ARMADURA.map((p) => p.nome)).size).toBe(510);
     const c = conjuntos();
-    expect(c.size).toBe(82);
+    expect(c.size).toBe(102);
     for (const [id, pecas] of c) expect(pecas.map((p) => p.espaco).sort(), id).toEqual(['botas', 'elmo', 'luvas', 'peitoral', 'perneiras']);
   });
 
-  it('um conjunto por monstro e subespécie (78) e um Mítico para cada 9★', () => {
+  // As armaduras dos 4 da 10★ (Grau II, 30/11/2026) são o próximo passo, depois dos monstros. Quando entrarem, esvazie esta lista (o teste avisa).
+  const SEM_ARMADURA_AINDA: string[] = [];
+
+  it('um conjunto por monstro e subespécie (78) e um Mítico para cada 9★; a 10★ e a 11★ têm só o Mítico e a 12★ só o Divino', () => {
     const c = conjuntos();
-    for (const m of MONSTROS_CACADA_DADOS) expect(c.has(m.id), m.id).toBe(true);
+    for (const id of SEM_ARMADURA_AINDA) expect(c.has(id), `${id} já tem armadura: tire da lista`).toBe(false);
+    // os da 10★ têm só o conjunto Mítico (`<monstro>-mitico`); os demais, o conjunto do próprio monstro
+    for (const m of MONSTROS_CACADA_DADOS.filter((x) => !SEM_ARMADURA_AINDA.includes(x.id))) expect(c.has(m.estrela === 10 || m.estrela === 11 ? `${m.id}-mitico` : m.estrela === 12 ? `${m.id}-divino` : m.id), m.id).toBe(true);
     const miticos = [...c.keys()].filter((k) => k.endsWith('-mitico'));
-    expect(miticos.sort()).toEqual(['dravakhar-mitico', 'oryndrak-mitico', 'reydras-mitico', 'urdumor-mitico']);
+    expect(miticos.sort()).toEqual(['aurelhion-mitico', 'dravakhar-mitico', 'gravoskar-mitico', 'morthalak-mitico', 'nhyssara-mitico', 'nythralis-mitico', 'oryndrak-mitico', 'reydras-mitico', 'umbrakhaan-mitico', 'urdumor-mitico', 'valdrakhor-mitico', 'veyranthor-mitico']);
   });
 
   it('raridade pela estrela; subespécie uma acima do original (teto Lendário); Mítico só nos 4', () => {
@@ -119,6 +125,7 @@ describe('Catálogo de armaduras', () => {
       expect(new Set(pecas.map((p) => p.raridade)).size, id).toBe(1);
       const dados = DADOS_CACADA_MAP[pecas[0].monstroId];
       if (id.endsWith('-mitico')) expect(r).toBe('mitico');
+      else if (id.endsWith('-divino')) expect(r).toBe('divino');
       else if (dados.subespecie) {
         const original = DADOS_CACADA_MAP[dados.varianteDe!];
         expect(r, id).toBe(ORDEM[Math.min(4, ORDEM.indexOf(porEstrela(original.estrela)) + 1)]);

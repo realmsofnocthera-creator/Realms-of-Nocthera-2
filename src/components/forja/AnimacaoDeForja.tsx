@@ -49,7 +49,7 @@ const FAISCAS = [
  */
 export function AnimacaoDeForja({ fase, titulo, nome, raridade, categoria, baseId, linhas, aoFechar }: AnimacaoDeForjaProps) {
   const cor = BRILHO_DA_ARMA[raridade];
-  const grande = raridade === 'lendario' || raridade === 'mitico';
+  const grande = raridade === 'lendario' || raridade === 'mitico' || raridade === 'divino';
   return (
     <div role="dialog" aria-modal="true" aria-label={titulo} className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#05070D]/92 px-3" style={{ ['--cor' as string]: cor }}>
       {fase === 'revelada' && grande && <span aria-hidden="true" className="revela-raios" />}

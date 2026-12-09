@@ -14,8 +14,8 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
 
 /**
  * Provação da Caçada (estilo Monster Hunter), decidida pelo Yuri em 12/10/2026.
- * Ranque baixo: 1★ a 5★ (abre no nível 2). Ranque alto: 6★ a 9★ (nível 20 e o monstro-chave da 5★).
- * Cada estrela abre ao vencer o monstro-chave da anterior, com o nível mínimo da tabela. A 9★ não tem chave.
+ * Ranque baixo: 1★ a 5★ (abre no nível 2). Ranque alto: 6★ em diante (nível 20 e o monstro-chave da 5★); hoje vai até a 11★ (Grau II) e seguirá até a 15★.
+ * Cada estrela abre ao vencer o monstro-chave da anterior, com o nível mínimo da tabela. A 9★ não tem chave; a 10★ abre pelo Grau II.
  */
 export type RanqueCacada = 'baixo' | 'alto';
 
@@ -24,6 +24,12 @@ export interface EstrelaCacada {
   ranque: RanqueCacada;
   /** Nível mínimo do caçador e nível dos monstros comuns da estrela (o chave tem +1). */
   nivelMinimo: number;
+  /** Quanto da base de XP a vitória paga, em % (padrão 5: 20 vitórias por nível). Grau II: 2,5 (40 vitórias por nível). */
+  percentualXp?: number;
+  /** Níveis acima do mínimo em que a vitória ainda paga XP cheio (padrão: GAME_CONFIG.CACADA_XP_NIVEIS_CHEIOS). */
+  niveisCheios?: number;
+  /** A estrela abre sem vencer o monstro-chave da anterior (padrão: precisa). A 10★ já exige o Grau II, que tem a própria chave (10 Selos). */
+  semChaveAnterior?: boolean;
 }
 
 export const ESTRELAS_CACADA: readonly EstrelaCacada[] = [
@@ -36,6 +42,13 @@ export const ESTRELAS_CACADA: readonly EstrelaCacada[] = [
   { estrela: 7, ranque: 'alto', nivelMinimo: 23 },
   { estrela: 8, ranque: 'alto', nivelMinimo: 26 },
   { estrela: 9, ranque: 'alto', nivelMinimo: 30 },
+  // Grau II (decidido pelo Yuri em 30/11/2026): fica no Ranque Alto, que seguirá até a 15★. Paga 2,5% (40 vitórias por nível) e
+  // mantém o XP cheio por 8 níveis acima do mínimo, para o XP não acabar antes de a estrela seguinte abrir.
+  { estrela: 10, ranque: 'alto', nivelMinimo: 31, percentualXp: 2.5, niveisCheios: 8, semChaveAnterior: true },
+  // 11★ (30/11/2026): abre com o nível 40 e o monstro-chave da 10★ (Morthalak), como as estrelas do Grau I.
+  { estrela: 11, ranque: 'alto', nivelMinimo: 40, percentualXp: 2.5, niveisCheios: 8 },
+  // 12★ (01/12/2026): abre com o nível 50 e o monstro-chave da 11★ (Valdrakhor). Proposta, a confirmar.
+  { estrela: 12, ranque: 'alto', nivelMinimo: 50, percentualXp: 2.5, niveisCheios: 8 },
 ];
 
 /** Perfil de luta do monstro: muda a distribuição dos atributos (ágil ataca duas vezes; blindado aguenta mais; lento bate mais forte). */
@@ -1318,6 +1331,472 @@ const MONSTROS_ORIGINAIS: readonly MonstroCacadaDados[] = [
   },
 ];
 
+/**
+ * Os Primordiais do Abismo (10★, Grau II): proposta do Claude de 30/11/2026, a confirmar pelo Yuri (nomes, textos, habilidades e
+ * números). Ainda sem arte: o jogo cai na silhueta até a arte ficar pronta. Os números de combate saem da estrela, do perfil e do
+ * AJUSTE_DE_ESTRELA; os percentuais das habilidades são a calibrar por simulação.
+ */
+const MONSTROS_10_ESTRELAS: readonly MonstroCacadaDados[] = [
+  {
+    id: 'gravoskar',
+    nome: 'Gravoskar, Titã das Raízes Partidas',
+    estrela: 10,
+    tipo: 'Titã primordial',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Uma floresta que se ergueu e aprendeu a andar. Cresceu sobre as raízes partidas de Yggdrasil, e a casca de musgo e madeira se refaz durante a luta: quem não a quebra rápido enfrenta um muro que não cai.',
+    categoriaCorporal: 'rochoso',
+    elementoAtaque: 'terra',
+    fracoA: ['vento'],
+    resisteA: ['terra'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Punho de Raiz', efeito: { percentualDano: 200, ignorarDefesaPercentual: 40 } }] },
+      {
+        aCada: 4,
+        acoes: [
+          {
+            nome: 'Casca Primordial',
+            efeito: { percentualDano: 70, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 35, duracaoRodadas: 3 }] },
+          },
+        ],
+      },
+      { aCada: 6, acoes: [{ nome: 'Tremor Primordial', efeito: { numeroGolpes: 2, percentualDano: 90 } }] },
+    ],
+    drops: ['lasca-de-raiz-petrificada', 'casca-primordial', 'seiva-fossilizada', 'punho-de-rocha-viva', 'coracao-da-raiz-partida'],
+  },
+  {
+    id: 'nythralis',
+    nome: 'Nythralis, Serpe das Brasas Negras',
+    estrela: 10,
+    tipo: 'Serpe de plumas negras',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Uma serpe longa que sobe das fendas quentes do Abismo, coberta de plumas negras como cinza. Move-se em ondas, e a boca e a língua guardam brasa viva. Quem encara o olhar dela sente o ar queimar antes do bote.',
+    categoriaCorporal: 'escamoso',
+    elementoAtaque: 'fogo',
+    elementoAlternado: 'sombrio',
+    fracoA: ['gelo'],
+    resisteA: ['fogo'],
+    efeitosAplicados: ['queimadura'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Bote de Brasa', efeito: { numeroGolpes: 2, percentualDano: 80, statusForcadosNoAlvo: ['queimadura'] } }] },
+      { aCada: 5, acoes: [{ nome: 'Língua Ardente', efeito: { percentualDano: 170 } }] },
+    ],
+    drops: ['pluma-de-cinza-negra', 'presa-rubra', 'escama-de-obsidiana-viva', 'olho-de-brasa', 'coracao-da-serpe-das-brasas'],
+  },
+  {
+    id: 'umbrakhaan',
+    nome: 'Umbrakhaan, Colosso das Mil Sombras',
+    estrela: 10,
+    tipo: 'Colosso de trevas',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Não é um corpo, é o que sobrou de mil corpos. Sombras enroladas em braços, mãos e caveiras de quem o Abismo já levou. Cada golpe é uma mão nova que se estica para puxar mais um.',
+    categoriaCorporal: 'sombrio',
+    elementoAtaque: 'sombrio',
+    fracoA: ['sagrado'],
+    resisteA: ['sombrio'],
+    efeitosAplicados: ['maldicao'],
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Mil Mãos', efeito: { numeroGolpes: 2, percentualDano: 70 } }] },
+      { aCada: 5, acoes: [{ nome: 'Abraço do Vazio', efeito: { percentualDano: 150, curaPercentualDanoCausado: 25 } }] },
+    ],
+    drops: ['fiapo-de-sombra', 'caveira-rachada', 'mao-de-nevoa-negra', 'veu-das-mil-almas', 'coracao-das-sombras-devoradas'],
+  },
+  {
+    id: 'morthalak',
+    nome: 'Morthalak, Devorador do Abismo',
+    estrela: 10,
+    chave: true,
+    tipo: 'Verme devorador',
+    regiao: 'Abismo das Raízes',
+    descricao:
+      'Roeu raízes de Yggdrasil por mil anos e engordou do que ela deixou escorrer. A couraça de espinhos de pedra nasceu do que ele engoliu. É o último dos Primordiais do caminho e o primeiro sinal do que vive ainda mais fundo.',
+    categoriaCorporal: 'blindadoPesado',
+    fracoA: ['sagrado'],
+    efeitosAplicados: ['podridaoEscarlate'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Fome do Abismo', efeito: { percentualDano: 140, curaPercentualDanoCausado: 40 } }] },
+      { aCada: 4, acoes: [{ nome: 'Mordida Esmagadora', efeito: { numeroGolpes: 3, percentualDano: 70 } }] },
+    ],
+    enfurecido: true,
+    drops: ['mandibula-roida', 'baba-do-abismo', 'dente-de-raiz-devorada', 'vertebra-do-vazio', 'nucleo-devorador-do-abismo'],
+  },
+];
+
+/**
+ * Os Soberanos do Vazio (11★, Grau II): proposta do Claude de 30/11/2026, a confirmar pelo Yuri (nomes, textos, habilidades e números). Ainda sem
+ * arte (a perspectiva do jogo é 3/4: a arte vem do ElevenLabs e de uma pixelagem leve, depois). Os percentuais das habilidades são a calibrar por simulação.
+ */
+const MONSTROS_11_ESTRELAS: readonly MonstroCacadaDados[] = [
+  {
+    id: 'aurelhion',
+    nome: 'Aurelhion, Cavaleiro do Trono Vazio',
+    estrela: 11,
+    tipo: 'Campeão espectral',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'Uma armadura de ouro rachada, sem ninguém dentro, que ainda guarda um trono que já não existe. A luz que o move esqueceu a quem servia e hoje julga todo vivo que passa: quem não aguenta a sentença cai sem entender o motivo.',
+    categoriaCorporal: 'eterio',
+    elementoAtaque: 'sagrado',
+    fracoA: ['sombrio'],
+    resisteA: ['sagrado'],
+    efeitosAplicados: ['loucura'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Sentença do Trono', efeito: { percentualDano: 180, ignorarDefesaPercentual: 30 } }] },
+      {
+        aCada: 5,
+        acoes: [
+          {
+            nome: 'Égide Vazia',
+            efeito: { percentualDano: 60, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 45, duracaoRodadas: 3 }] },
+          },
+        ],
+      },
+      { aCada: 4, acoes: [{ nome: 'Lâminas de Luz', efeito: { numeroGolpes: 3, percentualDano: 65 } }] },
+    ],
+    drops: ['placa-de-armadura-vazia', 'pena-de-aureola-partida', 'veu-de-luz-cinzenta', 'gema-do-trono-vazio', 'coracao-do-cavaleiro-vazio'],
+  },
+  {
+    id: 'nhyssara',
+    nome: 'Nhyssara, Rainha das Mil Teias Congeladas',
+    estrela: 11,
+    tipo: 'Aracnídea soberana',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'Tece nas câmaras mais frias do Vazio, onde a respiração vira geada antes de sair. Cada fio da teia é um pedaço de gelo vivo, e quem se prende a eles é devorado devagar, congelado até o último pensamento.',
+    categoriaCorporal: 'quitinoso',
+    elementoAtaque: 'gelo',
+    fracoA: ['fogo'],
+    resisteA: ['gelo'],
+    efeitosAplicados: ['congelamento'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Teia Gélida', efeito: { numeroGolpes: 2, percentualDano: 75, statusForcadosNoAlvo: ['congelamento'] } }] },
+      { aCada: 5, acoes: [{ nome: 'Banquete de Gelo', efeito: { percentualDano: 160, curaPercentualDanoCausado: 20 } }] },
+    ],
+    drops: ['fio-de-teia-gelida', 'presa-de-gelo-eterno', 'casulo-de-geada', 'olho-de-cristal-gelido', 'coracao-da-rainha-congelada'],
+  },
+  {
+    id: 'veyranthor',
+    nome: 'Veyranthor, Hidra das Tempestades Mortas',
+    estrela: 11,
+    tipo: 'Hidra',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'Cinco cabeças que pensam separadas e rugem juntas. Nasceu de uma tempestade que nunca terminou, presa no fundo do Vazio, e cada cabeça solta uma descarga própria. Quando uma cai, as outras ficam mais furiosas.',
+    categoriaCorporal: 'escamoso',
+    elementoAtaque: 'relampago',
+    fracoA: ['terra'],
+    resisteA: ['relampago'],
+    efeitosAplicados: ['paralisia'],
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Cinco Cabeças', efeito: { numeroGolpes: 3, percentualDano: 55 } }] },
+      { aCada: 5, acoes: [{ nome: 'Tempestade Morta', efeito: { numeroGolpes: 2, percentualDano: 100, ignorarDefesaPercentual: 25 } }] },
+    ],
+    enfurecido: true,
+    drops: ['escama-fulminada', 'dente-de-cabeca-cortada', 'membrana-eletrizada', 'olho-da-tempestade-morta', 'coracao-das-cinco-tempestades'],
+  },
+  {
+    id: 'valdrakhor',
+    nome: 'Valdrakhor, Rei Cego do Vazio',
+    estrela: 11,
+    chave: true,
+    tipo: 'Rei antigo',
+    regiao: 'Câmaras do Vazio',
+    descricao:
+      'O soberano de tudo o que vive abaixo das raízes. Coroado, acorrentado e cego há mil anos, governa pelo som: um sussurro dele põe o mais forte para dormir, e um grito derruba as câmaras. É o último dos Soberanos do caminho e o primeiro sinal de que o Vazio tem fundo.',
+    categoriaCorporal: 'blindagemMedia',
+    elementoAtaque: 'vento',
+    fracoA: ['relampago'],
+    resisteA: ['vento'],
+    efeitosAplicados: ['sono'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Sussurro do Vazio', efeito: { percentualDano: 120, statusComChanceNoAlvo: [{ status: 'sono', chanceExtraPercentual: 10 }] } }] },
+      { aCada: 4, acoes: [{ nome: 'Trono de Ventos', efeito: { numeroGolpes: 3, percentualDano: 75 } }] },
+      { aCada: 6, acoes: [{ nome: 'Coroa de Tempestade', efeito: { percentualDano: 230, ignorarDefesaPercentual: 35 } }] },
+    ],
+    enfurecido: true,
+    drops: ['manto-de-farrapos-do-vazio', 'coroa-rachada-do-vazio', 'sopro-do-rei-cego', 'olho-cego-do-soberano', 'nucleo-do-soberano-do-vazio'],
+  },
+];
+
+/**
+ * Os Divinos Caídos (12★, Grau II): proposta do Claude de 01/12/2026, a confirmar pelo Yuri (nomes, textos, habilidades e números). Sem arte ainda
+ * (3/4 no ElevenLabs e pixelagem leve, no final). Cada um solta 6 materiais: do Comum ao Lendário e, só aqui, o **Divino** (raridade nova, branco-pérola).
+ * Os percentuais das habilidades são a calibrar por simulação.
+ */
+const MONSTROS_12_ESTRELAS: readonly MonstroCacadaDados[] = [
+  {
+    id: 'seraphyel',
+    nome: 'Seraphyel, Serafim das Seis Asas Queimadas',
+    estrela: 12,
+    tipo: 'Serafim caído',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Foi o primeiro a cair quando os céus racharam, e o fogo da queda nunca se apagou: as seis asas ardem sem se consumir. Ainda canta, mas o hino virou sentença, e cada nota ora queima, ora ilumina quem tem a infelicidade de ouvir.',
+    categoriaCorporal: 'eterio',
+    elementoAtaque: 'fogo',
+    elementoAlternado: 'sagrado',
+    fracoA: ['gelo', 'sombrio'],
+    resisteA: ['fogo', 'sagrado'],
+    efeitosAplicados: ['queimadura'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Seis Asas', efeito: { numeroGolpes: 3, percentualDano: 60 } }] },
+      { aCada: 4, acoes: [{ nome: 'Hino da Queda', efeito: { numeroGolpes: 2, percentualDano: 90, statusForcadosNoAlvo: ['queimadura'] } }] },
+      { aCada: 6, acoes: [{ nome: 'Queda do Serafim', efeito: { percentualDano: 240, ignorarDefesaPercentual: 30 } }] },
+    ],
+    drops: ['pluma-de-cinza-sagrada', 'pena-de-seis-asas', 'brasa-de-aureola-partida', 'gema-da-chama-celeste', 'coracao-do-serafim-caido', 'essencia-do-serafim-caido'],
+  },
+  {
+    id: 'kragmoor',
+    nome: 'Kragmoor, Colosso-Forja dos Deuses Mortos',
+    estrela: 12,
+    tipo: 'Colosso-forja',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Uma forja do tamanho de uma catedral que aprendeu a andar. Fez as armas dos deuses e, quando eles morreram, continuou martelando o nada. Cada passo derrama brasa, e a couraça de ferro divino não se amassa: só se derrete.',
+    categoriaCorporal: 'blindadoPesado',
+    elementoAtaque: 'fogo',
+    fracoA: ['gelo'],
+    resisteA: ['fogo', 'terra'],
+    efeitosAplicados: ['sangramento'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Martelo da Forja', efeito: { percentualDano: 200, ignorarDefesaPercentual: 40 } }] },
+      {
+        aCada: 4,
+        acoes: [
+          {
+            nome: 'Carapaça Divina',
+            efeito: { percentualDano: 60, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 50, duracaoRodadas: 3 }] },
+          },
+        ],
+      },
+      { aCada: 6, acoes: [{ nome: 'Chuva de Brasas', efeito: { numeroGolpes: 3, percentualDano: 85 } }] },
+    ],
+    drops: ['placa-de-ferro-divino', 'dente-de-engrenagem-morta', 'casco-da-bigorna-celeste', 'nucleo-de-forja-apagada', 'coracao-do-colosso-forja', 'fragmento-do-martelo-dos-deuses'],
+  },
+  {
+    id: 'ishvaleth',
+    nome: 'Ishvaleth, Oráculo das Luas Quebradas',
+    estrela: 12,
+    tipo: 'Oráculo',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Um olho enorme cercado de luas de cristal em pedaços, que giram em volta dele sem nunca se encontrar. Vê todas as mortes que ainda vão acontecer e as cobra com juros: cada profecia dele chega um instante antes do golpe.',
+    categoriaCorporal: 'cristalino',
+    elementoAtaque: 'sombrio',
+    fracoA: ['fogo', 'sagrado'],
+    resisteA: ['sombrio', 'gelo'],
+    efeitosAplicados: ['maldicao'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Profecia Cobrada', efeito: { percentualDano: 150, curaPercentualDanoCausado: 25 } }] },
+      { aCada: 4, acoes: [{ nome: 'Véu das Luas', efeito: { percentualDano: 50, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 40, duracaoRodadas: 3 }] } }] },
+      { aCada: 5, acoes: [{ nome: 'Chuva de Luas', efeito: { numeroGolpes: 4, percentualDano: 55, statusComChanceNoAlvo: [{ status: 'maldicao', chanceExtraPercentual: 10 }] } }] },
+    ],
+    drops: ['fio-de-luz-lunar', 'cristal-de-lua-rachada', 'veu-das-luas-quebradas', 'olho-do-oraculo-cego', 'coracao-do-oraculo', 'alma-da-lua-partida'],
+  },
+  {
+    id: 'thyrmakar',
+    nome: 'Thyrmakar, Leviatã da Maré Sem Fundo',
+    estrela: 12,
+    tipo: 'Leviatã elétrico',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Vive onde o mar do Vazio perde o fundo e a luz, e guarda nas escamas toda a tempestade que já caiu sobre ele. Cada onda que ergue é uma descarga, e o rugido faz a água tremer antes de o corpo aparecer.',
+    categoriaCorporal: 'escamoso',
+    elementoAtaque: 'relampago',
+    fracoA: ['terra'],
+    resisteA: ['relampago', 'gelo'],
+    efeitosAplicados: ['paralisia'],
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Maré Elétrica', efeito: { numeroGolpes: 2, percentualDano: 70 } }] },
+      { aCada: 4, acoes: [{ nome: 'Rugido da Tempestade', efeito: { percentualDano: 130, statusForcadosNoAlvo: ['paralisia'] } }] },
+      { aCada: 6, acoes: [{ nome: 'Mandíbula do Abismo', efeito: { percentualDano: 250, ignorarDefesaPercentual: 30, curaPercentualDanoCausado: 15 } }] },
+    ],
+    enfurecido: true,
+    drops: ['escama-de-mare-eletrica', 'barbatana-das-ondas-eletricas', 'dente-de-abismo-marinho', 'olho-de-tempestade-submersa', 'coracao-do-leviata-sem-fundo', 'essencia-da-mare-primeira'],
+  },
+  {
+    id: 'vhorgrim',
+    nome: 'Vhorgrim, Titã do Monte Esquecido',
+    estrela: 12,
+    tipo: 'Titã de pedra',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Um monte inteiro que se levantou do chão do Vazio quando o último deus caiu em cima dele. Fala em tremores, pensa em eras e cada passo reescreve o mapa da câmara onde pisa.',
+    categoriaCorporal: 'rochoso',
+    elementoAtaque: 'terra',
+    fracoA: ['vento'],
+    resisteA: ['terra', 'fogo'],
+    efeitosAplicados: ['paralisia'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Punho do Monte', efeito: { percentualDano: 190, ignorarDefesaPercentual: 45 } }] },
+      { aCada: 4, acoes: [{ nome: 'Casca de Montanha', efeito: { percentualDano: 50, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 55, duracaoRodadas: 3 }] } }] },
+      { aCada: 6, acoes: [{ nome: 'Tremor Ancestral', efeito: { numeroGolpes: 3, percentualDano: 80 } }] },
+    ],
+    drops: ['lasca-de-monte-esquecido', 'punho-de-rocha-ancestral', 'casco-de-montanha-viva', 'nucleo-do-primeiro-monte', 'coracao-do-tita-de-pedra', 'fragmento-do-alicerce-do-mundo'],
+  },
+  {
+    id: 'nyxarael',
+    nome: 'Nyxarael, Rainha dos Mil Véus Sem Rosto',
+    estrela: 12,
+    tipo: 'Rainha ilusionista',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Nunca mostra o mesmo rosto duas vezes, porque nunca teve um. Cada véu que veste é a lembrança de alguém que já se perdeu no Vazio, e quem ouve a voz dela acredita ver quem mais amou, até a lâmina chegar.',
+    categoriaCorporal: 'amorfo',
+    elementoAtaque: 'sombrio',
+    fracoA: ['sagrado'],
+    resisteA: ['sombrio'],
+    efeitosAplicados: ['veneno'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Mil Véus', efeito: { numeroGolpes: 3, percentualDano: 55 } }] },
+      { aCada: 4, acoes: [{ nome: 'Rosto Emprestado', efeito: { percentualDano: 110, statusForcadosNoAlvo: ['veneno'] } }] },
+      { aCada: 5, acoes: [{ nome: 'Véu de Ilusão', efeito: { percentualDano: 40, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 40, duracaoRodadas: 3 }] } }] },
+    ],
+    drops: ['fio-de-veu-sem-rosto', 'glandula-de-veneno-etereo', 'veu-das-mil-ilusoes', 'olho-sem-rosto', 'coracao-da-rainha-sem-rosto', 'alma-dos-mil-veus'],
+  },
+  {
+    id: 'cryshanth',
+    nome: 'Cryshanth, Wyrm da Geada Eterna',
+    estrela: 12,
+    tipo: 'Wyrm glacial',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Um dragão que dormiu tanto tempo que o gelo cresceu por dentro dele. Quando acorda, o ar vira cristal antes de alcançar os pulmões, e o hálito não queima: apenas para tudo o que é vivo.',
+    categoriaCorporal: 'escamoso',
+    elementoAtaque: 'gelo',
+    fracoA: ['fogo'],
+    resisteA: ['gelo', 'vento'],
+    efeitosAplicados: ['congelamento'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Hálito de Geada', efeito: { percentualDano: 150, statusForcadosNoAlvo: ['congelamento'] } }] },
+      { aCada: 4, acoes: [{ nome: 'Garras de Cristal', efeito: { numeroGolpes: 3, percentualDano: 65 } }] },
+      { aCada: 6, acoes: [{ nome: 'Inverno Final', efeito: { percentualDano: 250, ignorarDefesaPercentual: 35 } }] },
+    ],
+    enfurecido: true,
+    drops: ['escama-de-geada-eterna', 'presa-de-gelo-antigo', 'membrana-de-geada-viva', 'olho-de-gelo-eterno', 'coracao-do-wyrm-congelado', 'sopro-da-geada-primeira'],
+  },
+  {
+    id: 'zhallurex',
+    nome: 'Zhallurex, Aranha-Relógio do Tempo Partido',
+    estrela: 12,
+    tipo: 'Aranha temporal',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Uma teia de engrenagens e instantes quebrados, tecida por uma criatura que anda um segundo à frente de si mesma. Quem a enfrenta sente o golpe antes de ver o movimento, e adormece na pausa entre dois ticks.',
+    categoriaCorporal: 'quitinoso',
+    elementoAtaque: 'vento',
+    fracoA: ['relampago'],
+    resisteA: ['vento'],
+    efeitosAplicados: ['sono'],
+    perfil: 'agil',
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Tique Partido', efeito: { numeroGolpes: 4, percentualDano: 45 } }] },
+      { aCada: 4, acoes: [{ nome: 'Pausa do Instante', efeito: { percentualDano: 100, statusComChanceNoAlvo: [{ status: 'sono', chanceExtraPercentual: 15 }] } }] },
+      { aCada: 6, acoes: [{ nome: 'Hora Final', efeito: { percentualDano: 230, ignorarDefesaPercentual: 30 } }] },
+    ],
+    drops: ['fio-do-instante-partido', 'garra-de-relogio-quebrado', 'casulo-do-tempo-parado', 'nucleo-de-engrenagem-temporal', 'coracao-do-relogio-partido', 'essencia-do-instante-eterno'],
+  },
+  {
+    id: 'morgaroth',
+    nome: 'Morgaroth, Cão Infernal dos Portões Caídos',
+    estrela: 12,
+    tipo: 'Cão infernal',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'Guardava os portões do céu e, quando eles caíram, continuou guardando as ruínas. Reconhece quem passou por ali pelo cheiro e persegue por toda a eternidade quem fugiu sem pagar a passagem.',
+    categoriaCorporal: 'feral',
+    elementoAtaque: 'fogo',
+    elementoAlternado: 'sombrio',
+    fracoA: ['gelo', 'sagrado'],
+    resisteA: ['fogo', 'sombrio'],
+    efeitosAplicados: ['sangramento'],
+    habilidades: [
+      { aCada: 2, acoes: [{ nome: 'Mordida do Portão', efeito: { numeroGolpes: 2, percentualDano: 75, statusForcadosNoAlvo: ['sangramento'] } }] },
+      { aCada: 4, acoes: [{ nome: 'Uivo Infernal', efeito: { percentualDano: 140, ignorarDefesaPercentual: 20 } }] },
+      { aCada: 6, acoes: [{ nome: 'Cobrança Eterna', efeito: { numeroGolpes: 3, percentualDano: 90, curaPercentualDanoCausado: 15 } }] },
+    ],
+    enfurecido: true,
+    drops: ['pelagem-de-cinza-infernal', 'presa-de-portao-caido', 'brasa-dos-portoes-caidos', 'olho-do-cao-infernal', 'coracao-do-cao-dos-portoes', 'alma-do-portao-caido'],
+  },
+  {
+    id: 'elythrael',
+    nome: 'Elythrael, Arauto de Cristal do Coro Morto',
+    estrela: 12,
+    tipo: 'Arauto cristalino',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'O regente de um coro que já não existe. Mil vozes presas em cristal cantam por ele o mesmo verso, e quem escuta até o fim enlouquece de beleza, sem nunca ter percebido o golpe.',
+    categoriaCorporal: 'cristalino',
+    elementoAtaque: 'sagrado',
+    fracoA: ['sombrio'],
+    resisteA: ['sagrado', 'gelo'],
+    efeitosAplicados: ['loucura'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Verso Final', efeito: { percentualDano: 160, statusComChanceNoAlvo: [{ status: 'loucura', chanceExtraPercentual: 10 }] } }] },
+      { aCada: 4, acoes: [{ nome: 'Parede de Cristal', efeito: { percentualDano: 50, efeitosNoUsuario: [{ efeito: 'escudoTemporario', valorPercentual: 50, duracaoRodadas: 3 }] } }] },
+      { aCada: 5, acoes: [{ nome: 'Coro de Lâminas', efeito: { numeroGolpes: 4, percentualDano: 55 } }] },
+    ],
+    drops: ['pedra-de-coro-morto', 'pena-de-cristal-sagrado', 'cristal-das-vozes-perdidas', 'olho-do-arauto-de-cristal', 'coracao-do-arauto-de-cristal', 'eco-do-coro-final'],
+  },
+  {
+    id: 'drazhkorath',
+    nome: 'Drazhkorath, Dragão-Ruína do Último Sol',
+    estrela: 12,
+    tipo: 'Dragão-ruína',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'O dragão que apagou o último sol e ainda carrega as cinzas dele nas asas. Onde passa, a luz some e o chão vira vidro. É o maior de todos os vivos do Vazio, e o mais cansado: luta como quem quer acabar logo.',
+    categoriaCorporal: 'escamoso',
+    elementoAtaque: 'fogo',
+    elementoAlternado: 'vento',
+    fracoA: ['gelo'],
+    resisteA: ['fogo', 'vento'],
+    efeitosAplicados: ['queimadura'],
+    perfil: 'blindado',
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Asa de Cinzas', efeito: { numeroGolpes: 2, percentualDano: 90, statusForcadosNoAlvo: ['queimadura'] } }] },
+      { aCada: 4, acoes: [{ nome: 'Sol Apagado', efeito: { percentualDano: 200, ignorarDefesaPercentual: 35 } }] },
+      { aCada: 6, acoes: [{ nome: 'Fim dos Mundos', efeito: { percentualDano: 290, ignorarDefesaPercentual: 40 } }] },
+    ],
+    enfurecido: true,
+    drops: ['escama-de-cinza-solar', 'chifre-de-ruina', 'asa-do-ultimo-sol', 'gema-do-fim-dos-mundos', 'coracao-do-dragao-ruina', 'essencia-do-ultimo-sol'],
+  },
+  {
+    id: 'ozrakhael',
+    nome: 'Ozrakhael, o Deus Caído do Último Céu',
+    estrela: 12,
+    chave: true,
+    tipo: 'Deus caído',
+    regiao: 'Fundo do Vazio',
+    descricao:
+      'O que sobrou do último dos deuses, depois que os outros caíram um a um. Veste um manto de cinzas e uma coroa de seis sóis apagados, e ainda julga: não o que fizeram, mas o que fariam. É o fundo do Vazio, e o primeiro sinal de que algo ainda mais velho espera abaixo.',
+    categoriaCorporal: 'blindagemMedia',
+    elementoAtaque: 'sagrado',
+    elementoAlternado: 'sombrio',
+    fracoA: ['sombrio'],
+    resisteA: ['sagrado'],
+    efeitosAplicados: ['podridaoEscarlate'],
+    habilidades: [
+      { aCada: 3, acoes: [{ nome: 'Julgamento Final', efeito: { percentualDano: 140, curaPercentualDanoCausado: 30 } }] },
+      { aCada: 4, acoes: [{ nome: 'Coroa de Seis Sóis', efeito: { numeroGolpes: 4, percentualDano: 65 } }] },
+      { aCada: 6, acoes: [{ nome: 'Queda dos Céus', efeito: { percentualDano: 260, ignorarDefesaPercentual: 40 } }] },
+    ],
+    enfurecido: true,
+    drops: ['manto-de-cinzas-celestes', 'coroa-de-seis-sois-apagados', 'sopro-do-ultimo-ceu', 'olho-do-deus-caido', 'nucleo-do-deus-caido', 'essencia-do-ultimo-ceu'],
+  },
+];
+
 /** Fraqueza que a subespécie ganha ao trocar de elemento (o oposto de cada elemento). */
 const ELEMENTO_OPOSTO: Readonly<Record<Elemento, Elemento>> = {
   fogo: 'gelo',
@@ -1376,9 +1855,12 @@ export function montarSubespecie(original: MonstroCacadaDados, s: SubespecieCaca
   };
 }
 
-/** Os 78 monstros da Caçada: os 35 originais e as 43 subespécies. */
+/** Os 98 monstros da Caçada: os 35 originais, as 43 subespécies, os 4 da 10★ (Primordiais do Abismo), os 4 da 11★ (Soberanos do Vazio) e os 12 da 12★ (os 4 Divinos Caídos e os 8 do endgame). */
 export const MONSTROS_CACADA_DADOS: readonly MonstroCacadaDados[] = [
   ...MONSTROS_ORIGINAIS,
+  ...MONSTROS_10_ESTRELAS,
+  ...MONSTROS_11_ESTRELAS,
+  ...MONSTROS_12_ESTRELAS,
   ...SUBESPECIES_CACADA.map((s) => {
     const original = MONSTROS_ORIGINAIS.find((m) => m.id === s.varianteDe);
     if (!original) throw new Error(`Subespécie sem original: ${s.id} (${s.varianteDe})`);
@@ -1391,7 +1873,10 @@ export function montarMonstroCacada(d: MonstroCacadaDados): MonsterDefinition {
   const estrela = ESTRELAS_CACADA.find((e) => e.estrela === d.estrela);
   if (!estrela)
     throw new Error(`Estrela inválida no monstro ${d.id}: ${d.estrela}`);
-  const nivel = Math.min(30, estrela.nivelMinimo + (d.chave ? 1 : 0));
+  // O teto de 30 continua valendo para as estrelas do Grau I (o conteúdo que já existe não muda, como os chefes 9★ da Batalha Sangrenta);
+  // as estrelas do Grau II (mínimo acima de 30) passam dele.
+  const nivelBruto = estrela.nivelMinimo + (d.chave ? 1 : 0);
+  const nivel = estrela.nivelMinimo > 30 ? nivelBruto : Math.min(30, nivelBruto);
   const p = pontosDeReferencia(nivel);
   const perfil = PERFIS[d.perfil ?? 'normal'];
   const multHp = d.chave ? MULT_CHAVE.hp : 1;
@@ -1429,7 +1914,7 @@ export function montarMonstroCacada(d: MonstroCacadaDados): MonsterDefinition {
     // XP curto: 5% da base de XP da Caçada (tabela antiga, separada da XP_TABLE) no nível mínimo da estrela (a trava contra farm entra ao premiar)
     xpConcedido: Math.max(
       1,
-      Math.round((XP_BASE_DA_CACADA[estrela.nivelMinimo] ?? 0) * 0.05),
+      Math.round(((XP_BASE_DA_CACADA[estrela.nivelMinimo] ?? 0) * (estrela.percentualXp ?? 5)) / 100),
     ),
     ouroConcedido: { min: 8 * nivel, max: 15 * nivel },
     modificadoresElementais,

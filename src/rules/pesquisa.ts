@@ -35,7 +35,7 @@ export function custoDoNivel(proximo: number): { ouro: number; materiais: number
 }
 
 /** Pontos de pesquisa de cada material doado, pela raridade. */
-export const PONTOS_POR_RARIDADE: Readonly<Record<RaridadeMaterial, number>> = { comum: 1, raro: 3, muitoRaro: 8, epico: 20, lendario: 50 };
+export const PONTOS_POR_RARIDADE: Readonly<Record<RaridadeMaterial, number>> = { comum: 1, raro: 3, muitoRaro: 8, epico: 20, lendario: 50, divino: 120 };
 
 export const progressoDoRamo = (p: PesquisaDaGuilda | undefined, ramo: RamoDaPesquisa): ProgressoDoRamo => p?.[ramo] ?? { nivel: 0, ouro: 0, materiais: 0 };
 

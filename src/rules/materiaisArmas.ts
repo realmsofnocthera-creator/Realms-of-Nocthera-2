@@ -8,10 +8,13 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
  */
 export type TipoMaterialMundo = 'osso' | 'minerio' | 'planta' | 'diverso';
 
+/** Os de mundo também têm a raridade Mítica (a dos itens Míticos do Grau II). */
+export type RaridadeMundo = RaridadeMaterial | 'mitico';
+
 export interface MaterialMundo {
   id: string;
   nome: string;
-  raridade: RaridadeMaterial;
+  raridade: RaridadeMundo;
   tipo: TipoMaterialMundo;
 }
 
@@ -52,6 +55,22 @@ export const MATERIAIS_MUNDO: readonly MaterialMundo[] = [
   { id: 'mundo-raiz-da-arvore-mundial', nome: 'Raiz da Árvore Mundial', raridade: 'lendario', tipo: 'planta' },
   { id: 'mundo-gema-de-dragao', nome: 'Gema de Dragão', raridade: 'lendario', tipo: 'diverso' },
   { id: 'mundo-essencia-primordial', nome: 'Essência Primordial', raridade: 'lendario', tipo: 'diverso' },
+  // Grau II (01/12/2026): materiais de mundo Míticos (itens Míticos 10★ e 11★) e Divinos (itens Divinos 12★). Ainda sem como obter, exceto os diversos Divinos, que
+  // caem dos monstros 12★ (como os outros diversos). Proposta, a confirmar.
+  { id: 'mundo-osso-do-primeiro-colosso', nome: 'Osso do Primeiro Colosso', raridade: 'mitico', tipo: 'osso' },
+  { id: 'mundo-presa-do-abismo-profundo', nome: 'Presa do Abismo Profundo', raridade: 'mitico', tipo: 'osso' },
+  { id: 'mundo-minerio-de-adamante', nome: 'Minério de Adamante', raridade: 'mitico', tipo: 'minerio' },
+  { id: 'mundo-cristal-das-raizes-primordiais', nome: 'Cristal das Raízes Primordiais', raridade: 'mitico', tipo: 'minerio' },
+  { id: 'mundo-seiva-de-yggdrasil', nome: 'Seiva de Yggdrasil', raridade: 'mitico', tipo: 'planta' },
+  { id: 'mundo-coracao-do-vazio', nome: 'Coração do Vazio', raridade: 'mitico', tipo: 'diverso' },
+  { id: 'mundo-essencia-do-abismo', nome: 'Essência do Abismo', raridade: 'mitico', tipo: 'diverso' },
+  { id: 'mundo-osso-de-deus-caido', nome: 'Osso de Deus Caído', raridade: 'divino', tipo: 'osso' },
+  { id: 'mundo-chifre-celeste', nome: 'Chifre Celeste', raridade: 'divino', tipo: 'osso' },
+  { id: 'mundo-minerio-divino', nome: 'Minério Divino', raridade: 'divino', tipo: 'minerio' },
+  { id: 'mundo-cristal-do-ultimo-ceu', nome: 'Cristal do Último Céu', raridade: 'divino', tipo: 'minerio' },
+  { id: 'mundo-flor-do-ultimo-sol', nome: 'Flor do Último Sol', raridade: 'divino', tipo: 'planta' },
+  { id: 'mundo-gema-divina', nome: 'Gema Divina', raridade: 'divino', tipo: 'diverso' },
+  { id: 'mundo-essencia-celestial', nome: 'Essência Celestial', raridade: 'divino', tipo: 'diverso' },
 ];
 
 export const MATERIAIS_MUNDO_MAP: Readonly<Record<string, MaterialMundo>> = mapaDeEntradas(

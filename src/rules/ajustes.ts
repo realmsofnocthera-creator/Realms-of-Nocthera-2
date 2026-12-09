@@ -67,8 +67,8 @@ export const LIMITE_POR_CAMPO: Readonly<Record<CampoDeAjuste, number>> = {
 };
 
 export const LIMITE_DE_MATERIAL_POR_PEDIDO = 1_000;
-// 40: cabem os 35 materiais de mundo juntos (o pacote "400 de cada" do Correio do Mestre).
-export const MAXIMO_DE_MATERIAIS_POR_PEDIDO = 40;
+// 50: cabem os 49 materiais de mundo juntos (35 + 7 Míticos + 7 Divinos) (o pacote "400 de cada" do Correio do Mestre).
+export const MAXIMO_DE_MATERIAIS_POR_PEDIDO = 50;
 
 /** Todos os materiais de mundo, com a mesma quantidade de cada (id → quantidade), para o presente do Correio ou do ajuste do Mestre. */
 export function materiaisDeMundoEm(quantidade: number): Record<string, number> {

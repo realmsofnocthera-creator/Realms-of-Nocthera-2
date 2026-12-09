@@ -1,11 +1,14 @@
 'use client';
 
+import { BonusDeConjunto } from '@/components/conjunto/BonusDeConjunto';
+import { conjuntoDaPecaDaTela } from '@/lib/bonusDeConjuntoTela';
 import React, { useState } from 'react';
 import { KIT_DA_FORJA } from '@/assets/forjaUi';
 import { iconeDaHabilidade } from '@/assets/habilidadesArmadura';
 import type { CharacterDocument } from '@/server/characterService';
 import { type DetalhePecaTela, type MinhaPecaTela, orbesDaTela, xpDosOrbes } from '@/lib/armaduraTela';
 import { BotaoDoKit, PainelDaForja, PlacaDeRaridade, TEXTO_PIXEL } from './KitDaForja';
+import { EncaixesDoItem } from '@/components/gemas/EncaixesDoItem';
 import { CabecalhoDaSecao, Custo, Info, Material } from './PainelDaArma';
 import { IconeDePeca, IconeDoOrbe } from './IconeDoMaterial';
 
@@ -85,18 +88,26 @@ export function PainelDaPeca({ d }: { d: DetalhePecaTela }) {
           );
         })}
       </PainelDaForja>
+
+      {d.conjuntoBonus && (
+        <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">
+          <BonusDeConjunto conjunto={d.conjuntoBonus} mostrarRegra />
+        </PainelDaForja>
+      )}
     </div>
   );
 }
 
 /** A coluna da direita da aba Minhas: a peça do personagem, o nível, o XP e os orbes de armadura. */
-export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUsarOrbes }: {
+export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUsarOrbes, aoMudarPersonagem, tokenFresco }: {
   m: MinhaPecaTela;
   espaco: DetalhePecaTela['espaco'];
   estrela: number;
   character: CharacterDocument;
   ocupado: boolean;
   onUsarOrbes: (orbes: Record<string, number>) => void;
+  aoMudarPersonagem?: (c: CharacterDocument) => void;
+  tokenFresco?: () => Promise<string | null>;
 }) {
   const [escolha, setEscolha] = useState<Record<string, number>>({});
   const orbes = orbesDaTela(character);
@@ -104,6 +115,7 @@ export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUs
   const noMaximo = m.nivel >= 30;
   const mudar = (id: string, delta: number, tenho: number) => setEscolha((e) => ({ ...e, [id]: Math.max(0, Math.min(tenho, (e[id] ?? 0) + delta)) }));
   const usar = Object.fromEntries(Object.entries(escolha).filter(([, q]) => q > 0));
+  const conjunto = conjuntoDaPecaDaTela(m.pecaId, character);
   return (
     <div className="flex flex-col gap-[2cqw]">
       <PainelDaForja as="section" aria-label={`Sua peça: ${m.nome}`} borda="2.6cqw" className="flex flex-col gap-[1.2cqw]">
@@ -153,6 +165,14 @@ export function PainelDaMinhaPeca({ m, espaco, estrela, character, ocupado, onUs
           </>
         )}
       </PainelDaForja>
+
+      {aoMudarPersonagem && tokenFresco && <EncaixesDoItem character={character} item={{ tipo: 'armadura', id: m.id }} aoMudarPersonagem={aoMudarPersonagem} tokenFresco={tokenFresco} />}
+
+      {conjunto && (
+        <PainelDaForja as="section" aria-label="Bônus de conjunto" borda="2.6cqw" className="flex flex-col">
+          <BonusDeConjunto conjunto={conjunto} mostrarRegra />
+        </PainelDaForja>
+      )}
     </div>
   );
 }

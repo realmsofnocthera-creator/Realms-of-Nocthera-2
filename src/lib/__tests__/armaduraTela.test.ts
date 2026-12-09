@@ -12,13 +12,14 @@ const peca = (extra: Partial<ArmaduraPersonagem> = {}): ArmaduraPersonagem => ({
 const vazio = { inventario: {}, ouro: 0, armaduras: [] };
 
 describe('Conjuntos', () => {
-  it('82 conjuntos em ordem de estrela, cada um com as 5 peças', () => {
+  it('102 conjuntos (82 + 8 Míticos da 10★ e da 11★ + 12 Divinos da 12★) em ordem de estrela, cada um com as 5 peças', () => {
     const c = conjuntosDaTela(vazio);
-    expect(c).toHaveLength(82);
+    expect(c).toHaveLength(102);
     expect(c.map((x) => x.estrela)).toEqual([...c.map((x) => x.estrela)].sort((a, b) => a - b));
     expect(c[0]).toMatchObject({ nome: 'Rato da Floresta', raridadeNome: 'Comum', estilo: 'Veloz' });
     expect(c[0].pecas.map((p) => p.espacoNome)).toEqual(['Elmo', 'Peitoral', 'Luvas', 'Perneiras', 'Botas']);
-    expect(c.filter((x) => x.nome.endsWith('(Mítico)'))).toHaveLength(4);
+    expect(c.filter((x) => x.nome.endsWith('(Mítico)'))).toHaveLength(12);
+    expect(c.filter((x) => x.nome.endsWith('(Divino)'))).toHaveLength(12);
   });
 
   it('estado da peça: tenho, disponível ou falta material', () => {

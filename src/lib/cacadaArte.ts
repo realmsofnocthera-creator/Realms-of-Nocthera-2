@@ -11,6 +11,7 @@ import chefesManifesto from '@/assets/chefesManifesto.json';
 import batalhaChefesManifesto from '@/assets/batalhaChefesManifesto.json';
 import guerreiroChefesManifesto from '@/assets/guerreiroChefesManifesto.json';
 import guardioesManifesto from '@/assets/guardioesManifesto.json';
+import labirintoChefesManifesto from '@/assets/labirintoChefesManifesto.json';
 
 export interface SpriteLuta {
   src: string;
@@ -107,6 +108,27 @@ const TAMANHO_DA_ARTE: Readonly<Record<string, readonly [number, number]>> = {
   'zaryth-vulcanico': [115, 81],
   'zyrak': [274, 118],
   'zyrak-carmesim': [242, 118],
+  // Grau II (02/12/2026): arte provisória do ElevenLabs em 3/4, com pixelagem leve (scripts/arte/pixelar-monstros.cjs); sem folhas de animação ainda, ficam no retrato parado.
+  'gravoskar': [180, 139],
+  'nythralis': [212, 140],
+  'umbrakhaan': [230, 139],
+  'morthalak': [230, 139],
+  'aurelhion': [243, 148],
+  'nhyssara': [250, 139],
+  'veyranthor': [268, 150],
+  'valdrakhor': [246, 150],
+  'seraphyel': [231, 151],
+  'kragmoor': [235, 156],
+  'ishvaleth': [179, 157],
+  'thyrmakar': [270, 155],
+  'vhorgrim': [224, 157],
+  'nyxarael': [220, 155],
+  'cryshanth': [268, 157],
+  'zhallurex': [262, 157],
+  'morgaroth': [208, 150],
+  'elythrael': [169, 149],
+  'drazhkorath': [253, 157],
+  'ozrakhael': [247, 158],
 };
 
 /** A altura de arte (px) que vale a altura padrão do monstro na cena da luta. */
@@ -211,5 +233,7 @@ export const ANIMACAO_DO_MONSTRO: Readonly<Record<string, AnimacaoDoMonstro>> = 
   // os 10 chefes da Provação do Guerreiro (`guerreiroChefesManifesto.json`, `scripts/guerreiro/empacotarChefes.py`)
   // os 3 guardiões do Teste de Equipe (`guardioesManifesto.json`, `scripts/teste-equipe/guardioes.py`)
   ...Object.keys(guardioesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, guardioesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/teste-equipe/guardioes')]),
+  // os 2 Guardiões do Labirinto das Raízes (`labirintoChefesManifesto.json`, `scripts/labirinto/empacotar-chefes.py`)
+  ...Object.keys(labirintoChefesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, labirintoChefesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/labirinto/chefes')]),
   ...Object.keys(guerreiroChefesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, guerreiroChefesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/guerreiro/chefes')]),
 ]);

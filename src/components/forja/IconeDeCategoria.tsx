@@ -14,4 +14,4 @@ export function IconeCategoria({ categoria, baseId, className, style }: { catego
 }
 
 /** A cor do brilho de cada raridade de arma (slots, raios e clarões). */
-export const BRILHO_DA_ARMA = { comum: '#C3CAD6', raro: '#5FD37A', muitoRaro: '#4DA3FF', epico: '#B26BFF', lendario: '#FFC83D', mitico: '#FF4B4B' } as const;
+export const BRILHO_DA_ARMA = { comum: '#C3CAD6', raro: '#5FD37A', muitoRaro: '#4DA3FF', epico: '#B26BFF', lendario: '#FFC83D', mitico: '#FF4B4B', divino: '#FFF4D6' } as const;

@@ -35,6 +35,8 @@ export interface ContextoHabilidade {
   danoBase: number;
   /** Bônus de dano em %, vindos de passivas (Instinto, Frenesi...), somados no mesmo grupo do bônus da habilidade. */
   bonusDanoExtraPercentual?: number;
+  /** Marcas a mais que o alvo pode acumular (Árvore dos Caminhos). */
+  marcasExtras?: number;
 }
 
 export interface ResultadoHabilidade {

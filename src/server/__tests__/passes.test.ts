@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { ResultadoCombate } from '@/game/combat';
 import { limparCacheRevogacao } from '@/server/auth';
 import { applyCombatResult, createCharacter, fabricarArma, getCharacterByUid, updateCharacter } from '@/server/characterService';
@@ -19,6 +19,8 @@ const entregasDo = async (uid: string, agora: Date, passe: string) => (await est
 
 describe('Passes (8.5): servidor', () => {
   beforeEach(async () => {
+    // O relógio fica no DIA1: o combate e a Forja leem a hora atual, e o Passe comprado no DIA1 vence 30 dias depois
+    vi.useFakeTimers({ toFake: ['Date'], now: DIA1 });
     (process.env as Record<string, string | undefined>).NODE_ENV = 'test';
     process.env.PAGAMENTOS_MODO = 'teste';
     resetCharacterStore();
@@ -34,6 +36,7 @@ describe('Passes (8.5): servidor', () => {
     await updateCharacter('u1', { nivel: 5, ouro: 100_000, diamantes: 0 });
   });
   afterEach(() => {
+    vi.useRealTimers();
     delete process.env.PAGAMENTOS_MODO;
   });
 

@@ -1,5 +1,6 @@
 import { srcDaImagem } from '@/assets/srcDaImagem';
 import { ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
+import { ARTE_DAS_ARMAS_DO_GRAU_II } from '@/assets/armasGrauII';
 import type { CategoriaArma } from '@/rules/armas';
 import img_kharvok_principal_espadaGrande from './images/forja/armas-criatura/kharvok-principal-espadaGrande.webp';
 import img_kharvok_principal_katana from './images/forja/armas-criatura/kharvok-principal-katana.webp';
@@ -570,6 +571,9 @@ const ARTE_MITICA: Readonly<Record<string, Readonly<Record<CategoriaArma, string
 export function arteDaArma(baseId: string | undefined, categoria: CategoriaArma): string | null {
   const base = baseId ? ARMAS_BASE_MAP[baseId] : undefined;
   if (!base) return null;
+  // as armas do Grau II (10★ a 12★) têm arte própria por arma
+  const doGrauII = ARTE_DAS_ARMAS_DO_GRAU_II[base.id]?.[categoria];
+  if (doGrauII) return doGrauII;
   const chave = `${base.monstroId}:${base.parte}`;
   return (base.raridade === 'mitico' ? ARTE_MITICA[chave]?.[categoria] : undefined) ?? ARTE[chave]?.[categoria] ?? null;
 }

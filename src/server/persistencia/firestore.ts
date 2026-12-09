@@ -3,6 +3,7 @@ import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firest
 import { AVATARES_DISPONIVEIS, getAvatarById } from '@/rules/avatars';
 import { entradaDaArenaDoDocumento, LUTAS_GUARDADAS, semanasNaArenaDoDocumento, type EntradaDaArena, type ModoDaArena, type ReplayDaArena } from '@/rules/arena';
 import { bausDeEscolhaDoDocumento } from '@/rules/arenaRanqueada';
+import { runasDoDocumento } from '@/rules/runas';
 import { campeonatoDoDocumento, type CampeonatoDoDia } from '@/rules/campeonato';
 import { bloqueadosDoDocumento, canalDoDocumento, type CanalDocumento } from '@/rules/chat';
 import { comprasNaLojaDoDocumento } from '@/rules/loja';
@@ -43,6 +44,7 @@ import { anuncioDoDocumento, type AnuncioDoMercado } from '@/rules/mercado';
 import { leilaoDoDocumento, type LeilaoDoDia } from '@/rules/leilao';
 import { ELEMENTOS, type Elemento } from '@/rules/elements';
 import { correioGeralDoDocumento, mensagemDoDocumento, mensagensDoDocumento, type MensagemGeral } from '@/rules/correio';
+import { entradaDoPocoDoDocumento, participacoesDoPocoDoDocumento, type EntradaDoPoco } from '@/rules/pocoRanking';
 import { entradaMundialDoDocumento, participacoesMundiaisDoDocumento, type EntradaDoChefeMundial } from '@/rules/chefeMundial';
 import { bonusDeGuildaDoDocumento } from '@/rules/pesquisa';
 import { chaveDoNomeDaGuilda, guildaDoDocumento, type GuildaDocumento } from '@/rules/guilda';
@@ -373,6 +375,7 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ascensaoHabilidade: Number(data.ascensaoHabilidade || 0),
     essenciaHabilidade: Number(data.essenciaHabilidade || 0),
     fragmentosAscensao: Number(data.fragmentosAscensao || 0),
+    ...(data.grau === 2 ? { grau: 2 as const } : {}),
     inventario:
       data.inventario && typeof data.inventario === 'object'
         ? (data.inventario as Record<string, number>)
@@ -408,8 +411,17 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...emblemasDoDocumento(data),
     ...almaDoDocumento(data),
     ...(typeof data.torreAndar === 'number' && data.torreAndar > 0 ? { torreAndar: Math.floor(data.torreAndar) } : {}),
+    ...(typeof data.torreInvertidaAndar === 'number' && data.torreInvertidaAndar > 0 ? { torreInvertidaAndar: Math.min(100, Math.floor(data.torreInvertidaAndar)) } : {}),
+    ...(typeof data.arvorePontosExtras === 'number' && data.arvorePontosExtras > 0 ? { arvorePontosExtras: Math.min(6, Math.floor(data.arvorePontosExtras)) } : {}),
     ...(typeof data.poderTotal === 'number' && data.poderTotal > 0 ? { poderTotal: Math.floor(data.poderTotal) } : {}),
     ...campanhaDoDocumento(data.campanha),
+    ...(data.labirinto && typeof data.labirinto === 'object' && typeof (data.labirinto as Record<string, unknown>).dia === 'string'
+      ? { labirinto: data.labirinto as NonNullable<CharacterDocument['labirinto']> }
+      : {}),
+    ...(data.poco && typeof data.poco === 'object' && typeof (data.poco as Record<string, unknown>).dia === 'string'
+      ? { poco: data.poco as NonNullable<CharacterDocument['poco']> }
+      : {}),
+    ...(runasDoDocumento(data.runas) ? { runas: runasDoDocumento(data.runas) } : {}),
     ...(Array.isArray(data.batalhaSangrentaVencidas)
       ? { batalhaSangrentaVencidas: (data.batalhaSangrentaVencidas as unknown[]).filter((v): v is string => typeof v === 'string') }
       : {}),
@@ -477,6 +489,7 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(mensagensDoDocumento(data.correio) ? { correio: mensagensDoDocumento(data.correio) } : {}),
     ...(correioGeralDoDocumento(data.correioGeral) ? { correioGeral: correioGeralDoDocumento(data.correioGeral) } : {}),
     ...(participacoesMundiaisDoDocumento(data.chefeMundial) ? { chefeMundial: participacoesMundiaisDoDocumento(data.chefeMundial) } : {}),
+    ...(participacoesDoPocoDoDocumento(data.pocoDias) ? { pocoDias: participacoesDoPocoDoDocumento(data.pocoDias) } : {}),
     ...(semanasNaArenaDoDocumento(data.arena)?.length ? { arena: semanasNaArenaDoDocumento(data.arena) } : {}),
     ...(semanasNaArenaDoDocumento(data.ranqueada)?.length ? { ranqueada: semanasNaArenaDoDocumento(data.ranqueada) } : {}),
     ...(bausDeEscolhaDoDocumento(data.bausDeEscolha) ? { bausDeEscolha: bausDeEscolhaDoDocumento(data.bausDeEscolha) } : {}),
@@ -524,11 +537,17 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ascensaoHabilidade: char.ascensaoHabilidade ?? 0,
     essenciaHabilidade: char.essenciaHabilidade ?? 0,
     fragmentosAscensao: char.fragmentosAscensao ?? 0,
+    ...(char.grau === 2 ? { grau: 2 } : {}),
     inventario: char.inventario ?? {},
     cacadaChavesVencidas: char.cacadaChavesVencidas ?? [],
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),
+    ...(char.labirinto ? { labirinto: char.labirinto } : {}),
+    ...(char.poco ? { poco: char.poco } : {}),
+    ...(char.runas ? { runas: char.runas } : {}),
     ...(char.batalhaSangrentaVencidas ? { batalhaSangrentaVencidas: char.batalhaSangrentaVencidas } : {}),
     ...(char.torreAndar ? { torreAndar: char.torreAndar } : {}),
+    ...(char.torreInvertidaAndar ? { torreInvertidaAndar: char.torreInvertidaAndar } : {}),
+    ...(char.arvorePontosExtras ? { arvorePontosExtras: char.arvorePontosExtras } : {}),
     // Poder Total: campo derivado a cada gravação, só para o banco poder ordenar o Ranking
     ...(char.poderTotal && char.poderTotal > 0 ? { poderTotal: Math.floor(char.poderTotal) } : {}),
     ...(char.campanha ? { campanha: char.campanha } : {}),
@@ -600,6 +619,7 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ...(char.correio?.length ? { correio: semUndefined(char.correio) } : {}),
     ...(char.correioGeral && Object.keys(char.correioGeral).length ? { correioGeral: char.correioGeral } : {}),
     ...(char.chefeMundial?.length ? { chefeMundial: semUndefined(char.chefeMundial) } : {}),
+    ...(char.pocoDias?.length ? { pocoDias: semUndefined(char.pocoDias) } : {}),
     ...(char.arena?.length ? { arena: semUndefined(char.arena) } : {}),
     ...(char.ranqueada?.length ? { ranqueada: semUndefined(char.ranqueada) } : {}),
     ...(char.bausDeEscolha?.length ? { bausDeEscolha: char.bausDeEscolha } : {}),
@@ -670,6 +690,7 @@ class ContextoFirestore implements ContextoTransacao {
   private nomesDeGuilda = new Map<string, { guildaId: string; nome: string } | null>();
   private chefeSemanal = new Map<string, EntradaDoChefeSemanal>();
   private chefeMundial = new Map<string, EntradaDoChefeMundial>();
+  private pocoDoDia = new Map<string, EntradaDoPoco>();
   /** null = apagar. */
   private partys = new Map<string, PartyDocumento | null>();
 
@@ -735,6 +756,17 @@ class ContextoFirestore implements ContextoTransacao {
 
   gravarEntradaChefeMundial(entrada: EntradaDoChefeMundial): void {
     this.chefeMundial.set(`${entrada.dia}/${entrada.uid}/${entrada.oculto ? 'o' : 'p'}`, structuredClone(entrada));
+  }
+
+  async lerEntradaDoPoco(dia: string, uid: string, oculto = false): Promise<EntradaDoPoco | null> {
+    const pendente = this.pocoDoDia.get(`${dia}/${uid}/${oculto ? 'o' : 'p'}`);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('pocoDoDia').doc(dia).collection(oculto ? 'ocultos' : 'jogadores').doc(uid));
+    return snap.exists ? entradaDoPocoDoDocumento(snap.data()) : null;
+  }
+
+  gravarEntradaDoPoco(entrada: EntradaDoPoco): void {
+    this.pocoDoDia.set(`${entrada.dia}/${entrada.uid}/${entrada.oculto ? 'o' : 'p'}`, structuredClone(entrada));
   }
 
   async lerMensagemGeral(id: string): Promise<MensagemGeral | null> {
@@ -932,6 +964,9 @@ class ContextoFirestore implements ContextoTransacao {
     for (const e of this.chefeMundial.values()) {
       this.tx.set(this.db.collection('chefeMundial').doc(e.dia).collection(e.oculto ? 'ocultos' : 'jogadores').doc(e.uid), semUndefined(e));
     }
+    for (const e of this.pocoDoDia.values()) {
+      this.tx.set(this.db.collection('pocoDoDia').doc(e.dia).collection(e.oculto ? 'ocultos' : 'jogadores').doc(e.uid), semUndefined(e));
+    }
     for (const [chave, dono] of this.nomesDeGuilda) {
       const ref = this.db.collection('nomesDeGuilda').doc(chave);
       if (dono) this.tx.set(ref, { guildaId: dono.guildaId, nome: dono.nome, criadoEm: new Date().toISOString() });
@@ -1060,6 +1095,27 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
       return lerComRetry(`contarChefeMundial:${dia}`, async () => {
         const snap = await db.collection('chefeMundial').doc(dia).collection('jogadores').where('dano', '>', dano).count().get();
         return snap.data().count;
+      });
+    },
+
+    async listarPoco(dia: string, limite: number) {
+      return lerComRetry(`listarPoco:${dia}`, async () => {
+        const snap = await db.collection('pocoDoDia').doc(dia).collection('jogadores').orderBy('pontos', 'desc').limit(limite).get();
+        return snap.docs.flatMap((d) => entradaDoPocoDoDocumento(d.data()) ?? []);
+      });
+    },
+
+    async contarAcimaNoPoco(dia: string, pontos: number) {
+      return lerComRetry(`contarPoco:${dia}`, async () => {
+        const snap = await db.collection('pocoDoDia').doc(dia).collection('jogadores').where('pontos', '>', pontos).count().get();
+        return snap.data().count;
+      });
+    },
+
+    async lerEntradaDoPoco(dia: string, uid: string, oculto = false) {
+      return lerComRetry(`lerPoco:${dia}`, async () => {
+        const snap = await db.collection('pocoDoDia').doc(dia).collection(oculto ? 'ocultos' : 'jogadores').doc(uid).get();
+        return snap.exists ? entradaDoPocoDoDocumento(snap.data()) : null;
       });
     },
 
@@ -1476,6 +1532,8 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
         const personagem = await db.collection('characters').doc(uid).get();
         for (const p of participacoesMundiaisDoDocumento(personagem.data()?.chefeMundial) ?? [])
           refs.push(db.collection('chefeMundial').doc(p.dia).collection('jogadores').doc(uid), db.collection('chefeMundial').doc(p.dia).collection('ocultos').doc(uid));
+        for (const p of participacoesDoPocoDoDocumento(personagem.data()?.pocoDias) ?? [])
+          refs.push(db.collection('pocoDoDia').doc(p.dia).collection('jogadores').doc(uid), db.collection('pocoDoDia').doc(p.dia).collection('ocultos').doc(uid));
         // A Arena (7.5): as entradas das semanas em que ele lutou e as vagas dos replays dele
         for (const s of semanasNaArenaDoDocumento(personagem.data()?.arena) ?? [])
           refs.push(db.collection('arena').doc(s.semana).collection('jogadores').doc(uid), db.collection('arena').doc(s.semana).collection('ocultos').doc(uid));

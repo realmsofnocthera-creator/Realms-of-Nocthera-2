@@ -2,8 +2,10 @@ import React from 'react';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { ORBES_ARMADURA_MAP } from '@/rules/armaduras';
-import { BILHETE_DE_MELHORIA, nomeDoItem } from '@/game/forja';
+import { BILHETE_DE_MELHORIA, BILHETE_DIVINO, nomeDoItem } from '@/game/forja';
 import { ICONE_BILHETE } from '@/assets/forjaItens';
+import { ICONE_SELO_DA_TRAVESSIA } from '@/assets/grau2Ui';
+import { GRAU_2 } from '@/rules/grau';
 import { COR_RARIDADE } from '@/lib/cacadaTela';
 import type { RaridadeMaterial } from '@/rules/raridades';
 import type { EspolioDaLuta } from '@/components/cena/TelaDeFimDeLuta';
@@ -19,10 +21,13 @@ export function espoliosDaLuta(drops: readonly { materialId: string; quantidade:
     const nome = nomeDoItem(id);
     const orbe = ORBES_ARMADURA_MAP[id];
     const material = MATERIAIS_MAP[id] ?? MATERIAIS_MUNDO_MAP[id];
-    const raridade: RaridadeMaterial = (orbe?.raridade ?? (material as { raridade?: RaridadeMaterial } | undefined)?.raridade ?? 'comum') as RaridadeMaterial;
+    const raridade: RaridadeMaterial = id === GRAU_2.SELO_ID ? 'lendario' : (orbe?.raridade ?? (material as { raridade?: RaridadeMaterial } | undefined)?.raridade ?? 'comum') as RaridadeMaterial;
     const cor = COR_RARIDADE[raridade];
     const miolo =
-      id === BILHETE_DE_MELHORIA.id ? (
+      id === GRAU_2.SELO_ID ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={ICONE_SELO_DA_TRAVESSIA} alt="" aria-hidden="true" className="w-full h-full object-contain" style={{ imageRendering: 'pixelated' }} />
+      ) : id === BILHETE_DE_MELHORIA.id || id === BILHETE_DIVINO.id ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={ICONE_BILHETE} alt="" aria-hidden="true" className="w-full h-full object-contain" style={{ imageRendering: 'pixelated' }} />
       ) : orbe ? (

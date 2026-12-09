@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { NOME_DO_SELO, SELOS_DE_BUSCA, type SeloDeBusca } from '@/rules/colecionaveis';
-import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
+import { COR_RARIDADE_MUNDO } from '@/lib/cacadaTela';
 import { TURNOS_DE_EXPEDICAO, VAGAS_DE_EXPEDICAO, type ExpedicaoEmAndamento, type TurnoDeExpedicao } from '@/rules/expedicao';
 import type { RaridadeMaterial } from '@/rules/raridades';
 import type { EstadoDaExpedicao, RecompensaColetada } from '@/server/expedicao';
@@ -28,6 +28,7 @@ const NOME_DA_RARIDADE: Readonly<Record<RaridadeMaterial, readonly [string, stri
   muitoRaro: ['muito raro', 'muito raros'],
   epico: ['épico', 'épicos'],
   lendario: ['lendário', 'lendários'],
+  divino: ['divino', 'divinos'],
 };
 
 async function chamar(tokenFresco: Token, corpo?: unknown): Promise<{ ok: boolean; dados: Record<string, unknown> }> {
@@ -398,7 +399,7 @@ export function ExpedicaoScreen({ tokenFresco }: { tokenFresco: Token }) {
                           </div>
                           <span className="flex flex-wrap justify-center" style={{ gap: `0 ${u(8)}`, fontSize: u(8) }}>
                             {c.materiais.map((m) => (
-                              <span key={m.id} className="inline-flex items-center font-bold" style={{ color: EMBLEMA_RARIDADE_MAP[m.raridade].cor, filter: 'brightness(.6)' }}>{m.quantidade}× {m.nome}</span>
+                              <span key={m.id} className="inline-flex items-center font-bold" style={{ color: COR_RARIDADE_MUNDO[m.raridade], filter: 'brightness(.6)' }}>{m.quantidade}× {m.nome}</span>
                             ))}
                           </span>
                         </div>

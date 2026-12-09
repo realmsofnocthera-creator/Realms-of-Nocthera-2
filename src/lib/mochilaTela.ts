@@ -1,3 +1,4 @@
+import { ITENS_DO_LABIRINTO } from '@/rules/labirinto';
 import type { CharacterDocument } from '@/server/characterService';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP, type TipoMaterialMundo } from '@/rules/materiaisArmas';
@@ -7,8 +8,16 @@ import { ARMAS_BASE } from '@/rules/armasCatalogo';
 import { MONSTROS_CACADA_DADOS } from '@/rules/cacada';
 import { RARIDADE_MAP, type RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
-import { BILHETE_DE_MELHORIA } from '@/game/forja';
-import { COR_RARIDADE } from '@/lib/cacadaTela';
+import { BILHETE_DE_MELHORIA, BILHETE_DIVINO } from '@/game/forja';
+import { GRAU_2 } from '@/rules/grau';
+import { COR_RARIDADE, COR_RARIDADE_MUNDO, NOME_RARIDADE_MUNDO } from '@/lib/cacadaTela';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
+import { ESTADOS_DA_GEMA_BRUTA, ID_DA_GEMA_BRUTA, ID_DO_PO_PRISMATICO, ID_DO_SELO_DE_FIXACAO, NOMES_DOS_ITENS_DE_GEMA, NOMES_DOS_ESTADOS_DA_GEMA_BRUTA, type EstadoDaGemaBruta } from '@/rules/gemas';
+
+/** Estado da gema bruta de um id do inventário (ou null se não for gema bruta). */
+export function estadoDaGemaBrutaDoItem(id: string): EstadoDaGemaBruta | null {
+  return ESTADOS_DA_GEMA_BRUTA.find((e) => ID_DA_GEMA_BRUTA[e] === id) ?? null;
+}
 
 /** Lógica da tela da Mochila (abas, saldos e detalhe de cada item), sem React. */
 
@@ -32,7 +41,7 @@ export const ABAS_DA_MOCHILA: readonly { id: AbaMochila; nome: string; vazio: st
   { id: 'especiais', nome: 'Especiais', vazio: CATEGORIAS_MOCHILA[3].vazio },
 ];
 
-const ORDEM_RARIDADE: readonly RaridadeMaterial[] = ['lendario', 'epico', 'muitoRaro', 'raro', 'comum'];
+const ORDEM_RARIDADE: readonly RaridadeMundo[] = ['divino', 'mitico', 'lendario', 'epico', 'muitoRaro', 'raro', 'comum'];
 const COR_ESPECIAL = '#E6C775';
 
 export interface ItemMochila {
@@ -43,7 +52,7 @@ export interface ItemMochila {
   /** Linha pequena sob o nome (raridade e origem). */
   subtitulo: string;
   cor: string;
-  raridade?: RaridadeMaterial;
+  raridade?: RaridadeMundo;
 }
 
 function paraItem(id: string, quantidade: number): ItemMochila | null {
@@ -57,8 +66,8 @@ function paraItem(id: string, quantidade: number): ItemMochila | null {
   const mundo = MATERIAIS_MUNDO_MAP[id];
   if (mundo) {
     return {
-      id, quantidade, categoria: 'mundo', nome: mundo.nome, raridade: mundo.raridade, cor: COR_RARIDADE[mundo.raridade],
-      subtitulo: `${RARIDADE_MAP[mundo.raridade].nome} · ${NOME_TIPO_MUNDO[mundo.tipo]}`,
+      id, quantidade, categoria: 'mundo', nome: mundo.nome, raridade: mundo.raridade, cor: COR_RARIDADE_MUNDO[mundo.raridade],
+      subtitulo: `${NOME_RARIDADE_MUNDO(mundo.raridade)} · ${NOME_TIPO_MUNDO[mundo.tipo]}`,
     };
   }
   const orbe = ORBES_ARMADURA_MAP[id];
@@ -70,6 +79,22 @@ function paraItem(id: string, quantidade: number): ItemMochila | null {
   }
   if (id === BILHETE_DE_MELHORIA.id) {
     return { id, quantidade, categoria: 'especiais', nome: BILHETE_DE_MELHORIA.nome, cor: COR_ESPECIAL, subtitulo: 'Customização de armas Míticas' };
+  }
+  if (id === BILHETE_DIVINO.id) {
+    return { id, quantidade, categoria: 'especiais', nome: BILHETE_DIVINO.nome, cor: COR_RARIDADE.divino, subtitulo: 'Customização de armas Divinas' };
+  }
+  if (id === GRAU_2.SELO_ID) {
+    return { id, quantidade, categoria: 'especiais', nome: GRAU_2.SELO_NOME, cor: COR_ESPECIAL, subtitulo: `Libera o Grau II (${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro)` };
+  }
+  if (ITENS_DO_LABIRINTO[id]) {
+    return { id, quantidade, categoria: 'especiais', nome: ITENS_DO_LABIRINTO[id].nome, cor: COR_ESPECIAL, subtitulo: 'Labirinto das Raízes · Árvore dos Caminhos' };
+  }
+  const bruta = estadoDaGemaBrutaDoItem(id);
+  if (bruta) {
+    return { id, quantidade, categoria: 'especiais', nome: NOMES_DOS_ITENS_DE_GEMA[id], cor: COR_ESPECIAL, subtitulo: 'Purificar na tela de Gemas' };
+  }
+  if (id === ID_DO_PO_PRISMATICO || id === ID_DO_SELO_DE_FIXACAO) {
+    return { id, quantidade, categoria: 'especiais', nome: NOMES_DOS_ITENS_DE_GEMA[id], cor: COR_ESPECIAL, subtitulo: id === ID_DO_PO_PRISMATICO ? 'Lapidar gemas (vem de derreter gemas)' : 'Trava bônus ao lapidar' };
   }
   return null;
 }
@@ -147,13 +172,13 @@ export interface DetalheItem {
   linhas: { rotulo: string; valor: string }[];
 }
 
-let usoCache: { receitasArma: Map<string, number>; receitasArmadura: Map<string, number>; diversosArma: Map<RaridadeMaterial, number>; diversosArmadura: Map<RaridadeMaterial, number> } | null = null;
+let usoCache: { receitasArma: Map<string, number>; receitasArmadura: Map<string, number>; diversosArma: Map<RaridadeMundo, number>; diversosArmadura: Map<RaridadeMundo, number> } | null = null;
 
 function usosNasReceitas() {
   if (usoCache) return usoCache;
   const conta = (m: Map<string, number>, id: string) => m.set(id, (m.get(id) ?? 0) + 1);
-  const contaR = (m: Map<RaridadeMaterial, number>, r: RaridadeMaterial) => m.set(r, (m.get(r) ?? 0) + 1);
-  const c = { receitasArma: new Map<string, number>(), receitasArmadura: new Map<string, number>(), diversosArma: new Map<RaridadeMaterial, number>(), diversosArmadura: new Map<RaridadeMaterial, number>() };
+  const contaR = (m: Map<RaridadeMundo, number>, r: RaridadeMundo) => m.set(r, (m.get(r) ?? 0) + 1);
+  const c = { receitasArma: new Map<string, number>(), receitasArmadura: new Map<string, number>(), diversosArma: new Map<RaridadeMundo, number>(), diversosArmadura: new Map<RaridadeMundo, number>() };
   for (const a of ARMAS_BASE) {
     for (const i of [...a.receita.materiaisMonstro, ...a.receita.materiaisMundo]) conta(c.receitasArma, i.id);
     if (a.receita.diversos) contaR(c.diversosArma, a.receita.diversos.raridade);
@@ -197,12 +222,12 @@ export function detalheDoItem(id: string): DetalheItem | null {
     linhas.push({ rotulo: 'Usado em', valor: textoDeUso(uso.receitasArma.get(id) ?? 0, uso.receitasArmadura.get(id) ?? 0) });
   } else if (item.categoria === 'mundo') {
     const material = MATERIAIS_MUNDO_MAP[id];
-    linhas.push({ rotulo: 'Raridade', valor: RARIDADE_MAP[material.raridade].nome });
+    linhas.push({ rotulo: 'Raridade', valor: NOME_RARIDADE_MUNDO(material.raridade) });
     linhas.push({ rotulo: 'Tipo', valor: NOME_TIPO_MUNDO[material.tipo] });
     linhas.push({
       rotulo: 'Onde conseguir',
       valor: material.tipo === 'diverso'
-        ? `Cai de qualquer monstro da Caçada com material ${RARIDADE_MAP[material.raridade].nome.toLowerCase()} (1% por vitória, um dos dois diversos)`
+        ? `Cai de qualquer monstro da Caçada com material ${NOME_RARIDADE_MUNDO(material.raridade).toLowerCase()} (1% por vitória, um dos dois diversos)`
         : 'Ainda sem fonte no jogo: será coletado no mapa quando o Modo História entrar',
     });
     const armas = (uso.receitasArma.get(id) ?? 0) + (material.tipo === 'diverso' ? uso.diversosArma.get(material.raridade) ?? 0 : 0);
@@ -213,9 +238,29 @@ export function detalheDoItem(id: string): DetalheItem | null {
     linhas.push({ rotulo: 'Raridade', valor: RARIDADE_MAP[orbe.raridade].nome });
     linhas.push({ rotulo: 'Efeito', valor: `Dá ${orbe.xp} XP a uma peça de armadura em Melhorar armadura` });
     linhas.push({ rotulo: 'Chance', valor: `${chanceDaRaridade(orbe.raridade)}, em monstros com material desta raridade ou maior` });
+  } else if (estadoDaGemaBrutaDoItem(id)) {
+    const estado = estadoDaGemaBrutaDoItem(id)!;
+    linhas.push({ rotulo: 'Estado', valor: NOMES_DOS_ESTADOS_DA_GEMA_BRUTA[estado] });
+    linhas.push({ rotulo: 'Efeito', valor: 'Purifique na tela de Gemas para revelar a gema: tipo, raridade, habilidade e bônus são sorteados' });
+    linhas.push({ rotulo: 'Onde conseguir', valor: 'Cai ao vencer monstros da Caçada 10★ a 12★ (quanto mais alta a estrela, melhor o estado) ou na loja, com Diamantes' });
+  } else if (id === ID_DO_PO_PRISMATICO) {
+    linhas.push({ rotulo: 'Efeito', valor: 'Paga a Lapidação: relança os bônus secundários de uma gema' });
+    linhas.push({ rotulo: 'Onde conseguir', valor: 'Só derretendo gemas purificadas que você não quer mais' });
+  } else if (id === ID_DO_SELO_DE_FIXACAO) {
+    linhas.push({ rotulo: 'Efeito', valor: 'Trava bônus secundários na Lapidação: 1 trava custa 1 selo, 2 custam 3, 3 custam 9 e 4 custam 27' });
+    linhas.push({ rotulo: 'Chance', valor: '5% por vitória contra monstros 11★ e 8% contra 12★' });
+  } else if (ITENS_DO_LABIRINTO[id]) {
+    linhas.push({ rotulo: 'Efeito', valor: ITENS_DO_LABIRINTO[id].descricao });
+    linhas.push({ rotulo: 'Onde conseguir', valor: 'Só no Labirinto das Raízes (e no Infernal)' });
+  } else if (id === GRAU_2.SELO_ID) {
+    linhas.push({ rotulo: 'Efeito', valor: `Com ${GRAU_2.SELOS_NECESSARIOS} selos e ${GRAU_2.OURO.toLocaleString('pt-BR')} de ouro você libera o Grau II` });
+    linhas.push({ rotulo: 'Chance', valor: `${GRAU_2.CHANCE_DO_DROP_PERCENTUAL}% por vitória contra monstros ${GRAU_2.ESTRELA_DO_DROP}★` });
+  } else if (id === BILHETE_DIVINO.id) {
+    linhas.push({ rotulo: 'Efeito', valor: `Cada ponto de customização de uma arma Divina (até +${CUSTOMIZACAO.pontosMaximosDivino}) custa ouro e 1 Bilhete divino` });
+    linhas.push({ rotulo: 'Chance', valor: `${CUSTOMIZACAO.chanceBilheteDivino12EstrelasPercentual}% por vitória contra monstros 12★` });
   } else {
     linhas.push({ rotulo: 'Efeito', valor: 'Cada ponto de customização de uma arma Mítica custa ouro e 1 Bilhete' });
-    linhas.push({ rotulo: 'Chance', valor: `${CUSTOMIZACAO.chanceBilhete9EstrelasPercentual}% por vitória contra monstros 9★` });
+    linhas.push({ rotulo: 'Chance', valor: `${CUSTOMIZACAO.chanceBilhete9EstrelasPercentual}% por vitória contra monstros 9★ em diante` });
   }
   return { id, nome: item.nome, categoria: item.categoria, cor: item.cor, linhas };
 }

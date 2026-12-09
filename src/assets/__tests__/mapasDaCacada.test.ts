@@ -9,9 +9,17 @@ import { ESTRELAS_CACADA } from '@/rules/cacada';
 const publico = (c: string) => join(process.cwd(), 'public', c);
 
 describe('mapas da Caçada', () => {
-  it('há um mapa para cada estrela, de 1★ a 9★', () => {
-    expect(Object.keys(MAPAS_DA_CACADA).map(Number).sort((a, b) => a - b)).toEqual(ESTRELAS_CACADA.map((e) => e.estrela));
-    for (const e of ESTRELAS_CACADA) expect(CENARIO_ESTRELA[e.estrela]).toBe(MAPAS_DA_CACADA[e.estrela].imagem);
+  // Todas as estrelas (1★ a 12★) têm mapa (os de 10★ a 12★ são provisórios, de 02/12/2026). Se uma estrela nova entrar sem mapa, ponha-a aqui (o teste de baixo avisa quando ele chegar).
+  const ESTRELAS_SEM_MAPA: number[] = [];
+
+  it('há um mapa para cada estrela, de 1★ a 12★', () => {
+    const comMapa = ESTRELAS_CACADA.map((e) => e.estrela).filter((e) => !ESTRELAS_SEM_MAPA.includes(e));
+    expect(Object.keys(MAPAS_DA_CACADA).map(Number).sort((a, b) => a - b)).toEqual(comMapa);
+    for (const e of comMapa) expect(CENARIO_ESTRELA[e]).toBe(MAPAS_DA_CACADA[e].imagem);
+  });
+
+  it('a lista de estrelas sem mapa só tem estrelas que realmente ainda não têm', () => {
+    for (const e of ESTRELAS_SEM_MAPA) expect(MAPAS_DA_CACADA[e], `a ${e}★ já tem mapa: tire da lista`).toBeUndefined();
   });
   it('os vídeos (AV1 e H.264) existem e cada capa é uma imagem de 1024 x 1536 de até 350 KB', async () => {
     for (const [estrela, m] of Object.entries(MAPAS_DA_CACADA)) {

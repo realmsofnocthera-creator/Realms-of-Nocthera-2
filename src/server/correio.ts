@@ -23,6 +23,9 @@ import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { comTitulos, ehTitulo } from '@/rules/titulos';
 import { CARTAS_MAXIMAS } from '@/rules/almas';
 import { espacosExtrasDoVip } from '@/rules/vip';
+import { donosDoPersonagem, receberRuna } from '@/rules/runas';
+import { criarSorteioDaSemente } from '@/game/gemas';
+import { faixaDoPoco, sementeDoTexto, ULTIMA_POSICAO_PREMIADA, sortearCaixaDoPoco } from '@/rules/pocoRanking';
 import { MAX_ARMAS_POR_PERSONAGEM } from '@/game/forja';
 import { MAX_ARMADURAS_POR_PERSONAGEM } from '@/game/armaduraForja';
 import { alterarSaldoEm, carregarPersonagem, contarNoPatch, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
@@ -160,6 +163,48 @@ export async function mandarRecompensasDoChefeMundial(uid: string, agora = new D
 }
 
 /**
+ * Manda ao Correio a caixa de runas do Poço sem Fundo dos dias que já fecharam (D3). A posição é contada fora da transação: o dia
+ * acabou, ninguém muda mais a pontuação. Quem entrou no Poço e não fez o ranking premiado recebe a caixa de participação. As runas
+ * são sorteadas na entrega, com a semente do dia e do jogador (o mesmo dia dá sempre a mesma caixa), só da classe dele e da subclasse
+ * que ele tem naquele momento. O limite silencioso (6.5-7) cai na caixa de participação, sem aviso.
+ */
+export async function mandarCaixasDoPoco(uid: string, agora = new Date()): Promise<void> {
+  const char = await repositorio.lerPersonagem(uid);
+  const hoje = diaDeBrasilia(agora);
+  const pendentes = (char?.pocoDias ?? []).filter((p) => !p.enviada && p.dia < hoje);
+  if (!char || !pendentes.length) return;
+  const oculto = await comLimiteSilencioso(uid);
+  const resultados = await Promise.all(
+    pendentes.map(async (p) => {
+      const entrada = oculto ? null : await repositorio.lerEntradaDoPoco(p.dia, uid);
+      const posicao = entrada ? (await repositorio.contarAcimaNoPoco(p.dia, entrada.pontos)) + 1 : null;
+      return { dia: p.dia, posicao, inimigos: entrada?.inimigos ?? 0 };
+    })
+  );
+  await repositorio.executarTransacao('correio:poco', async (ctx) => {
+    const eu = await carregarPersonagem(ctx, uid);
+    let caixa = eu.correio ?? [];
+    const enviados = new Set<string>();
+    for (const r of resultados) {
+      const p = (eu.pocoDias ?? []).find((x) => x.dia === r.dia);
+      if (!p || p.enviada) continue;
+      enviados.add(r.dia);
+      const faixa = faixaDoPoco(r.posicao);
+      const sorteadas = sortearCaixaDoPoco(faixa, donosDoPersonagem(eu.classeId, eu.subclasseAtualId), criarSorteioDaSemente(sementeDoTexto(`poco:${r.dia}:${uid}`)));
+      if (!sorteadas.length) continue;
+      const [ano, mes, d] = r.dia.split('-');
+      const texto =
+        r.posicao !== null && r.posicao <= ULTIMA_POSICAO_PREMIADA
+          ? `Você ficou em ${r.posicao}º no Poço sem Fundo de ${d}/${mes}/${ano}, com ${r.inimigos} inimigos derrotados.`
+          : `Você entrou no Poço sem Fundo de ${d}/${mes}/${ano}.`;
+      caixa = comMensagem(caixa, novaMensagem({ titulo: `Poço sem Fundo: ${faixa.nome}`, texto, de: 'Poço sem Fundo', presente: { runas: sorteadas } }, agora), agora);
+    }
+    if (!enviados.size) return;
+    salvarPersonagem(ctx, eu, { correio: caixa, pocoDias: (eu.pocoDias ?? []).map((x) => (enviados.has(x.dia) ? { ...x, enviada: true } : x)) });
+  });
+}
+
+/**
  * Manda ao Correio os prêmios das semanas da Arena e da Arena ranqueada que já fecharam (7.5). A posição (Arena) é
  * contada fora da transação: a semana acabou, ninguém muda mais os pontos. Na Arena, do 101º em diante só ganha quem
  * fez pelo menos 1 luta; na ranqueada, o prêmio é o do ranque final, com pelo menos 1 luta, e o Eterno ganha também um
@@ -261,6 +306,7 @@ function montarEstado(char: CharacterDocument, gerais: readonly MensagemGeral[],
 
 export async function estadoDoCorreio(uid: string, agora = new Date()): Promise<EstadoDoCorreio> {
   await mandarRecompensasDoChefeMundial(uid, agora);
+  await mandarCaixasDoPoco(uid, agora);
   await mandarPremiosDaArena(uid, agora);
   // import na hora: o Campeonato usa o Correio para mandar os prêmios
   await (await import('@/server/campeonato')).mandarPremiosDoCampeonato(uid, agora);
@@ -309,6 +355,11 @@ export function entregarPresente(ctx: ContextoTransacao, char: CharacterDocument
     const armaduras = doc.armaduras ?? [];
     if (armaduras.length + presente.armaduras.length > MAX_ARMADURAS_POR_PERSONAGEM + extras) throw new ErroDeCorreio(`Suas armaduras estão cheias (${MAX_ARMADURAS_POR_PERSONAGEM + extras}). Venda ou use algumas para resgatar.`);
     patch.armaduras = [...armaduras, ...presente.armaduras];
+  }
+  if (presente.runas?.length) {
+    let runas = doc.runas;
+    for (const r of presente.runas) runas = receberRuna(runas, r.id, r.raridade).runas;
+    patch.runas = runas;
   }
   return { doc, patch };
 }

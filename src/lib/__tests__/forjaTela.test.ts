@@ -22,15 +22,15 @@ function inventarioPara(...baseIds: string[]): Record<string, number> {
 const vazio = { inventario: {}, ouro: 0, armas: [] };
 
 describe('Árvores da Forja', () => {
-  it('6 categorias e 35 árvores em ordem de estrela, com os ramos das subespécies', () => {
+  it('6 categorias e 55 árvores em ordem de estrela, com os ramos das subespécies', () => {
     expect(CATEGORIAS_TELA.map((c) => c.nome)).toEqual(['Espada grande', 'Katana', 'Lança', 'Espada e escudo', 'Grimório', 'Cajado']);
     const a = arvoresDaForja('katana', vazio);
-    expect(a).toHaveLength(35);
+    expect(a).toHaveLength(55);
     expect(a.map((x) => x.estrela)).toEqual([...a.map((x) => x.estrela)].sort((x, y) => x - y));
     const rato = a.find((x) => x.monstroId === 'rato-da-floresta')!;
     expect(rato.ramos.map((r) => [r.id, r.nos.length])).toEqual([['principal', 2], ['rato-das-cinzas', 2], ['rato-pestilento', 2]]);
     expect(rato.ramos[0].nos[0].nome).toBe('Tachi do Ninho');
-    expect(a.flatMap((x) => x.ramos.flatMap((r) => r.nos))).toHaveLength(164);
+    expect(a.flatMap((x) => x.ramos.flatMap((r) => r.nos))).toHaveLength(204);
   });
 
   it('os nomes mudam com a categoria', () => {

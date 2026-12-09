@@ -5,7 +5,10 @@ export type ProvacaoId =
   | 'chefe-mundial'
   | 'batalha-sangrenta'
   | 'torre-celestial'
-  | 'guerreiro';
+  | 'guerreiro'
+  | 'labirinto'
+  | 'poco'
+  | 'torre-invertida';
 
 export type ProvacaoAssetKey =
   | 'provacao-teste-equipe'
@@ -13,7 +16,8 @@ export type ProvacaoAssetKey =
   | 'provacao-chefe-mundial'
   | 'provacao-batalha-sangrenta'
   | 'provacao-torre-celestial'
-  | 'provacao-guerreiro';
+  | 'provacao-guerreiro'
+  | 'provacao-labirinto';
 
 export interface ProvacaoDefinition {
   id: ProvacaoId;
@@ -65,5 +69,24 @@ export const PROVACOES: readonly ProvacaoDefinition[] = [
     nome: 'Provação do Guerreiro',
     nivelRequerido: 12,
     assetKey: 'provacao-guerreiro',
+  },
+  {
+    // Grau II (03/12/2026): arte do card enviada pelo Yuri
+    id: 'labirinto',
+    nome: 'Labirinto das Raízes',
+    nivelRequerido: 31,
+    assetKey: 'provacao-labirinto',
+  },
+  {
+    // Grau II (07/12/2026): o cartão do livro é a arte final do Yuri
+    id: 'poco',
+    nome: 'Poço sem Fundo',
+    nivelRequerido: 31,
+  },
+  {
+    // Grau II (08/12/2026): a carta do livro é provisória do Claude (a torre celeste de cabeça para baixo); o Yuri manda a final
+    id: 'torre-invertida',
+    nome: 'Torre Invertida',
+    nivelRequerido: 31,
   },
 ] as const;

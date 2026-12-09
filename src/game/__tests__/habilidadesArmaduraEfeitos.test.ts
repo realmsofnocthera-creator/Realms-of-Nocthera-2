@@ -6,6 +6,7 @@ import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
 describe('Efeitos das habilidades de armadura (parte 1)', () => {
   it('só entram habilidades que o motor já suporta, e cada nível tem efeito', () => {
     for (const id of HABILIDADES_ARMADURA_ESTATICAS) {
+      if (id.startsWith('gema-')) continue; // as gemas de assinatura têm o próprio teste (gemasCombate.test.ts)
       const def = HABILIDADES_ARMADURA_MAP[id];
       expect(def, id).toBeDefined();
       expect(def.situacao, id).toBe('motorAtual');

@@ -1,0 +1,22 @@
+/** Os textos da tela de Runas (proposta, a confirmar; o texto final é do Yuri). */
+export const TEXTOS_DAS_RUNAS = {
+  titulo: 'Runas de Habilidade',
+  equipadas: 'Equipadas',
+  vazio: 'Vazio',
+  suasRunas: 'Suas runas',
+  nivelBaixo: 'As Runas abrem no nível 31, no Grau II.',
+  semRunas: 'Você ainda não tem runas desta habilidade. Elas saem das caixas do ranking do Poço sem Fundo.',
+  dica: 'Cada habilidade leva 1 runa. Toque numa runa para ver o efeito em todas as raridades.',
+  equipar: 'Equipar',
+  tirar: 'Tirar',
+  fechar: 'Fechar',
+  equipada: 'Equipada',
+  outroDono: (nome: string) => `Runa de ${nome}: só vale para essa classe ou subclasse.`,
+  custo: 'Custo',
+  raridades: 'Em cada raridade',
+  ativas: 'Só valem as runas da sua classe e da subclasse atual.',
+  equipou: (nome: string) => `${nome} equipada.`,
+  tirou: (nome: string) => `${nome} removida.`,
+  sessaoExpirada: 'Sua sessão expirou. Entre de novo.',
+  falha: 'Não foi possível mexer na runa agora.',
+} as const;

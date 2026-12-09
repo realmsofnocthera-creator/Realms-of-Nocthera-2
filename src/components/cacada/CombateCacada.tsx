@@ -22,7 +22,7 @@ import { TelaDeFimDeLuta, type TelaDeFimProps } from '@/components/cena/TelaDeFi
 import { SpriteAnimado } from '@/components/cena/SpriteAnimado';
 import { UltimateCinematica } from '@/components/cena/UltimateCinematica';
 import { idDaUltimate, MODO_DA_ULTIMATE } from '@/assets/ultimates';
-import { EfeitosDeStatus, FaixaDeHabilidade, FxPixelfx, ImpactoDaAcao, ImpactoDeCura } from './EfeitosDeLuta';
+import { EfeitosDeStatus, FaixaDeHabilidade, FxPixelfx, ImpactoDaAcao, ImpactoDeCura, AvisoDeRunas } from './EfeitosDeLuta';
 import { temposDoQuadro, tremeATela } from '@/lib/cacadaCoreografia';
 import { efeitosDaHabilidade, GOLPE_DO_MONSTRO, tintaDosStatus } from '@/assets/efeitosPixelfx';
 import { ALTURA_DE_REFERENCIA_DA_ARTE, ALTURA_MONSTRO_PADRAO, ANIMACAO_DO_MONSTRO, animacaoDoHeroi, SPRITE_CLASSE, SPRITE_MONSTRO } from '@/lib/cacadaArte';
@@ -438,6 +438,9 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
                 topo={(cura.de === 'monstro' ? g.monstro.pes - alturaMonstro : g.jogador.pes - alturaJogador * 0.92) - 28}
               />
             )}
+            {acao?.de === 'jogador' && acao.runas && !abertura && !telaFinal && (
+              <AvisoDeRunas key={`r-${indice}`} runas={acao.runas} alvo={alvoJogador} topo={g.jogador.pes - alturaJogador * 0.92 - 6} velocidade={lenta ? 0.5 : rapido ? 1.8 : 1} />
+            )}
             {/* os efeitos que ficam sobre quem está sob status (veneno, sangramento, sono...) */}
             {!mortoMonstro && <EfeitosDeStatus status={vis.monstro.status} alvo={alvoMonstro} />}
             {!mortoJogador && <EfeitosDeStatus status={vis.jogador.status} alvo={alvoJogador} />}
@@ -518,6 +521,8 @@ export const ESTILOS_DA_LUTA = `
 .cacada-numero-grande{animation:cacadaNumG 1.15s ease-out both}
 @keyframes cacadaNumC{0%{transform:translate(-50%,10px) scale(.3) rotate(-10deg);opacity:0}8%{transform:translate(-50%,-6px) scale(2.1) rotate(5deg);opacity:1}18%{transform:translate(-50%,-10px) scale(1.3) rotate(-4deg)}28%{transform:translate(-48%,-12px) scale(1.5) rotate(3deg)}38%{transform:translate(-52%,-14px) scale(1.35) rotate(-2deg)}70%{transform:translate(-50%,-34px) scale(1.4) rotate(0);opacity:1}100%{transform:translate(-50%,-80px) scale(1.2);opacity:0}}
 .cacada-numero-critico{animation:cacadaNumC 1.5s ease-out both}
+@keyframes cacadaRuna{0%{transform:translate(-50%,10px) scale(.5);opacity:0}16%{transform:translate(-50%,0) scale(1.15);opacity:1}28%{transform:translate(-50%,0) scale(1)}78%{opacity:1}100%{transform:translate(-50%,-30px) scale(1);opacity:0}}
+.cacada-runa{animation-name:cacadaRuna;animation-fill-mode:both;animation-timing-function:ease-out}
 @keyframes cacadaRotulo{0%{transform:translate(-50%,6px) scale(.5);opacity:0}14%{transform:translate(-50%,0) scale(1.15);opacity:1}26%{transform:translate(-50%,0) scale(1)}74%{opacity:1}100%{transform:translate(-50%,-26px) scale(1);opacity:0}}
 .cacada-rotulo{animation:cacadaRotulo 1.1s ease-out both}
 @keyframes cacadaRotuloC{0%{transform:translate(-50%,0) scale(.4);opacity:0}10%{transform:translate(-50%,-4px) scale(1.5) rotate(-4deg);opacity:1}20%{transform:translate(-46%,-4px) scale(1.2) rotate(3deg)}30%{transform:translate(-54%,-4px) scale(1.3) rotate(-3deg)}40%{transform:translate(-50%,-4px) scale(1.2) rotate(0)}76%{opacity:1}100%{transform:translate(-50%,-30px) scale(1.1);opacity:0}}

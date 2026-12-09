@@ -10,11 +10,11 @@ describe('XP da Caçada separado da tabela de nível (Ordem 1)', () => {
     expect(XP_BASE_DA_CACADA[29]).toBe(3800);
   });
 
-  it('o XP de cada monstro vem de 5% da base da Caçada no nível mínimo da estrela, não da XP_TABLE', () => {
+  it('o XP de cada monstro vem de 5% da base da Caçada no nível mínimo da estrela (2,5% na 10★), não da XP_TABLE', () => {
     for (const m of MONSTROS_CACADA) {
       const d = DADOS_CACADA_MAP[m.id];
       const e = ESTRELAS_CACADA.find((x) => x.estrela === d.estrela)!;
-      expect(m.xpConcedido).toBe(Math.max(1, Math.round((XP_BASE_DA_CACADA[e.nivelMinimo] ?? 0) * 0.05)));
+      expect(m.xpConcedido).toBe(Math.max(1, Math.round(((XP_BASE_DA_CACADA[e.nivelMinimo] ?? 0) * (e.percentualXp ?? 5)) / 100)));
     }
   });
 });

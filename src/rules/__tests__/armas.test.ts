@@ -6,9 +6,11 @@ import {
   RaridadeArma,
   atributoDoDanoFixo,
   atributosSorteaveis,
+  DANO_FIXO_POR_ESTRELA,
   danoFixoDaArma,
   percentualCustoReforja,
   podeCustomizar,
+  pontosMaximosDaCustomizacao,
   sortearAtributoDaArma,
   sortearPontosDaArma,
 } from '@/rules/armas';
@@ -21,7 +23,7 @@ import { RaridadeMaterial } from '@/rules/raridades';
 /** Armas — catálogo e regras decididos pelo Yuri em 12/10/2026. */
 
 const ORDEM_MATERIAL: RaridadeMaterial[] = ['comum', 'raro', 'muitoRaro', 'epico', 'lendario'];
-const ORDEM_ARMA: RaridadeArma[] = [...ORDEM_MATERIAL, 'mitico'];
+const ORDEM_ARMA: RaridadeArma[] = [...ORDEM_MATERIAL, 'mitico', 'divino'];
 const raridadeMaterial = (id: string): RaridadeMaterial | undefined => MATERIAIS_MAP[id]?.raridade;
 
 describe('Categorias e raridades', () => {
@@ -35,10 +37,19 @@ describe('Categorias e raridades', () => {
     }
   });
 
-  it('6 raridades com faixas de pontos seguidas e sem buraco (1 a 150)', () => {
+  it('a base de dano das estrelas 10★ a 12★ segue os pontos de referência (144, 174 e 204) e a 9★ continua igual', () => {
+    expect([9, 10, 11, 12].map((e) => DANO_FIXO_POR_ESTRELA[e])).toEqual([141, 144, 174, 204]);
+    expect(danoFixoDaArma(9, 1)).toBe(141);
+    expect(danoFixoDaArma(9, 2)).toBe(148); // a 9★ não mudou: +5% por arma, sem interpolar para a 10★
+    expect(danoFixoDaArma(10, 2)).toBe(151); // 144 + 5%
+    expect(danoFixoDaArma(12, 1)).toBe(204);
+  });
+
+  it('7 raridades com faixas de pontos seguidas e sem buraco (1 a 220, o Divino de 151 a 220)', () => {
     expect(RARIDADES_ARMA.map((r) => r.id)).toEqual(ORDEM_ARMA);
     expect(RARIDADES_ARMA[0].pontosMin).toBe(1);
-    expect(RARIDADES_ARMA[RARIDADES_ARMA.length - 1].pontosMax).toBe(150);
+    expect(RARIDADES_ARMA[RARIDADES_ARMA.length - 1].pontosMax).toBe(220);
+    expect(RARIDADES_ARMA.find((r) => r.id === 'mitico')).toMatchObject({ pontosMin: 101, pontosMax: 150 });
     for (let i = 1; i < RARIDADES_ARMA.length; i++) {
       expect(RARIDADES_ARMA[i].pontosMin).toBe(RARIDADES_ARMA[i - 1].pontosMax + 1);
     }
@@ -61,7 +72,7 @@ describe('Dano fixo', () => {
   });
 
   it('recusa estrela e posição inválidas', () => {
-    expect(() => danoFixoDaArma(10, 1)).toThrow();
+    expect(() => danoFixoDaArma(13, 1)).toThrow();
     expect(() => danoFixoDaArma(1, 0)).toThrow();
   });
 });
@@ -96,15 +107,18 @@ describe('Reforjar e Customização', () => {
   });
 
   it('só a Mítica aceita Customização, até +20', () => {
-    expect(ORDEM_ARMA.filter(podeCustomizar)).toEqual(['mitico']);
+    expect(ORDEM_ARMA.filter(podeCustomizar)).toEqual(['mitico', 'divino']);
     expect(CUSTOMIZACAO.pontosMaximos).toBe(20);
+    expect(CUSTOMIZACAO.pontosMaximosDivino).toBe(40); // decidido pelo Yuri em 01/12/2026
+    expect(pontosMaximosDaCustomizacao('mitico')).toBe(20);
+    expect(pontosMaximosDaCustomizacao('divino')).toBe(40);
     expect(CUSTOMIZACAO.ouroPorPonto).toBe(20000);
   });
 });
 
 describe('Materiais novos', () => {
-  it('35 de mundo, sem repetir id nem nome com os 283 dos monstros', () => {
-    expect(MATERIAIS_MUNDO).toHaveLength(35);
+  it('49 de mundo (35 + 7 Míticos + 7 Divinos), sem repetir id nem nome com os dos monstros', () => {
+    expect(MATERIAIS_MUNDO).toHaveLength(49);
     const ids = [...MATERIAIS, ...MATERIAIS_MUNDO].map((m) => m.id);
     const nomes = [...MATERIAIS, ...MATERIAIS_MUNDO].map((m) => m.nome.toLowerCase());
     expect(new Set(ids).size).toBe(ids.length);
@@ -121,17 +135,21 @@ describe('Materiais novos', () => {
 });
 
 describe('Catálogo de armas', () => {
-  it('164 armas base com ids únicos; 984 nomes únicos nas 6 categorias', () => {
-    expect(ARMAS_BASE).toHaveLength(164);
-    expect(new Set(ARMAS_BASE.map((a) => a.id)).size).toBe(164);
+  it('204 armas base com ids únicos; 1.224 nomes únicos nas 6 categorias', () => {
+    expect(ARMAS_BASE).toHaveLength(204);
+    expect(new Set(ARMAS_BASE.map((a) => a.id)).size).toBe(204);
     const nomes = ARMAS_BASE.flatMap((a) => CATEGORIAS_ARMA.map((c) => a.nomes[c.id]));
-    expect(nomes).toHaveLength(984);
-    expect(new Set(nomes).size).toBe(984);
+    expect(nomes).toHaveLength(1224);
+    expect(new Set(nomes).size).toBe(1224);
   });
 
-  it('cobre os 35 monstros originais da Caçada, na estrela de cada um', () => {
+  // As armas dos 4 da 10★ (Grau II, 30/11/2026) são o próximo passo (duas Míticas cada). Quando entrarem, esvazie esta lista (o teste avisa).
+  const SEM_ARMA_AINDA: string[] = [];
+
+  it('cobre os 35 monstros originais da Caçada, na estrela de cada um (as da 10★, 11★ e 12★ já existem)', () => {
     const porMonstro = new Set(ARMAS_BASE.map((a) => a.monstroId));
-    expect(porMonstro.size).toBe(MONSTROS_CACADA_DADOS.filter((d) => !d.subespecie).length);
+    for (const id of SEM_ARMA_AINDA) expect(porMonstro.has(id), `${id} já tem arma: tire da lista`).toBe(false);
+    expect(porMonstro.size).toBe(MONSTROS_CACADA_DADOS.filter((d) => !d.subespecie && !SEM_ARMA_AINDA.includes(d.id)).length);
     for (const a of ARMAS_BASE) {
       const m = MONSTROS_CACADA_DADOS.find((d) => d.id === a.monstroId);
       expect(m, a.id).toBeDefined();
@@ -139,10 +157,11 @@ describe('Catálogo de armas', () => {
     }
   });
 
-  it('contagem por raridade: 24 Comum, 31 Raro, 39 Muito raro, 47 Épico, 19 Lendário e 4 Mítico', () => {
+  it('contagem por raridade: 24 Comum, 31 Raro, 39 Muito raro, 47 Épico, 19 Lendário, 32 Mítico (4 da 9★, 8 da 10★, 8 da 11★ e 12 da 12★) e 12 Divino (uma por monstro 12★)', () => {
     const conta = (r: RaridadeArma) => ARMAS_BASE.filter((a) => a.raridade === r).length;
-    expect(ORDEM_ARMA.map(conta)).toEqual([24, 31, 39, 47, 19, 4]);
-    expect(ARMAS_BASE.filter((a) => a.raridade === 'mitico').every((a) => a.estrela === 9)).toBe(true);
+    expect(ORDEM_ARMA.map(conta)).toEqual([24, 31, 39, 47, 19, 32, 12]);
+    expect(ARMAS_BASE.filter((a) => a.raridade === 'mitico').map((a) => a.estrela)).toEqual([9, 9, 9, 9, ...Array(8).fill(10), ...Array(8).fill(11), ...Array(12).fill(12)]);
+    expect(ARMAS_BASE.filter((a) => a.raridade === 'divino').every((a) => a.estrela === 12 && a.posicao === 2 && a.consome === `${a.monstroId}-mitica`)).toBe(true);
   });
 
   it('a arma consumida é a anterior da mesma árvore e nunca tem raridade maior', () => {
@@ -159,14 +178,14 @@ describe('Catálogo de armas', () => {
     }
   });
 
-  it('só as armas principais do Rato da Floresta não têm elemento nem status', () => {
+  it('sem elemento nem status só as principais do Rato da Floresta e a 1ª Mítica do Morthalak', () => {
     const sem = ARMAS_BASE.filter((a) => a.semElementoNemStatus);
-    expect(sem.map((a) => a.id)).toEqual(['ferro-de-cacada', 'montante-de-pelo']);
+    expect(sem.map((a) => a.id)).toEqual(['ferro-de-cacada', 'montante-de-pelo', 'mandibula-roida-arma']); // a 1ª Mítica do Morthalak (10★) não tem elemento nem status
     for (const a of ARMAS_BASE) expect(Boolean(a.semElementoNemStatus), a.id).toBe(a.elementos.length + a.status.length === 0);
   });
 
   it('o dano fixo da Mítica chega a 148 (207 com a Customização máxima)', () => {
-    for (const a of ARMAS_BASE.filter((x) => x.raridade === 'mitico')) {
+    for (const a of ARMAS_BASE.filter((x) => x.raridade === 'mitico' && x.estrela === 9)) {
       const dano = danoFixoDaArma(a.estrela, a.posicao, a.semElementoNemStatus);
       expect(dano).toBe(148);
       expect(Math.round(dano * (1 + (CUSTOMIZACAO.danoPercentualPorPonto * CUSTOMIZACAO.pontosMaximos) / 100))).toBe(207);
@@ -208,6 +227,8 @@ describe('Receitas', () => {
       if (!d) continue;
       expect(ORDEM_ARMA.indexOf(a.raridade), a.id).toBeGreaterThanOrEqual(ORDEM_ARMA.indexOf('muitoRaro'));
       const raridadesDaFamilia = a.receita.materiaisMonstro.map((i) => ORDEM_MATERIAL.indexOf(raridadeMaterial(i.id)!));
+      // os diversos Míticos e Divinos (Grau II) não saem dos monstros da família: não entram nesta conta
+      if (d.raridade === 'mitico' || d.raridade === 'divino') continue;
       expect(ORDEM_MATERIAL.indexOf(d.raridade), a.id).toBeLessThanOrEqual(Math.max(...raridadesDaFamilia));
     }
   });

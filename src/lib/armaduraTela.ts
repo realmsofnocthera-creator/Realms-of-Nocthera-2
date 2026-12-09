@@ -1,4 +1,5 @@
 import type { CharacterDocument } from '@/server/characterService';
+import { conjuntoDaPecaDaTela, type ConjuntoDaTela } from '@/lib/bonusDeConjuntoTela';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
 import {
   ESPACOS_ARMADURA_MAP,
@@ -76,7 +77,7 @@ export function conjuntosDaTela(c: Personagem): ConjuntoTela[] {
       const monstro = DADOS_CACADA_MAP[p.monstroId].nome;
       conj = {
         conjuntoId: p.conjuntoId,
-        nome: p.raridade === 'mitico' ? `${monstro} (Mítico)` : monstro,
+        nome: p.raridade === 'mitico' ? `${monstro} (Mítico)` : p.raridade === 'divino' ? `${monstro} (Divino)` : monstro,
         estrela: p.estrela,
         raridade: p.raridade,
         raridadeNome: RARIDADES_ARMA_MAP[p.raridade].nome,
@@ -168,6 +169,8 @@ export function efeitoDoNivel(niveis: Readonly<Record<number, string>>, nivel: n
 }
 
 export interface DetalhePecaTela {
+  /** O conjunto Divino da peça, com os bônus de conjunto (só as peças Divinas têm). */
+  conjuntoBonus?: ConjuntoDaTela | null;
   pecaId: string;
   nome: string;
   conjunto: string;
@@ -222,6 +225,7 @@ export function detalheDaPeca(pecaId: string, c: Personagem): DetalhePecaTela {
     estado: estadoDaPeca(pecaId, c),
     podeFabricar,
     minhas: minhas(c).filter((a) => a.pecaId === pecaId).map(minhaPecaTela),
+    conjuntoBonus: conjuntoDaPecaDaTela(pecaId, c),
   };
 }
 

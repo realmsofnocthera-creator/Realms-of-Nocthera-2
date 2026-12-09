@@ -9,6 +9,9 @@ import { ICONE_DA_CATEGORIA } from '@/assets/forjaItens';
 import { iconeDaHabilidade } from '@/assets/habilidadesArmadura';
 import { ESPACOS_ARMADURA } from '@/rules/armaduras';
 import { TEXTOS_DA_FICHA } from '@/rules/textosDaFicha';
+import { TEXTOS_DO_CONJUNTO } from '@/rules/textosDoConjunto';
+import { BonusDeConjunto } from '@/components/conjunto/BonusDeConjunto';
+import { conjuntosEquipadosDaTela } from '@/lib/bonusDeConjuntoTela';
 import {
   type ItemEquipamentoTela,
   type SlotEquipamento,
@@ -20,7 +23,10 @@ import {
   slotsDaTela,
   tabelaDeHabilidades,
 } from '@/lib/equipamentoTela';
-import { BotaoDoKit, BotaoRedondo } from '@/components/forja/KitDaForja';
+import { BotaoDoKit, BotaoRedondo, PainelDaForja } from '@/components/forja/KitDaForja';
+import { EncaixesDoItem } from '@/components/gemas/EncaixesDoItem';
+import { encaixesDaTela } from '@/lib/gemasTela';
+import { somaDosBonusEquipados } from '@/lib/gemasBonus';
 import { IconeDePeca } from '@/components/forja/IconeDoMaterial';
 import { IconeCategoria } from '@/components/forja/IconeDeCategoria';
 
@@ -30,6 +36,8 @@ interface FichaEquipamentoPixelProps {
   /** Equipa o item no espaço. Devolve a mensagem de erro, se houver. */
   onEquiparItem?: (slot: SlotEquipamento, itemId: string) => Promise<string | null>;
   onDesequiparItem?: (slot: SlotEquipamento) => Promise<string | null>;
+  /** Para engastar gemas na aba "Gemas" do item (sem isso, a aba não aparece). */
+  gemas?: { aoMudarPersonagem: (c: CharacterDocument) => void; tokenFresco: () => Promise<string | null> };
   className?: string;
 }
 
@@ -102,7 +110,8 @@ function PopupComMoldura({ moldura, largura, titulo, rotulo, aoFechar, children 
   const m = MOLDURAS_DO_EQUIPAMENTO[moldura];
   useEffect(() => {
     const fechar = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') aoFechar();
+      // O pop-up de gema (por cima) trata o próprio Esc
+      if (e.key === 'Escape' && !document.querySelector('[data-dialogo-interno]')) aoFechar();
     };
     window.addEventListener('keydown', fechar);
     return () => window.removeEventListener('keydown', fechar);
@@ -121,7 +130,7 @@ function PopupComMoldura({ moldura, largura, titulo, rotulo, aoFechar, children 
 }
 
 /** Escolha do item de um espaço: só os itens daquela categoria, o detalhe do escolhido e equipar ou desequipar. */
-function EscolhaDeItem({ character, slot, aoFechar, onEquiparItem, onDesequiparItem }: { character: CharacterDocument; slot: SlotEquipamento; aoFechar: () => void; onEquiparItem?: FichaEquipamentoPixelProps['onEquiparItem']; onDesequiparItem?: FichaEquipamentoPixelProps['onDesequiparItem'] }) {
+function EscolhaDeItem({ character, slot, aoFechar, onEquiparItem, onDesequiparItem, gemas }: { character: CharacterDocument; slot: SlotEquipamento; aoFechar: () => void; onEquiparItem?: FichaEquipamentoPixelProps['onEquiparItem']; onDesequiparItem?: FichaEquipamentoPixelProps['onDesequiparItem']; gemas?: FichaEquipamentoPixelProps['gemas'] }) {
   const t = TEXTOS_DA_FICHA.equipamentos;
   const nome = SLOTS_EQUIPAMENTO.find((s) => s.id === slot)?.nome ?? '';
   const opcoes = useMemo(() => opcoesDoSlot(character, slot), [character, slot]);
@@ -129,6 +138,9 @@ function EscolhaDeItem({ character, slot, aoFechar, onEquiparItem, onDesequiparI
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const item = opcoes.find((o) => o.id === escolhido) ?? null;
+  const [aba, setAba] = useState<'item' | 'gemas'>('item');
+  const refDoItem = item ? { tipo: slot === 'arma' ? ('arma' as const) : ('armadura' as const), id: item.id } : null;
+  const encaixes = refDoItem ? encaixesDaTela(character, refDoItem) : null;
 
   const executar = async (acao: () => Promise<string | null> | undefined) => {
     setOcupado(true);
@@ -156,7 +168,25 @@ function EscolhaDeItem({ character, slot, aoFechar, onEquiparItem, onDesequiparI
               </li>
             ))}
           </ul>
-          {item && (
+          {item && gemas && (
+            <div role="group" aria-label="Seções do item" className="grid grid-cols-2 gap-[1cqw] shrink-0">
+              {([['item', 'Item'], ['gemas', `Gemas${encaixes && encaixes.total > 0 ? ` (${encaixes.encaixes.filter((e) => e.gema).length}/${encaixes.total})` : ''}`]] as const).map(([id, rotulo]) => (
+                <button key={id} type="button" aria-pressed={aba === id} onClick={() => { setAba(id); setErro(null); }} className={`font-cinzel font-extrabold uppercase text-[2.4cqw] min-h-[8cqw] border cursor-pointer ${aba === id ? 'border-[#6FE3EE] text-[#DFF3FF] bg-[#0A2A36]' : 'border-[#1F3550] text-[#9CC4E0] bg-[#080C16]/80'}`}>{rotulo}</button>
+              ))}
+            </div>
+          )}
+          {item && gemas && aba === 'gemas' && (
+            <div className="flex flex-col gap-[1cqw] pt-[1cqw] border-t border-[#2B5C80]">
+              <p className="font-cinzel font-extrabold leading-tight text-[3cqw]" style={{ color: item.cor, textShadow: CONTORNO }}>{item.nome}</p>
+              {refDoItem && encaixes && encaixes.total > 0 ? (
+                <EncaixesDoItem semPainel character={character} item={refDoItem} aoMudarPersonagem={gemas.aoMudarPersonagem} tokenFresco={gemas.tokenFresco} />
+              ) : (
+                <p role="status" className="font-cinzel text-[2.4cqw] leading-snug text-[#9CC4E0]">Este item não tem encaixes: só as armas e peças Míticas e Divinas têm.</p>
+              )}
+              {!item.equipado && <p className="font-cinzel text-[2.1cqw] leading-snug text-[#8FA3BF]">As gemas só valem no item equipado.</p>}
+            </div>
+          )}
+          {item && aba === 'item' || (item && !gemas) ? (
             <div className="flex flex-col gap-[1cqw] pt-[1cqw] border-t border-[#2B5C80]">
               <p className="font-cinzel font-extrabold leading-tight text-[3cqw]" style={{ color: item.cor, textShadow: CONTORNO }}>{item.nome}</p>
               <p className="font-cinzel text-[2.2cqw] text-[#9CC4E0]">{item.raridadeNome}</p>
@@ -166,9 +196,9 @@ function EscolhaDeItem({ character, slot, aoFechar, onEquiparItem, onDesequiparI
                 ))}
               </ul>
             </div>
-          )}
+          ) : null}
           {erro && <p role="alert" className="font-cinzel font-bold text-[2.4cqw] text-[#FFB4B4]">{erro}</p>}
-          {item && (
+          {item && aba === 'item' && (
             <div className="pt-[1cqw] mt-auto shrink-0">
               {item.equipado ? (
                 <BotaoDoKit disabled={ocupado} onClick={() => void executar(() => onDesequiparItem?.(slot))} className="w-full py-[0.8cqw]">{t.desequipar}</BotaoDoKit>
@@ -211,6 +241,7 @@ function StatusDetalhado({ character, aoFechar }: { character: CharacterDocument
     const a = (character.armas ?? []).find((x) => x.id === character.equipamento?.armaId);
     return a ? armaParaTela(a, true) : null;
   }, [character]);
+  const bonusDeGemas = useMemo(() => somaDosBonusEquipados(character), [character]);
   const iconeDoAtributo = (nome: string) => Object.entries({ vigor: 'Vigor', sorte: 'Sorte', forca: 'Força', vitalidade: 'Vitalidade', arcano: 'Arcano', inteligencia: 'Inteligência', agilidade: 'Agilidade' }).find(([, n]) => n === nome)?.[0] as keyof typeof ATTRIBUTE_ICONS | undefined;
   return (
     <PopupComMoldura moldura="status" largura={80} titulo={t.titulo} rotulo={TEXTOS_DA_FICHA.equipamentos.menu} aoFechar={aoFechar}>
@@ -233,6 +264,12 @@ function StatusDetalhado({ character, aoFechar }: { character: CharacterDocument
             return <LinhaDoStatus key={a.nome} rotulo={a.nome} valor={a.valor} icone={chave ? ATTRIBUTE_ICONS[chave] : undefined} cor="#EDB44C" />;
           })}
           {resumo.percentuais.map((p) => <LinhaDoStatus key={p.rotulo} rotulo={p.rotulo} valor={p.valor} cor="#9BF0B2" />)}
+          {bonusDeGemas.length > 0 && (
+            <>
+              <Secao>Bônus das gemas</Secao>
+              {bonusDeGemas.map((b) => <LinhaDoStatus key={b.bonusId} rotulo={`${b.nome}${b.gemas > 1 ? ` (${b.gemas} gemas)` : ''}`} valor={b.texto} cor="#7BE08C" />)}
+            </>
+          )}
         </>
       )}
     </PopupComMoldura>
@@ -286,12 +323,28 @@ function TabelaDeHabilidades({ character }: { character: CharacterDocument }) {
   );
 }
 
+/** Os bônus de conjunto Divino: um bloco por conjunto com peça equipada (contagem 3/6, as 6 marcas e os degraus ativos e bloqueados). */
+function BonusDeConjuntoDaFicha({ character }: { character: CharacterDocument }) {
+  const conjuntos = useMemo(() => conjuntosEquipadosDaTela(character), [character]);
+  // O painel cresce com o conteúdo (a moldura de altura fixa cortaria os 4 degraus de cada conjunto)
+  return (
+    <PainelDaForja as="section" aria-label={TEXTOS_DO_CONJUNTO.titulo} borda="3cqw" className="w-full shrink-0 flex flex-col gap-[2.4cqw]">
+      <h2 className="font-cinzel font-extrabold uppercase tracking-wider text-[3.4cqw] leading-none text-center text-[#DFF3FF] [text-shadow:1px_1px_0_#05070D]">{TEXTOS_DO_CONJUNTO.tituloVisivel}</h2>
+      {conjuntos.length === 0 ? (
+        <p role="status" className="font-cinzel font-bold text-[2.6cqw] text-center leading-snug text-[#9CC4E0] py-[3cqw]">{TEXTOS_DO_CONJUNTO.semConjunto}</p>
+      ) : (
+        conjuntos.map((c) => <BonusDeConjunto key={c.conjuntoId} conjunto={c} />)
+      )}
+    </PainelDaForja>
+  );
+}
+
 /**
  * A aba Equipamentos da ficha em pixel, na disposição do Monster Hunter: os 6 espaços (arma e 5 peças) ao redor do
  * personagem, o botão de menu (três linhas) com o status detalhado em pop-up e a tabela das habilidades de armadura por
  * peça. Tocar num espaço abre só os itens daquela categoria. Toda regra do equipamento continua a de antes.
  */
-export function FichaEquipamentoPixel({ character, onEquiparItem, onDesequiparItem, className = '' }: FichaEquipamentoPixelProps) {
+export function FichaEquipamentoPixel({ character, onEquiparItem, onDesequiparItem, gemas, className = '' }: FichaEquipamentoPixelProps) {
   const t = TEXTOS_DA_FICHA.equipamentos;
   const [slotAberto, setSlotAberto] = useState<SlotEquipamento | null>(null);
   const [statusAberto, setStatusAberto] = useState(false);
@@ -319,8 +372,9 @@ export function FichaEquipamentoPixel({ character, onEquiparItem, onDesequiparIt
       </section>
 
       <TabelaDeHabilidades character={character} />
+      <BonusDeConjuntoDaFicha character={character} />
 
-      {slotAberto && <EscolhaDeItem character={character} slot={slotAberto} aoFechar={() => setSlotAberto(null)} onEquiparItem={onEquiparItem} onDesequiparItem={onDesequiparItem} />}
+      {slotAberto && <EscolhaDeItem character={character} slot={slotAberto} aoFechar={() => setSlotAberto(null)} onEquiparItem={onEquiparItem} onDesequiparItem={onDesequiparItem} gemas={gemas} />}
       {statusAberto && <StatusDetalhado character={character} aoFechar={() => setStatusAberto(false)} />}
     </div>
   );

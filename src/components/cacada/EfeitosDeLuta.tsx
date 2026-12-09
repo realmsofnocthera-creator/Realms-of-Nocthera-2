@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import type { AcaoDaLuta } from '@/lib/cacadaReplay';
 import { efeitoDaAcao, tamanhoDoNumero } from '@/lib/cacadaCoreografia';
 import { EFEITO_DO_STATUS, EFEITOS, efeitosDaHabilidade, layoutDoEfeito, PASTA_DOS_EFEITOS, type CopiaDoEfeito, type NomeDoEfeito } from '@/assets/efeitosPixelfx';
+import { iconeDoEfeito } from '@/assets/runasUi';
+import { EFEITOS_DE_RUNA_MAP } from '@/rules/runas';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DO_IMPACTO as T } from '@/rules/textosDoCombate';
 
@@ -163,5 +165,29 @@ export function FaixaDeHabilidade({ nome, icone, heroi, duracao }: { nome: strin
       )}
       <span className="font-cinzel font-black text-[19px] tracking-wider uppercase text-[#FFE9B0] whitespace-nowrap" style={{ textShadow: '2px 2px 0 #1A0505' }}>{textoDaFicha(T.habilidade, { nome })}</span>
     </div>
+  );
+}
+
+/**
+ * As runas de habilidade que agiram no golpe: um selo por runa (ícone e nome do efeito) sobe sobre o herói, um depois do outro,
+ * com um brilho dourado. Só aparece em quem tem runa equipada.
+ */
+export function AvisoDeRunas({ runas, alvo, topo, velocidade }: { runas: readonly string[]; alvo: { x: number; pes: number; altura: number }; topo: number; velocidade: number }) {
+  const ids = runas.filter((id) => EFEITOS_DE_RUNA_MAP[id]).slice(0, 3);
+  return (
+    <>
+      {ids.map((id, i) => (
+        <span
+          key={id}
+          aria-label={`Runa ${EFEITOS_DE_RUNA_MAP[id].nome}`}
+          className="cacada-runa absolute z-30 pointer-events-none flex items-center gap-1 pl-1 pr-2 py-0.5 border whitespace-nowrap"
+          style={{ left: alvo.x, top: topo - 6 - i * 24, animationDelay: `${Math.round((i * 160) / velocidade)}ms`, animationDuration: `${Math.round(1100 / velocidade)}ms`, background: 'linear-gradient(90deg,rgba(24,16,6,.92),rgba(96,64,16,.9))', borderColor: '#E8C170', boxShadow: '0 0 10px rgba(255,210,110,.7)' }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={iconeDoEfeito(id)} alt="" aria-hidden="true" width={16} height={16} style={{ imageRendering: 'pixelated' }} />
+          <span className="font-cinzel font-black text-[12px] uppercase tracking-wider text-[#FFE9B0]" style={{ textShadow: '1px 1px 0 #1A0505' }}>{EFEITOS_DE_RUNA_MAP[id].nome}</span>
+        </span>
+      ))}
+    </>
   );
 }

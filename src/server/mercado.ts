@@ -10,7 +10,6 @@ import { PECAS_ARMADURA_MAP } from '@/rules/armadurasCatalogo';
 import { ATTRIBUTE_DISPLAY_NAMES } from '@/rules/attributeInfo';
 import type { AttributeName } from '@/rules/attributes';
 import { SELOS_DE_BUSCA, type SeloDeBusca, type SelosDoJogador } from '@/rules/colecionaveis';
-import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
 import { TIPO_EMBLEMA_MAP } from '@/rules/emblemasCatalogo';
 import { horaDe, idDaRevisao, type EntradaDeRevisao } from '@/rules/integridade';
 import { MATERIAIS_MAP } from '@/rules/materiais';
@@ -32,15 +31,21 @@ import {
   precoPorUnidade,
   precoValido,
   RARIDADE_DO_RECURSO,
-  RARIDADES_DO_MERCADO,
+  RARIDADES_DOS_ANUNCIOS,
   VENDAS_GUARDADAS_POR_ITEM,
   type AnuncioDoMercado,
   type CategoriaDoMercado,
   type ItemDoAnuncio,
   type MoedaDoMercado,
-  type RaridadeDoMercado,
+  type RaridadeDoAnuncio,
+  nomeDaRaridadeDoAnuncio,
 } from '@/rules/mercado';
 import { SUBCLASSES } from '@/rules/subclasses';
+import { HABILIDADES_DE_GEMA } from '@/rules/gemasHabilidades';
+import { BONUS_DE_GEMA_MAP, intervaloDoBonus, LIMITE_DE_GEMAS_GUARDADAS, NOMES_DOS_TIPOS_DE_GEMA, type RaridadeDeGema, type TipoDeGema } from '@/rules/gemas';
+import { valorDoBonusEscrito } from '@/rules/gemasDescricoes';
+import { rotuloDoBonus } from '@/lib/gemasBonus';
+import { idsDeGemasEngastadas, type GemaDoPersonagem } from '@/game/gemasPersonagem';
 import { exigirEmailVerificado } from '@/server/auth';
 import { alterarSaldoEm, carregarPersonagem, contarNoPatch, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { comMensagem, novaMensagem } from '@/server/correio';
@@ -69,22 +74,26 @@ export class ErroDoMercado extends Error {
 // ---------------------------------------------------------------------------------------------------------------
 
 export interface RefDoItem {
-  tipo: 'material' | 'recurso' | 'carta' | 'emblema' | 'arma' | 'armadura';
+  tipo: 'material' | 'recurso' | 'carta' | 'emblema' | 'arma' | 'armadura' | 'gema';
   id: string;
 }
 
 export interface ItemVendavel {
   ref: RefDoItem;
   categoria: CategoriaDoMercado;
-  raridade: RaridadeDoMercado;
+  raridade: RaridadeDoAnuncio;
   nome: string;
   detalhe: string;
   /** Quantas unidades o jogador tem (1 nos itens únicos). */
   quantidade: number;
+  /** Só nas gemas: o tipo (para a tela desenhar a pedra certa). */
+  gemaTipo?: string;
 }
 
+/** O nome da raridade na tela (o `divino` ainda não está nos emblemas). */
+
 const nomeDoAtributo = (a: unknown) => ATTRIBUTE_DISPLAY_NAMES[a as AttributeName] ?? String(a);
-const raridade = (r: unknown): RaridadeDoMercado => ((RARIDADES_DO_MERCADO as readonly string[]).includes(String(r)) ? (r as RaridadeDoMercado) : 'comum');
+const raridade = (r: unknown): RaridadeDoAnuncio => ((RARIDADES_DOS_ANUNCIOS as readonly string[]).includes(String(r)) ? (r as RaridadeDoAnuncio) : 'comum');
 
 function nomeDoRecurso(id: string): string {
   if (ehRecursoFixo(id)) return NOME_DO_RECURSO[id];
@@ -93,7 +102,7 @@ function nomeDoRecurso(id: string): string {
 }
 
 /** Nome, categoria, raridade e detalhe de um item do anúncio. */
-export function descreverItem(item: ItemDoAnuncio): { categoria: CategoriaDoMercado; raridade: RaridadeDoMercado; nome: string; detalhe: string; quantidade: number } {
+export function descreverItem(item: ItemDoAnuncio): { categoria: CategoriaDoMercado; raridade: RaridadeDoAnuncio; nome: string; detalhe: string; quantidade: number } {
   switch (item.tipo) {
     case 'material': {
       const m = MATERIAIS_MAP[item.id] ?? MATERIAIS_MUNDO_MAP[item.id];
@@ -119,6 +128,12 @@ export function descreverItem(item: ItemDoAnuncio): { categoria: CategoriaDoMerc
     case 'armadura': {
       const p = PECAS_ARMADURA_MAP[item.armadura.pecaId];
       return { categoria: 'armadura', raridade: raridade(p?.raridade), nome: p?.nome ?? item.armadura.pecaId, detalhe: `+${item.armadura.pontos} ${nomeDoAtributo(item.armadura.atributo)}`, quantidade: 1 };
+    }
+    case 'gema': {
+      const g = item.gema;
+      const nome = HABILIDADES_DE_GEMA.find((h) => h.id === g.habilidadeId)?.nome ?? g.habilidadeId;
+      const bonus = g.secundarios.length;
+      return { categoria: 'gema', raridade: raridade(g.raridade), nome, detalhe: `${NOMES_DOS_TIPOS_DE_GEMA[g.tipo as TipoDeGema] ?? g.tipo} · ${bonus} ${bonus === 1 ? 'bônus' : 'bônus'}`, quantidade: 1 };
     }
   }
 }
@@ -180,6 +195,12 @@ export function vendaveisDe(c: CharacterDocument): ItemVendavel[] {
   }
   for (const carta of c.cartasItens ?? []) if (!eq.cartas.has(carta.id)) comItem({ tipo: 'carta', id: carta.id }, { tipo: 'carta', carta });
   for (const e of c.emblemasItens ?? []) if (!eq.emblemas.has(e.id)) comItem({ tipo: 'emblema', id: e.id }, { tipo: 'emblema', emblema: e });
+  const engastadas = idsDeGemasEngastadas(c.armas ?? [], c.armaduras ?? []);
+  for (const g of c.gemas ?? []) {
+    if (engastadas.has(g.id)) continue;
+    comItem({ tipo: 'gema', id: g.id }, { tipo: 'gema', gema: g });
+    saida[saida.length - 1].gemaTipo = g.tipo;
+  }
   for (const a of c.armas ?? []) if (eq.arma !== a.id) comItem({ tipo: 'arma', id: a.id }, { tipo: 'arma', arma: a as unknown as Record<string, unknown> & { id: string; baseId: string } });
   for (const a of c.armaduras ?? []) if (!eq.armaduras.has(a.id)) comItem({ tipo: 'armadura', id: a.id }, { tipo: 'armadura', armadura: a as unknown as Record<string, unknown> & { id: string; pecaId: string } });
   return saida;
@@ -189,6 +210,7 @@ export function vendaveisDe(c: CharacterDocument): ItemVendavel[] {
 function retirar(ctx: ContextoTransacao, c: CharacterDocument, ref: RefDoItem, quantidade: number, motivo: string): { doc: CharacterDocument; patch: Partial<CharacterDocument>; item: ItemDoAnuncio } {
   const eq = equipados(c);
   const naoEquipado = 'Tire o item do equipamento antes de vender.';
+  const comGemas = 'Tire as gemas dos encaixes antes de vender.';
   switch (ref.tipo) {
     case 'material': {
       if (!temId(MATERIAIS_MAP, ref.id) && !temId(MATERIAIS_MUNDO_MAP, ref.id)) throw new ErroDoMercado('Esse material não pode ser vendido.');
@@ -220,10 +242,18 @@ function retirar(ctx: ContextoTransacao, c: CharacterDocument, ref: RefDoItem, q
       const emblemasItens = (c.emblemasItens ?? []).filter((x) => x.id !== ref.id);
       return { doc: { ...c, emblemasItens }, patch: { emblemasItens }, item: { tipo: 'emblema', emblema: e } };
     }
+    case 'gema': {
+      const g = (c.gemas ?? []).find((x) => x.id === ref.id);
+      if (!g) throw new ErroDoMercado('Gema não encontrada.');
+      if (idsDeGemasEngastadas(c.armas ?? [], c.armaduras ?? []).has(g.id)) throw new ErroDoMercado('Tire a gema do encaixe antes de vender.');
+      const gemas = (c.gemas ?? []).filter((x) => x.id !== ref.id);
+      return { doc: { ...c, gemas }, patch: { gemas }, item: { tipo: 'gema', gema: g } };
+    }
     case 'arma': {
       const a = (c.armas ?? []).find((x) => x.id === ref.id);
       if (!a) throw new ErroDoMercado('Arma não encontrada.');
       if (eq.arma === a.id) throw new ErroDoMercado(naoEquipado);
+      if (a.gemas?.length) throw new ErroDoMercado(comGemas);
       const armas = (c.armas ?? []).filter((x) => x.id !== ref.id);
       const perfilEquipamentos = (c.perfilEquipamentos ?? []).filter((id) => id !== ref.id);
       return { doc: { ...c, armas, perfilEquipamentos }, patch: { armas, perfilEquipamentos }, item: { tipo: 'arma', arma: a as unknown as Record<string, unknown> & { id: string; baseId: string } } };
@@ -232,6 +262,7 @@ function retirar(ctx: ContextoTransacao, c: CharacterDocument, ref: RefDoItem, q
       const a = (c.armaduras ?? []).find((x) => x.id === ref.id);
       if (!a) throw new ErroDoMercado('Armadura não encontrada.');
       if (eq.armaduras.has(a.id)) throw new ErroDoMercado(naoEquipado);
+      if (a.gemas?.length) throw new ErroDoMercado(comGemas);
       const armaduras = (c.armaduras ?? []).filter((x) => x.id !== ref.id);
       const perfilEquipamentos = (c.perfilEquipamentos ?? []).filter((id) => id !== ref.id);
       return { doc: { ...c, armaduras, perfilEquipamentos }, patch: { armaduras, perfilEquipamentos }, item: { tipo: 'armadura', armadura: a as unknown as Record<string, unknown> & { id: string; pecaId: string } } };
@@ -268,6 +299,11 @@ export function entregarItem(ctx: ContextoTransacao, c: CharacterDocument, item:
       const armas = [...(c.armas ?? []), arma];
       return { doc: { ...c, armas }, patch: { armas } };
     }
+    case 'gema': {
+      // A devolução (anúncio cancelado ou vencido) não esbarra no limite; a compra confere o limite antes (ver `comprar`)
+      const gemas = [...(c.gemas ?? []), item.gema as unknown as GemaDoPersonagem];
+      return { doc: { ...c, gemas }, patch: { gemas } };
+    }
     case 'armadura': {
       const armadura = item.armadura as unknown as ArmaduraPersonagem;
       if ((c.armaduras ?? []).length >= MAX_ARMADURAS_POR_PERSONAGEM + espacosExtrasDoVip(c.gastoReal)) return { doc: c, patch: {}, pelaCaixa: { armaduras: [armadura] } };
@@ -299,8 +335,10 @@ export interface AnuncioNaTela {
   id: string;
   vendedor: string;
   categoria: CategoriaDoMercado;
-  raridade: RaridadeDoMercado;
+  raridade: RaridadeDoAnuncio;
   nomeDaRaridade: string;
+  /** Só nas gemas: o tipo, para a tela desenhar a pedra certa. */
+  gemaTipo?: string;
   nome: string;
   detalhe: string;
   quantidade: number;
@@ -310,14 +348,25 @@ export interface AnuncioNaTela {
   meu: boolean;
 }
 
-const naTela = (a: AnuncioDoMercado, uid: string): AnuncioNaTela => ({
+/** Nos anúncios de gema filtrados por um bônus: a linha dele com o valor e a faixa da raridade (Yuri, 03/12/2026). */
+function detalheDoBonusFiltrado(a: AnuncioDoMercado, bonusId: string | null): string {
+  if (!bonusId || a.item.tipo !== 'gema') return a.detalhe;
+  const s = a.item.gema.secundarios.find((x) => x.bonusId === bonusId);
+  const def = BONUS_DE_GEMA_MAP[bonusId];
+  if (!s || !def) return a.detalhe;
+  const [min, max] = intervaloDoBonus(def, a.item.gema.raridade as RaridadeDeGema);
+  return `${a.detalhe} · ${rotuloDoBonus(bonusId)} ${valorDoBonusEscrito(def.unidade, s.valor)} (faixa ${valorDoBonusEscrito(def.unidade, min)} a ${valorDoBonusEscrito(def.unidade, max)})`;
+}
+
+const naTela = (a: AnuncioDoMercado, uid: string, bonusId: string | null = null): AnuncioNaTela => ({
   id: a.id,
   vendedor: a.vendedorNome,
   categoria: a.categoria,
   raridade: a.raridade,
-  nomeDaRaridade: EMBLEMA_RARIDADE_MAP[a.raridade]?.nome ?? a.raridade,
+  nomeDaRaridade: nomeDaRaridadeDoAnuncio(a.raridade),
+  gemaTipo: a.item.tipo === 'gema' ? a.item.gema.tipo : undefined,
   nome: a.nome,
-  detalhe: a.detalhe,
+  detalhe: detalheDoBonusFiltrado(a, bonusId),
   quantidade: a.quantidade,
   moeda: a.moeda,
   preco: a.preco,
@@ -329,6 +378,8 @@ export interface FiltroDoMercado {
   categoria?: unknown;
   raridade?: unknown;
   busca?: unknown;
+  /** Só gemas: o id de um bônus secundário que a gema precisa ter. */
+  bonus?: unknown;
   ordem?: unknown;
   pagina?: unknown;
 }
@@ -366,13 +417,16 @@ export async function estadoDoMercado(uid: string, emailVerificado: boolean, fil
   }
   const busca = typeof filtro.busca === 'string' ? chaveDeBuscaDoMercado(filtro.busca).slice(0, 40) : '';
   const categoria = (CATEGORIAS_DO_MERCADO as readonly unknown[]).includes(filtro.categoria) ? filtro.categoria : null;
-  const raridadeFiltro = (RARIDADES_DO_MERCADO as readonly unknown[]).includes(filtro.raridade) ? filtro.raridade : null;
+  const bonusFiltro = typeof filtro.bonus === 'string' && BONUS_DE_GEMA_MAP[filtro.bonus] ? filtro.bonus : null;
+  const raridadeFiltro = (RARIDADES_DOS_ANUNCIOS as readonly unknown[]).includes(filtro.raridade) ? filtro.raridade : null;
   const visiveis = todos
     .filter((a) => !anuncioExpirado(a, agora))
     .filter((a) => (!categoria || a.categoria === categoria) && (!raridadeFiltro || a.raridade === raridadeFiltro))
-    .filter((a) => !busca || chaveDeBuscaDoMercado(a.nome).includes(busca));
-  const ordem = filtro.ordem === 'maiorPreco' ? -1 : filtro.ordem === 'recentes' ? 0 : 1;
-  visiveis.sort((a, b) => (ordem === 0 ? b.criadoEm.localeCompare(a.criadoEm) : ordem * (precoPorUnidade(a) - precoPorUnidade(b))) || a.id.localeCompare(b.id));
+    .filter((a) => !busca || chaveDeBuscaDoMercado(a.nome).includes(busca))
+    .filter((a) => !bonusFiltro || (a.item.tipo === 'gema' && a.item.gema.secundarios.some((x) => x.bonusId === bonusFiltro)));
+  const valorDoBonus = (a: AnuncioDoMercado) => (a.item.tipo === 'gema' ? a.item.gema.secundarios.find((x) => x.bonusId === bonusFiltro)?.valor ?? 0 : 0);
+  const ordem = filtro.ordem === 'maiorPreco' ? -1 : filtro.ordem === 'recentes' || filtro.ordem === 'maiorBonus' ? 0 : 1;
+  visiveis.sort((a, b) => (filtro.ordem === 'maiorBonus' && bonusFiltro ? valorDoBonus(b) - valorDoBonus(a) : 0) || (ordem === 0 ? b.criadoEm.localeCompare(a.criadoEm) : ordem * (precoPorUnidade(a) - precoPorUnidade(b))) || a.id.localeCompare(b.id));
   const paginas = Math.max(1, Math.ceil(visiveis.length / ANUNCIOS_POR_PAGINA));
   const pagina = Math.min(paginas, Math.max(1, typeof filtro.pagina === 'number' ? Math.floor(filtro.pagina) : Number(filtro.pagina) || 1));
   const meusIds = new Set(char.anunciosNoMercado ?? []);
@@ -380,13 +434,13 @@ export async function estadoDoMercado(uid: string, emailVerificado: boolean, fil
     nivelNecessario: NIVEL_DO_MERCADO,
     podeNegociar: !motivoParaNaoNegociar(char, emailVerificado),
     motivo: motivoParaNaoNegociar(char, emailVerificado),
-    anuncios: visiveis.slice((pagina - 1) * ANUNCIOS_POR_PAGINA, pagina * ANUNCIOS_POR_PAGINA).map((a) => naTela(a, uid)),
+    anuncios: visiveis.slice((pagina - 1) * ANUNCIOS_POR_PAGINA, pagina * ANUNCIOS_POR_PAGINA).map((a) => naTela(a, uid, bonusFiltro)),
     total: visiveis.length,
     pagina,
     paginas,
     meus: todos.filter((a) => a.vendedorUid === uid && meusIds.has(a.id)).map((a) => naTela(a, uid)),
     limiteDeAnuncios: ANUNCIOS_ATIVOS_MAXIMOS,
-    vendaveis: vendaveisDe(char).map((v) => ({ ...v, nomeDaRaridade: EMBLEMA_RARIDADE_MAP[v.raridade]?.nome ?? v.raridade })),
+    vendaveis: vendaveisDe(char).map((v) => ({ ...v, nomeDaRaridade: nomeDaRaridadeDoAnuncio(v.raridade) })),
     ouro: char.ouro,
     diamantes: char.diamantes ?? 0,
   };
@@ -436,7 +490,7 @@ const nomeDaMoeda = (m: MoedaDoMercado, n: number) => (m === 'ouro' ? `${n.toLoc
 
 function refDoPedido(bruto: unknown): RefDoItem {
   const o = (bruto ?? {}) as Record<string, unknown>;
-  const tipos = ['material', 'recurso', 'carta', 'emblema', 'arma', 'armadura'];
+  const tipos = ['material', 'recurso', 'carta', 'emblema', 'arma', 'armadura', 'gema'];
   if (typeof o.tipo !== 'string' || !tipos.includes(o.tipo) || typeof o.id !== 'string' || !o.id || o.id.length > 120) throw new ErroDoMercado('Escolha o item.');
   return { tipo: o.tipo as RefDoItem['tipo'], id: o.id };
 }
@@ -510,6 +564,7 @@ async function comprar(uid: string, emailVerificado: boolean, pedido: PedidoDoMe
     if (!a || anuncioExpirado(a, agora)) throw new ErroDoMercado('Esse anúncio não está mais à venda.');
     if (a.vendedorUid === uid) throw new ErroDoMercado('Esse anúncio é seu. Para tirar do Mercado, cancele.');
     exigirQuemNegocia(eu, emailVerificado);
+    if (a.item.tipo === 'gema' && (eu.gemas ?? []).length >= LIMITE_DE_GEMAS_GUARDADAS) throw new ErroDoMercado(`Você já guarda ${LIMITE_DE_GEMAS_GUARDADAS} gemas. Derreta algumas para abrir espaço.`);
     let vendedor = await carregarPersonagem(ctx, a.vendedorUid);
     const rotulo = `${a.quantidade > 1 ? `${a.quantidade}× ` : ''}${a.nome}`;
     // o dinheiro: sai de quem compra e entra para quem vende, com extrato dos dois
@@ -562,6 +617,8 @@ function chaveDoTipoDoItem(item: ItemDoAnuncio): string {
       return `${item.arma.baseId}:${String(item.arma.categoria)}`;
     case 'armadura':
       return item.armadura.pecaId;
+    case 'gema':
+      return `${item.gema.habilidadeId}:${item.gema.raridade}`;
   }
 }
 

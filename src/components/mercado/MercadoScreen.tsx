@@ -7,8 +7,11 @@ import { Janela } from '@/components/arena/PecasDaArena';
 import { PalcoPixel } from '@/components/pixel/GradePixel';
 import { Abas, AreaQueRola, AvisoDaTela, BotaoLargo, BotaoPequeno, Cabecalho, CAMPO, CREME, DOURADO, FaixaDeArte, Icone, Recado, Rotulo, SUB, SOMBRA_DO_TEXTO, pixel, u } from '@/components/pixel/PecasDeTela';
 import { LeilaoPainel } from '@/components/mercado/LeilaoPainel';
-import { CATEGORIAS_DO_MERCADO, NOME_DA_CATEGORIA, RARIDADES_DO_MERCADO, type CategoriaDoMercado, type MoedaDoMercado } from '@/rules/mercado';
+import { CATEGORIAS_DO_MERCADO, NOME_DA_CATEGORIA, RARIDADES_DOS_ANUNCIOS, nomeDaRaridadeDoAnuncio, type CategoriaDoMercado, type MoedaDoMercado } from '@/rules/mercado';
 import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
+import { iconeDaGema } from '@/assets/gemasUi';
+import { BONUS_DE_GEMA_ATIVOS, type RaridadeDeGema, type TipoDeGema } from '@/rules/gemas';
+import { rotuloDoBonus } from '@/lib/gemasBonus';
 import { TEXTOS_DAS_TELAS as TT } from '@/rules/textosDasTelasSociais';
 import type { AnuncioNaTela, EstadoDoMercado, ItemVendavel } from '@/server/mercado';
 
@@ -20,6 +23,7 @@ interface Filtro {
   categoria: string;
   raridade: string;
   busca: string;
+  bonus: string;
   ordem: string;
   pagina: number;
 }
@@ -27,7 +31,7 @@ interface Filtro {
 async function chamar(tokenFresco: Token, filtro: Filtro | null, corpo?: unknown): Promise<{ ok: boolean; dados: Record<string, unknown> }> {
   try {
     const token = await tokenFresco();
-    const q = filtro ? `?${new URLSearchParams({ ...(filtro.categoria ? { categoria: filtro.categoria } : {}), ...(filtro.raridade ? { raridade: filtro.raridade } : {}), ...(filtro.busca ? { busca: filtro.busca } : {}), ordem: filtro.ordem, pagina: String(filtro.pagina) })}` : '';
+    const q = filtro ? `?${new URLSearchParams({ ...(filtro.categoria ? { categoria: filtro.categoria } : {}), ...(filtro.raridade ? { raridade: filtro.raridade } : {}), ...(filtro.busca ? { busca: filtro.busca } : {}), ...(filtro.bonus ? { bonus: filtro.bonus } : {}), ordem: filtro.ordem, pagina: String(filtro.pagina) })}` : '';
     const res = await fetch(`/api/mercado${q}`, {
       method: corpo ? 'POST' : 'GET',
       headers: { Authorization: `Bearer ${token ?? ''}`, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
@@ -40,7 +44,11 @@ async function chamar(tokenFresco: Token, filtro: Filtro | null, corpo?: unknown
 }
 
 export const precoEmTexto = (moeda: MoedaDoMercado, n: number) => `${n.toLocaleString('pt-BR')} ${moeda === 'ouro' ? 'de ouro' : n === 1 ? 'Diamante' : 'Diamantes'}`;
-export const corDaRaridade = (r: string) => EMBLEMA_RARIDADE_MAP[r as keyof typeof EMBLEMA_RARIDADE_MAP]?.cor ?? CREME;
+export const corDaRaridade = (r: string) => (r === 'divino' ? '#FFF4D6' : EMBLEMA_RARIDADE_MAP[r as keyof typeof EMBLEMA_RARIDADE_MAP]?.cor ?? CREME);
+
+/** O ícone de um anúncio ou item à venda: a gema do tipo e da raridade certos, ou a pedra genérica da raridade. */
+const iconeDoItem = (raridade: string, gemaTipo?: string): string =>
+  gemaTipo ? iconeDaGema(gemaTipo as TipoDeGema, raridade as RaridadeDeGema) : GEMA_DA_RARIDADE[raridade] ?? GEMA_DA_RARIDADE.comum;
 /** O cartão da linha pela raridade: dourado (épico para cima), prateado (raro e muito raro) ou cinza (comum). */
 export const cartaoDaRaridade = (r: string) => (r === 'epico' || r === 'lendario' || r === 'mitico' ? ARENA_UI.card.forte : r === 'raro' || r === 'muitoRaro' ? ARENA_UI.card.neutro : ARENA_UI.card.fraco);
 
@@ -58,7 +66,7 @@ export function Preco({ moeda, valor, direita, y }: { moeda: MoedaDoMercado; val
 function LinhaDoAnuncio({ a, acao }: { a: AnuncioNaTela; acao: React.ReactNode }) {
   return (
     <FaixaDeArte src={cartaoDaRaridade(a.raridade)} a={50} esq={85} dir={22}>
-      <Icone src={GEMA_DA_RARIDADE[a.raridade] ?? GEMA_DA_RARIDADE.comum} x={13} y={13} l={24} a={24} alt={a.nomeDaRaridade} />
+      <Icone src={iconeDoItem(a.raridade, a.gemaTipo)} x={13} y={13} l={24} a={24} alt={a.nomeDaRaridade} />
       <Rotulo x={56} y={19} tamanho={7} largura={170} cor={corDaRaridade(a.raridade)}>{`${a.quantidade > 1 ? `${a.quantidade.toLocaleString('pt-BR')}× ` : ''}${a.nome}`}</Rotulo>
       <Rotulo x={56} y={28.5} tamanho={5} largura={180} cor="#D9CBB0" negrito={false}>{[NOME_DA_CATEGORIA[a.categoria], a.nomeDaRaridade, a.detalhe].filter(Boolean).join(' · ')}</Rotulo>
       <Rotulo x={56} y={36.5} tamanho={5} largura={180} cor={SUB} negrito={false}>{`${a.meu ? T.seuAnuncio : T.vendedor(a.vendedor)} · ${T.expira(new Date(a.expiraEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }))}`}</Rotulo>
@@ -83,7 +91,7 @@ export function MercadoScreen({ tokenFresco }: { tokenFresco: Token }) {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('aba') === 'leilao') setAba('leilao');
   }, []);
-  const [filtro, setFiltro] = useState<Filtro>({ categoria: '', raridade: '', busca: '', ordem: 'menorPreco', pagina: 1 });
+  const [filtro, setFiltro] = useState<Filtro>({ categoria: '', raridade: '', busca: '', bonus: '', ordem: 'menorPreco', pagina: 1 });
   const [busca, setBusca] = useState('');
 
   const carregar = useCallback(async () => {
@@ -150,14 +158,21 @@ export function MercadoScreen({ tokenFresco }: { tokenFresco: Token }) {
                   </select>
                   <select aria-label={T.raridade} value={filtro.raridade} onChange={(e) => setFiltro((f) => ({ ...f, raridade: e.target.value, pagina: 1 }))} className="font-cinzel" style={CAMPO}>
                     <option value="">{T.todaRaridade}</option>
-                    {RARIDADES_DO_MERCADO.map((r) => <option key={r} value={r}>{EMBLEMA_RARIDADE_MAP[r]?.nome ?? r}</option>)}
+                    {RARIDADES_DOS_ANUNCIOS.map((r) => <option key={r} value={r}>{nomeDaRaridadeDoAnuncio(r)}</option>)}
                   </select>
                   <select aria-label={T.ordem} value={filtro.ordem} onChange={(e) => setFiltro((f) => ({ ...f, ordem: e.target.value, pagina: 1 }))} className="font-cinzel" style={CAMPO}>
                     <option value="menorPreco">{T.menorPreco}</option>
                     <option value="maiorPreco">{T.maiorPreco}</option>
                     <option value="recentes">{T.recentes}</option>
+                    {filtro.bonus && <option value="maiorBonus">{T.maiorBonus}</option>}
                   </select>
                 </div>
+                {filtro.categoria === 'gema' && (
+                  <select aria-label={T.bonus} value={filtro.bonus} onChange={(e) => setFiltro((f) => ({ ...f, bonus: e.target.value, ordem: e.target.value ? f.ordem : f.ordem === 'maiorBonus' ? 'menorPreco' : f.ordem, pagina: 1 }))} className="font-cinzel shrink-0" style={CAMPO}>
+                    <option value="">{T.qualquerBonus}</option>
+                    {BONUS_DE_GEMA_ATIVOS.map((b) => <option key={b.id} value={b.id}>{rotuloDoBonus(b.id)}</option>)}
+                  </select>
+                )}
                 {estado.anuncios.length === 0 ? (
                   <p className="font-cinzel font-bold text-center" style={{ fontSize: u(7.4), color: CREME, textShadow: SOMBRA_DO_TEXTO, marginTop: u(20) }}>{T.nenhumAnuncio}</p>
                 ) : estado.anuncios.map((a) => (
@@ -220,7 +235,7 @@ function Vender({ estado, ocupado, anunciar }: { estado: EstadoDoMercado; ocupad
           <p className="font-cinzel font-bold text-center" style={{ fontSize: u(7), lineHeight: 1.4, color: CREME, textShadow: SOMBRA_DO_TEXTO, marginTop: u(16) }}>{T.nadaParaVender}</p>
         ) : lista.map((v) => (
           <FaixaDeArte key={`${v.ref.tipo}:${v.ref.id}`} src={cartaoDaRaridade(v.raridade)} a={40} esq={85} dir={22} onClick={() => { setEscolhido(v); setQuantidade(1); }} rotulo={`${T.vender} ${v.nome}`}>
-            <Icone src={GEMA_DA_RARIDADE[v.raridade] ?? GEMA_DA_RARIDADE.comum} x={13} y={9} l={22} a={22} alt={v.nomeDaRaridade} />
+            <Icone src={iconeDoItem(v.raridade, v.gemaTipo)} x={13} y={9} l={22} a={22} alt={v.nomeDaRaridade} />
             <Rotulo x={56} y={16} tamanho={7} largura={230} cor={corDaRaridade(v.raridade)}>{v.nome}</Rotulo>
             <Rotulo x={56} y={27} tamanho={5} largura={230} cor="#D9CBB0" negrito={false}>{[v.nomeDaRaridade, v.detalhe, v.quantidade > 1 ? T.tem(v.quantidade.toLocaleString('pt-BR')) : ''].filter(Boolean).join(' · ')}</Rotulo>
           </FaixaDeArte>
@@ -233,7 +248,7 @@ function Vender({ estado, ocupado, anunciar }: { estado: EstadoDoMercado; ocupad
             const ok = await anunciar({ item: escolhido.ref, quantidade: emLote ? quantidade : 1, moeda, preco: valor });
             if (ok) setEscolhido(null);
           }}>
-            <p style={{ color: corDaRaridade(escolhido.raridade), fontWeight: 800 }}>{[EMBLEMA_RARIDADE_MAP[escolhido.raridade as keyof typeof EMBLEMA_RARIDADE_MAP]?.nome, escolhido.detalhe].filter(Boolean).join(' · ')}</p>
+            <p style={{ color: corDaRaridade(escolhido.raridade), fontWeight: 800 }}>{[nomeDaRaridadeDoAnuncio(escolhido.raridade), escolhido.detalhe].filter(Boolean).join(' · ')}</p>
             {emLote && (
               <label style={rotuloCampo}>
                 {T.quantidade(escolhido.quantidade.toLocaleString('pt-BR'))}

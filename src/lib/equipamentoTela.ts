@@ -1,3 +1,4 @@
+import { bonusDaArvore } from '@/game/arvorePersonagem';
 import type { CharacterDocument } from '@/server/characterService';
 import {
   ESPACOS_ARMADURA,
@@ -12,6 +13,9 @@ import { ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { ATTRIBUTE_DISPLAY_NAMES } from '@/rules/attributeInfo';
 import { ATTRIBUTES } from '@/rules/attributes';
 import { HABILIDADES_ARMADURA_MAP } from '@/rules/habilidadesArmadura';
+import { PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR, BONUS_DE_GEMA_MAP } from '@/rules/gemas';
+import { PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR } from '@/game/combate/arvoreCombate';
+import { SUFIXO_DA_UNIDADE, noDoGancho } from '@/rules/arvoreDosCaminhos';
 import { EFEITOS_STATUS } from '@/rules/statusEffects';
 import { COR_RARIDADE_ARMA, textoModificador } from '@/lib/forjaTela';
 import { NOME_ELEMENTO } from '@/lib/cacadaTela';
@@ -153,13 +157,29 @@ export interface ResumoEquipamentoTela {
   elementos: string[];
   status: string[];
   /** `aplicada`: o combate já usa o efeito desta habilidade; as outras só somam na ficha por enquanto. */
-  habilidades: { id: string; nome: string; nivel: number; nivelMaximo: number; aplicada: boolean }[];
+  habilidades: { id: string; nome: string; nivel: number; nivelMaximo: number; aplicada: boolean; /** Bônus de gema e da Árvore: o valor já escrito ("+3,4%"), no lugar de "nível/máximo". */ valorTexto?: string; dica?: string }[];
+}
+
+/**
+ * O nome legível de cada chave de `ficha.habilidades`: as habilidades de armadura têm nome na tabela; os bônus de gema e da
+ * Árvore (`bonus:<id>` e `arvore:<gancho>`) viram "Dano final" e "Árvore: Escudo Eterno", com o valor já escrito.
+ */
+export function nomeDaHabilidadeDaFicha(id: string, valor: number): { nome: string; valorTexto?: string; dica?: string } {
+  if (id.startsWith(PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR)) {
+    const b = BONUS_DE_GEMA_MAP[id.slice(PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR.length)];
+    if (b) return { nome: b.nome, valorTexto: `+${valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${SUFIXO_DA_UNIDADE[b.unidade] ?? '%'}` };
+  }
+  if (id.startsWith(PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR)) {
+    const no = noDoGancho(id.slice(PREFIXO_DO_GANCHO_DA_ARVORE_NO_MOTOR.length));
+    if (no) return { nome: `Árvore: ${no.nome}`, valorTexto: 'ativo', dica: no.texto };
+  }
+  return { nome: HABILIDADES_ARMADURA_MAP[id]?.nome ?? id };
 }
 
 const sinal = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 
-export function resumoDoEquipamento(c: Pick<CharacterDocument, 'armas' | 'armaduras' | 'equipamento' | 'bonusEquipamento' | 'mitigacaoEquipamento'>): ResumoEquipamentoTela {
-  const ficha = calcularFichaEquipamento(c.equipamento, c.armas, c.armaduras);
+export function resumoDoEquipamento(c: Pick<CharacterDocument, 'armas' | 'armaduras' | 'equipamento' | 'bonusEquipamento' | 'mitigacaoEquipamento'> & Partial<Pick<CharacterDocument, 'gemas' | 'arvore' | 'classeId'>>): ResumoEquipamentoTela {
+  const ficha = calcularFichaEquipamento(c.equipamento, c.armas, c.armaduras, [], undefined, c.gemas, bonusDaArvore(c.arvore, c.classeId));
   const vazio = !ficha.arma && ficha.hpExtra === 0 && ficha.mitigacaoExtra === 0 && Object.keys(ficha.habilidades).length === 0 && ficha.atributos.agilidade === 0;
   const bonus = c.bonusEquipamento;
   const atributos = ATTRIBUTES.flatMap((a) => {
@@ -184,13 +204,19 @@ export function resumoDoEquipamento(c: Pick<CharacterDocument, 'armas' | 'armadu
     elementos: (ficha.arma?.elementos ?? []).map((e) => NOME_ELEMENTO[e]),
     status: (ficha.arma?.status ?? []).map(nomeStatus),
     habilidades: Object.entries(ficha.habilidades)
-      .map(([id, nivel]) => ({
-        id,
-        nome: HABILIDADES_ARMADURA_MAP[id]?.nome ?? id,
-        nivel,
-        nivelMaximo: HABILIDADES_ARMADURA_MAP[id]?.nivelMaximo ?? nivel,
-        aplicada: HABILIDADES_ARMADURA_APLICADAS.has(id),
-      }))
+      .map(([id, nivel]) => {
+        const legivel = nomeDaHabilidadeDaFicha(id, nivel);
+        return {
+          id,
+          nome: legivel.nome,
+          nivel,
+          nivelMaximo: HABILIDADES_ARMADURA_MAP[id]?.nivelMaximo ?? nivel,
+          // os bônus de gema e da Árvore já valem no combate
+          aplicada: legivel.valorTexto !== undefined || HABILIDADES_ARMADURA_APLICADAS.has(id),
+          ...(legivel.valorTexto !== undefined ? { valorTexto: legivel.valorTexto } : {}),
+          ...(legivel.dica !== undefined ? { dica: legivel.dica } : {}),
+        };
+      })
       .sort((x, y) => y.nivel - x.nivel || x.nome.localeCompare(y.nome)),
   };
 }

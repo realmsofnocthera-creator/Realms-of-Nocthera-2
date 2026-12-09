@@ -1,3 +1,4 @@
+import { poderDosBonus } from '@/game/poderDosBonus';
 import { poderDasHabilidadesDeArmadura } from '@/rules/poderTotal';
 import type { AceiteLegal } from '@/rules/termos';
 import { bonusDasCartas, bonusVazio, type BonusDeAlma } from '@/game/almas';
@@ -11,6 +12,7 @@ import { bonusDoVip, espacosExtrasDoVip, tentativaExtraDoVip } from '@/rules/vip
 import type { ExpedicaoEmAndamento } from '@/rules/expedicao';
 import type { CorreioGeralDoJogador, MensagemDoCorreio } from '@/rules/correio';
 import type { ParticipacaoNoChefeMundial } from '@/rules/chefeMundial';
+import type { ParticipacaoNoPoco } from '@/rules/pocoRanking';
 import type { SemanaNaArena } from '@/rules/arena';
 import type { BloqueadoNoChat } from '@/rules/chat';
 import type { BauDeEscolha } from '@/rules/arenaRanqueada';
@@ -22,6 +24,7 @@ import { contarVitorias, type ContratosDoDia } from '@/game/contratos';
 import { ATTRIBUTES, AttributeName, Attributes } from '@/rules/attributes';
 import { GAME_CONFIG } from '@/rules/config';
 import { bonusSortePassivaRacial, getRaceById } from '@/rules/races';
+import { GRAU_2, MENSAGEM_BLOQUEIO_GRAU_2, estadoDoGrau2, nivelMaximoDoPersonagem, type Grau } from '@/rules/grau';
 import { getClassById } from '@/rules/classes';
 import { avatarLiberado, getAvatarById } from '@/rules/avatars';
 import { HabilidadesEquipadas } from '@/rules/habilidadesEquipadas';
@@ -40,6 +43,7 @@ import {
   MENSAGEM_BLOQUEIO_CACADA,
   sortearDrops,
   sortearDropsExtras,
+  sortearSeloDoGrau2,
   sorteioDeDrops,
   validarEntradaCacada,
   xpDaCacada,
@@ -102,7 +106,15 @@ import {
   MENSAGEM_BLOQUEIO_EQUIPAR,
   mitigacaoDoEquipamento,
 } from '@/game/equipamento';
+import { sortearDropsDeGema } from '@/game/gemasPersonagem';
+import { bonusDeGema } from '@/game/combate/gemasCombate';
+import type { GemaDoPersonagem, LojaDeGemasDoDia } from '@/game/gemasPersonagem';
+import { bonusDaArvore, type ArvoreDoPersonagem } from '@/game/arvorePersonagem';
+import { bonusDasRunas, somarBonusDoMotor } from '@/game/runasPersonagem';
+import { PREFIXO_DA_RUNA_NO_MOTOR } from '@/game/combate/runasCombate';
+import type { ContadoresDePity } from '@/rules/gemas';
 import { HABILIDADES_ARMADURA_NO_MOTOR, bonusDiversoDeArmadura } from '@/game/combate/habilidadesArmaduraCombate';
+import { ehHabilidadeOuBonusDeGemaNoMotor } from '@/game/combate/gemasCombate';
 import {
   conferirEntradaBatalha,
   EstadoBatalhaSangrenta,
@@ -122,6 +134,9 @@ import {
   sortearEmblemas,
 } from '@/game/guerreiro';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
+import type { RegistroDoLabirinto } from '@/game/labirinto';
+import type { RegistroDoPoco } from '@/game/poco';
+import type { RunasDoPersonagem } from '@/rules/runas';
 import { MENSAGEM_BLOQUEIO_RECICLAGEM, planejarReciclagemArma, planejarReciclagemArmadura } from '@/game/reciclagem';
 import { emblemasNoCombate } from '@/game/emblemasEfeitos';
 import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
@@ -142,7 +157,13 @@ import {
   recompensaDoAndar,
   TORRE,
 } from '@/game/torreCelestial';
-import { MONSTROS_CACADA_MAP } from '@/rules/cacada';
+import {
+  conferirEntradaInvertida,
+  montarMonstroDaTorreInvertida,
+  recompensaDoAndarInvertido,
+} from '@/game/torreInvertida';
+import { MENSAGEM_DA_TORRE_INVERTIDA, TORRE_INVERTIDA, nomeDoAndarInvertido } from '@/rules/torreInvertida';
+import { ESTRELAS_CACADA, MONSTROS_CACADA_MAP } from '@/rules/cacada';
 import { CHEFES_ESPECIAIS_MAP } from '@/rules/chefesEspeciais';
 import {
   bonusDaMaestriaDeArma,
@@ -179,6 +200,7 @@ import {
   RegistroCombate,
   ResumoGuerreiroRegistro,
   ResumoTorreRegistro,
+  ResumoTorreInvertidaRegistro,
   repositorio,
 } from './persistencia';
 import { buscarNoMapa } from '@/lib/mapaSeguro';
@@ -201,6 +223,8 @@ export interface CharacterDocument {
   classeId: string;
   linhagem?: string;
   nivel: number;
+  /** Grau do personagem (Grau II = níveis 31 a 60, liberado com Selos da Travessia e ouro). Sem o campo, é o Grau I. */
+  grau?: Grau;
   xpAtual: number;
   pontosDisponiveis: number;
   pontosAlocadosPorNivel?: Attributes;
@@ -227,10 +251,20 @@ export interface CharacterDocument {
   cacadaChavesVencidas?: number[];
   /** Batalha Sangrenta: dia (em Brasília) e quantas tentativas já foram usadas nele. */
   batalhaSangrenta?: EstadoBatalhaSangrenta;
+  /** Labirinto das Raízes: tentativas do dia, dificuldades vencidas e a corrida em andamento (ou a última). */
+  labirinto?: RegistroDoLabirinto;
+  /** Poço sem Fundo: o melhor do dia, as corridas feitas e a corrida em andamento (ou a última). */
+  poco?: RegistroDoPoco;
+  /** Runas de Habilidade: as que o personagem tem (com a raridade) e as equipadas, 1 por habilidade. */
+  runas?: RunasDoPersonagem;
   /** Batalha Sangrenta: dificuldades já vencidas (cada uma abre ao vencer a anterior). */
   batalhaSangrentaVencidas?: string[];
   /** Torre Celestial: o andar mais alto já vencido (o personagem enfrenta o seguinte). */
   torreAndar?: number;
+  /** Torre Invertida: o andar mais fundo já vencido (1 a 100; o personagem enfrenta o seguinte). */
+  torreInvertidaAndar?: number;
+  /** Pontos da Árvore dos Caminhos que vieram da Torre Invertida (0 a 6), além dos do nível. */
+  arvorePontosExtras?: number;
   /** Campanha (5.5): mapa, posição e baús abertos. Sem o campo, o jogador ainda não entrou no mundo. */
   campanha?: ProgressoDaCampanha;
   /** Provação do Guerreiro: o dia (em Brasília) da última tentativa em cada dificuldade (1 tentativa por dia por chefe). */
@@ -249,6 +283,14 @@ export interface CharacterDocument {
   cartasDescobertas?: string[];
   poeiraDeAlma?: number;
   cacosDeAlma?: number;
+  /** Gemas purificadas (Grau II): as livres e as engastadas em armas e peças Míticas e Divinas (o encaixe guarda o id). */
+  gemas?: GemaDoPersonagem[];
+  /** Pity das gemas: quantas purificações seguidas sem Mítico e sem Divino (dois contadores independentes). */
+  pityDeGemas?: ContadoresDePity;
+  /** Árvore dos Caminhos (Grau II): os nós abertos, na ordem, e a opção de cada Escolha. */
+  arvore?: ArvoreDoPersonagem;
+  /** Loja de gemas: o dia (em Brasília) e quantas gemas brutas de cada estado já foram compradas nele. */
+  lojaDeGemas?: LojaDeGemasDoDia;
   /** Armas fabricadas na Forja. */
   armas?: ArmaPersonagem[];
   /** Peças de armadura fabricadas no Ferreiro. */
@@ -287,6 +329,8 @@ export interface CharacterDocument {
   correioGeral?: CorreioGeralDoJogador;
   /** Chefe Mundial: os dias em que lutou (os 30 últimos) e se a recompensa já foi para o Correio. */
   chefeMundial?: ParticipacaoNoChefeMundial[];
+  /** Poço sem Fundo: os dias em que entrou e se a caixa de runas já foi mandada ao Correio. */
+  pocoDias?: ParticipacaoNoPoco[];
   /** Arena (7.5): as semanas em que o jogador lutou ou foi atacado, e se o prêmio já foi para o Correio. */
   arena?: SemanaNaArena[];
   /** Arena ranqueada (7.5): as semanas em que lutou ou foi atacado (os pontos passam de uma semana para a outra). */
@@ -581,8 +625,13 @@ function mesclarPersonagem(
     inventario: updates.inventario ?? current.inventario ?? {},
     cacadaChavesVencidas: updates.cacadaChavesVencidas ?? current.cacadaChavesVencidas ?? [],
     ...((updates.batalhaSangrenta ?? current.batalhaSangrenta) ? { batalhaSangrenta: updates.batalhaSangrenta ?? current.batalhaSangrenta } : {}),
+    ...((updates.labirinto ?? current.labirinto) ? { labirinto: updates.labirinto ?? current.labirinto } : {}),
+    ...((updates.poco ?? current.poco) ? { poco: updates.poco ?? current.poco } : {}),
+    ...((updates.runas ?? current.runas) ? { runas: updates.runas ?? current.runas } : {}),
     ...((updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas) ? { batalhaSangrentaVencidas: updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas } : {}),
     ...((updates.torreAndar ?? current.torreAndar) !== undefined ? { torreAndar: updates.torreAndar ?? current.torreAndar } : {}),
+    ...((updates.torreInvertidaAndar ?? current.torreInvertidaAndar) ? { torreInvertidaAndar: updates.torreInvertidaAndar ?? current.torreInvertidaAndar } : {}),
+    ...((updates.arvorePontosExtras ?? current.arvorePontosExtras) ? { arvorePontosExtras: updates.arvorePontosExtras ?? current.arvorePontosExtras } : {}),
     ...((updates.campanha ?? current.campanha) ? { campanha: updates.campanha ?? current.campanha } : {}),
     ...((updates.guerreiroTentativas ?? current.guerreiroTentativas) ? { guerreiroTentativas: updates.guerreiroTentativas ?? current.guerreiroTentativas } : {}),
     ...((updates.guerreiroExtras ?? current.guerreiroExtras) ? { guerreiroExtras: updates.guerreiroExtras ?? current.guerreiroExtras } : {}),
@@ -702,26 +751,37 @@ export function contarNoPatch(
 }
 
 /** Atributos que valem em combate e nos derivados: os gravados, o Reforço de Habilidade e o equipamento equipado. */
+/** O que a Árvore dos Caminhos e as runas equipadas somam na ficha (no formato do motor). */
+export function bonusDaArvoreEDasRunas(char: Partial<Pick<CharacterDocument, 'arvore' | 'classeId' | 'runas' | 'subclasseAtualId'>>): Record<string, number> {
+  return somarBonusDoMotor(bonusDaArvore(char.arvore, char.classeId), bonusDasRunas(char.runas, char.classeId, char.subclasseAtualId));
+}
+
 export function atributosEfetivos(
   char: Pick<CharacterDocument, 'atributos' | 'reforcoHabilidade'> &
-    Partial<Pick<CharacterDocument, 'equipamento' | 'armas' | 'armaduras' | 'emblemasItens' | 'emblemasEquipados' | 'cartasItens' | 'cartasEquipadas' | 'cartasDescobertas' | 'nivel' | 'colecionaveis' | 'maestrias'>>
+    Partial<Pick<CharacterDocument, 'equipamento' | 'armas' | 'armaduras' | 'emblemasItens' | 'emblemasEquipados' | 'cartasItens' | 'cartasEquipadas' | 'cartasDescobertas' | 'nivel' | 'colecionaveis' | 'maestrias' | 'gemas' | 'arvore' | 'classeId' | 'runas' | 'subclasseAtualId'>>
 ): Attributes {
   const comReforco = aplicarReforcoAtributos(char.atributos, char.reforcoHabilidade);
   const emblemas = emblemasEquipadosDe(char);
   const alma = bonusDeAlmaDe(char);
   if (!char.equipamento && emblemas.length === 0 && !alma) return comReforco;
-  return aplicarEquipamentoAosAtributos(comReforco, calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemas, alma));
+  return aplicarEquipamentoAosAtributos(comReforco, calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemas, alma, char.gemas, bonusDaArvoreEDasRunas(char)));
+}
+
+/** Os bônus de XP, ouro e material raro das gemas engastadas (undefined se não há nenhum). */
+export function economiaDeGemasDe(char: CharacterDocument): { xp: number; ouro: number; materialRaro: number } | undefined {
+  if (!char.gemas?.length) return undefined;
+  return calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvoreEDasRunas(char)).economiaDeGemas;
 }
 
 /** O Poder Total do personagem (o mesmo número que fica guardado para o Ranking e que a ficha mostra). */
 export function poderTotalDe(char: CharacterDocument): number {
-  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char));
-  return calcularPoderTotal(atributosEfetivos(char)) + poderDasHabilidadesDeArmadura(ficha.habilidades);
+  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvoreEDasRunas(char));
+  return calcularPoderTotal(atributosEfetivos(char)) + poderDasHabilidadesDeArmadura(ficha.habilidades) + poderDosBonus(ficha, mitigacaoDoEquipamento(ficha));
 }
 
 /** Derivados calculados com o Reforço e o equipamento (atributos, HP e defesa) e a Ascensão (nível das passivas). */
 function derivadosComReforco(char: CharacterDocument) {
-  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char));
+  const ficha = calcularFichaEquipamento(char.equipamento, char.armas, char.armaduras, emblemasEquipadosDe(char), bonusDeAlmaDe(char), char.gemas, bonusDaArvoreEDasRunas(char));
   const comReforco = aplicarReforcoAtributos(char.atributos, char.reforcoHabilidade);
   const efetivos = aplicarEquipamentoAosAtributos(comReforco, ficha);
   const derivados = calcularAtributosDerivados(efetivos, char.classeId, char.nivel, char);
@@ -731,7 +791,7 @@ function derivadosComReforco(char: CharacterDocument) {
     bonusReforco: bonusReforcoEmAtributos(char.atributos, char.reforcoHabilidade),
     bonusEquipamento,
     mitigacaoEquipamento: mitigacaoDoEquipamento(ficha),
-    poderTotal: calcularPoderTotal(efetivos) + poderDasHabilidadesDeArmadura(ficha.habilidades),
+    poderTotal: calcularPoderTotal(efetivos) + poderDasHabilidadesDeArmadura(ficha.habilidades) + poderDosBonus(ficha, mitigacaoDoEquipamento(ficha)),
     ...derivados,
     // HP: o Vigor e a Vida das peças; o Reforço de Vida (habilidade de armadura) soma % sobre o total
     hpMax: Math.floor(((derivados.hpMax + ficha.hpExtra) * (100 + ficha.hpPercentual)) / 100),
@@ -1167,7 +1227,8 @@ export function ganharXp(char: CharacterDocument, xp: number): { xpAtual: number
   let nivel = char.nivel;
   let pontosDisponiveis = char.pontosDisponiveis;
   let levelUps = 0;
-  while (nivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1 && xpAtual >= xpParaProximoNivel(nivel)) {
+  const nivelMaximo = nivelMaximoDoPersonagem(char);
+  while (nivel < nivelMaximo && xpAtual >= xpParaProximoNivel(nivel)) {
     xpAtual -= xpParaProximoNivel(nivel);
     nivel += 1;
     pontosDisponiveis += GAME_CONFIG.PONTOS_POR_NIVEL;
@@ -1204,12 +1265,13 @@ export async function ajustarPersonagemPorMestre(uid: string, ajuste: AjusteDoMe
       let xp = atual.xpAtual + ajuste.xp;
       let nivel = atual.nivel;
       let pontos = atual.pontosDisponiveis;
-      while (nivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1 && xp >= xpParaProximoNivel(nivel)) {
+      const nivelMaximo = nivelMaximoDoPersonagem(atual);
+      while (nivel < nivelMaximo && xp >= xpParaProximoNivel(nivel)) {
         xp -= xpParaProximoNivel(nivel);
         nivel += 1;
         pontos += GAME_CONFIG.PONTOS_POR_NIVEL;
       }
-      if (nivel >= GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) nivel = GAME_CONFIG.NIVEL_MAXIMO_GRAU_1;
+      if (nivel >= nivelMaximo) nivel = nivelMaximo;
       Object.assign(patch, { xpAtual: xp, nivel, pontosDisponiveis: pontos });
     }
     if (ajuste.materiais) {
@@ -1706,6 +1768,15 @@ function aplicarResultadoCombateEm(
     resultado.xpGanho += xpVip;
     resultado.ouroGanho += ouroVip;
     if (xpVip || ouroVip) mensagens.push(`VIP e Passe: +${xpVip} XP e +${ouroVip} de ouro.`);
+    // Gemas engastadas: bônus secundários "XP ganho" e "Ouro ganho"
+    const gemasNaLuta = economiaDeGemasDe(current);
+    if (gemasNaLuta) {
+      const xpGema = Math.floor((baseXp * gemasNaLuta.xp) / 100);
+      const ouroGema = Math.floor((baseOuro * gemasNaLuta.ouro) / 100);
+      resultado.xpGanho += xpGema;
+      resultado.ouroGanho += ouroGema;
+      if (xpGema || ouroGema) mensagens.push(`Gemas: +${xpGema} XP e +${ouroGema} de ouro.`);
+    }
   }
 
   if (resultado.vencedor === 'personagem') {
@@ -1715,7 +1786,8 @@ function aplicarResultadoCombateEm(
     let pontosDisponiveis = current.pontosDisponiveis;
     let levelUps = 0;
 
-    while (novoNivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) {
+    const nivelMaximo = nivelMaximoDoPersonagem(current);
+    while (novoNivel < nivelMaximo) {
       const xpNecessario = xpParaProximoNivel(novoNivel);
       if (novoXp >= xpNecessario) {
         novoXp -= xpNecessario;
@@ -1730,8 +1802,8 @@ function aplicarResultadoCombateEm(
       }
     }
 
-    if (novoNivel >= GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) {
-      novoNivel = GAME_CONFIG.NIVEL_MAXIMO_GRAU_1;
+    if (novoNivel >= nivelMaximo) {
+      novoNivel = nivelMaximo;
     }
 
     // 2. Soma ouro e registra a transação de ganho
@@ -1825,15 +1897,26 @@ function temPercentuais(ficha: ReturnType<typeof calcularFichaEquipamento>): boo
 /** Monta o personagem para o combate: HP cheio, Sobreescudo e atributos com o Reforço de Habilidade e o equipamento. */
 export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
   // A ficha de combate do equipamento: o motor só lê o que está aqui (arma: dano, tipo, elemento e status)
-  const ficha = calcularFichaEquipamento(current.equipamento, current.armas, current.armaduras, emblemasEquipadosDe(current), bonusDeAlmaDe(current));
+  const ficha = calcularFichaEquipamento(current.equipamento, current.armas, current.armaduras, emblemasEquipadosDe(current), bonusDeAlmaDe(current), current.gemas, bonusDaArvoreEDasRunas(current));
   const arma = ficha.arma;
   const emblemasCombate = emblemasNoCombate(ficha.emblemas);
   // Habilidades de armadura que dependem do estado da luta (dano e crítico condicionais, Heroísmo)
   const habilidadesNoMotor = Object.fromEntries(
-    Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id))
+    [
+      ...Object.entries(ficha.habilidades).filter(([id]) => HABILIDADES_ARMADURA_NO_MOTOR.has(id) || ehHabilidadeOuBonusDeGemaNoMotor(id) || id.startsWith(PREFIXO_DA_RUNA_NO_MOTOR)),
+      // passivas de conjunto Divino com efeito na luta (nível 1 = ativa)
+      ...(ficha.passivasDeConjunto ?? []).map((id): [string, number] => [id, 1]),
+    ]
   );
-  const contraChefes = bonusDaMaestriaDeChefes(current.maestrias);
+  const contraChefesDaMaestria = bonusDaMaestriaDeChefes(current.maestrias);
+  // Gemas: bônus secundário "Dano contra chefes" (sem teto de gema)
+  const contraChefes = { ...contraChefesDaMaestria, danoPercentual: contraChefesDaMaestria.danoPercentual + bonusDeGema(habilidadesNoMotor, 'dano-contra-chefes') };
   const temContraChefes = contraChefes.danoPercentual > 0 || contraChefes.reducaoPercentual > 0;
+  // Casca de Gravoskar: Sobreescudo extra no começo da luta (em % do HP máximo), que também sobe o teto dele
+  const sobreescudoExtra =
+    (ficha.sobreescudoInicialPercentual ? Math.ceil((current.hpMax * ficha.sobreescudoInicialPercentual) / 100) : 0) +
+    // Couraça Abissal (gema): Sobreescudo máximo a mais, em % do máximo do personagem
+    (ficha.sobreescudoMaximoPercentual ? Math.ceil((current.sobreescudoMax * ficha.sobreescudoMaximoPercentual) / 100) : 0);
   return {
     nome: current.nome,
     racaId: current.racaId,
@@ -1843,7 +1926,7 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
     ...(current.classeId === 'feiticeiro' && current.elementoDaClasse ? { elementoDaClasse: current.elementoDaClasse } : {}),
     hp: current.hpMax,
     hpMax: current.hpMax,
-    sobreescudo: current.sobreescudoMax,
+    sobreescudo: current.sobreescudoMax + sobreescudoExtra,
     atributos: atributosEfetivos(current),
     habilidadesEquipadas: current.habilidadesEquipadas,
     subclasseAtualId: current.subclasseAtualId,
@@ -1871,7 +1954,7 @@ export function combatenteDoPersonagem(current: CharacterDocument): Combatente {
             elementosArma: arma?.elementos ?? [],
             habilidadesArmadura: habilidadesNoMotor,
             ...(emblemasCombate ? { emblemas: emblemasCombate } : {}),
-            sobreescudoMaximo: current.sobreescudoMax,
+            sobreescudoMaximo: current.sobreescudoMax + sobreescudoExtra,
             ...(temContraChefes ? { contraChefes } : {}),
           },
         }
@@ -2026,19 +2109,21 @@ export async function executarCacada(
     if (resultado.vencedor === 'personagem') {
       // XP curto com a trava contra farm; a passiva racial de XP entra por cima
       resultado.xpGanho = calcularXpComBonusRacial(
-        xpDaCacada(xpBase, estrela.nivelMinimo, current.nivel),
+        xpDaCacada(xpBase, estrela.nivelMinimo, current.nivel, estrela.niveisCheios),
         current.racaId
       );
       const sorteio = sorteioDeDrops(opcoes.seed);
       drops = [
-        ...sortearDrops(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0)),
+        ...sortearDrops(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0) + (economiaDeGemasDe(current)?.materialRaro ?? 0)),
         ...sortearDropsExtras(
           dados.drops,
           dados.estrela,
           sorteio,
           bonusDiversoDeArmadura(combatentePersonagem.equipamento?.habilidadesArmadura)
         ),
-        ...sortearOrbesDaCacada(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0)),
+        ...sortearOrbesDaCacada(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0) + (economiaDeGemasDe(current)?.materialRaro ?? 0)),
+        ...sortearSeloDoGrau2(dados.estrela, sorteio, current),
+        ...sortearDropsDeGema(dados.estrela, sorteio),
       ];
       if (dados.chave && !(current.cacadaChavesVencidas ?? []).includes(dados.estrela)) {
         chaveVencida = dados.estrela;
@@ -2067,7 +2152,7 @@ export async function executarCacada(
       }
       if (chaveVencida) {
         mensagens.push(
-          chaveVencida < 9
+          ESTRELAS_CACADA.some((e) => e.estrela === chaveVencida + 1)
             ? `Monstro-chave vencido! A estrela ${chaveVencida + 1}★ da Caçada foi liberada (se você tiver o nível).`
             : 'Monstro-chave vencido!'
         );
@@ -2566,6 +2651,116 @@ export async function executarTorre(uid: string, opcoes: OpcoesCombate): Promise
       criadoEm: new Date().toISOString(),
       entrada: { combatente: entradaCombatente, monstroId: identidade.monstroId, andar, seed: opcoes.seed, modo: 'torre' },
       resposta: { resultado, levelUps, ...(transaction ? { transaction } : {}), mensagens, torre },
+    };
+    ctx.gravarCombate(registro);
+
+    return { character, combateId, repetido: false, resultado, levelUps, ...(transaction ? { transaction } : {}), mensagens, torre };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Torre Invertida (Grau II, Fase F)
+// ---------------------------------------------------------------------------
+
+export interface RespostaTorreInvertida {
+  character: CharacterDocument;
+  combateId: string;
+  repetido: boolean;
+  resultado: ResultadoCombate;
+  levelUps: number;
+  transaction?: TransactionDocument;
+  mensagens: string[];
+  torre: ResumoTorreInvertidaRegistro;
+}
+
+/**
+ * Torre Invertida: o mesmo molde da Torre Celestial, de −1 a −100 (nível 31). Vitória: avança o andar e dá XP e ouro do andar (o chefe
+ * paga mais) e, nos andares marcados, 1 ponto da Árvore dos Caminhos (6 no total, guardados em `arvorePontosExtras`). Sem material.
+ * Derrota: só perde a luta. Reenvio com o mesmo combateId devolve o resultado gravado.
+ */
+export async function executarTorreInvertida(uid: string, opcoes: OpcoesCombate): Promise<RespostaTorreInvertida> {
+  await exigirSistemaLigado(uid, 'torreInvertida');
+  const combateId = opcoes.combateId ?? `tin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const idRegistro = idDoRegistroCombate(uid, combateId);
+
+  return repositorio.executarTransacao('torreInvertida', async (ctx) => {
+    const anterior = await ctx.lerCombate(idRegistro);
+    const current = await carregarPersonagem(ctx, uid, 'Personagem não encontrado. Crie um personagem antes de descer a Torre Invertida.');
+
+    if (anterior) {
+      const resumo = anterior.resposta.torreInvertida;
+      if (!resumo) throw new Error('Identificador de combate já usado fora da Torre Invertida.');
+      return {
+        character: current,
+        combateId,
+        repetido: true,
+        resultado: anterior.resposta.resultado as ResultadoCombate,
+        levelUps: anterior.resposta.levelUps,
+        ...(anterior.resposta.transaction ? { transaction: anterior.resposta.transaction } : {}),
+        mensagens: anterior.resposta.mensagens,
+        torre: resumo,
+      };
+    }
+
+    const entrada = conferirEntradaInvertida(current.nivel, current.torreInvertidaAndar);
+    if (!entrada.ok) throw new Error(entrada.motivo === 'nivelInsuficiente' ? MENSAGEM_DA_TORRE_INVERTIDA.nivel : MENSAGEM_DA_TORRE_INVERTIDA.completa);
+    const andar = entrada.andar;
+    const monstro = montarMonstroDaTorreInvertida(andar);
+    const nomeDoAndar = nomeDoAndarInvertido(andar);
+
+    const combatentePersonagem = combatenteDoPersonagem(current);
+    const entradaCombatente = structuredClone(combatentePersonagem);
+    const resultado = resolverCombate(combatentePersonagem, monstro, opcoes.seed);
+    const venceu = resultado.vencedor === 'personagem';
+
+    const recompensa = recompensaDoAndarInvertido(andar);
+    resultado.xpGanho = venceu ? calcularXpComBonusRacial(recompensa.xp, current.racaId) : 0;
+    resultado.ouroGanho = venceu ? recompensa.ouro : 0;
+
+    let character = current;
+    let levelUps = 0;
+    let transaction: TransactionDocument | undefined;
+    const mensagens: string[] = [...resultado.mensagens];
+
+    if (venceu) {
+      const pos = aplicarResultadoCombateEm(ctx, current, resultado, monstro.nome, monstro.id, monstro.chefe === true, monstro);
+      character = pos.character;
+      levelUps = pos.levelUps;
+      transaction = pos.transaction;
+      mensagens.splice(0, mensagens.length, ...pos.mensagens);
+
+      const extras = Math.min(TORRE_INVERTIDA.andaresComPontoDaArvore.length, (character.arvorePontosExtras ?? 0) + recompensa.pontosDaArvore);
+      character = salvarPersonagem(ctx, character, { torreInvertidaAndar: andar, arvorePontosExtras: extras });
+
+      mensagens.push(`Torre Invertida: andar ${nomeDoAndar} vencido${monstro.chefe ? ` (chefe ${monstro.nome})` : ''}.`);
+      if (recompensa.pontosDaArvore > 0) mensagens.push('Recompensa: +1 ponto da Árvore dos Caminhos.');
+      if (andar >= TORRE_INVERTIDA.andares) mensagens.push('Você chegou ao fundo da Torre Invertida!');
+    } else {
+      mensagens.push(`Você caiu no andar ${nomeDoAndar} da Torre Invertida. Pode tentar de novo.`);
+    }
+
+    const torre: ResumoTorreInvertidaRegistro = {
+      andar,
+      chefe: monstro.chefe === true,
+      monstroId: monstro.id,
+      nome: monstro.nome,
+      venceu,
+      xpGanho: venceu ? resultado.xpGanho : 0,
+      ouroGanho: venceu ? resultado.ouroGanho : 0,
+      pontosDaArvore: venceu ? recompensa.pontosDaArvore : 0,
+      proximoAndar: venceu ? (andar < TORRE_INVERTIDA.andares ? andar + 1 : null) : andar,
+    };
+    const registro: RegistroCombate = {
+      id: idRegistro,
+      uid,
+      monstroId: monstro.id,
+      seed: opcoes.seed,
+      vencedor: resultado.vencedor,
+      xpGanho: torre.xpGanho,
+      ouroGanho: torre.ouroGanho,
+      criadoEm: new Date().toISOString(),
+      entrada: { combatente: entradaCombatente, monstroId: monstro.id, andar, seed: opcoes.seed, modo: 'torreInvertida' },
+      resposta: { resultado, levelUps, ...(transaction ? { transaction } : {}), mensagens, torreInvertida: torre },
     };
     ctx.gravarCombate(registro);
 
@@ -3074,13 +3269,14 @@ function aplicarRecompensasDeMissoesEm(ctx: ContextoTransacao, char: CharacterDo
       let xp = atual.xpAtual + r.xp;
       let nivel = atual.nivel;
       let pontos = atual.pontosDisponiveis;
-      while (nivel < GAME_CONFIG.NIVEL_MAXIMO_GRAU_1 && xp >= xpParaProximoNivel(nivel)) {
+      const nivelMaximo = nivelMaximoDoPersonagem(atual);
+      while (nivel < nivelMaximo && xp >= xpParaProximoNivel(nivel)) {
         xp -= xpParaProximoNivel(nivel);
         nivel += 1;
         pontos += GAME_CONFIG.PONTOS_POR_NIVEL;
         mensagens.push(`★ SUBIU DE NÍVEL! ${atual.nome} alcançou o Nível ${nivel}! (+${GAME_CONFIG.PONTOS_POR_NIVEL} pontos disponíveis)`);
       }
-      if (nivel >= GAME_CONFIG.NIVEL_MAXIMO_GRAU_1) nivel = GAME_CONFIG.NIVEL_MAXIMO_GRAU_1;
+      if (nivel >= nivelMaximo) nivel = nivelMaximo;
       Object.assign(patch, { xpAtual: xp, nivel, pontosDisponiveis: pontos });
       atual = { ...atual, xpAtual: xp, nivel, pontosDisponiveis: pontos };
       mensagens.unshift(`+${r.xp} XP`);

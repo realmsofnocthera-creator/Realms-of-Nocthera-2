@@ -38,6 +38,7 @@ export const MATERIAL_POR_RARIDADE: Readonly<Record<RaridadeMaterial, string>> =
   muitoRaro: peca('material-muito-raro'),
   epico: peca('material-epico'),
   lendario: peca('material-lendario'),
+  divino: peca('material-lendario'), // arte provisória: o Divino usa a do Lendário até a arte própria
 };
 
 export const SELO_ESTATICO: Readonly<Record<SeloDeBusca, string>> = {

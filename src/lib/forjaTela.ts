@@ -1,4 +1,5 @@
 import type { CharacterDocument } from '@/server/characterService';
+import { conjuntoDaArmaDaTela, type ConjuntoDaTela } from '@/lib/bonusDeConjuntoTela';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
 import {
   AlvoModificadorArma,
@@ -14,6 +15,7 @@ import {
   danoFixoDaArma,
   percentualCustoReforja,
   podeCustomizar,
+  pontosMaximosDaCustomizacao,
 } from '@/rules/armas';
 import { ARMAS_BASE, ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { devolucaoDaReceita } from '@/game/reciclagem';
@@ -23,14 +25,15 @@ import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { EFEITOS_STATUS } from '@/rules/statusEffects';
 import { RaridadeMaterial } from '@/rules/raridades';
-import { COR_RARIDADE, NOME_ELEMENTO } from '@/lib/cacadaTela';
-import { ArmaPersonagem, BILHETE_DE_MELHORIA, custoDaReceita, diversosDaRaridade, nomeDoItem, pagarCusto, pontosDeCustomizacao } from '@/game/forja';
+import { COR_RARIDADE, COR_RARIDADE_MUNDO, NOME_ELEMENTO } from '@/lib/cacadaTela';
+import type { RaridadeMundo } from '@/rules/materiaisArmas';
+import { ArmaPersonagem, bilheteDaCustomizacao, custoDaReceita, diversosDaRaridade, nomeDoItem, pagarCusto, pontosDeCustomizacao } from '@/game/forja';
 
 /** Lógica da tela da Forja (árvore de armas por monstro, lista de forja e detalhe da arma), sem React. */
 
 type Personagem = Pick<CharacterDocument, 'inventario' | 'ouro' | 'armas'>;
 
-export const COR_RARIDADE_ARMA: Readonly<Record<RaridadeArma, string>> = { ...COR_RARIDADE, mitico: '#E5484D' };
+export const COR_RARIDADE_ARMA: Readonly<Record<RaridadeArma, string>> = { ...COR_RARIDADE, mitico: '#E5484D', divino: '#FFF4D6' };
 
 /**
  * Estado de cada arma da árvore para este personagem:
@@ -211,6 +214,8 @@ export const textoModificador = (alvo: AlvoModificadorArma, percentual: number) 
   `${percentual > 0 ? '+' : '−'}${Math.abs(percentual)}% ${ROTULO_MODIFICADOR[alvo]}`;
 
 export interface DetalheArmaTela {
+  /** O conjunto Divino da arma (ela é a 6ª peça), com os bônus de conjunto (só as armas Divinas têm). */
+  conjuntoBonus?: ConjuntoDaTela | null;
   baseId: string;
   nome: string;
   raridade: RaridadeArma;
@@ -285,6 +290,7 @@ export function detalheDaArma(baseId: string, categoria: CategoriaArma, c: Perso
     acao: base.consome ? 'Evoluir' : 'Fabricar',
     armaAnteriorId: anterior?.id ?? null,
     minha: tenhoEsta ? { atributo: ATTRIBUTE_DISPLAY_NAMES[tenhoEsta.atributo], pontos: tenhoEsta.pontos, reforjas: tenhoEsta.reforjas } : null,
+    conjuntoBonus: conjuntoDaArmaDaTela(baseId, c),
   };
 }
 
@@ -305,8 +311,8 @@ export function linhasDaReceita(
     const tem = ids.reduce((soma, id) => soma + (inv[id] ?? 0), 0);
     diversos = {
       id: `diverso-${custo.diversos.raridade}`,
-      nome: `Diverso ${raridadeNomeMaterial(custo.diversos.raridade)} (${ids.map(nomeDoItem).join(' ou ')})`,
-      cor: COR_RARIDADE[custo.diversos.raridade],
+      nome: `Diverso ${nomeDaRaridadeDeMundo(custo.diversos.raridade)} (${ids.map(nomeDoItem).join(' ou ')})`,
+      cor: COR_RARIDADE_MUNDO[custo.diversos.raridade],
       precisa: custo.diversos.qtd,
       tem,
       ok: tem >= custo.diversos.qtd,
@@ -315,7 +321,7 @@ export function linhasDaReceita(
   return { materiais, diversos, ouro: { precisa: custo.ouro, tem: c.ouro, ok: c.ouro >= custo.ouro } };
 }
 
-function raridadeNomeMaterial(r: RaridadeMaterial): string {
+function nomeDaRaridadeDeMundo(r: RaridadeMundo): string {
   return RARIDADES_ARMA_MAP[r].nome;
 }
 
@@ -324,6 +330,8 @@ export const CATEGORIAS_TELA = CATEGORIAS_ARMA.map((c) => ({ id: c.id, nome: c.n
 // ---------------------------------------------------------------- Minhas armas (reforjar e customizar)
 
 export interface MinhaArmaTela {
+  /** Os pontos máximos de Customização desta arma (20 no Mítico e 40 no Divino). */
+  maximoDeCustomizacao: number;
   id: string;
   baseId: string;
   nome: string;
@@ -363,6 +371,7 @@ function minhaArmaTela(a: ArmaPersonagem): MinhaArmaTela | null {
     reforjas: a.reforjas,
     pontosCustomizacao: pontosDeCustomizacao(a),
     mitica: podeCustomizar(base.raridade),
+    maximoDeCustomizacao: pontosMaximosDaCustomizacao(base.raridade),
   };
 }
 
@@ -405,6 +414,8 @@ export function linhasDaReciclagem(receita: ReceitaArma): LinhaDaReciclagemTela[
 }
 
 export interface DetalheMinhaArmaTela extends MinhaArmaTela {
+  /** O conjunto Divino da arma (ela é a 6ª peça), com os bônus de conjunto (só as armas Divinas têm). */
+  conjuntoBonus?: ConjuntoDaTela | null;
   /** Reciclar: o que volta (30% da receita) e se a arma está equipada (então não pode). */
   reciclagem: { devolve: LinhaDaReciclagemTela[]; equipada: boolean };
   tipoDano: 'Dano físico' | 'Dano mágico';
@@ -435,7 +446,7 @@ export interface DetalheMinhaArmaTela extends MinhaArmaTela {
 
 const formatarPontosPercentuais = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`;
 
-export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'armas' | 'inventario' | 'ouro'> & Partial<Pick<CharacterDocument, 'equipamento'>>): DetalheMinhaArmaTela | null {
+export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'armas' | 'inventario' | 'ouro'> & Partial<Pick<CharacterDocument, 'equipamento' | 'armaduras'>>): DetalheMinhaArmaTela | null {
   const arma = (c.armas ?? []).find((a) => a.id === armaId);
   const resumo = arma ? minhaArmaTela(arma) : null;
   if (!arma || !resumo) return null;
@@ -450,7 +461,9 @@ export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'a
 
   let customizacao: DetalheMinhaArmaTela['customizacao'] = null;
   if (podeCustomizar(base.raridade)) {
-    const bilhetes = c.inventario?.[BILHETE_DE_MELHORIA.id] ?? 0;
+    const tipoDeBilhete = bilheteDaCustomizacao(base.raridade);
+    const bilhetes = c.inventario?.[tipoDeBilhete.id] ?? 0;
+    const maximoDePontos = pontosMaximosDaCustomizacao(base.raridade);
     const pontoDeStatus = arma.customizacao?.status ?? 0;
     const pontoDeAtributo = arma.customizacao?.atributo ?? 0;
     const opcoes: OpcaoCustomizacaoTela[] = [
@@ -479,10 +492,10 @@ export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'a
         disponivel: base.status.length > 0,
       },
     ];
-    const noMaximo = resumo.pontosCustomizacao >= CUSTOMIZACAO.pontosMaximos;
+    const noMaximo = resumo.pontosCustomizacao >= maximoDePontos;
     const ouro = { precisa: CUSTOMIZACAO.ouroPorPonto, tem: c.ouro, ok: c.ouro >= CUSTOMIZACAO.ouroPorPonto };
-    const bilhete = { nome: BILHETE_DE_MELHORIA.nome, precisa: CUSTOMIZACAO.bilhetesPorPonto, tem: bilhetes, ok: bilhetes >= CUSTOMIZACAO.bilhetesPorPonto };
-    customizacao = { maximo: CUSTOMIZACAO.pontosMaximos, ouroPorPonto: ouro, bilhete, opcoes, noMaximo, pode: !noMaximo && ouro.ok && bilhete.ok };
+    const bilhete = { nome: tipoDeBilhete.nome, precisa: CUSTOMIZACAO.bilhetesPorPonto, tem: bilhetes, ok: bilhetes >= CUSTOMIZACAO.bilhetesPorPonto };
+    customizacao = { maximo: maximoDePontos, ouroPorPonto: ouro, bilhete, opcoes, noMaximo, pode: !noMaximo && ouro.ok && bilhete.ok };
   }
 
   return {
@@ -495,5 +508,6 @@ export function detalheDaMinhaArma(armaId: string, c: Pick<CharacterDocument, 'a
     reforja: { percentual, ...receita, pode: pagaReforja },
     reciclagem: { devolve: linhasDaReciclagem(base.receita), equipada: c.equipamento?.armaId === arma.id },
     customizacao,
+    conjuntoBonus: conjuntoDaArmaDaTela(arma.baseId, { armas: c.armas, armaduras: c.armaduras ?? [], equipamento: c.equipamento }),
   };
 }
