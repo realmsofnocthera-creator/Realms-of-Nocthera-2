@@ -99,6 +99,20 @@ describe('0.5-C — repositório Firestore (caminho de produção)', () => {
     });
   });
 
+  it('nenhum undefined vai para o Firestore: a corrida do Labirinto depois de passar de andar (BUG-LAB-02)', () => {
+    // passar de andar grava "oferta: undefined"; o Firestore recusa undefined e o Labirinto parava no 1º andar
+    const corrida = { dificuldade: 'normal' as const, dia: '2026-12-09', semente: 7, andar: 2, fase: 'portas' as const, portas: ['luta' as const], oferta: undefined, hp: 10, hpMax: 10, bencaos: [], resina: 2, ganhos: {}, resultado: undefined, andaresVencidos: 1 };
+    const doc = personagemParaFirestore({ ...PERSONAGEM, labirinto: { dia: '2026-12-09', usadas: { normal: 1 }, extras: {}, vencidas: [], corrida } } as CharacterDocument);
+    const caminhos: string[] = [];
+    const procurar = (v: unknown, caminho: string) => {
+      if (v === undefined) caminhos.push(caminho);
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) procurar(x, `${caminho}.${k}`);
+    };
+    procurar(doc, 'personagem');
+    expect(caminhos).toEqual([]);
+    expect(personagemDoFirestore('u1', doc).labirinto?.corrida?.andar).toBe(2);
+  });
+
   it('inventário e progresso da Caçada vão e voltam do Firestore', () => {
     const comCacada = { ...PERSONAGEM, inventario: { 'pele-de-lobo-cinzento': 3 }, cacadaChavesVencidas: [1, 2] };
     const volta = personagemDoFirestore('u1', personagemParaFirestore(comCacada));
