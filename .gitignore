@@ -10,3 +10,6 @@ coverage/
 # Gerados
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+
+# Python
+__pycache__/
