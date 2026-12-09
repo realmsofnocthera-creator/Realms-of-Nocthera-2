@@ -4,7 +4,7 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
  * Labirinto das Raízes (Grau II, decidido pelo Yuri em 03/12/2026). Duas dificuldades:
  * - **Labirinto das Raízes**: 15 andares; os andares dão Fragmento de Raízes e o chefe final dá o Núcleo de Raízes.
  * - **Labirinto das Raízes Infernal**: 30 andares seguidos; os andares dão Seiva Abissal e o chefe do 30º dá o Âmago da Árvore Morta.
- * Os 4 itens serão usados na Árvore dos Caminhos (fase seguinte). Corrida diária, com uma tentativa extra por Diamantes
+ * Os 4 itens são usados na Árvore dos Caminhos (`arvoreBase.ts`). Corrida diária, com uma tentativa extra por Diamantes
  * (e, no futuro, por VIP). Não há gemas exclusivas deste modo. Os números marcados "proposta" são a confirmar.
  */
 
@@ -35,10 +35,10 @@ export const ID_SEIVA_ABISSAL = 'seiva-abissal';
 export const ID_AMAGO_DA_ARVORE_MORTA = 'amago-da-arvore-morta';
 
 export const ITENS_DO_LABIRINTO: Readonly<Record<string, { nome: string; descricao: string }>> = {
-  [ID_FRAGMENTO_DE_RAIZES]: { nome: 'Fragmento de Raízes', descricao: 'Cai nos andares do Labirinto das Raízes. Será usado na Árvore dos Caminhos.' },
-  [ID_NUCLEO_DE_RAIZES]: { nome: 'Núcleo de Raízes', descricao: 'Cai da Besta das Raízes, a Guardiã do Labirinto. Será usado na Árvore dos Caminhos.' },
-  [ID_SEIVA_ABISSAL]: { nome: 'Seiva Abissal', descricao: 'Cai nos andares do Labirinto das Raízes Infernal. Será usada na Árvore dos Caminhos.' },
-  [ID_AMAGO_DA_ARVORE_MORTA]: { nome: 'Âmago da Árvore Morta', descricao: 'Cai da Viúva Alada, a Guardiã do 30º andar do Labirinto Infernal. Será usado na Árvore dos Caminhos.' },
+  [ID_FRAGMENTO_DE_RAIZES]: { nome: 'Fragmento de Raízes', descricao: 'Cai nos andares do Labirinto das Raízes. Usado na Árvore dos Caminhos.' },
+  [ID_NUCLEO_DE_RAIZES]: { nome: 'Núcleo de Raízes', descricao: 'Cai da Besta das Raízes, a Guardiã do Labirinto. Usado na Árvore dos Caminhos.' },
+  [ID_SEIVA_ABISSAL]: { nome: 'Seiva Abissal', descricao: 'Cai nos andares do Labirinto das Raízes Infernal. Usada na Árvore dos Caminhos.' },
+  [ID_AMAGO_DA_ARVORE_MORTA]: { nome: 'Âmago da Árvore Morta', descricao: 'Cai da Viúva Alada, a Guardiã do 30º andar do Labirinto Infernal. Usado na Árvore dos Caminhos.' },
 };
 
 export const DEFINICOES_DO_LABIRINTO: readonly DefinicaoDoLabirinto[] = [
