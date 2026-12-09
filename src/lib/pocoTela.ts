@@ -48,6 +48,8 @@ export interface CorridaNaTela {
   cartasCheias: boolean;
   oferta: CartaNaTela[];
   motivo?: 'derrota' | 'rodadas' | 'desistiu';
+  /** Quantas rodadas durou a luta que encerrou a corrida (BUG-POCO-01). */
+  rodadasDaUltimaLuta?: number;
   proximo?: { id: string; nome: string; numero: number };
 }
 
@@ -116,6 +118,7 @@ export function pocoNaTela(r: RespostaDoPoco, meuNome: string): PocoNaTela {
           cartasCheias: c.cartas.length >= CARTAS_MAXIMAS,
           oferta: c.oferta.map((id) => carta(id)),
           ...(c.motivo ? { motivo: c.motivo } : {}),
+          ...(c.rodadasDaUltimaLuta ? { rodadasDaUltimaLuta: c.rodadasDaUltimaLuta } : {}),
           ...(r.proximoInimigo ? { proximo: { id: r.proximoInimigo.id, nome: r.proximoInimigo.nome, numero: c.inimigos + 1 } } : {}),
         }
       : null,

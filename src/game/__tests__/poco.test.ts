@@ -80,6 +80,16 @@ describe('a corrida', () => {
     expect(() => passoDoPoco(p.estado, { tipo: 'lutar' }, perde, 1)).toThrow(MENSAGEM_DO_POCO.semCorrida);
   });
 
+  it('quem cai no 1º inimigo vê quantas rodadas a luta durou; o ranking continua só com as lutas vencidas (BUG-POCO-01)', () => {
+    const p = passoDoPoco(novaCorridaDoPoco(DIA, 1000), { tipo: 'lutar' }, perde, 1);
+    expect(p.estado.inimigos).toBe(0);
+    expect(p.estado.rodadasUsadas).toBe(0);
+    expect(p.estado.rodadasDaUltimaLuta).toBe(5);
+    const estourou = passoDoPoco({ ...novaCorridaDoPoco(DIA, 1000), rodadasUsadas: RODADAS_DO_POCO - 2, inimigos: 7 }, { tipo: 'lutar' }, vence(3), 1);
+    expect(estourou.estado.rodadasDaUltimaLuta).toBe(3);
+    expect(estourou.estado.rodadasUsadas).toBe(RODADAS_DO_POCO - 2);
+  });
+
   it('a luta que estoura o orçamento de rodadas não conta', () => {
     const e = { ...novaCorridaDoPoco(DIA, 1000), rodadasUsadas: RODADAS_DO_POCO - 2, inimigos: 7 };
     const p = passoDoPoco(e, { tipo: 'lutar' }, vence(3), 1);

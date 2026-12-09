@@ -1,3 +1,4 @@
+import { TEXTOS_DO_POCO } from '@/rules/textosDoPoco';
 import { describe, expect, it } from 'vitest';
 import { agruparCartas, pocoNaTela, tempoParaFechar } from '@/lib/pocoTela';
 import { modificadoresDoDia, type EstadoDoPoco } from '@/game/poco';
@@ -37,6 +38,13 @@ describe('Poço sem Fundo: o que a tela mostra', () => {
     expect(luta.proximo).toEqual({ id: 'gravoskar', nome: 'Gravoskar', numero: 7 });
     expect(pocoNaTela(resposta(), 'Eu').corrida).toBeNull();
   });
+  it('o fim da corrida leva as rodadas da última luta e o texto as mostra (BUG-POCO-01)', () => {
+    const c = pocoNaTela(resposta({ corrida: corrida({ fase: 'fim', inimigos: 0, rodadasUsadas: 0, motivo: 'derrota', rodadasDaUltimaLuta: 6 }) }), 'Eu').corrida!;
+    expect(c.rodadasDaUltimaLuta).toBe(6);
+    expect(TEXTOS_DO_POCO.ultimaLuta(6)).toBe('A última luta durou 6 rodadas.');
+    expect(TEXTOS_DO_POCO.ultimaLuta(1)).toBe('A última luta durou 1 rodada.');
+  });
+
   it('o ranking marca a linha do jogador e a faixa dele', () => {
     const t = pocoNaTela(resposta(), 'Eu');
     expect(t.ranking.map((r) => [r.nome, r.meu])).toEqual([['Ana', false], ['Eu', true]]);

@@ -155,6 +155,11 @@ export interface EstadoDoPoco {
   oferta: IdDaCartaDoPoco[];
   reviveu: boolean;
   motivo?: 'derrota' | 'rodadas' | 'desistiu';
+  /**
+   * Quantas rodadas durou a luta que encerrou a corrida (derrota ou orçamento estourado), só para o resumo do fim: `rodadasUsadas` é o
+   * desempate do ranking e só conta as lutas vencidas (BUG-POCO-01).
+   */
+  rodadasDaUltimaLuta?: number;
 }
 
 /** O melhor resultado do dia e as corridas feitas. O ranking (lote seguinte) lê o `melhor`. */
@@ -214,18 +219,20 @@ export function passoDoPoco(estado: EstadoDoPoco, acao: AcaoDoPoco, lutar: Lutad
   const monstro = inimigoDoPoco(estado.dia, n);
   let hpInicial = estado.hp;
   let r = lutar(monstro, hpInicial, estado.cartas, seed);
+  let rodadasDaLuta = r.rodadas;
   let reviveu = estado.reviveu;
   const mensagens: string[] = [];
   if (!r.venceu && estado.cartas.includes('segunda-chance') && !reviveu) {
     reviveu = true;
     hpInicial = Math.max(1, Math.round((hpMaxComCartas(estado.hpMaxBase, estado.cartas) * VIDA_DA_SEGUNDA_CHANCE_PERCENTUAL) / 100));
     r = lutar(monstro, hpInicial, estado.cartas, seed + 7);
+    rodadasDaLuta += r.rodadas;
     mensagens.push('Segunda Chance: você voltou com 30% do HP.');
   }
   const luta = { monstro, hpInicial, inimigo: n };
-  if (!r.venceu) return { estado: { ...estado, reviveu, hp: 0, fase: 'fim', motivo: 'derrota' }, luta, mensagens: [...mensagens, `Você caiu depois de ${n} inimigos.`] };
+  if (!r.venceu) return { estado: { ...estado, reviveu, hp: 0, fase: 'fim', motivo: 'derrota', rodadasDaUltimaLuta: rodadasDaLuta }, luta, mensagens: [...mensagens, `Você caiu depois de ${n} inimigos.`] };
   if (estado.rodadasUsadas + r.rodadas > rodadasDoOrcamento(estado.cartas)) {
-    return { estado: { ...estado, reviveu, fase: 'fim', motivo: 'rodadas' }, luta, mensagens: [...mensagens, `As rodadas acabaram depois de ${n} inimigos.`] };
+    return { estado: { ...estado, reviveu, fase: 'fim', motivo: 'rodadas', rodadasDaUltimaLuta: rodadasDaLuta }, luta, mensagens: [...mensagens, `As rodadas acabaram depois de ${n} inimigos.`] };
   }
   const proximo: EstadoDoPoco = { ...estado, reviveu, hp: r.hpFinal, inimigos: n + 1, rodadasUsadas: estado.rodadasUsadas + r.rodadas };
   if (estado.cartas.length >= CARTAS_MAXIMAS) return { estado: proximo, luta, mensagens: [...mensagens, `Inimigo ${n + 1} derrotado.`] };

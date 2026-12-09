@@ -51,6 +51,7 @@ export const TEXTOS_DO_POCO = {
   // fim
   fimDaCorrida: 'Fim da corrida',
   motivo: { derrota: 'Você caiu.', rodadas: 'As rodadas acabaram.', desistiu: 'Você desistiu.' } as const,
+  ultimaLuta: (rodadas: number) => `A última luta durou ${rodadas === 1 ? '1 rodada' : `${rodadas} rodadas`}.`,
   resultado: (n: number, rodadas: number) => `${n === 1 ? '1 inimigo derrotado' : `${n} inimigos derrotados`} em ${rodadas === 1 ? '1 rodada' : `${rodadas} rodadas`}.`,
   novoMelhor: 'Novo melhor do dia!',
 } as const;

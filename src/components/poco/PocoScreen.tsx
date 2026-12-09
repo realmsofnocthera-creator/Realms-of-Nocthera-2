@@ -347,7 +347,7 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
               {c?.fase === 'fim' && (
                 <PainelDaForja as="section" aria-label={T.fimDaCorrida} borda="2.6cqw">
                   <h2 className="font-cinzel font-extrabold uppercase text-[3cqw] text-[#E7C46A]">{T.fimDaCorrida}</h2>
-                  <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#F5F3E0]`}>{c.motivo ? T.motivo[c.motivo] : ''} {T.resultado(c.inimigos, c.rodadasUsadas)}</p>
+                  <p className={`${TEXTO_PIXEL} text-[2.2cqw] text-[#F5F3E0]`}>{c.motivo ? T.motivo[c.motivo] : ''} {T.resultado(c.inimigos, c.rodadasUsadas)}{c.rodadasDaUltimaLuta ? ` ${T.ultimaLuta(c.rodadasDaUltimaLuta)}` : ''}</p>
                 </PainelDaForja>
               )}
               {(erro || aviso) && <p role={erro ? 'alert' : 'status'} className={`${TEXTO_PIXEL} text-[2.2cqw] leading-snug px-[1.6cqw] py-[0.8cqw] bg-[#080C16]/90 ${erro ? 'text-[#FF8A8A]' : 'text-[#7BE08C]'}`}>{erro ?? aviso}</p>}
