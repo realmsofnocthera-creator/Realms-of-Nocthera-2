@@ -1,6 +1,6 @@
 # REALMS OF NOCTHERA — CÂNONE NARRATIVO
 
-Registro vivo das decisões de história, mundo e estrutura. Última atualização: 29/11/2026 (revisão completa do cânone).
+Registro vivo das decisões de história, mundo e estrutura. Última atualização: 09/12/2026 (limpeza para o plano de implementação; ver `docs/implementacao/`).
 
 ---
 
@@ -32,7 +32,7 @@ O autor é a autoridade final. Nada marcado como PROPOSTA vale como cânone sem 
 
 - **A primeira campanha está completa:** cinco atos, quinze capítulos, quatro finais com variantes. Todos os capítulos estão **Concluídos** na árvore.
 - **Onde está cada coisa:** este documento é o registro; `CAP_IV.md` a `CAP_XV.md` trazem os capítulos; `ELENCO.md` e `FICHAS*.md`, os personagens; `SISTEMAS.md`, as regras (relacionamento, flags, tendência); `SEGREDOS_DO_AUTOR.md`, os spoilers; `REVISAO_CANONE.md`, o relatório desta revisão.
-- **O que continua em aberto** está na seção 13 e em `REVISAO_CANONE.md`. Os itens marcados **[PROPOSTA]** em `SISTEMAS.md` aguardam aprovação.
+- **O que continua em aberto** está na seção 13. Os sistemas de `SISTEMAS.md` estão todos aprovados. As 60 missões secundárias estão nas seções 28 e 29.
 
 ---
 
@@ -273,10 +273,10 @@ Localidades sugeridas (todas pendentes): Dornavel, Farol de Merídia, Enseada do
 | Ato | Capítulos | Estado |
 |---|---|---|
 | I — Chegada e Descoberta | I a III | Concluído |
-| II — Primeira Escolha | IV a VI | Em desenvolvimento |
-| III — Consequências | VII a IX | Planejado |
-| IV — Ruptura | X a XII | Planejado |
-| V — Destinos | XIII a XV | Planejado |
+| II — Primeira Escolha | IV a VI | Concluído |
+| III — Consequências | VII a IX | Concluído |
+| IV — Ruptura | X a XII | Concluído |
+| V — Destinos | XIII a XV | Concluído |
 
 ### 6.1 Ato I (concluído)
 
@@ -531,21 +531,23 @@ Cada rota alcança 3 dos 4 finais; Laço e Poder são comuns, mas por caminhos d
 
 ---
 
-## 13. Pontos em aberto (consolidados na revisão de 29/11/2026)
+## 13. Pontos em aberto (atualizado em 09/12/2026)
 
-**Mundo:** Vanaheim · direito de voto do Sul no Conselho · fronteiras exatas das quatro regiões · curso do rio principal · o "dia certo" do subsolo e as entradas das cavernas · o que há atrás do véu das Morvárias, e o que Ilse viu · como o fragmento escapou do selo e quando fundou a Igreja · por que Nocthera e Nythara são exceções à Igreja · a barreira do Novo Mundo e o Rasga-Astral · se o Dragão das Raízes Eternas ainda existe · destino de Lautrec e do selo.
+**Mundo:** Vanaheim · direito de voto do Sul no Conselho · fronteiras exatas das quatro regiões · curso do rio principal · o "dia certo" do subsolo e as entradas das cavernas · o que há atrás do véu das Morvárias, e o que Ilse viu · como o fragmento escapou do selo e quando fundou a Igreja · por que Nocthera e Nythara são exceções à Igreja · a barreira do Novo Mundo e o Rasga-Astral.
 
-**Personagens:** nomes definitivos de **Alaric** e **Severan** (ainda "provisórios" na árvore) · a relação de Evelyne com Lysenne · o destino de Loric Hawkins.
+**Personagens:** nomes definitivos de **Alaric** e **Severan** (ainda "provisórios" na árvore).
 
 **Parasita:** como se transmite entre pessoas.
 
-**Sistemas** (propostas em `SISTEMAS.md`): pesos retroativos de tendência (Caps. IV a VIII) · efeito de `demon_weaker`/`demon_stronger` · faixas, teto de relações rompidas e interface · valores iniciais de Teodor, Morvárias e Ilse.
+**Missões secundárias** (ver `REVISAO_SECUNDARIAS.md`): teto de +3 na tendência · carga do Cap. VII · até três missões só da Rota B · Namar acessível nas duas rotas · Dornavel como porto da costa sul.
+
+**Integração com o jogo** (ver `docs/implementacao/PLANO_DA_LORE.md`, seção 4): o nome do Guardião diante do nome da ficha · raça e vocação do jogador no texto · mundo da campanha pessoal ou compartilhado · liberação progressiva dos capítulos.
 
 **Atualizações:** conteúdo das 8 atualizações e das seguintes.
 
-**Nomes:** colisões a decidir (ver `REVISAO_CANONE.md`).
+**Código ainda não lido:** lore de monstros, chefes, armas e emblemas (auditoria prevista no plano de implementação).
 
-**Código ainda não lido:** monstros, chefes, armas e emblemas.
+**Resolvidos desde a revisão de 29/11/2026:** a relação de Evelyne com Lysenne; o destino de Loric Hawkins; os pesos retroativos de tendência; o efeito de `demon_weaker`/`demon_stronger`; as faixas e o teto de relações rompidas; os valores iniciais de Teodor, Morvárias e Ilse; as colisões de nomes.
 
 ---
 

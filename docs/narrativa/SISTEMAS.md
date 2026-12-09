@@ -140,7 +140,7 @@ R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expe
 
 ### 3.4 Força do Devorador de Essência — **[APROVADO — 29/11/2026]**
 
-`demon_weaker` e `demon_stronger` já são lançados (queimar parasitas, corpos e chamados; libertar ou não a congregação; os nomes), mas **nenhum capítulo define o efeito**. Regra proposta: **líquido = `demon_weaker` − `demon_stronger`**. **≥ +3:** o clímax custa **uma perda a menos** (por exemplo, o companheiro do Laço-A não morre). **de 0 a +2:** sem efeito. **≤ −1:** o clímax custa **uma perda a mais**.
+`demon_weaker` e `demon_stronger` já são lançados (queimar parasitas, corpos e chamados; libertar ou não a congregação; os nomes), mas **nenhum capítulo define o efeito**. Regra aprovada: **líquido = `demon_weaker` − `demon_stronger`**. **≥ +3:** o clímax custa **uma perda a menos** (por exemplo, o companheiro do Laço-A não morre). **de 0 a +2:** sem efeito. **≤ −1:** o clímax custa **uma perda a mais**.
 
 ### 3.5 Vozes
 
@@ -216,17 +216,15 @@ R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado +1; expe
 
 **[ESTABELECIDO]** Passam adiante: **final e variante**; quem vive, morre ou partiu; **relacionamentos (0 a 50)**; estado do mundo (guerra, Sul, Igreja e magia, Nocthera, Nythara, selo); **alcunhas** por grupo e nome público; **dívidas** (`morvaria_debt`, `evelyne_favor`) e promessas; **conhecimentos** (`demon_nameable`, `danka_truth`, `read_chest`). Os governantes e o Guardião persistem.
 
-## 6. Lacunas que o autor ainda precisa decidir
+## 6. Lacunas
 
-1. **Pesos retroativos** (4.3) e **efeito de `demon_weaker`/`demon_stronger`** (3.4).
-2. **Faixas, teto de relações rompidas e interface** (1.4).
-3. **Valores iniciais** de Teodor, Morvárias e Ilse.
+Nenhuma. Os pesos retroativos (4.3), o efeito de `demon_weaker`/`demon_stronger` (3.4), as faixas e a interface (1.4) e os valores iniciais foram aprovados em 29/11/2026.
 
 ---
 
-## 6. Flags de missões secundárias
+## 7. Flags de missões secundárias
 
-Fonte: `SEC_PERSONAGEM_1.md` (aprovado) e `SEC_PERSONAGEM_2.md` (proposta). Mesmas regras: ocultas, sem valor mostrado ao jogador; tendência por missão ≤ +1 e total ≤ +3 por contador.
+Fonte: os sete documentos `SEC_*.md`, todos aprovados. Mesmas regras: ocultas, sem valor mostrado ao jogador; tendência por missão ≤ +1 e total ≤ +3 por contador.
 
 | Missão | Flags (onde nascem → onde pesam) |
 |---|---|
@@ -238,40 +236,40 @@ Fonte: `SEC_PERSONAGEM_1.md` (aprovado) e `SEC_PERSONAGEM_2.md` (proposta). Mesm
 | PE-06 | `edran_known` (0 a 3), `widow_jar`, `edran_told_jar` → Cap. VIII, epílogo |
 | PE-07 | `rhys_name`, `rhys_known` → Caps. X, XII, epílogo |
 | PE-08 | `dunstan_lied`, `dunstan_obeyed` → Caps. X, XI |
-| PE-09 *(proposta)* | `lysenne_letter`, `caelith_promise`, `evelyne_told_truth` → Caps. XI, XII, XV |
-| PE-10 *(proposta)* | `ilaria_visit`, `ilaria_list`, `south_ready` +1 → Cap. XI |
-| PE-11 *(proposta)* | `orlan_field`, `orlan_glass`, `orlan_notes` → Caps. XI, XIV |
-| PE-12 *(proposta)* | `zofia_papers`, `zofia_arrested` → Cap. XI; par excludente com IN-09 |
-| PE-13 *(proposta)* | `tobias_ward`, `tobias_book`, `seen_by_church` → Cap. VIII |
-| PE-14 *(proposta)* | `hospital_names`, `hospital_truth`, `aurelian_told_cure` → Caps. VIII, IX |
-| PE-15 *(proposta)* | `mage_families_namar`, `solva_smuggle`, `ingvar_notes` → Caps. XII, epílogo |
-| NA-01 *(proposta)* | `river_home`, `river_bridge`, `bride_landed` → Cap. IX |
-| NA-02 *(proposta)* | `bell_restored`, `bell_hidden`, `bell_pattern` → Caps. X, XI |
-| NA-03 *(proposta)* | `ghost_gone`, `ghost_guest` → nenhum |
-| NA-04 *(proposta)* | `mill_buyout`, `mill_year`, `mill_sold`, `mill_stay` → Cap. XI |
-| NA-05 *(proposta)* | `portrait_face`, `portrait_faceless`, `portrait_none` → Cap. XII, epílogo |
-| NA-06 *(proposta)* | `dog_cleared`, `dog_quiet`, `dog_condemned` → Caps. X, XI |
-| NA-07 *(proposta)* | `farmer_grain`, `farmer_left` → Caps. XI, XII |
-| NA-08 *(proposta)* | `legend_true`, `legend_heroic`, `legend_soft` → Caps. VIII, XII |
-| NA-09 *(proposta)* | `dice_exposed`, `dice_won`, `dice_paid` → nenhum |
-| NA-10 *(proposta)* | `soldier_sheltered`, `soldier_witness`, `soldier_returned`, `soldier_hanged` → Cap. XI, IN-09 |
-| NA-11 *(proposta)* | `siege_morale`, `siege_requisition` → Cap. XI |
-| NA-12 *(proposta)* | `funeral_voice`, `funeral_namar`, `funeral_church` → Cap. XII (`voices` +1) |
-| NA-13 *(proposta)* | `bellboy_anchored`, `bellboy_nerys`, `bellboy_calmed` → Caps. XII, XIV (`voices` +1) |
-| NA-14 *(proposta)* | `sacristan_stays`, `sacristan_testimony`, `sacristan_left` → epílogo da Igreja |
-| NA-15 *(proposta)* | `inn_name`, `inn_blank`, `inn_chosen` → epílogo do mundo |
-| NA-16 *(proposta)* | `lantern_wren`, `lantern_kaldrun`, `lantern_edran`, `lantern_none` → Cap. XIV, epílogo de Namar (`voices` +1) |
-| PE-09 *(aprovada)* | `evelyne_mill` → epílogo de Lysenne (Laço) |
-| IN-01 *(proposta)* | `in01_clues`, `namar_called`, `namar_lost` → Cap. VIII |
-| IN-02 *(proposta)* | `in02_clues`, `condemned_report` → Cap. VIII |
-| IN-03 *(proposta)* | `in03_clues`, `piers_exposed`, `piers_covered`, `piers_handed` → Cap. IX |
-| IN-04 *(proposta)* | `in04_clues`, `poison_alaric`, `poison_accident`, `poison_blame` → Cap. IV |
-| IN-05 *(proposta)* | `in05_clues`, `in05_wool`, `in05_names`, `in05_move` → Cap. IX |
-| IN-06 *(proposta)* | `in06_clues`, `depots_brenna`, `depots_alaric`, `depots_rumor`, `depots_kept` → Cap. IX |
-| IN-07 *(proposta)* | `in07_clues`, `forger_konrad`, `forger_alaric`, `forger_free`, `forger_burned` → Cap. XI |
-| IN-08 *(proposta)* | `in08_clues`, `map_restored`, `map_hidden`, `map_private` → Cap. IX |
-| IN-09 *(proposta)* | `in09_clues`, `named_burners`, `burners_*` → Cap. XI; par excludente com PE-12 |
-| IN-10 *(proposta)* | `in10_clues`, `caravan_names`, `caravan_supplies`, `caravan_followed`, `caravan_burned`, `caravan_left` → Cap. XIII |
-| IN-11 *(proposta)* | `in11_clues`, `dragon_healed`, `dragon_mercy`, `dragon_left` → Caps. XII, XIII |
-| EX-01 a EX-11 *(proposta)* | `exNN_found` (0 a 3) e: `observatory_diary`, `gruta_lantern`, `gruta_named`, `ships_letters`, `ships_diary`, `marks_godric`, `marks_thalvar`, `chapel_copied`, `chapel_buried`, `kharven_shelter`, `kharven_led`, `kharven_bone`, `ex07_wren_name`, `salt_caches`, `salt_shared`, `salt_caravan`, `salt_taken`, `roots_rest`, `roots_sample`, `tower_kept`, `tower_north`, `tower_south`, `fount_rested`, `fount_drunk` → Caps. IX, XII, XIII, XIV |
-| HC-01 a HC-07 *(proposta)* | `hcNN_clues` (0 a 2) e: `boar_killed`, `boar_passed`, `boar_led`, `wolves_killed`, `wolves_guarded`, `wolves_followed`, `siluro_killed`, `siluro_moved`, `siluro_waited`, `stag_mercy`, `stag_led`, `stag_bait`, `bear_empire`, `bear_south`, `bear_burned`, `bear_spared`, `giant_crossed`, `giant_lanterns`, `giant_killed`, `goat_hunted`, `goat_driven`, `goat_hidden`; contador `eco_spared` (0 a 7) → epílogo do mundo |
+| PE-09 | `lysenne_letter`, `caelith_promise`, `evelyne_told_truth` → Caps. XI, XII, XV |
+| PE-10 | `ilaria_visit`, `ilaria_list`, `south_ready` +1 → Cap. XI |
+| PE-11 | `orlan_field`, `orlan_glass`, `orlan_notes` → Caps. XI, XIV |
+| PE-12 | `zofia_papers`, `zofia_arrested` → Cap. XI; par excludente com IN-09 |
+| PE-13 | `tobias_ward`, `tobias_book`, `seen_by_church` → Cap. VIII |
+| PE-14 | `hospital_names`, `hospital_truth`, `aurelian_told_cure` → Caps. VIII, IX |
+| PE-15 | `mage_families_namar`, `solva_smuggle`, `ingvar_notes` → Caps. XII, epílogo |
+| NA-01 | `river_home`, `river_bridge`, `bride_landed` → Cap. IX |
+| NA-02 | `bell_restored`, `bell_hidden`, `bell_pattern` → Caps. X, XI |
+| NA-03 | `ghost_gone`, `ghost_guest` → nenhum |
+| NA-04 | `mill_buyout`, `mill_year`, `mill_sold`, `mill_stay` → Cap. XI |
+| NA-05 | `portrait_face`, `portrait_faceless`, `portrait_none` → Cap. XII, epílogo |
+| NA-06 | `dog_cleared`, `dog_quiet`, `dog_condemned` → Caps. X, XI |
+| NA-07 | `farmer_grain`, `farmer_left` → Caps. XI, XII |
+| NA-08 | `legend_true`, `legend_heroic`, `legend_soft` → Caps. VIII, XII |
+| NA-09 | `dice_exposed`, `dice_won`, `dice_paid` → nenhum |
+| NA-10 | `soldier_sheltered`, `soldier_witness`, `soldier_returned`, `soldier_hanged` → Cap. XI, IN-09 |
+| NA-11 | `siege_morale`, `siege_requisition` → Cap. XI |
+| NA-12 | `funeral_voice`, `funeral_namar`, `funeral_church` → Cap. XII (`voices` +1) |
+| NA-13 | `bellboy_anchored`, `bellboy_nerys`, `bellboy_calmed` → Caps. XII, XIV (`voices` +1) |
+| NA-14 | `sacristan_stays`, `sacristan_testimony`, `sacristan_left` → epílogo da Igreja |
+| NA-15 | `inn_name`, `inn_blank`, `inn_chosen` → epílogo do mundo |
+| NA-16 | `lantern_wren`, `lantern_kaldrun`, `lantern_edran`, `lantern_none` → Cap. XIV, epílogo de Namar (`voices` +1) |
+| PE-09 | `evelyne_mill` → epílogo de Lysenne (Laço) |
+| IN-01 | `in01_clues`, `namar_called`, `namar_lost` → Cap. VIII |
+| IN-02 | `in02_clues`, `condemned_report` → Cap. VIII |
+| IN-03 | `in03_clues`, `piers_exposed`, `piers_covered`, `piers_handed` → Cap. IX |
+| IN-04 | `in04_clues`, `poison_alaric`, `poison_accident`, `poison_blame` → Cap. IV |
+| IN-05 | `in05_clues`, `in05_wool`, `in05_names`, `in05_move` → Cap. IX |
+| IN-06 | `in06_clues`, `depots_brenna`, `depots_alaric`, `depots_rumor`, `depots_kept` → Cap. IX |
+| IN-07 | `in07_clues`, `forger_konrad`, `forger_alaric`, `forger_free`, `forger_burned` → Cap. XI |
+| IN-08 | `in08_clues`, `map_restored`, `map_hidden`, `map_private` → Cap. IX |
+| IN-09 | `in09_clues`, `named_burners`, `burners_*` → Cap. XI; par excludente com PE-12 |
+| IN-10 | `in10_clues`, `caravan_names`, `caravan_supplies`, `caravan_followed`, `caravan_burned`, `caravan_left` → Cap. XIII |
+| IN-11 | `in11_clues`, `dragon_healed`, `dragon_mercy`, `dragon_left` → Caps. XII, XIII |
+| EX-01 a EX-11 | `exNN_found` (0 a 3) e: `observatory_diary`, `gruta_lantern`, `gruta_named`, `ships_letters`, `ships_diary`, `marks_godric`, `marks_thalvar`, `chapel_copied`, `chapel_buried`, `kharven_shelter`, `kharven_led`, `kharven_bone`, `ex07_wren_name`, `salt_caches`, `salt_shared`, `salt_caravan`, `salt_taken`, `roots_rest`, `roots_sample`, `tower_kept`, `tower_north`, `tower_south`, `fount_rested`, `fount_drunk` → Caps. IX, XII, XIII, XIV |
+| HC-01 a HC-07 | `hcNN_clues` (0 a 2) e: `boar_killed`, `boar_passed`, `boar_led`, `wolves_killed`, `wolves_guarded`, `wolves_followed`, `siluro_killed`, `siluro_moved`, `siluro_waited`, `stag_mercy`, `stag_led`, `stag_bait`, `bear_empire`, `bear_south`, `bear_burned`, `bear_spared`, `giant_crossed`, `giant_lanterns`, `giant_killed`, `goat_hunted`, `goat_driven`, `goat_hidden`; contador `eco_spared` (0 a 7) → epílogo do mundo |

@@ -36,6 +36,8 @@ O servidor é a fonte da verdade para o estado e as mecânicas; o navegador apen
 │   └── theme/                 # Tema visual
 ├── docs/MODELO_DE_AMEACAS.md   # Ameaças, o que já as cobre e o que falta (roadmap 6.5)
 ├── docs/SEGREDOS_E_CUSTOS.md   # Inventário de segredos, teto de instâncias e alerta de orçamento
+├── docs/narrativa/            # Narrativa aprovada: cânone, sistemas, capítulos, missões secundárias e árvores
+├── docs/implementacao/        # Plano de implementação da lore (PLANO_DA_LORE.md) e anexos
 ├── firebase-applet-config.json # Configuração pública do app Firebase
 ├── firebase-blueprint.json     # Esquema das coleções
 └── firestore.rules             # Regras de segurança do Firestore
