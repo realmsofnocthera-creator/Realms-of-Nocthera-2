@@ -7,6 +7,7 @@ import { resolveAvatarSrc } from '@/assets/avatars';
 import { FICHA_UI, ICONE_DO_PODER, POSICOES_DA_FICHA } from '@/assets/personagemUi';
 import { TEXTOS_DA_FICHA, textoDaFicha } from '@/rules/textosDaFicha';
 import { formatarCompacto } from '@/rules/numerosCompactos';
+import { nivelMaximoDoPersonagem } from '@/rules/grau';
 import { FichaAtributos } from './FichaAtributos';
 import type { AbaFicha } from './FichaSidebar';
 
@@ -37,7 +38,8 @@ export function FichaHero({ character, onOpenLupa, aba = 'personagem', colunaEqu
     Object.values(character.bonusReforco ?? {}).reduce((soma, v) => soma + Number(v || 0), 0) +
     Object.values(character.bonusEquipamento ?? {}).reduce((soma, v) => soma + Number(v || 0), 0);
 
-  const isMaxLevel = character.nivel >= 30;
+  const nivelMaximo = nivelMaximoDoPersonagem(character);
+  const isMaxLevel = character.nivel >= nivelMaximo;
   let xpNext = 0;
   if (!isMaxLevel) {
     try {
@@ -64,7 +66,7 @@ export function FichaHero({ character, onOpenLupa, aba = 'personagem', colunaEqu
           <img src={FICHA_UI.identidade} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 w-full h-full pointer-events-none" style={{ imageRendering: 'pixelated' }} />
           <div className="absolute flex items-center justify-between gap-[1cqw]" style={{ left: '9%', right: '5%', top: `${POSICOES_DA_FICHA.identidade.nome.topo}%`, height: `${POSICOES_DA_FICHA.identidade.nome.altura}%` }}>
             <h1 className="min-w-0 truncate font-cinzel font-extrabold leading-[1.3] text-[#F5F3E0]" style={{ fontSize: '3.8cqw', textShadow: CONTORNO }}>{character.nome}</h1>
-            <span className="shrink-0 font-cinzel font-black leading-none tabular-nums text-[#EDB44C]" style={{ fontSize: '3.3cqw', textShadow: CONTORNO }}>{textoDaFicha(t.nivel, { nivel: character.nivel })}</span>
+            <span className="shrink-0 font-cinzel font-black leading-none tabular-nums text-[#EDB44C]" style={{ fontSize: '3.3cqw', textShadow: CONTORNO }}>{textoDaFicha(t.nivel, { nivel: character.nivel, max: nivelMaximo })}</span>
           </div>
           <div role="progressbar" aria-label={t.xp} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(xpPercent)} className="absolute overflow-hidden bg-[#0B0610]" style={{ left: `${barra.esquerda}%`, width: `${barra.largura}%`, top: `${barra.topo}%`, height: `${barra.altura}%` }}>
             <div className="h-full" style={{ width: `${xpPercent}%`, background: 'linear-gradient(180deg, #A78BFA 0%, #7C3AED 55%, #5B21B6 100%)', boxShadow: '0 0 1.4cqw rgba(139,92,246,0.8)' }} />

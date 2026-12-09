@@ -12,7 +12,7 @@ export const TEXTOS_DA_FICHA = {
     alma: 'Alma',
     almaBloqueada: 'Alma (abre no nível {nivel})',
   },
-  identidade: { nivelMaximo: 'Nível máximo', xp: 'XP', nivel: 'Nv. {nivel}/30' },
+  identidade: { nivelMaximo: 'Nível máximo', xp: 'XP', nivel: 'Nv. {nivel}/{max}' },
   atributos: {
     titulo: 'Atributos',
     explicacoes: 'Explicações',

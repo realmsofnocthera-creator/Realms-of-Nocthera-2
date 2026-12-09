@@ -3,6 +3,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CharacterSheet } from '@/components/CharacterSheet';
 import { TEXTOS_DA_FICHA, textoDaFicha } from '@/rules/textosDaFicha';
+import { formatarCompacto } from '@/rules/numerosCompactos';
+import { xpParaProximoNivel } from '@/game';
 import type { CharacterDocument } from '@/server/characterService';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }) }));
@@ -21,7 +23,7 @@ describe('Ficha do personagem (pixel, textos em código)', () => {
   it('mostra a identidade, as 10 linhas de atributos e o Poder Total', () => {
     const html = render();
     expect(html).toContain('Yes');
-    expect(html).toContain(textoDaFicha(TEXTOS_DA_FICHA.identidade.nivel, { nivel: 30 }));
+    expect(html).toContain(textoDaFicha(TEXTOS_DA_FICHA.identidade.nivel, { nivel: 30, max: 30 }));
     expect(html).toContain(TEXTOS_DA_FICHA.identidade.nivelMaximo);
     const painel = html.slice(html.indexOf(`aria-label="${TEXTOS_DA_FICHA.atributos.titulo}"`));
     expect(painel.split('</ul>')[0].match(/<li /g)).toHaveLength(10);
@@ -29,6 +31,18 @@ describe('Ficha do personagem (pixel, textos em código)', () => {
     expect(painel).toContain('407/407');
     expect(painel).toContain('—');
     expect(html).toContain('1.8K');
+  });
+
+  it('no Grau II o teto é 60: no nível 45 mostra o XP (não "Nível máximo") e no 60 mostra "Nv. 60/60" (BUG-FICHA-01)', () => {
+    const grau2 = (nivel: number, xpAtual: number) =>
+      renderToStaticMarkup(<CharacterSheet character={{ ...personagem, grau: 2, nivel, xpAtual } as CharacterDocument} onLogout={() => {}} userEmail="x" onEquiparItem={async () => null} />);
+    const n45 = grau2(45, 1200);
+    expect(n45).toContain('Nv. 45/60');
+    expect(n45).not.toContain(TEXTOS_DA_FICHA.identidade.nivelMaximo);
+    expect(n45).toContain(`${formatarCompacto(1200)} / ${formatarCompacto(xpParaProximoNivel(45))}`);
+    const n60 = grau2(60, 0);
+    expect(n60).toContain('Nv. 60/60');
+    expect(n60).toContain(TEXTOS_DA_FICHA.identidade.nivelMaximo);
   });
 
   it('as abas são Personagem, Equipamentos, Emblemas e Alma (com o nível da Alma no aviso)', () => {
