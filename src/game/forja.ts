@@ -278,6 +278,13 @@ export function planejarCustomizacao(
   return { ok: true, inventario, ouroGasto: CUSTOMIZACAO.ouroPorPonto, armas, arma };
 }
 
+/** Ids das gemas engastadas numa arma ou peça, como estão no banco (só textos, sem repetir); sem gemas, nenhum campo. */
+export function gemasEngastadasDoDocumento(valor: unknown): { gemas?: string[] } {
+  if (!Array.isArray(valor)) return {};
+  const ids = [...new Set(valor.filter((v): v is string => typeof v === 'string' && v.length > 0))];
+  return ids.length > 0 ? { gemas: ids } : {};
+}
+
 /** Lê as armas gravadas, descartando entradas inválidas (dados antigos ou corrompidos). */
 export function lerArmasPersonagem(valor: unknown): ArmaPersonagem[] {
   if (!Array.isArray(valor)) return [];
@@ -303,6 +310,7 @@ export function lerArmasPersonagem(valor: unknown): ArmaPersonagem[] {
       pontos: Number(a.pontos) || 0,
       reforjas: Number(a.reforjas) || 0,
       ...(Object.keys(customizacao).length > 0 ? { customizacao } : {}),
+      ...gemasEngastadasDoDocumento(a.gemas),
       criadaEm: typeof a.criadaEm === 'string' ? a.criadaEm : '',
     });
   }

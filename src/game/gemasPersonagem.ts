@@ -26,6 +26,8 @@ import {
   PRECO_DA_GEMA_BRUTA_EM_DIAMANTES,
   PREFIXO_DO_BONUS_DE_GEMA_NO_MOTOR,
   QUANTIDADES_DE_PURIFICACAO,
+  RARIDADES_DE_GEMA,
+  TIPOS_DE_GEMA,
   quantidadeDeEncaixes,
   type ContadoresDePity,
   type EstadoDaGemaBruta,
@@ -50,6 +52,51 @@ export interface GemaDoPersonagem extends Gema {
 export interface LojaDeGemasDoDia {
   dia: string;
   comprados: Partial<Record<EstadoDaGemaBruta, number>>;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Leitura do banco (descarta o que é inválido; documento antigo fica sem os campos)
+
+const ehTexto = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+const ehContagem = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+/** As gemas guardadas no documento: só as que têm id, tipo, raridade e habilidade válidos (ids repetidos ficam só uma vez). */
+export function lerGemasPersonagem(valor: unknown): GemaDoPersonagem[] | undefined {
+  if (!Array.isArray(valor)) return undefined;
+  const vistas = new Set<string>();
+  const gemas: GemaDoPersonagem[] = [];
+  for (const v of valor) {
+    if (!v || typeof v !== 'object') continue;
+    const g = v as Record<string, unknown>;
+    if (!ehTexto(g.id) || vistas.has(g.id) || !ehTexto(g.habilidadeId)) continue;
+    if (!(TIPOS_DE_GEMA as readonly unknown[]).includes(g.tipo) || !(RARIDADES_DE_GEMA as readonly unknown[]).includes(g.raridade)) continue;
+    const secundarios = Array.isArray(g.secundarios)
+      ? g.secundarios.flatMap((x) => {
+          const s = (x ?? {}) as Record<string, unknown>;
+          return ehTexto(s.bonusId) && typeof s.valor === 'number' && Number.isFinite(s.valor) ? [{ bonusId: s.bonusId, valor: s.valor }] : [];
+        })
+      : [];
+    vistas.add(g.id);
+    gemas.push({ id: g.id, tipo: g.tipo as Gema['tipo'], raridade: g.raridade as Gema['raridade'], habilidadeId: g.habilidadeId, secundarios, criadaEm: typeof g.criadaEm === 'string' ? g.criadaEm : '' });
+  }
+  return gemas;
+}
+
+/** Os dois contadores do pity das gemas (inteiros, a partir de 0). */
+export function lerPityDeGemas(valor: unknown): ContadoresDePity | undefined {
+  const p = (valor ?? {}) as Record<string, unknown>;
+  if (!ehContagem(p.semMitico) || !ehContagem(p.semDivino)) return undefined;
+  return { semMitico: Math.floor(p.semMitico), semDivino: Math.floor(p.semDivino) };
+}
+
+/** As compras do dia na loja de gemas. */
+export function lerLojaDeGemas(valor: unknown): LojaDeGemasDoDia | undefined {
+  const l = (valor ?? {}) as Record<string, unknown>;
+  if (!ehTexto(l.dia)) return undefined;
+  const comprados: Partial<Record<EstadoDaGemaBruta, number>> = {};
+  const c = (l.comprados ?? {}) as Record<string, unknown>;
+  for (const e of ESTADOS_DA_GEMA_BRUTA) if (ehContagem(c[e])) comprados[e] = Math.floor(c[e] as number);
+  return { dia: l.dia, comprados };
 }
 
 export interface EstadoDeGemas {

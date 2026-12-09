@@ -338,6 +338,45 @@ describe('0.5-C — repositório Firestore (caminho de produção)', () => {
     expect(antigo.armas).toEqual([]);
   });
 
+  it('gemas, pity, loja de gemas, Árvore e gemas engastadas vão e voltam do Firestore (BUG-PERS-01)', () => {
+    // antes, o documento não tinha esses campos: a purificação cobrava e a gema sumia; o nó da Árvore cobrava fragmentos e fechava
+    const gema = { id: 'g1', tipo: 'ofensiva' as const, raridade: 'epico' as const, habilidadeId: 'golpe-bruto', secundarios: [{ bonusId: 'forca-pct', valor: 2.5 }], criadaEm: '2026-12-09T10:00:00.000Z' };
+    const arma = { id: 'a1', baseId: 'ferro-de-cacada', categoria: 'katana' as const, atributo: 'sorte' as const, pontos: 4, reforjas: 1, criadaEm: 't', gemas: ['g1'] };
+    const armadura = { id: 'p1', pecaId: 'rato-da-floresta-elmo', atributo: 'vigor' as const, pontos: 2, reforjas: 0, xp: 120, criadaEm: 't', gemas: ['g1'] };
+    const arvore = { nos: ['barbaro-furia.musculos-de-guerra', 'barbaro-furia.golpe-brutal'], escolhas: {} };
+    const com = {
+      ...PERSONAGEM,
+      gemas: [gema],
+      pityDeGemas: { semMitico: 7, semDivino: 12 },
+      lojaDeGemas: { dia: '2026-12-09', comprados: { bruta: 2 } },
+      arvore,
+      armas: [arma],
+      armaduras: [armadura],
+    } as CharacterDocument;
+    const volta = personagemDoFirestore('u1', personagemParaFirestore(com));
+    expect(volta.gemas).toEqual([gema]);
+    expect(volta.pityDeGemas).toEqual({ semMitico: 7, semDivino: 12 });
+    expect(volta.lojaDeGemas).toEqual({ dia: '2026-12-09', comprados: { bruta: 2 } });
+    expect(volta.arvore).toEqual(arvore);
+    expect(volta.armas?.[0]?.gemas).toEqual(['g1']);
+    expect(volta.armaduras?.[0]?.gemas).toEqual(['g1']);
+    // documento antigo ou estranho: sem os campos, e o que é inválido é descartado
+    const antigo = personagemDoFirestore('u1', personagemParaFirestore(PERSONAGEM));
+    expect(antigo.gemas).toBeUndefined();
+    expect(antigo.arvore).toBeUndefined();
+    const estranho = personagemDoFirestore('u1', {
+      ...personagemParaFirestore(PERSONAGEM),
+      gemas: [gema, { id: 'g2', tipo: 'nada', raridade: 'epico', habilidadeId: 'x', secundarios: [] }, 'lixo'],
+      pityDeGemas: { semMitico: 'x' },
+      lojaDeGemas: { comprados: {} },
+      arvore: { nos: ['no-que-nao-existe'] },
+    });
+    expect(estranho.gemas).toEqual([gema]);
+    expect(estranho.pityDeGemas).toBeUndefined();
+    expect(estranho.lojaDeGemas).toBeUndefined();
+    expect(estranho.arvore).toBeUndefined();
+  });
+
   it('equipamento vai e volta do Firestore; descarta o que não existe mais e o documento antigo fica sem nada equipado', () => {
     const arma = { id: 'a1', baseId: 'ferro-de-cacada', categoria: 'katana' as const, atributo: 'sorte' as const, pontos: 4, reforjas: 0, criadaEm: 't' };
     const elmo = { id: 'p1', pecaId: 'rato-da-floresta-elmo', atributo: 'vigor' as const, pontos: 2, reforjas: 0, xp: 0, criadaEm: 't' };

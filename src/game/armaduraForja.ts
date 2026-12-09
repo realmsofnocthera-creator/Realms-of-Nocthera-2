@@ -15,7 +15,7 @@ import { pecaDesativada } from '@/rules/catalogoAoVivo';
 import { percentualCustoReforja } from '@/rules/armas';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { RARIDADE_MAP, RaridadeMaterial } from '@/rules/raridades';
-import { Ambiente, custoDaReceita, pagarCusto } from './forja';
+import { Ambiente, custoDaReceita, gemasEngastadasDoDocumento, pagarCusto } from './forja';
 import { temId, buscarNoMapa } from '@/lib/mapaSeguro';
 
 /**
@@ -215,6 +215,7 @@ export function lerArmadurasPersonagem(valor: unknown): ArmaduraPersonagem[] {
       pontos: Number(a.pontos) || 0,
       reforjas: Number(a.reforjas) || 0,
       xp: Math.max(0, Math.min(XP_TOTAL_ARMADURA, Number(a.xp) || 0)),
+      ...gemasEngastadasDoDocumento(a.gemas),
       criadaEm: typeof a.criadaEm === 'string' ? a.criadaEm : '',
     });
   }

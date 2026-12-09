@@ -12,6 +12,8 @@ import { passesDoDocumento } from '@/rules/passes';
 import { normalizarHabilidadesEquipadas, ZEROS_ATRIBUTOS } from '@/game';
 import { lerArmasPersonagem } from '@/game/forja';
 import { lerArmadurasPersonagem } from '@/game/armaduraForja';
+import { lerGemasPersonagem, lerLojaDeGemas, lerPityDeGemas } from '@/game/gemasPersonagem';
+import { normalizarArvore } from '@/game/arvorePersonagem';
 import { EQUIPAMENTO_VAZIO, lerEquipamentoPersonagem } from '@/game/equipamento';
 import { EmblemaItem, lerEmblemasPersonagem } from '@/game/emblemas';
 import { lerCartasPersonagem } from '@/rules/almas';
@@ -332,6 +334,12 @@ function emblemasDoDocumento(data: Record<string, unknown>): { emblemasItens?: E
   };
 }
 
+/** Árvore dos Caminhos do documento: só os nós da classe; sem nó aberto, nenhum campo. */
+function arvoreDoDocumento(valor: unknown, classeId: string): Pick<CharacterDocument, 'arvore'> {
+  const arvore = normalizarArvore(valor, classeId);
+  return arvore.nos.length > 0 ? { arvore } : {};
+}
+
 export function personagemDoFirestore(uid: string, data: DocumentData): CharacterDocument {
   const classeIdResolvido =
     typeof data.classeId === 'string' && data.classeId ? data.classeId : 'barbaro';
@@ -413,6 +421,10 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(typeof data.torreAndar === 'number' && data.torreAndar > 0 ? { torreAndar: Math.floor(data.torreAndar) } : {}),
     ...(typeof data.torreInvertidaAndar === 'number' && data.torreInvertidaAndar > 0 ? { torreInvertidaAndar: Math.min(100, Math.floor(data.torreInvertidaAndar)) } : {}),
     ...(typeof data.arvorePontosExtras === 'number' && data.arvorePontosExtras > 0 ? { arvorePontosExtras: Math.min(6, Math.floor(data.arvorePontosExtras)) } : {}),
+    ...arvoreDoDocumento(data.arvore, classeIdResolvido),
+    ...(lerGemasPersonagem(data.gemas) ? { gemas: lerGemasPersonagem(data.gemas) } : {}),
+    ...(lerPityDeGemas(data.pityDeGemas) ? { pityDeGemas: lerPityDeGemas(data.pityDeGemas) } : {}),
+    ...(lerLojaDeGemas(data.lojaDeGemas) ? { lojaDeGemas: lerLojaDeGemas(data.lojaDeGemas) } : {}),
     ...(typeof data.poderTotal === 'number' && data.poderTotal > 0 ? { poderTotal: Math.floor(data.poderTotal) } : {}),
     ...campanhaDoDocumento(data.campanha),
     ...(data.labirinto && typeof data.labirinto === 'object' && typeof (data.labirinto as Record<string, unknown>).dia === 'string'
@@ -548,6 +560,10 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ...(char.torreAndar ? { torreAndar: char.torreAndar } : {}),
     ...(char.torreInvertidaAndar ? { torreInvertidaAndar: char.torreInvertidaAndar } : {}),
     ...(char.arvorePontosExtras ? { arvorePontosExtras: char.arvorePontosExtras } : {}),
+    ...(char.arvore?.nos.length ? { arvore: semUndefined(char.arvore) } : {}),
+    ...(char.gemas ? { gemas: semUndefined(char.gemas) } : {}),
+    ...(char.pityDeGemas ? { pityDeGemas: semUndefined(char.pityDeGemas) } : {}),
+    ...(char.lojaDeGemas ? { lojaDeGemas: semUndefined(char.lojaDeGemas) } : {}),
     // Poder Total: campo derivado a cada gravação, só para o banco poder ordenar o Ranking
     ...(char.poderTotal && char.poderTotal > 0 ? { poderTotal: Math.floor(char.poderTotal) } : {}),
     ...(char.campanha ? { campanha: semUndefined(char.campanha) } : {}),
