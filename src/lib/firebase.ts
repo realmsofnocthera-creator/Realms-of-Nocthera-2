@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
+  connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
@@ -8,7 +9,7 @@ import {
   signInWithEmailAndPassword,
   UserCredential,
 } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDocFromServer } from 'firebase/firestore';
+import { connectFirestoreEmulator, getFirestore, doc, setDoc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase App singleton
@@ -19,6 +20,16 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
 // Initialize Authentication
 export const auth = getAuth(app);
+
+/**
+ * Emulador do Firebase (ciclo de testes, Fase 0): só com NEXT_PUBLIC_USAR_EMULADOR=1 no ambiente de desenvolvimento.
+ * Nunca ligar no build de produção (o teste usarEmulador.test.ts falha se a variável aparecer no cloudbuild ou no Dockerfile).
+ */
+if (process.env.NEXT_PUBLIC_USAR_EMULADOR === '1' && !(globalThis as { __emuladorLigado?: boolean }).__emuladorLigado) {
+  (globalThis as { __emuladorLigado?: boolean }).__emuladorLigado = true;
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
 
 // Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();

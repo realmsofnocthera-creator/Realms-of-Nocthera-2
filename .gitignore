@@ -10,3 +10,4 @@ coverage/
 # Gerados
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+scripts/teste/saida/

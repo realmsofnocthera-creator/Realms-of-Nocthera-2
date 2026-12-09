@@ -12,13 +12,15 @@ import {origensDeImagemDoArmazenamento} from './src/lib/origensDeImagem';
  */
 function securityHeaders(dev: boolean) {
   const frameAncestors = process.env.CSP_FRAME_ANCESTORS?.trim();
+  // Emulador do Firebase (ciclo de testes, Fase 0): só no servidor de desenvolvimento e com a variável ligada.
+  const emulador = dev && process.env.NEXT_PUBLIC_USAR_EMULADOR === '1' ? ' http://127.0.0.1:9099 http://127.0.0.1:8080' : '';
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''} https://apis.google.com https://www.gstatic.com https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://i.ibb.co https://i.supaimg.com https://picsum.photos https://lh3.googleusercontent.com ${origensDeImagemDoArmazenamento(process.env.R2_PUBLIC_URL).join(' ')}`,
     "font-src 'self' data:",
-    `connect-src 'self' https://*.googleapis.com https://apis.google.com wss://*.firebaseio.com https://*.firebaseio.com https://challenges.cloudflare.com${dev ? ' ws: wss:' : ''}`,
+    `connect-src 'self' https://*.googleapis.com https://apis.google.com wss://*.firebaseio.com https://*.firebaseio.com https://challenges.cloudflare.com${dev ? ' ws: wss:' : ''}${emulador}`,
     // challenges.cloudflare.com: o anti-bot da criação de personagem (Turnstile, 6.5-5)
     `frame-src 'self' https://${firebaseConfig.authDomain} https://accounts.google.com https://apis.google.com https://challenges.cloudflare.com`,
     "object-src 'none'",
