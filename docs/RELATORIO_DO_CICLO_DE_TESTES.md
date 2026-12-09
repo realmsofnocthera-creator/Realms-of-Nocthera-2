@@ -1,8 +1,12 @@
 # Relatório do Ciclo de Testes — Realms of Nocthera 2
 
 Escrito em 09/12/2026 pelo Claude, a partir do plano `docs/CICLO_DE_TESTES.md` e do prompt `docs/PROMPT_CICLO_DE_TESTES.md`.
-Tudo o que muda número, texto ou regra do jogo está marcado como **proposta, a confirmar**: nada disso foi alterado no código.
-O que foi corrigido são bugs, cada um com um teste que falhava antes da correção.
+Tudo o que muda número, texto ou regra do jogo está marcado como **proposta, a confirmar**. O que foi corrigido são bugs, cada um
+com um teste que falhava antes da correção.
+
+**Atualização (09/12/2026, segunda rodada):** a pedido do Yuri ("corrigir todos, com exceção do balanceamento dos monstros"), os
+21 bugs abertos foram corrigidos, menos o LEGAL-01, e as propostas que não mexem em monstro entraram no código como **proposta, a
+confirmar** (seção 11). BAL-01, BAL-02 e BAL-05 (vida, ataque e dano dos monstros) ficaram de fora, como pedido.
 
 O relatório de diversão (notas por modo, personas, robô e as 15 melhorias) está em `docs/RELATORIO_DE_DIVERSAO.md`.
 
@@ -23,9 +27,11 @@ O relatório de diversão (notas por modo, personas, robô e as 15 melhorias) es
 | Gravidade | Achados | Corrigidos | Abertos |
 | --- | --- | --- | --- |
 | S1 — perde progresso, recurso ou trava o jogo | 2 | 2 | 0 |
-| S2 — função importante quebrada ou risco de segurança | 3 | 2 | 1 |
-| S3 — funciona errado, com contorno | 14 | 6 | 8 |
-| S4 — cosmético, texto, acessibilidade, ruído | 12 | 0 | 12 |
+| S2 — função importante quebrada ou risco de segurança | 3 | 2 | 1 (LEGAL-01, texto legal) |
+| S3 — funciona errado, com contorno | 14 | 14 | 0 |
+| S4 — cosmético, texto, acessibilidade, ruído | 12 | 12 | 0 |
+
+Os números da coluna "Corrigidos" já contam a segunda rodada (seção 11). No primeiro relatório eram 10 corrigidos e 21 abertos.
 
 **Os três piores:**
 
@@ -137,7 +143,7 @@ usa `monstro.sobreescudoInicial` quando existe. No Chefe Mundial (vida de 1e9), 
 mensagem do nível; a criação avisa do nome proibido no passo 1 e desativa o "Continuar" (print `06-criacao-nome-proibido`); a rota
 do Labirinto registra o erro interno (`labirinto.erro_interno`) antes de responder 500.
 
-### 4.2 Abertos
+### 4.2 Abertos no primeiro relatório (todos corrigidos na segunda rodada, menos o LEGAL-01; commits na seção 11)
 
 | ID | Grav. | Onde | O que acontece | Proposta |
 | --- | --- | --- | --- | --- |
@@ -163,7 +169,7 @@ do Labirinto registra o erro interno (`labirinto.erro_interno`) antes de respond
 | BUG-A11Y-02 | S4 | Distribuição de atributos | Botões + e − têm só ícone (o `aria-label` existe, mas o texto visível não) | OK para leitor de tela; conferir contraste no celular |
 | INFRA-01 | S4 | `eslint.config.mjs` | O lint não lê `.ts`/`.tsx` (sem `typescript-eslint`); só o `tsc` pega erro de tipo | Acrescentar `typescript-eslint` com regras mínimas |
 
-### 4.3 Propostas de balanço, regra e texto (a confirmar)
+### 4.3 Propostas de balanço, regra e texto (a confirmar; o que entrou no código está na seção 11)
 
 | ID | Onde | O que o teste mostrou | Proposta |
 | --- | --- | --- | --- |
@@ -302,3 +308,70 @@ Nenhum teste foi pulado, desligado ou apagado para ficar verde. Dois testes anti
   conseguiu ganhar jogando (Pó, Selo, vitória no Normal, caixas do Poço, Reforço 30). As regras têm testes automáticos verdes.
 - **Regras do Firestore** com `@firebase/rules-unit-testing` e **áudio:** próximo ciclo.
 - **Viradas de dia e de semana** no emulador: só pelos testes automáticos existentes (com `vi.useFakeTimers`).
+
+## 11. Segunda rodada de correções (09/12/2026)
+
+Pedido do Yuri: corrigir todos os bugs e aplicar as propostas, **menos o balanceamento dos monstros**. Cada correção tem um teste que
+falhava antes, num commit pequeno, no branch `claude/sharp-cray-6si1eb`. Nenhum teste foi pulado, desligado ou apagado. Os prints
+das mudanças visuais foram enviados ao Yuri no chat.
+
+### 11.1 Bugs corrigidos
+
+| ID | Grav. | O que mudou | Commit |
+| --- | --- | --- | --- |
+| BUG-EQUIPE-01 | S3 | Os membros da party veem a luta e o resultado do Teste de Equipe (também cobre o TXT-03) | `989d8c5e` |
+| BUG-FIM-01 | S3 | A derrota do Guerreiro e da Torre ganha botões de verdade ("Continuar") em vez dos pintados no vídeo | `71a8fab2` |
+| BUG-A11Y-01 | S3 | O resultado do Guerreiro é um `role="dialog"`, anunciado ao leitor de tela | `bb82002b` |
+| BUG-LAB-03 | S3 | O fim do Labirinto conta os andares sem luta (altar, mercador) e mostra as bênçãos e os itens | `7daaf67b` |
+| BUG-FORJA-01 | S3 | "Equipar" direto no pop-up da Forja e na aba Minhas | `4f8bf938` |
+| BUG-UI-01 | S3 | A Loja Premium não rola para o lado no celular | `b183ead9` |
+| BUG-UI-02 | S3 | As caixas de XP e Ouro do resultado já vêm preenchidas; o número do escudo sai de cima da vida | `71b5d917` |
+| BUG-UI-03 | S3 | Alvos de toque de 44 px (setas do livro, × das gemas) e texto pixel legível nas Gemas | `9ab7eb8c` |
+| BUG-HUD-01 | S4 | A barra de XP do Hub mostra o teto do Grau em vez de "0/27,7K" (texto "Máx.": proposta, a confirmar) | `5937220d` |
+| BUG-POCO-01 | S4 | O fim do Poço conta as rodadas da luta perdida | `6a606e37` |
+| BUG-MESTRE-01 e 02 | S4 | O ajuste do Painel aceita os itens do Grau II e das gemas, e recusa XP no nível máximo | `c572ccdd` |
+| BUG-INT-01 | S4 | O ouro resgatado do Correio do Mestre não conta para "Muito ouro em uma hora" | `9c5e629c` |
+| BUG-OBS-02 | S4 | O atalho do Mestre não gera mais 403 no console de todo jogador | `3e1d373d` |
+| BUG-CSP-01 | S4 | A CSP libera o `cleardot.gif` do Firestore | `6d387128` |
+| BUG-UI-04 | S4 | Contador de turnos, 2× e "Pular para o fim" ficam acima da animação de entrada e funcionam durante ela | `95ceb2c5` |
+| BUG-UI-05 | S4 | O Labirinto usa o cabeçalho de pergaminho das Provações (título, voltar e ficha do jogador) | `e3162e5a` |
+| BUG-UI-06 | S4 | O monstro cabe inteiro na arena em tela deitada (antes 149 de 149 cortados em 1280 × 720) | `5c619232`, `535e2168` |
+| BUG-A11Y-02 | S4 | O + e o − dos atributos têm 44 px de área de toque na largura (na altura não cabe: as linhas ficam a 36 px) | `816dae2d` |
+| INFRA-01 | S4 | O lint lê TypeScript (`typescript-eslint` com regras mínimas e `react-hooks`); 62 imports e variáveis sem uso limpos | `1ddf0e52` |
+| TXT-01 | — | Os itens do Labirinto dizem "Usado na Árvore dos Caminhos" | `a8d154ed` |
+
+### 11.2 Propostas aplicadas (números novos: proposta, a confirmar)
+
+| ID | O que mudou | Número novo | Commit |
+| --- | --- | --- | --- |
+| BAL-03 | A trava contra farm da Caçada para num piso: a luta vencida nunca paga 0 | Piso de 25% do XP da luta, e no mínimo 1 (`CACADA_XP_PISO_PERCENTUAL`) | `e3bd4104` |
+| BAL-04 | A Loja já vendia Fragmentos de Alma (1.000 de ouro), mas só 20 por mês; a Subclasse pede 45 (30 + 15). O limite sobe | 50 por mês (`LIMITE_MENSAL_DE_FRAGMENTOS_DE_ALMA`) | `b4d9f273` |
+| BAL-06 | O andar de Elite do Labirinto tem duas portas: a Elite e uma luta comum, em ordem sorteada pela semente | — | `bdc66449` |
+| BAL-07 | Mais Fragmentos de Raízes no Labirinto Normal | 2 por andar (era 1) e 3 na Elite (era 2) | `044e83e3` |
+| BAL-09 | No nível máximo, a Torre Invertida mostra "XP: nível máximo" em vez de prometer "XP +120" | — | `cecfa5a4` |
+| BAL-10 | O livro da Caçada abre no monstro-chave que falta vencer, e o aviso de estrela trancada diz o nome dele ("Vença Urso Gigante, o monstro-chave da 1★") | — | `9f88a758` |
+
+Prévias novas para os prints: `luta?…&abertura=1`, `atributos`, `torre-invertida?…&nivel=N`, `labirinto?estado=elite` e
+`livro?nivel=N&chaves=1,2` (listadas no `CLAUDE.md`).
+
+### 11.3 O que não foi feito, e por quê
+
+| ID | Por quê | O que o Yuri precisa decidir |
+| --- | --- | --- |
+| BAL-01, BAL-02, BAL-05 | Balanceamento dos monstros: fora do pedido | Continuam como proposta (seção 4.3). Sem eles, o Grau II segue sem um caminho vencível na 10★ |
+| BAL-04 (a parte da Batalha Sangrenta Fácil) | Trocar os monstros 5★ por 3★–4★ é balanço de monstro | Se a Fácil deve usar monstros mais fracos |
+| BAL-03 (a parte maior) | O XP da Caçada é "curto" de propósito (5% da base da estrela). O piso tira o "0 XP", mas não faz da Caçada o caminho de subir | Se a Caçada deve dar XP de verdade no Grau II ou se outro modo cumpre esse papel |
+| BAL-08 | O atributo sorteado entre 6, com nova chance na reforja, é uma decisão de design de 24/11/2026; a evolução herda o atributo, e foi por isso que a Mítica do Bárbaro saiu com Arcano | Se o atributo deve seguir a classe de quem forja |
+| BAL-09 (a recompensa) | Só o texto mudou; trocar o XP por outra recompensa no teto é um número novo de economia | O que a Torre Invertida dá no nível máximo |
+| BAL-11 | O limite de 3 contas por rede é uma defesa contra contas falsas; mudar é decisão de segurança | Subir o limite, ou trocar o bloqueio por e-mail verificado (as operadoras com CGNAT põem muita gente no mesmo IP) |
+| TXT-02 | "As compras serão ligadas em breve" só muda quando os pagamentos forem ligados | Quando ligar as compras |
+| LEGAL-01 | Termos de Uso e Política de Privacidade são texto jurídico (LGPD, menores de idade, compras). O Claude não escreve texto legal no lugar de um advogado | O texto final, do Yuri ou de um advogado, antes de abrir ao público |
+
+### 11.4 Verificação final da segunda rodada
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run lint` (agora lendo TypeScript) | 0 problemas |
+| `npx tsc --noEmit -p .` | 0 erros |
+| `npm test` | 397 arquivos verdes (1 pulado: o robô, fora do CI) e 3.018 testes verdes, 11 pulados (os mesmos de antes) |
+| `npm run build` | compilou |

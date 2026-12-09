@@ -158,6 +158,11 @@ Esforço: **P** pequeno (horas), **M** médio (1 a 3 dias), **G** grande (uma se
 | 14 | **Devolver pelo Correio o que os jogadores perderam com o BUG-PERS-01** (pelo extrato) | Quem purificou gemas ou abriu nós em produção perdeu os recursos | M |
 | 15 | **Painel do Mestre com os itens do Grau II** e sinal de ouro que ignora o Correio do Mestre | BUG-MESTRE-01, BUG-INT-01 | P |
 
+**Estado em 09/12/2026 (segunda rodada):** já estão no código as melhorias 2 (piso de XP de 25%), 3, 4, 5, 7, 9, 13 e 15, a 10
+(2 Fragmentos de Raízes por andar) e a 6 em parte (a Loja vende 50 Fragmentos de Alma por mês, eram 20). Os números novos são
+proposta, a confirmar. Ficaram para o Yuri a 1 (balanço dos monstros, fora do pedido), a 8 (atributo da arma, decisão de design),
+a 11 e a 12 (recompensas novas) e a 14 (devolver recursos em produção). Detalhes na seção 11 do relatório do ciclo de testes.
+
 **As 3 que o Claude faria primeiro:** a 1 (rebalancear o rank alto, porque sem ela o Grau II não tem jogo), a 2 (piso de XP, pequena
 e destrava a progressão inteira) e a 3 (resultado do Teste de Equipe para todos, porque o modo social hoje não funciona para metade
 do grupo).
