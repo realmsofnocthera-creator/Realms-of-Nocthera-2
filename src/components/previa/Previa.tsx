@@ -175,7 +175,7 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
   }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
-    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: 'cavaleiro' })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura={opcoes.abertura !== '1'} onFim={() => {}} /></Moldura>;
+    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: 'cavaleiro', hpMax: 60000 })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura={opcoes.abertura !== '1'} onFim={() => {}} /></Moldura>;
   }
   if (cena === 'labirinto') {
     // o Labirinto das Raízes sem login: o estado da corrida vem montado aqui (estado=inicio|trancado|portas|altar|mercador|fim, d=normal|infernal)
