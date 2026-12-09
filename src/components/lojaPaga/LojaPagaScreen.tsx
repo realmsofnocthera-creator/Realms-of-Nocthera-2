@@ -154,7 +154,9 @@ function Vitrine({ raridade, children, titulo }: { raridade: RaridadeDaLoja; chi
   const brilha = raridade === 'epico' || raridade === 'lendario';
   const moldura = raridade === 'lendario' ? TELAS_UI.molduraDourada : raridade === 'comum' ? TELAS_UI.molduraCinza : TELAS_UI.molduraAzul;
   return (
-    <div className={`relative w-full ${brilha ? 'lp-brilho' : ''}`} style={{ aspectRatio: '1 / 1' }} role="img" aria-label={titulo}>
+    <div className="relative w-full" style={{ aspectRatio: '1 / 1' }} role="img" aria-label={titulo}>
+      {/* o brilho anda até 137% da largura: numa camada que corta, senão a página rola para o lado no celular (BUG-UI-01) */}
+      {brilha && <span aria-hidden="true" className="lp-brilho absolute inset-0 overflow-hidden pointer-events-none z-[5]" />}
       <div className="absolute overflow-hidden" style={{ inset: '9%', background: `radial-gradient(circle at 50% 55%, ${c.principal}40 0%, ${c.escuro} 58%, #0b0806 100%)` }}>
         {brilha && [18, 52, 80].map((x, i) => <span key={x} aria-hidden="true" className="lp-faisca absolute w-1.5 h-1.5 rotate-45" style={{ left: `${x}%`, top: `${[20, 68, 36][i]}%`, backgroundColor: c.claro, boxShadow: `0 0 6px ${c.claro}`, animationDelay: `${i * 0.7}s` }} />)}
         {children}
@@ -577,7 +579,7 @@ export function LojaPagaScreen({ nome, diamantes, gastoCentavos }: { nome?: stri
   const SECAO: Record<SecaoDaLoja, React.ReactNode> = { diamantes: <Diamantes />, pacotes: <Pacotes />, passes: <Passes />, cosmeticos: <Cosmeticos />, conjuntos: <Conjuntos /> };
 
   return (
-    <main className="min-h-dvh w-full flex flex-col items-center px-2.5 sm:px-5 pb-10" style={{ backgroundColor: '#0D0A07', backgroundImage: `radial-gradient(ellipse at top, rgba(194,123,240,.28) 0%, rgba(13,10,7,0) 55%), linear-gradient(rgba(10,7,5,.8), rgba(10,7,5,.93)), url(${TELAS_UI.fundoMercado})`, backgroundSize: 'cover', backgroundPosition: 'center top', backgroundAttachment: 'fixed', color: CREME }}>
+    <main className="min-h-dvh w-full flex flex-col items-center px-2.5 sm:px-5 pb-10 overflow-x-clip" style={{ backgroundColor: '#0D0A07', backgroundImage: `radial-gradient(ellipse at top, rgba(194,123,240,.28) 0%, rgba(13,10,7,0) 55%), linear-gradient(rgba(10,7,5,.8), rgba(10,7,5,.93)), url(${TELAS_UI.fundoMercado})`, backgroundSize: 'cover', backgroundPosition: 'center top', backgroundAttachment: 'fixed', color: CREME }}>
       <style>{ESTILOS}</style>
       <div ref={topo} className="w-full max-w-[520px] flex flex-col gap-4">
         <div className="flex items-center gap-2 pt-3">

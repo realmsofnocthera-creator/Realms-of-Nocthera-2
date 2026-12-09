@@ -38,6 +38,7 @@ import type { RespostaDoPoco } from '@/server/poco';
 import type { EspacoDaRuna } from '@/rules/runas';
 import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
+import { LojaPagaScreen } from '@/components/lojaPaga/LojaPagaScreen';
 
 /** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
 function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
@@ -291,6 +292,7 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     };
     return <PocoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={resposta} caixasAbertas={opcoes.caixas === '1'} placarAberto={opcoes.placar === '1'} descidaInicial={estado === 'carta'} />;
   }
+  if (cena === 'loja-premium') return <LojaPagaScreen nome="Aria" diamantes={1250} gastoCentavos={0} />;
   return <p style={{ color: '#fff', padding: 24 }}>Cena desconhecida: {cena}</p>;
 }
 

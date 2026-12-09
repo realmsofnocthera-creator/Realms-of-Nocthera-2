@@ -48,4 +48,12 @@ describe('Loja Premium: as artes do Yuri nos pacotes', () => {
     for (const n of [2, 3, 4, 5, 6]) expect(html).toContain(`/images/loja/diamantes-${n}.webp`);
     expect(html).not.toContain('/images/loja/diamantes-1.webp');
   });
+
+  it('o brilho que passa pelos cartões fica dentro deles: a página não rola para o lado no celular (BUG-UI-01)', () => {
+    const comBrilho = [...html.matchAll(/class="([^"]*\blp-brilho\b[^"]*)"/g)].map((m) => m[1]);
+    expect(comBrilho.length).toBeGreaterThan(0);
+    for (const cls of comBrilho) expect(cls).toMatch(/\boverflow-hidden\b/);
+    expect(html).toMatch(/<main class="[^"]*\boverflow-x-clip\b/);
+  });
 });
+
