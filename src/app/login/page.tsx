@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   onAuthStateChanged,
+  signOut,
   sendEmailVerification,
   sendPasswordResetEmail,
   User,
@@ -25,19 +26,13 @@ import { FundoDoPortal } from '@/components/login/FundoDoPortal';
 import { LOGO_DA_PAGINA_INICIAL } from '@/assets/landing';
 import { validarIdadeMinima } from '@/rules/idadeMinima';
 import { VERSAO_DOS_TERMOS, type AceiteDoCliente } from '@/rules/termos';
+import { lerSituacaoDoPersonagem } from '@/lib/respostaDoPersonagem';
 
 interface SessionUser {
   uid: string;
   email: string | null;
 }
 
-
-/** A resposta diz que a conta está suspensa ou banida (3.5.4.3)? Aí vai para a tela da apelação (6.5-7). */
-async function contaSancionada(res: Response): Promise<boolean> {
-  if (res.status !== 403) return false;
-  const corpo = (await res.json().catch(() => null)) as { contaSancionada?: boolean } | null;
-  return corpo?.contaSancionada === true;
-}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -71,6 +66,34 @@ export default function LoginPage() {
   const [charLoading, setCharLoading] = useState(false);
   // Só depois de saber se há personagem é que a confirmação de idade pode aparecer (evita piscar para quem já joga)
   const [personagemVerificado, setPersonagemVerificado] = useState(false);
+  // Erro ao carregar o personagem (banco fora, limite de pedidos): não é "conta sem personagem", então não abre a criação
+  const [erroAoCarregar, setErroAoCarregar] = useState<string | null>(null);
+
+  /** Aplica a resposta de /api/character/me. Devolve true se mandou para outra tela. */
+  const aplicarRespostaDoPersonagem = async (res: Response): Promise<boolean> => {
+    const situacao = await lerSituacaoDoPersonagem(res);
+    setErroAoCarregar(situacao.tipo === 'indisponivel' ? situacao.mensagem : null);
+    if (situacao.tipo === 'personagem') {
+      setCharacter(situacao.character);
+      router.replace('/hub');
+      return true;
+    }
+    setCharacter(null);
+    if (situacao.tipo === 'manutencao') {
+      router.replace('/manutencao');
+      return true;
+    }
+    if (situacao.tipo === 'sancionada') {
+      router.replace('/conta-sancionada');
+      return true;
+    }
+    if (situacao.tipo === 'semSessao') {
+      // Token revogado (logout em outro aparelho) ou vencido: volta ao formulário de login, sem abrir a criação
+      await signOut(auth).catch(() => {});
+      return true;
+    }
+    return false;
+  };
 
   // Função para buscar o personagem a partir de um token
   const loadCharacterData = async (token: string) => {
@@ -82,20 +105,10 @@ export default function LoginPage() {
         },
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        const loadedChar = data.character || null;
-        setCharacter(loadedChar);
-        if (loadedChar) {
-          router.replace('/hub');
-        }
-      } else if (await contaSancionada(res)) {
-        router.replace('/conta-sancionada');
-      } else {
-        setCharacter(null);
-      }
+      await aplicarRespostaDoPersonagem(res);
     } catch {
       setCharacter(null);
+      setErroAoCarregar('Erro de conexão. Verifique sua internet e tente de novo.');
     } finally {
       setCharLoading(false);
       setPersonagemVerificado(true);
@@ -115,22 +128,11 @@ export default function LoginPage() {
               Authorization: `Bearer ${token}`,
             },
           });
-          if (res.ok) {
-            const data = await res.json();
-            const loadedChar = data.character || null;
-            setCharacter(loadedChar);
-            if (loadedChar) {
-              router.replace('/hub');
-            }
-          } else if (await contaSancionada(res)) {
-            router.replace('/conta-sancionada');
-            return;
-          } else {
-            setCharacter(null);
-          }
+          if (await aplicarRespostaDoPersonagem(res)) return;
         } catch {
           setIdToken(null);
           setCharacter(null);
+          setErroAoCarregar('Erro de conexão. Verifique sua internet e tente de novo.');
         }
         setPersonagemVerificado(true);
         setAuthLoading(false);
@@ -297,7 +299,7 @@ export default function LoginPage() {
     );
   }
 
-  const precisaConfirmarAceite = !!user && personagemVerificado && !charLoading && !character && !aceite;
+  const precisaConfirmarAceite = !!user && personagemVerificado && !charLoading && !character && !aceite && !erroAoCarregar;
 
   return (
     <main className="relative min-h-screen flex flex-col items-center justify-center px-3 sm:px-6 py-8 sm:py-12 overflow-x-hidden">
@@ -438,6 +440,14 @@ export default function LoginPage() {
               </span>
             </BotaoDeAcao>
             {mode === 'signup' && <p className="mt-3 text-center text-[11px] text-[#E2D6B6]/70 leading-snug">Quem entra pelo Google confirma a idade e aceita os Termos na próxima tela.</p>}
+          </div>
+        ) : erroAoCarregar && !charLoading && !character ? (
+          <div role="alert" className="w-full max-w-md border-4 border-[#1A120B] shadow-[0_0_0_2px_#B2A66C,0_16px_48px_rgba(0,0,0,0.85)] bg-[#1C1B18]/93 p-5 sm:p-7 space-y-4 text-center">
+            <p className="text-xs sm:text-sm text-[#E2D6B6] leading-relaxed">{erroAoCarregar}</p>
+            <BotaoDeAcao type="button" onClick={() => window.location.reload()}>Tentar de novo</BotaoDeAcao>
+            <button type="button" onClick={handleLogout} className="block mx-auto font-[family-name:var(--font-silk)] text-xs uppercase tracking-wider text-[#D5C7A4] hover:text-[#ED8A0C]">
+              Sair
+            </button>
           </div>
         ) : charLoading || character ? (
           <div className="text-center py-12 text-[#E2D6B6]">
