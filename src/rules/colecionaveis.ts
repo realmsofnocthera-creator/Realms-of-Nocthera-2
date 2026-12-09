@@ -168,7 +168,7 @@ const NOMES: Readonly<Record<CategoriaDeColecionavel, Readonly<Record<RaridadeDe
       'Espectro da Coroa Partida',
     ],
     lendario: ['O Vigia do Eclipse', 'Leviatã dos Céus Mortos', 'A Noiva do Abismo', 'O Arauto do Fim', 'Dragão das Raízes Eternas'],
-    mitico: ['Nimb, o Caos Primordial'],
+    mitico: ['Vulkhar, o Caos Primordial'],
   },
 };
 
