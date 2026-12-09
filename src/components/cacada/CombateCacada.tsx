@@ -147,7 +147,9 @@ const CENA = { w: 1024, h: 1536, topo: 0.28, base: 0.94, monstroX: 0.4, monstroP
 /** Na cena de um chefe mundial o chefe fica no alto (onde a arte o desenhou) e o herói embaixo, no centro; a janela mostra a cena toda. */
 export function geometriaDaCena(largura: number, altura: number, alvoDoChefe?: AlvoDoChefe) {
   const cena = alvoDoChefe ? { ...CENA, topo: 0, base: 1, monstroX: alvoDoChefe.x, monstroPes: alvoDoChefe.pes, alturaMonstro: alvoDoChefe.altura, jogadorX: 0.5, jogadorPes: 0.88 } : CENA;
-  const escala = Math.max(largura / cena.w, altura / cena.h);
+  // cobre a tela (como `object-cover`), mas sem cortar a faixa da luta (topo a base): numa tela deitada, cobrir a largura
+  // deixava só ~37% da altura do mapa e os monstros saíam por cima (BUG-UI-06); aí o mapa fica no meio, com faixas dos lados
+  const escala = Math.min(Math.max(largura / cena.w, altura / cena.h), altura / ((cena.base - cena.topo) * cena.h));
   const imgW = cena.w * escala;
   const imgH = cena.h * escala;
   const esq = (imgW - largura) / 2;
@@ -158,6 +160,30 @@ export function geometriaDaCena(largura: number, altura: number, alvoDoChefe?: A
     monstro: { x: cena.monstroX * imgW - esq, pes: cena.monstroPes * imgH - topo, altura: cena.alturaMonstro * imgH },
     jogador: { x: cena.jogadorX * imgW - esq, pes: cena.jogadorPes * imgH - topo, altura: cena.alturaJogador * imgH },
   };
+}
+
+/**
+ * A altura do monstro na arena, em pixels. Com arte, segue a altura da arte (as criaturas das estrelas altas são maiores),
+ * sem o quadro (com o golpe estendido) passar de 46% da largura da arena; sem retrato (os chefes da Torre), só a animação,
+ * na mesma escala de pixel dos monstros. Na cena de um chefe mundial é a altura que a cena pede.
+ */
+export function alturaDoMonstroNaCena(monstroId: string, caixa: { w: number; h: number }, g: ReturnType<typeof geometriaDaCena>, cenaDeChefe = false): number {
+  if (cenaDeChefe) return g.monstro.altura;
+  // a largura que o mapa ocupa (numa tela deitada, menos que a tela) e o espaço acima dos pés: o quadro nunca sai da arena
+  const largura = Math.min(caixa.w, g.imgW);
+  return Math.min(alturaSemLimiteDeTopo(monstroId, largura, g), g.monstro.pes * 0.96);
+}
+
+function alturaSemLimiteDeTopo(monstroId: string, larguraDaArena: number, g: ReturnType<typeof geometriaDaCena>): number {
+  const caixa = { w: larguraDaArena };
+  const spriteMonstro = SPRITE_MONSTRO[monstroId];
+  const animacaoMonstro = ANIMACAO_DO_MONSTRO[monstroId];
+  const alturaDoRetrato = spriteMonstro
+    ? Math.min(g.monstro.altura * (spriteMonstro.altura / ALTURA_DE_REFERENCIA_DA_ARTE), (caixa.w * 0.46) / spriteMonstro.proporcao)
+    : g.monstro.altura * (ALTURA_MONSTRO_PADRAO / 22);
+  return animacaoMonstro
+    ? Math.min(spriteMonstro ? alturaDoRetrato * (animacaoMonstro.altura / spriteMonstro.altura) : g.monstro.altura * (animacaoMonstro.altura / ALTURA_DE_REFERENCIA_DA_ARTE), (caixa.w * 0.46) / animacaoMonstro.proporcao)
+    : alturaDoRetrato;
 }
 
 /**
@@ -285,17 +311,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
   // o quadro, com a arma estendida, nunca passar de 80% da largura da tela)
   const pixelDoHeroi = animacaoHeroi ? Math.min((g.jogador.altura * 0.0102), (caixa.w * 0.8) / animacaoHeroi.largura) : 0;
   const alturaJogador = animacaoHeroi ? animacaoHeroi.altura * pixelDoHeroi : spriteJogador ? g.jogador.altura : g.jogador.altura * 0.7;
-  // com arte: a altura segue a da arte (as criaturas das estrelas altas são maiores), sem passar de 46% da largura da arena
-  const alturaDoRetrato = spriteMonstro
-    ? Math.min(g.monstro.altura * (spriteMonstro.altura / ALTURA_DE_REFERENCIA_DA_ARTE), (caixa.w * 0.46) / spriteMonstro.proporcao)
-    : g.monstro.altura * (ALTURA_MONSTRO_PADRAO / 22);
-  // sem retrato (os chefes da Torre): só a animação, na mesma escala de pixel dos monstros
-  // animado: a mesma escala de pixel do retrato, e o quadro (com o golpe estendido) nunca passa de 46% da largura da arena
-  const alturaMonstro = cena
-    ? g.monstro.altura
-    : animacaoMonstro
-    ? Math.min(spriteMonstro ? alturaDoRetrato * (animacaoMonstro.altura / spriteMonstro.altura) : g.monstro.altura * (animacaoMonstro.altura / ALTURA_DE_REFERENCIA_DA_ARTE), (caixa.w * 0.46) / animacaoMonstro.proporcao)
-    : alturaDoRetrato;
+  const alturaMonstro = alturaDoMonstroNaCena(monstro.id, caixa, g, !!cena);
   const larguraJogador = alturaJogador * (spriteJogador?.proporcao ?? 1);
   const larguraMonstro = alturaMonstro * (animacaoMonstro?.proporcao ?? spriteMonstro?.proporcao ?? 1);
   // o herói de quadro largo (arma estendida) se afasta da borda direita para não sair da tela

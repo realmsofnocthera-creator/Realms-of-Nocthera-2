@@ -49,3 +49,33 @@ describe('controles da luta durante a abertura (BUG-UI-04)', () => {
     }
   });
 });
+
+describe('o monstro cabe na arena em qualquer tela (BUG-UI-06)', () => {
+  it('nenhum monstro sai da arena, nem no celular nem na tela deitada do computador', async () => {
+    const { alturaDoMonstroNaCena } = await import('../CombateCacada');
+    const { ANIMACAO_DO_MONSTRO, SPRITE_MONSTRO } = await import('@/lib/cacadaArte');
+    const ids = [...new Set([...Object.keys(SPRITE_MONSTRO), ...Object.keys(ANIMACAO_DO_MONSTRO)])];
+    expect(ids.length).toBeGreaterThan(100);
+    for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1920, 1080], [2560, 1440]]) {
+      const g = geometriaDaCena(w, h);
+      // a arena visível: a tela inteira ou, numa tela deitada, a faixa do meio onde o mapa fica
+      const esqDaArena = Math.max(0, -g.esq), dirDaArena = Math.min(w, g.imgW - g.esq);
+      for (const id of ids) {
+        const altura = alturaDoMonstroNaCena(id, { w, h }, g);
+        const largura = altura * (ANIMACAO_DO_MONSTRO[id]?.proporcao ?? SPRITE_MONSTRO[id]?.proporcao ?? 1);
+        expect(g.monstro.pes - altura, `${id} em ${w}x${h}: topo`).toBeGreaterThanOrEqual(0);
+        expect(g.monstro.x - largura / 2, `${id} em ${w}x${h}: esquerda`).toBeGreaterThanOrEqual(esqDaArena);
+        expect(g.monstro.x + largura / 2, `${id} em ${w}x${h}: direita`).toBeLessThanOrEqual(dirDaArena);
+      }
+      // o herói também fica dentro da tela
+      expect(g.jogador.pes, `herói em ${w}x${h}`).toBeLessThanOrEqual(h);
+    }
+  });
+  it('no celular em pé o mapa continua cobrindo a tela inteira (nada muda ali)', () => {
+    for (const [w, h] of [[360, 640], [390, 844], [430, 932]]) {
+      const g = geometriaDaCena(w, h);
+      expect(g.imgW).toBeGreaterThanOrEqual(w);
+      expect(g.imgH).toBeGreaterThanOrEqual(h);
+    }
+  });
+});

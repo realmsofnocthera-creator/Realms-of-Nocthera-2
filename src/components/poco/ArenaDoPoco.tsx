@@ -3,11 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CharacterDocument } from '@/server/characterService';
 import { MapaDaCacada } from '@/components/cacada/MapaDaCacada';
-import { ESTILOS_DA_LUTA, geometriaDaCena } from '@/components/cacada/CombateCacada';
+import { alturaDoMonstroNaCena, ESTILOS_DA_LUTA, geometriaDaCena } from '@/components/cacada/CombateCacada';
 import { SpriteAnimado } from '@/components/cena/SpriteAnimado';
 import { MAPA_DO_POCO } from '@/assets/mapasDoPoco';
 import { resolveAvatarSrc } from '@/assets/avatars';
-import { ALTURA_DE_REFERENCIA_DA_ARTE, ALTURA_MONSTRO_PADRAO, ANIMACAO_DO_MONSTRO, animacaoDoHeroi, SPRITE_CLASSE, SPRITE_MONSTRO } from '@/lib/cacadaArte';
+import { ANIMACAO_DO_MONSTRO, animacaoDoHeroi, SPRITE_CLASSE, SPRITE_MONSTRO } from '@/lib/cacadaArte';
 
 /**
  * O palco do Poço sem Fundo fora da luta: o mesmo mapa animado do combate, com o próximo inimigo parado de um lado e o herói
@@ -36,12 +36,8 @@ export function ArenaDoPoco({ character, monstroId, nomeDoInimigo, children }: {
   const g = geometriaDaCena(caixa.w, caixa.h);
   const pixelDoHeroi = animacaoHeroi ? Math.min(g.jogador.altura * 0.0102, (caixa.w * 0.8) / animacaoHeroi.largura) : 0;
   const alturaJogador = animacaoHeroi ? animacaoHeroi.altura * pixelDoHeroi : spriteJogador ? g.jogador.altura : g.jogador.altura * 0.7;
-  const alturaDoRetrato = spriteMonstro
-    ? Math.min(g.monstro.altura * (spriteMonstro.altura / ALTURA_DE_REFERENCIA_DA_ARTE), (caixa.w * 0.46) / spriteMonstro.proporcao)
-    : g.monstro.altura * (ALTURA_MONSTRO_PADRAO / 22);
-  const alturaMonstro = animacaoMonstro
-    ? Math.min(spriteMonstro ? alturaDoRetrato * (animacaoMonstro.altura / spriteMonstro.altura) : g.monstro.altura * (animacaoMonstro.altura / ALTURA_DE_REFERENCIA_DA_ARTE), (caixa.w * 0.46) / animacaoMonstro.proporcao)
-    : alturaDoRetrato;
+  // a mesma conta da luta (`alturaDoMonstroNaCena`), para a cena não mudar de lugar quando a luta começa
+  const alturaMonstro = monstroId ? alturaDoMonstroNaCena(monstroId, caixa, g) : g.monstro.altura;
   const larguraJogador = alturaJogador * (spriteJogador?.proporcao ?? 1);
   const larguraMonstro = alturaMonstro * (animacaoMonstro?.proporcao ?? spriteMonstro?.proporcao ?? 1);
   const xJogador = Math.min(g.jogador.x, Math.max(larguraJogador / 2 + 4, caixa.w - larguraJogador / 2 - 4));
