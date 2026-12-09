@@ -25,7 +25,7 @@
 
 ## O que foi feito (proposta nos números)
 - **Entrada:** Grau II e nível 31. **1 corrida grátis por dia e por dificuldade**; a extra custa 20 Diamantes (até 3 por dia). O Infernal abre ao vencer o normal uma vez (proposta). Dia pelo horário de Brasília.
-- **Mapa:** mesma semente para todos no dia. Cada andar tem 2 ou 3 portas (o jogador vê só o tipo da sala). Sempre há uma luta. Andares 5, 15 e 25 são elite fixa, 10 e 20 são altar fixo, o último é o Guardião.
+- **Mapa:** mesma semente para todos no dia. Cada andar tem 2 ou 3 portas (o jogador vê só o tipo da sala). Sempre há uma luta. Andares 5, 15 e 25 têm a elite fixa com uma luta comum ao lado (a escolha é do jogador; antes a elite era a única porta, BAL-06 do ciclo de testes de 09/12/2026, proposta), 10 e 20 são altar fixo, o último é o Guardião.
 - **Salas:** Luta, Elite (+30% de vida, +15% de ataque; depois dela vem um altar), Fonte (cura 30%), Altar (escolhe 1 de 3 Bênçãos) e Mercador (gasta Resina em cura de 25% ou em um altar).
 - **Resina:** a moeda só da corrida: 1 por luta, 2 por elite, 2 ao recusar uma bênção.
 - **Bênçãos das Raízes:** 8 bênçãos em 3 raridades (Comum 1×, Rara 2× e Lendária 3× o pico do bônus de gema equivalente (uma bênção vale de 1 a 3 gemas Divinas)). Valem só na corrida e usam os ganchos que o motor já tem (dano final, roubo de vida, regeneração, reflexo, penetração, redução de dano, dano crítico).

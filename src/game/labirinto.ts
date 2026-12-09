@@ -65,7 +65,7 @@ export function sementeDoDia(dia: string, dificuldade: DificuldadeDoLabirinto): 
 
 const semDoAndar = (semente: number, andar: number, extra = 0) => criarSorteioDaSemente(Math.imul(semente ^ 0x5bd1e995, andar * 2654435761 + 97 + extra));
 
-/** O andar de elite fixo (5, 15, 25) e o de altar fixo (10, 20), fora do último. */
+/** O andar de elite fixo (5, 15, 25; com uma luta comum ao lado) e o de altar fixo (10, 20), fora do último. */
 export function tipoFixoDoAndar(andar: number, andares: number): TipoDeSala | null {
   if (andar === andares) return 'chefe';
   if (andar % 10 === 5) return 'elite';
@@ -77,8 +77,11 @@ export function tipoFixoDoAndar(andar: number, andares: number): TipoDeSala | nu
 export function portasDoAndar(semente: number, andar: number, dificuldade: DificuldadeDoLabirinto): TipoDeSala[] {
   const def = DEFINICOES_DO_LABIRINTO_MAP[dificuldade];
   const fixo = tipoFixoDoAndar(andar, def.andares);
-  if (fixo) return [fixo];
   const sorteio = semDoAndar(semente, andar);
+  // andar de elite: a Elite (mais itens e um altar depois) ou uma luta comum. Antes a Elite era a única porta e, com
+  // equipamento fraco, encerrava a corrida sem escolha (BAL-06, ciclo de testes de 09/12/2026; proposta, a confirmar)
+  if (fixo === 'elite') return sorteio() < 0.5 ? ['elite', 'luta'] : ['luta', 'elite'];
+  if (fixo) return [fixo];
   const tipos = Object.keys(PESO_DAS_SALAS) as (keyof typeof PESO_DAS_SALAS)[];
   const quantidade = sorteio() < 0.5 ? 2 : 3;
   const portas: TipoDeSala[] = [];

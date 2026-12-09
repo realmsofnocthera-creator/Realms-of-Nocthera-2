@@ -28,14 +28,16 @@ describe('Labirinto das Raízes (regras puras)', () => {
     expect(sementeDoDia('2026-12-03', 'normal')).not.toBe(sementeDoDia('2026-12-03', 'infernal'));
   });
 
-  it('o mapa é determinístico, sempre tem uma luta e fixa elite, altar e chefe', () => {
+  it('o mapa é determinístico, sempre tem uma luta e fixa elite (com uma luta ao lado), altar e chefe', () => {
     for (const def of DEFINICOES_DO_LABIRINTO) {
       const semente = sementeDoDia('2026-12-03', def.id);
       for (let andar = 1; andar <= def.andares; andar++) {
         const portas = portasDoAndar(semente, andar, def.id);
         expect(portas).toEqual(portasDoAndar(semente, andar, def.id));
         const fixo = tipoFixoDoAndar(andar, def.andares);
-        if (fixo) expect(portas).toEqual([fixo]);
+        // a elite vem com uma luta comum ao lado (BAL-06): nunca uma única porta de Elite
+        if (fixo === 'elite') expect([...portas].sort()).toEqual(['elite', 'luta']);
+        else if (fixo) expect(portas).toEqual([fixo]);
         else {
           expect(portas.length).toBeGreaterThanOrEqual(2);
           expect(portas).toContain('luta');
