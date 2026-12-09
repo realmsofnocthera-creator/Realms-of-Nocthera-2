@@ -1,6 +1,6 @@
 # Modo História — motor próprio, mapa e cenas
 
-**Data:** 09/12/2026. **Status:** o **Capítulo IV inteiro** está no código, nas duas rotas (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B). O lote 1 foi **aprovado pelo Yuri em 09/12/2026**; as falas e os números do lote 2 marcados como proposta esperam a aprovação dele.
+**Data:** 09/12/2026. **Status:** os **Capítulos IV e V inteiros** estão no código, nas duas rotas (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**; as falas e os números do lote 3 marcados como proposta (seção 4.7) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 5.
 
 Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SECUNDARIAS.md` e `docs/narrativa/` (trazidos do branch da narrativa). Pedido do Yuri: o botão **História** (acima de Arena) abre um modo próprio, em estilo **visual novel com point-and-click**, com um **motor novo** (não o do Painel do Mestre) e o progresso salvo no Firestore.
 
@@ -84,9 +84,9 @@ Aprovados junto: as falas, o prólogo em narração (em vez do Ato I jogável), 
 | Notícias do Conselho | Posto dos vigias | As cartas de Godric e Vesemir; **R1, R2 ou R3** decidido sem o Guardião (base H+1, relatório e pedido a Godric) |
 | O caminho da Caverna Muda | Trilha para o norte | Com `wren_notebook`, as datas de Wren apontam para a mesma serra. Fim do capítulo: o jogador passa ao Capítulo V |
 
-Depois do fim do capítulo, o objetivo vira "A estrada continua no próximo capítulo. A história segue em breve." (o Capítulo V ainda não está liberado).
+Depois do fim do Cap. IV, o objetivo vai para o Cap. V (Rhys na estrada, na Rota A; a subida da serra, na Rota B).
 
-### 4.4 Proposta, a confirmar pelo Yuri (lote 2)
+### 4.4 Lote 2: aprovado pelo Yuri em 09/12/2026 ("Todos aprovados")
 
 - As **falas** de todas as cenas do lote 2.
 - **Hugh +1 e Brenna −1** quando o Guardião diz ao rei para aceitar a ajuda (a árvore diz "Hugh aprova; Brenna reprova", sem número).
@@ -95,6 +95,44 @@ Depois do fim do capítulo, o objetivo vira "A estrada continua no próximo cap�
 - A cena **Enquanto isso: Edran sozinho** é jogada como corte (o Guardião não está lá) e fica na Floresta de Velária.
 - **Orlan** é cena opcional (não marca objetivo).
 - O eco da secundária IN-04 ("O Veneno do Jardim") fica para quando as secundárias existirem.
+
+### 4.5 Lote 3, Rota A: o retorno ao Sul (Cap. V)
+
+Fonte: `docs/narrativa/CAP_V.md` (parte A), os nós `v_a_open`…`v_a_end` da árvore e a tabela 4.3 do `SISTEMAS.md`.
+
+| Cena | Onde | O que acontece | Efeitos |
+|---|---|---|---|
+| O mandato e a estrada de volta | Estrada para Eldervar, Rhys | Rhys (19 anos) conta do zumbido de Edran; a viagem muda por R1 (Corvin e o turíbulo; o olhar de Brenna), R2 (a comissão e o selo de Tamsyn) ou R3 (a coluna do Sul) | — |
+| A volta à Estação | Estação, pátio | O bilhete de Edran ("não vão atrás sozinhos"); o pátio ocupado conforme R1/R2/R3; Wren, cena 2 (fria se `wren_ressentida`); a página do silêncio com `wren_notebook`; em R1, o "homem do sol de brasa". **Promessa a Wren** | prometer: Wren +3, `promise_wren_edran` / tentar: Wren +2 / não prometer: 0 |
+| O rastro de Edran | Floresta, carvalho velho | Os cortes na casca (regulares se ele "reconheceu", tardios se "promessa", nenhum se "fria"); a página de Wren poupa um dia; investigação (pó, cantil, corda, mín. 2); Edran amarrado ao carvalho; a recepção pelas três despedidas | — |
+| O Curador | Salgueira, caravana | Aurelian falha, fica a noite sem dormir; "Há uma mulher em Namar". **Escolha** | segredo: Aurelian +3, `aurelian_secret`, Laço +1 / perguntar: Aurelian +2, Saber +1 / hospital: Aurelian +1, Edran −2, `church_knows_host`, Poder +1 |
+| O relógio do mandato | Salgueira, Edran | O prazo por R1/R2/R3. **Dobradiça 2A (importante)** | Namar com Edran: Edran +3, Laço +2 / mandato: Godric +2, Edran −3, Poder +1, `promise_broken_edran` se havia promessa (a de voltar ou a feita a Wren) / todos: Vesemir +3, Godric +2, `saber_early`, Saber +2 |
+| Namar | Charcos, casa de Nerys | Só para quem foi. "Visitante"; as lanternas retardam; a cura em três coisas (flor do lago, resina do casulo, a voz de quem conhece o doente); "o véu vê o que a lanterna não vê"; "Pé-Leve" | — |
+| Qual é o seu nome? | Lanternas do lago (ou a tenda em Salgueira, se seguiu o mandato) | Edran pergunta o nome, o Guardião não responde, Edran dá um: **Novato** (< 25) ou **Parceiro** (≥ 25); o zumbido recua quando ele fala | capítulo VI |
+
+### 4.6 Lote 3, Rota B: a Caverna Muda (Cap. V)
+
+| Cena | Onde | O que acontece | Efeitos |
+|---|---|---|---|
+| A subida para a serra | Serra, trilha | O caminho do pescador (se o seguiu) ou a descrição de Nerys; R1: **Corvin Hask** pergunta da toca; R2: o batedor mago de Orlan com o bilhete; R3: os soldados do Sul e o observador imperial | R1: `corvin_met` = mentiu, calou ou verdade |
+| Rhys alcança os dois | Serra, pedra do vigia | Rhys traz a carta de Dunstan; Edran o chama de moleque e o ensina a ler a trilha; a vigília dividida | — |
+| A Caverna Muda | Serra, caverna | O silêncio (reconhecido com `wren_notebook`); investigação (carcaças, botas de Ansel, casulo, resina, garras; mín. 3); Rhys toca a casca. **O que o casulo significa (importante)** | toca: H+2, `cocoon_lair`, Poder +1 / impedido: C+2, `cocoon_prevented`, Edran +2, Laço +1 / amostras: `cocoon_samples` (a resina), Saber +1 |
+| O ancião na boca da caverna | Serra, caverna | O dragão velho bloqueia, não ataca. **Escolha importante** (primeiro contato antes da dobradiça 3) | imóvel e segurar Rhys: `kaldrun_bond` +2, Rhys −1, Edran +1, Laço +1 / recuar: +1, Edran +1 / mãos abertas: +3, Edran −1, Laço +1 |
+| O acampamento | Serra, acampamento | A quem contar, por R1/R2/R3. **Dobradiça 2B (importante)** | reportar: Godric +2, Poder +1 / segredo: Fuga +1 / só a Godric e Vesemir: Godric +1, Saber +1 (dormente na B) |
+| A segunda Chamada | Serra, acampamento | Rhys anda para a caverna (`rhys_infected`); o estágio segue o que o Guardião fez com o pescador; Edran grita "Rhys!" e o rapaz para | `rhys_estagio` 2 (segurou), 3 (seguiu) ou 1 (Bram) |
+| O nome que para um homem | Serra, acampamento | "Vamos a Namar. Agora."; fumaça de caça no horizonte se o local foi reportado | capítulo VI |
+
+O ancião não tem nome para o grupo ainda: nas cenas é "o dragão" (o nome é do Cap. VII, `kaldrun_name`). Não há luta no Cap. V; quando houver, será na arena com replay.
+
+### 4.7 Proposta, a confirmar pelo Yuri (lote 3)
+
+- As **falas** de todas as cenas do Cap. V.
+- Flags novas: `pescador` (segurou, seguiu ou Bram, gravada na Chamada do Cap. IV: o estágio de Rhys lê isto; sem ela, Edran endurecido vale "seguiu"), `dobradica_2a` (namar, mandato, todos: o Cap. VI abre a viagem à serra de três jeitos), `caverna_relatada` (reportou, segredo, godric: o "local reportado" da hostilidade do Cap. VII e o reencontro do Cap. VI) e `rhys_estagio` (1 a 3).
+- **`promise_broken_edran`** quando há qualquer promessa (a de voltar, do Cap. IV, ou a feita a Wren) e o Guardião segue o mandato.
+- **Seguir o mandato**: o fim ("Qual é o seu nome?") acontece na última noite em Salgueira, antes de Dunstan levar Edran; Namar fica fechada para o Guardião.
+- Os efeitos "mais tarde" ficam para o Cap. VI: Vesemir +1 pelas amostras e Godric −2 pelo segredo.
+- **Dobradiça 2B**: Godric +2 e +1 são aplicados já no Cap. V (ele não está presente, mas os números são ocultos); o −2 do segredo só quando ele descobrir.
+- **H e C no casulo** (H+2 / C+2): somam nos mesmos contadores do Conselho (máximo 20); a hostilidade do Cap. VII lê as flags do casulo, não H e C.
 
 ## 5. Decisões do plano (D1 a D8) como ficaram
 
@@ -114,14 +152,16 @@ Depois do fim do capítulo, o objetivo vira "A estrada continua no próximo cap�
 - **Mapa do continente** de Vhaldoria (as cinco áreas, com a costa e os mares).
 - **Mapa do Sul** com as localidades (Estação, Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar, Charcos de Namar, Altos de Kharven).
 - **Ilustrações das localidades**, em 3/4, 16:9, com espaço para os pontos: Estação de Velária (pátio), Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar (a cidade e o paço), Charcos de Namar.
-- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar.
-- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan.
+- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar; do Cap. V, a tenda do Curador, a serra sem pássaros e a Caverna Muda com o casulo rasgado.
+- **Serra da Caverna Muda** (localidade nova, Rota B no Cap. V).
+- **O ancião** (o dragão velho de cicatrizes de fogo no peito), quando o Yuri quiser vê-lo na cena.
+- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan; do Cap. V, Rhys, Aurelian e Corvin.
 - Ícones dos tipos de localidade e dos pontos de interesse.
 
 ## 7. Próximos passos (propostos)
 
-1. O Yuri lê e aprova as falas e os números do lote 2 (seção 4.4).
-2. **Capítulo V** (O Silêncio Chama) nas duas rotas, subindo `HISTORIA_LIBERADA` para 5.
+1. O Yuri lê e aprova as falas e os números do lote 3 (seção 4.7).
+2. **Capítulo VI** (A Noite dos Nomes): a convergência das rotas no acampamento aos pés da serra, subindo `HISTORIA_LIBERADA` para 6.
 3. **Diário:** as missões principais e o códex (verbetes) numa aba do modo.
 4. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos (o primeiro eco já tem lugar: IN-04 no Conselho).
 5. **Lutas da história na arena:** quando uma cena pedir combate, ele acontece na arena com replay visual (como na Caçada), nunca só em texto.
@@ -129,4 +169,4 @@ Depois do fim do capítulo, o objetivo vira "A estrada continua no próximo cap�
 
 ## 8. Prévia (prints)
 
-`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelo Cap. IV (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do capítulo (`ate` conta as cenas: 5 do comum, mais até 15 na Rota A ou 10 na B). Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).
+`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV e V (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. V (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota; o Cap. V começa em `ate=20` na A e `ate=15` na B). Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).

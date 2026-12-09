@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_B, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -301,13 +301,13 @@ describe('Modo História: o Conselho das Coroas (SISTEMAS.md 3.1)', () => {
 });
 
 describe('Modo História: o Cap. IV inteiro', () => {
-  it('Rota A do prólogo à carta de Velária: capítulo V e "continua em breve"', () => {
+  it('Rota A do prólogo à carta de Velária: capítulo V, e o objetivo vai para Rhys na estrada', () => {
     const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A]);
     expect(e.capitulo).toBe(5);
     expect(e.flags).toMatchObject({ conselho: 'R2', lucan_notice: true, lysenne_bond: true, godric_support: true });
     expect(valorDaRelacao(e, 'alaric')).toBe(18);
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v).toMatchObject({ continuaEmBreve: false, objetivo: { localidade: 'estrada-de-eldervar' } });
     expect(v.capitulo.romano).toBe('V');
   });
 
@@ -317,7 +317,7 @@ describe('Modo História: o Cap. IV inteiro', () => {
     expect(e.flags).toMatchObject({ conselho: 'R3', godric_letter: true, edran_terreno: true });
     expect(valorDaRelacao(e, 'maren')).toBe(14);
     expect(valorDaRelacao(e, 'nerys')).toBe(13);
-    expect(visaoDaHistoria(e).continuaEmBreve).toBe(true);
+    expect(visaoDaHistoria(e)).toMatchObject({ continuaEmBreve: false, objetivo: { localidade: 'serra-muda' } });
   });
 
   it('cada rota só vê o seu lado do mapa', () => {
@@ -342,5 +342,148 @@ describe('Modo História: o Cap. IV inteiro', () => {
     const fundos = new Set(FUNDOS_DA_HISTORIA);
     for (const c of CENAS_DA_HISTORIA) expect(fundos.has(c.fundo), c.id).toBe(true);
     for (const l of LOCALIDADES_DA_HISTORIA) expect(fundos.has(l.fundo), l.id).toBe(true);
+  });
+});
+
+/** Rota A até o fim do Cap. IV (o roteiro de teste) e as primeiras cenas do Cap. V, com a promessa a Wren dada. */
+function capVNaRotaA(promessa: string, curador: string): EstadoDaHistoria {
+  return jogarLista(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A]), [
+    ['c05-a-open', []],
+    ['c05-a-estacao', [promessa]],
+    ['c05-a-rastro', [['po', 'corda']]],
+    ['c05-a-aurelian', [curador]],
+  ]);
+}
+
+/** Rota B até o fim do Cap. IV, com o pedido a Godric e a escolha do pescador. */
+function capVNaRotaB(relatorio: 'a' | 'b' | 'c', pedido: string, pescador: string): EstadoDaHistoria {
+  return jogarLista(ateARota(relatorio, 'b'), [
+    ['c04-b-godric-vesemir', [pedido]],
+    ['c04-b-salgueira', [['raposa', 'bota'], 'b']],
+    ['c04-b-unexamined', [['leito', 'bosque', 'trilha']]],
+    ['c04-b-night-edran', ['b']],
+    ['c04-b-namar', []],
+    ['c04-b-chamada', [pescador]],
+    ['c04-b-namar-knows', []],
+    ['c04-b-council-news', []],
+    ['c04-b-end', []],
+  ]);
+}
+
+describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.3)', () => {
+  it('Rota A até "Qual é o seu nome?": capítulo VI e "continua em breve"', () => {
+    const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5]);
+    expect(e.capitulo).toBe(6);
+    expect(e.flags).toMatchObject({ promise_wren_edran: true, aurelian_secret: true, dobradica_2a: 'namar' });
+    expect(e.flags.promise_broken_edran).toBeUndefined();
+    // Edran: 13 no fim do Cap. IV, +3 por ir a Namar; Wren +3 pela promessa; Aurelian +3 pelo segredo
+    expect(valorDaRelacao(e, 'edran')).toBe(16);
+    expect(valorDaRelacao(e, 'wren')).toBe(21);
+    expect(valorDaRelacao(e, 'aurelian')).toBe(18);
+    // Laço: +1 (Aurelian) +2 (dobradiça) sobre os 2 do Cap. IV
+    expect(e.tendencia.laco).toBe(5);
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('VI');
+  });
+
+  it('Rota B até o nome que para um homem: capítulo VI, Rhys no estágio 2', () => {
+    const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B, ...ROTEIRO_B5]);
+    expect(e.capitulo).toBe(6);
+    expect(e.flags).toMatchObject({ cocoon_prevented: true, kaldrun_bond: 2, caverna_relatada: 'godric', rhys_infected: true, rhys_estagio: 2, pescador: 'segurou' });
+    expect(e.flags.C).toBe(4);
+    expect(valorDaRelacao(e, 'rhys')).toBe(11);
+    expect(valorDaRelacao(e, 'edran')).toBe(19);
+    expect(visaoDaHistoria(e).continuaEmBreve).toBe(true);
+  });
+
+  it('Edran dá o nome conforme a relação: "Novato" abaixo de 25, "Parceiro" a partir de 25', () => {
+    const base = jogarLista(capVNaRotaA('a', 'a'), [['c05-a-decisao', ['a']], ['c05-a-namar', []]]);
+    const textos = (e: EstadoDaHistoria) => executarCena(CENAS_DA_HISTORIA_MAP['c05-a-end'], e, []).passos.map((p) => ('texto' in p ? p.texto : '')).join(' ');
+    expect(textos(base)).toContain('Novato. Até você merecer outro.');
+    const amigo = { ...base, relacoes: { ...base.relacoes, edran: { valor: 25 } } };
+    expect(valorDaRelacao(amigo, 'edran')).toBe(25);
+    expect(textos(amigo)).toContain('Parceiro. (fecha os olhos) Serve?');
+  });
+
+  it('dobradiça 2A: seguir com o mandato quebra a promessa, fecha Namar e o fim fica em Salgueira', () => {
+    const e = jogarLista(capVNaRotaA('a', 'c'), [['c05-a-decisao', ['b']]]);
+    expect(e.flags).toMatchObject({ dobradica_2a: 'mandato', promise_broken_edran: true, church_knows_host: true });
+    // Edran: 13 − 2 (hospital) − 3 (mandato); Godric +2; Poder +1 (hospital) +1 (mandato)
+    expect(valorDaRelacao(e, 'edran')).toBe(8);
+    expect(e.tendencia.poder).toBe(2);
+    const v = visaoDaHistoria(e);
+    expect(v.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta).toBe(false);
+    expect(v.objetivo).toMatchObject({ localidade: 'salgueira' });
+    const fim = jogarLista(e, [['c05-a-end-mandato', []]]);
+    expect(fim.capitulo).toBe(6);
+  });
+
+  it('dobradiça 2A: sem promessa nenhuma, seguir com o mandato não quebra nada; todos a Namar dá saber_early', () => {
+    const rotaA = jogarLista(conselhoNaRotaA('a', 'b', 'b', 'c'), [['c04-e4-closing', []]]);
+    const semPromessa = jogarLista(rotaA, [['c05-a-open', []], ['c05-a-estacao', ['c']], ['c05-a-rastro', [['po', 'corda']]], ['c05-a-aurelian', ['b']]]);
+    expect(semPromessa.flags.edran_despedida).toBe('reconheceu');
+    expect(jogarLista(semPromessa, [['c05-a-decisao', ['b']]]).flags.promise_broken_edran).toBeUndefined();
+    const todos = jogarLista(semPromessa, [['c05-a-decisao', ['c']]]);
+    expect(todos.flags).toMatchObject({ saber_early: true, dobradica_2a: 'todos' });
+    // Saber: +1 (pergunta ao Curador) +2 (todos a Namar), contando na Rota A
+    expect(tendenciaQueConta(todos).saber - tendenciaQueConta(rotaA).saber).toBe(3);
+    expect(valorDaRelacao(todos, 'vesemir') - valorDaRelacao(semPromessa, 'vesemir')).toBe(3);
+    expect(visaoDaHistoria(todos).localidades.find((l) => l.id === 'charcos-de-namar')?.aberta).toBe(true);
+  });
+
+  it('o estágio de Rhys segue o que o Guardião fez com o pescador (segurou 2, seguiu 3, Bram 1)', () => {
+    const ate = (pescador: string) =>
+      jogarLista(capVNaRotaB('c', 'c', pescador), [
+        ['c05-b-open', []],
+        ['c05-b-rhys', []],
+        ['c05-b-cave', [['carcacas', 'botas', 'garras'], 'c']],
+        ['c05-b-kaldrun', ['b']],
+        ['c05-b-decisao', ['a']],
+        ['c05-b-chamada2', []],
+      ]);
+    expect(ate('a').flags.rhys_estagio).toBe(2);
+    expect(ate('b').flags.rhys_estagio).toBe(3);
+    const bram = ate('c');
+    expect(bram.flags).toMatchObject({ rhys_estagio: 1, rhys_infected: true, cocoon_samples: true, kaldrun_bond: 1, caverna_relatada: 'reportou' });
+    // o "segue" sem a flag do pescador (save anterior a ela): Edran endurecido conta como "seguiu"
+    const antigo = { ...ate('b'), flags: { ...ate('b').flags, pescador: undefined as never } };
+    delete (antigo.flags as Record<string, unknown>).pescador;
+    expect(avaliarCondicao({ ou: [{ flag: { id: 'pescador', igual: 'seguiu' } }, { semFlag: 'pescador', flag: { id: 'edran_hardened' } }] }, antigo)).toBe(true);
+  });
+
+  it('o ancião: kaldrun_bond 2, 1 ou 3, e só quem segurou Rhys ouve o obrigado', () => {
+    const naBoca = jogarLista(capVNaRotaB('c', 'c', 'a'), [
+      ['c05-b-open', []],
+      ['c05-b-rhys', []],
+      ['c05-b-cave', [['carcacas', 'botas', 'garras'], 'a']],
+    ]);
+    expect(naBoca.flags).toMatchObject({ cocoon_lair: true });
+    const r = (o: string) => executarCena(CENAS_DA_HISTORIA_MAP['c05-b-kaldrun'], naBoca, [o]);
+    expect([r('a'), r('b'), r('c')].map((x) => x.estado.flags.kaldrun_bond)).toEqual([2, 1, 3]);
+    const obrigado = (o: string) => r(o).passos.some((p) => 'texto' in p && p.texto.includes('Obrigado por segurar meu braço'));
+    expect([obrigado('a'), obrigado('b'), obrigado('c')]).toEqual([true, false, false]);
+    // Laço +1 em "imóvel" e em "mãos abertas" (4.3); recuar não pesa
+    expect([r('a'), r('b'), r('c')].map((x) => x.estado.tendencia.laco - naBoca.tendencia.laco)).toEqual([1, 0, 1]);
+  });
+
+  it('R1 na Rota B: Corvin pergunta da toca e a resposta fica em corvin_met', () => {
+    const r1 = capVNaRotaB('b', 'c', 'a');
+    expect(r1.flags.conselho).toBe('R1');
+    expect(() => executarCena(CENAS_DA_HISTORIA_MAP['c05-b-open'], r1, [])).not.toThrow();
+    expect(executarCena(CENAS_DA_HISTORIA_MAP['c05-b-open'], r1, []).fim).toBe(false);
+    expect(jogar(r1, 'c05-b-open', ['c']).flags.corvin_met).toBe('verdade');
+    // em R3 não há Corvin: a cena termina sem escolha
+    expect(jogar(capVNaRotaB('a', 'b', 'a'), 'c05-b-open', []).flags.corvin_met).toBeUndefined();
+  });
+
+  it('cada rota do Cap. V só vê o seu lado: a serra é da Rota B; Salgueira abre para a Rota A depois do carvalho', () => {
+    const a = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5.slice(0, 3)]));
+    expect(a.localidades.some((l) => l.id === 'serra-muda')).toBe(false);
+    expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(true);
+    expect(a.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta).toBe(false);
+    const b = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B]));
+    expect(b.localidades.find((l) => l.id === 'serra-muda')?.aberta).toBe(true);
+    expect(b.localidades.find((l) => l.id === 'salgueira')?.pontos.some((p) => p.id === 'caravana-do-curador')).toBe(false);
   });
 });

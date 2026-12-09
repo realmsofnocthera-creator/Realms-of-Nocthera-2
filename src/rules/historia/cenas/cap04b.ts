@@ -4,7 +4,7 @@ import type { CenaDaHistoria } from '../tipos';
  * Capítulo IV — Rota B: o campo com Edran. Salgueira, os lugares não examinados, Namar, a Chamada e as notícias do
  * Conselho (decidido sem o Guardião). Fonte: `docs/narrativa/CAP_IV.md` (parte 3, aprovado em 29/11/2026), os nós
  * `b_journey`…`b_end` da árvore e `SISTEMAS.md` (3.1 e 4.3). Os números são os da árvore; as falas foram escritas na
- * implementação (lote 2) e são **proposta, a confirmar** pelo Yuri, assim como os efeitos comentados como proposta.
+ * implementação (lote 2) e foram **aprovadas pelo Yuri em 09/12/2026**.
  */
 
 const SALGUEIRA: CenaDaHistoria = {
@@ -165,9 +165,9 @@ const A_CHAMADA: CenaDaHistoria = {
       importante: true,
       pergunta: 'O que você faz com o homem que anda para o norte?',
       opcoes: [
-        { id: 'a', texto: 'Segurá-lo à força.', efeitos: [{ tipo: 'relacao', npc: 'nerys', n: 3 }, { tipo: 'relacao', npc: 'edran', n: 2 }, { tipo: 'tendencia', eixo: 'laco', n: 1 }], ir: 'segurar' },
-        { id: 'b', texto: 'Segui-lo sem interferir.', efeitos: [{ tipo: 'relacao', npc: 'nerys', n: -2 }, { tipo: 'flag', id: 'edran_hardened', valor: true }, { tipo: 'tendencia', eixo: 'saber', n: 1 }], ir: 'seguir' },
-        { id: 'c', texto: 'Entregá-lo a Bram e às lanternas.', efeitos: [{ tipo: 'relacao', npc: 'bram', n: 2 }], ir: 'bram' },
+        { id: 'a', texto: 'Segurá-lo à força.', efeitos: [{ tipo: 'relacao', npc: 'nerys', n: 3 }, { tipo: 'relacao', npc: 'edran', n: 2 }, { tipo: 'tendencia', eixo: 'laco', n: 1 }, { tipo: 'flag', id: 'pescador', valor: 'segurou' }], ir: 'segurar' },
+        { id: 'b', texto: 'Segui-lo sem interferir.', efeitos: [{ tipo: 'relacao', npc: 'nerys', n: -2 }, { tipo: 'flag', id: 'edran_hardened', valor: true }, { tipo: 'tendencia', eixo: 'saber', n: 1 }, { tipo: 'flag', id: 'pescador', valor: 'seguiu' }], ir: 'seguir' },
+        { id: 'c', texto: 'Entregá-lo a Bram e às lanternas.', efeitos: [{ tipo: 'relacao', npc: 'bram', n: 2 }, { tipo: 'flag', id: 'pescador', valor: 'bram' }], ir: 'bram' },
       ],
     },
     { rotulo: 'segurar', tipo: 'narracao', texto: 'Você e Edran o derrubam na lama. Ele não grita, não luta com raiva: só tenta continuar andando, mesmo no chão.' },

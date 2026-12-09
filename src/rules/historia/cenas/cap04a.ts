@@ -4,7 +4,7 @@ import type { CenaDaHistoria } from '../tipos';
  * Capítulo IV — Rota A: a viagem a Eldervar, a corte do Sul, o Conselho das Coroas e a carta de Velária.
  * Fonte: `docs/narrativa/CAP_IV.md` (parte 2, aprovado em 29/11/2026), os nós `e4_departure`…`e4_closing` da árvore e
  * `SISTEMAS.md` (3.1 e 4.3). Os números de relação, H/C e tendência são os da árvore; as falas foram escritas na
- * implementação (lote 2) e são **proposta, a confirmar** pelo Yuri, assim como os efeitos comentados como proposta.
+ * implementação (lote 2) e foram **aprovadas pelo Yuri em 09/12/2026**.
  */
 
 const PARTIDA: CenaDaHistoria = {
@@ -365,7 +365,7 @@ const ALARIC: CenaDaHistoria = {
       importante: true,
       pergunta: 'O que você responde ao rei?',
       opcoes: [
-        // Hugh +1 e Brenna −1 são proposta (a árvore diz "Hugh aprova; Brenna reprova", sem número)
+        // Hugh +1 e Brenna −1, aprovados pelo Yuri em 09/12/2026 (a árvore diz "Hugh aprova; Brenna reprova", sem número)
         { id: 'a', texto: '"Aceite a ajuda. Eles têm homens e nós não."', efeitos: [{ tipo: 'somar', id: 'H', n: 2 }, { tipo: 'relacao', npc: 'hugh', n: 1 }, { tipo: 'relacao', npc: 'brenna', n: -1 }, { tipo: 'tendencia', eixo: 'poder', n: 1 }], ir: 'aceitar' },
         { id: 'b', texto: '"Recuse. Quem entra em casa alheia depois não sai."', efeitos: [{ tipo: 'somar', id: 'C', n: 2 }, { tipo: 'relacao', npc: 'alaric', n: 2 }, { tipo: 'tendencia', eixo: 'laco', n: 1 }], ir: 'recusar' },
         { id: 'c', texto: '"Não sei. Mas decida olhando para quem vai pagar."', efeitos: [{ tipo: 'relacao', npc: 'alaric', n: 3 }, { tipo: 'tendencia', eixo: 'saber', n: 1 }], ir: 'honesto' },

@@ -3,7 +3,7 @@ import type { DefinicaoDeFlag } from './tipos';
 /**
  * Glossário das flags do modo História (`docs/narrativa/SISTEMAS.md` seções 2, 3 e 7). Uma flag fora daqui é erro:
  * o teste do conteúdo recusa a cena. Vai crescendo a cada capítulo implementado.
- * As marcadas "proposta" nasceram na implementação e esperam o Yuri.
+ * As marcadas "proposta" nasceram na implementação e esperam o Yuri; as do Cap. IV foram aprovadas em 09/12/2026.
  */
 export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   // 3.1: contadores do Conselho (H = a favor da caça; C = a favor da cautela)
@@ -20,7 +20,7 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'lysenne_bond', tipo: 'B', capitulo: 4 },
   // nó e4_arrival_observe da árvore: ele nota os estandartes da Igreja e as ruas vazias ao entardecer
   { id: 'eldervar_observada', tipo: 'B', capitulo: 4 },
-  // proposta: a resolução do Conselho guardada (SISTEMAS.md 3.1 e 3.2: a hostilidade do Cap. VII lê R1, R2 ou R3)
+  // aprovada pelo Yuri em 09/12/2026: a resolução do Conselho guardada (SISTEMAS.md 3.1 e 3.2: a hostilidade do Cap. VII lê R1, R2 ou R3)
   { id: 'conselho', tipo: 'E', capitulo: 4, valores: ['R1', 'R2', 'R3'] },
   // aprovada pelo Yuri em 09/12/2026: como foi a despedida de Edran na Rota A (CAP_V.md, "O rastro de Edran", lê as três)
   { id: 'edran_despedida', tipo: 'E', capitulo: 4, valores: ['promessa', 'fria', 'reconheceu'] },
@@ -29,8 +29,29 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   // aprovadas pelo Yuri em 09/12/2026: o que o Guardião examinou na sala da cria e no acampamento (só memória, sem peso no Conselho)
   { id: 'viu_marcas_da_cria', tipo: 'B', capitulo: 4 },
   { id: 'leu_carta_de_alaric', tipo: 'B', capitulo: 4 },
-  // proposta: Edran contou do terreno perto de Trigalva (Rota B); prepara edran_land_invite (Cap. VIII)
+  // aprovada pelo Yuri em 09/12/2026: Edran contou do terreno perto de Trigalva (Rota B); prepara edran_land_invite (Cap. VIII)
   { id: 'edran_terreno', tipo: 'B', capitulo: 4 },
+  // proposta: o que o Guardião fez com o pescador na Chamada (Rota B); o estágio de Rhys no Cap. V lê isto (CAP_V.md, B6)
+  { id: 'pescador', tipo: 'E', capitulo: 4, valores: ['segurou', 'seguiu', 'bram'] },
+
+  // ---- Capítulo V (SISTEMAS.md 2.2 e 2.3) ----
+  { id: 'promise_wren_edran', tipo: 'B', capitulo: 5 },
+  { id: 'promise_broken_edran', tipo: 'B', capitulo: 5 },
+  { id: 'saber_early', tipo: 'B', capitulo: 5 },
+  { id: 'aurelian_secret', tipo: 'B', capitulo: 5 },
+  { id: 'church_knows_host', tipo: 'B', capitulo: 5 },
+  { id: 'cocoon_lair', tipo: 'B', capitulo: 5 },
+  { id: 'cocoon_prevented', tipo: 'B', capitulo: 5 },
+  { id: 'cocoon_samples', tipo: 'B', capitulo: 5 },
+  { id: 'corvin_met', tipo: 'E', capitulo: 5, valores: ['mentiu', 'calou', 'verdade'] },
+  { id: 'kaldrun_bond', tipo: 'N', capitulo: 5, maximo: 3 },
+  { id: 'rhys_infected', tipo: 'B', capitulo: 5 },
+  // proposta: a dobradiça 2A guardada (o Cap. VI abre a viagem à serra de três jeitos: CAP_VI.md, w_a_v1…v3)
+  { id: 'dobradica_2a', tipo: 'E', capitulo: 5, valores: ['namar', 'mandato', 'todos'] },
+  // proposta: a dobradiça 2B guardada ("local reportado" soma na hostilidade do Cap. VII, SISTEMAS.md 3.2; o reencontro do Cap. VI lê as três)
+  { id: 'caverna_relatada', tipo: 'E', capitulo: 5, valores: ['reportou', 'segredo', 'godric'] },
+  // proposta: o estágio da doença de Rhys na Rota B (1 a 3; CAP_V.md, B6)
+  { id: 'rhys_estagio', tipo: 'N', capitulo: 5, maximo: 3 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

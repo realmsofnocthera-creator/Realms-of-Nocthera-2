@@ -64,6 +64,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'mesa-da-equipe', rotulo: 'Mesa da equipe', tipo: 'lugar', x: 50, y: 52, observacao: 'Canecas, amostras rotuladas e o cheiro de lamparina. Alguém deixou um mapa da floresta aberto.' },
       { id: 'sala-da-cria', rotulo: 'Sala da cria', tipo: 'porta', x: 78, y: 40, observacao: 'A porta fica trancada. Do outro lado, o corpo ressecado da cria, preservado por Vesemir.' },
       { id: 'quadro-de-avisos', rotulo: 'Quadro de avisos', tipo: 'objeto', x: 64, y: 30, observacao: 'Escala de vigias, uma lista de animais avistados fora do território e, embaixo, a letra de Wren: "os pássaros pararam".' },
+      // Cap. V (Rota A): a volta à Estação
+      { id: 'patio-da-estacao', rotulo: 'Pátio', tipo: 'lugar', x: 32, y: 70, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'O pátio está cheio de gente de fora. Dunstan conta as barracas como quem conta goteiras.' },
     ],
   },
   {
@@ -100,6 +102,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // Rota A: o que Edran faz sozinho (só aparece quando há cena)
       { id: 'rastro-de-edran', rotulo: 'Enquanto isso…', tipo: 'pessoa', x: 40, y: 70, condicao: { rota: 'A' } },
       // Rota B: o acampamento com Edran
+      // Cap. V (Rota A): onde Edran se amarrou
+      { id: 'carvalho-de-edran', rotulo: 'Carvalho velho', tipo: 'objeto', x: 50, y: 22, condicao: { rota: 'A', vista: 'c05-a-estacao' }, observacao: 'Os pedaços da corda ainda estão ao pé do tronco. Ninguém teve coragem de recolher.' },
       { id: 'fogueira-de-edran', rotulo: 'Fogueira de Edran', tipo: 'lugar', x: 84, y: 70, condicao: { rota: 'B', vista: 'c04-b-unexamined' }, observacao: 'Cinzas frias e um círculo de pedras. Edran apaga sempre o fogo antes de dormir.' },
     ],
   },
@@ -112,12 +116,15 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 58,
     y: 66,
     fundo: 'vila',
-    aberta: { rota: 'B', vista: 'c04-b-godric-vesemir' },
+    aberta: { ou: [{ rota: 'B', vista: 'c04-b-godric-vesemir' }, { rota: 'A', vista: 'c05-a-rastro' }] },
     trancada: 'O caminho por Salgueira ainda não se abriu para você.',
     pontos: [
       { id: 'casa-dos-hawkins', rotulo: 'Casa dos Hawkins', tipo: 'porta', x: 26, y: 50, observacao: 'Cheiro de pão. No parapeito da janela, o caderno de Wren, aberto numa página cheia de setas.' },
       { id: 'escola-de-maren', rotulo: 'Escola', tipo: 'lugar', x: 70, y: 48, observacao: 'Uma sala só, bancos de madeira e um quadro com a lição de ontem: os nomes dos pássaros da região.' },
       { id: 'poco-da-vila', rotulo: 'Poço', tipo: 'objeto', x: 50, y: 74, observacao: 'A água está mais baixa do que deveria nesta época. Ninguém comenta.' },
+      // Cap. V (Rota A): a caravana do Curador e a tenda onde Edran fica
+      { id: 'caravana-do-curador', rotulo: 'Caravana do Curador', tipo: 'pessoa', x: 46, y: 26, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'Tendas brancas, cheiro de incenso e de febre. Os aldeões esperam em fila, em silêncio.' },
+      { id: 'leito-de-edran', rotulo: 'Edran', tipo: 'pessoa', x: 84, y: 72, condicao: { rota: 'A', vista: 'c05-a-aurelian' } },
     ],
   },
   {
@@ -135,6 +142,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     pontos: [
       { id: 'fogueira-da-estrada', rotulo: 'Fogueira da estrada', tipo: 'lugar', x: 46, y: 68, observacao: 'Um círculo de pedras na beira da estrada. Viajantes param sempre no mesmo lugar.' },
       { id: 'marco-da-estrada', rotulo: 'Marco de pedra', tipo: 'objeto', x: 78, y: 56, observacao: '"Eldervar, 3 dias." Alguém riscou o 3 e escreveu 2 por cima.' },
+      // Cap. V: o cavaleiro que trouxe a carta
+      { id: 'rhys-na-estrada', rotulo: 'Rhys', tipo: 'pessoa', x: 20, y: 60, condicao: { capitulo: { minimo: 5 } } },
     ],
   },
   {
@@ -169,13 +178,39 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 80,
     y: 38,
     fundo: 'pantano',
-    aberta: { rota: 'B', vista: 'c04-b-night-edran' },
+    aberta: {
+      ou: [
+        { rota: 'B', vista: 'c04-b-night-edran' },
+        // Cap. V, Rota A: só quem levou Edran (ou foi com todos) a Namar
+        { rota: 'A', vista: 'c05-a-decisao', ou: [{ flag: { id: 'dobradica_2a', igual: 'namar' } }, { flag: { id: 'dobradica_2a', igual: 'todos' } }] },
+      ],
+    },
     trancada: 'Os vigias de Namar não deixam ninguém passar.',
     pontos: [
       { id: 'posto-dos-vigias', rotulo: 'Posto dos vigias', tipo: 'porta', x: 20, y: 62, observacao: 'Lanças encostadas na parede e uma lanterna sempre acesa, mesmo de dia.' },
       { id: 'lanternas-do-lago', rotulo: 'Lanternas do lago', tipo: 'lugar', x: 56, y: 46, observacao: 'Bram troca o pavio de cada lanterna, uma por uma, sem pressa nenhuma.' },
       { id: 'casa-de-nerys', rotulo: 'Casa de Nerys', tipo: 'porta', x: 82, y: 64, observacao: 'Ervas secando na porta. Lá dentro, um cheiro de terra molhada e de remédio.' },
       { id: 'trilha-da-serra', rotulo: 'Trilha para o norte', tipo: 'lugar', x: 50, y: 18 },
+    ],
+  },
+  {
+    id: 'serra-muda',
+    regiao: 'sul',
+    nome: 'Serra da Caverna Muda',
+    tipo: 'caverna',
+    descricao: 'A serra ao norte de Namar, sem um único pássaro. Numa fenda, a caverna onde nem o eco responde.',
+    x: 62,
+    y: 12,
+    fundo: 'serra',
+    // Cap. V é da Rota B; a Rota A chega aqui no Cap. VI (convergência)
+    visivel: { rota: 'B', vista: 'c04-b-end' },
+    aberta: { rota: 'B', vista: 'c04-b-end' },
+    trancada: 'A serra ainda está longe.',
+    pontos: [
+      { id: 'subida-da-serra', rotulo: 'Trilha da subida', tipo: 'lugar', x: 20, y: 74, observacao: 'Cinzas de fogueiras alheias e marcas de bota. A trilha não é mais só de vocês.' },
+      { id: 'pedra-do-vigia', rotulo: 'Pedra do vigia', tipo: 'lugar', x: 40, y: 50, observacao: 'Uma pedra alta, boa para vigiar. Edran deixou ali um galho fincado: "aqui não se acende fogo".' },
+      { id: 'boca-da-caverna', rotulo: 'Caverna Muda', tipo: 'porta', x: 62, y: 26, observacao: 'A fenda escura na rocha. Um passo para dentro e o mundo para de fazer barulho.' },
+      { id: 'acampamento-da-serra', rotulo: 'Acampamento', tipo: 'lugar', x: 84, y: 66, observacao: 'Um círculo de pedras e as mantas dobradas. Daqui se vê a fenda.' },
     ],
   },
   {

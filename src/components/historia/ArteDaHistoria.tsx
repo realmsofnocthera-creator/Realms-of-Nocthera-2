@@ -313,6 +313,68 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <R x={101} y={52} w={1} h={4} c="#2a2a30" />
     </>
   ),
+  serra: () => (
+    <>
+      <Ceu de="#141a2a" para="#6a5a6a" chao="#2a2a26" nivel={56} />
+      <polygon points="0,56 22,30 40,44 62,14 84,40 104,22 128,46 146,32 160,40 160,56" fill="#2e2e34" />
+      <polygon points="56,22 62,14 68,22 64,24 60,22" fill="#5a5a62" />
+      <polygon points="98,28 104,22 110,30 104,30" fill="#4a4a52" />
+      <polygon points="58,56 62,30 66,56" fill="#0a0a0e" />
+      <R x={0} y={56} w={160} h={34} c="#262620" />
+      <polygon points="40,90 70,58 82,58 120,90" fill="#3a3428" />
+      {[[16, 62], [30, 74], [128, 64], [142, 78], [104, 70]].map(([x, y]) => <R key={x} x={x} y={y} w={6} h={3} c="#3a3a34" />)}
+      <R x={14} y={60} w={1} h={8} c="#1a1a16" />
+      <R x={146} y={58} w={1} h={10} c="#1a1a16" />
+    </>
+  ),
+  caverna: () => (
+    <>
+      <R x={0} y={0} w={160} h={90} c="#08080a" />
+      <polygon points="0,0 160,0 160,90 136,90 128,60 118,30 92,14 60,16 38,32 28,62 22,90 0,90" fill="#1a1816" />
+      <polygon points="38,32 60,16 92,14 118,30 112,34 88,22 64,24 44,36" fill="#24201c" />
+      <ellipse cx={80} cy={52} rx={30} ry={24} fill="#1a1414" />
+      <ellipse cx={80} cy={52} rx={26} ry={21} fill="#0c0a0a" />
+      <polygon points="62,40 70,52 64,66 74,58 80,72 86,58 96,66 90,52 98,40 88,48 80,34 72,48" fill="#2a1e1a" />
+      <polygon points="66,44 72,50 68,58 76,54 80,64 84,54 92,58 88,50 94,44 86,48 80,40 74,48" fill="#120c0a" />
+      {[[56, 36], [104, 38], [58, 66], [102, 64]].map(([x, y]) => <R key={x} x={x} y={y} w={3} h={2} c="#3a2412" />)}
+      <R x={74} y={76} w={14} h={3} c="#0a0a0c" />
+      <R x={76} y={78} w={10} h={2} c="#1a1a22" />
+      {[[34, 78], [44, 82], [116, 80], [126, 76]].map(([x, y]) => <R key={x} x={x} y={y} w={8} h={2} c="#2a2622" />)}
+      <R x={30} y={84} w={4} h={1} c="#4a4038" />
+      <R x={122} y={84} w={4} h={1} c="#4a4038" />
+      <Brilho x={22} y={70} r={14} cor="#ED8A0C" forca={0.18} />
+      <R x={20} y={66} w={2} h={10} c="#3a2412" />
+      <R x={19} y={63} w={4} h={3} c="#ED8A0C" />
+    </>
+  ),
+  caravana: () => (
+    <>
+      <R x={0} y={0} w={160} h={90} c="#3a3630" />
+      <polygon points="0,0 80,0 0,40" fill="#4a453c" />
+      <polygon points="160,0 80,0 160,40" fill="#4a453c" />
+      <polygon points="80,0 60,64 100,64" fill="#5a544a" />
+      <R x={79} y={0} w={2} h={64} c="#2a2620" />
+      <R x={0} y={64} w={160} h={26} c="#2a241c" />
+      {Array.from({ length: 5 }, (_, i) => <R key={i} x={0} y={68 + i * 5} w={160} h={1} c="#221c16" />)}
+      <R x={18} y={56} w={56} h={10} c="#5a4a3a" />
+      <R x={18} y={54} w={56} h={3} c="#d8d0c0" />
+      <R x={20} y={50} w={12} h={5} c="#e8e2d8" />
+      <R x={24} y={66} w={3} h={8} c="#3a2a1a" />
+      <R x={66} y={66} w={3} h={8} c="#3a2a1a" />
+      <R x={84} y={58} w={10} h={2} c="#5a3d22" />
+      <R x={86} y={60} w={2} h={10} c="#3a2412" />
+      <R x={92} y={60} w={2} h={10} c="#3a2412" />
+      {[106, 120, 134].map((x, i) => (
+        <g key={x}>
+          <R x={x} y={50 + (i % 2) * 4} w={2} h={6} c="#e8e2c8" />
+          <R x={x} y={47 + (i % 2) * 4} w={2} h={3} c="#fcd34d" />
+          <Brilho x={x + 1} y={48 + (i % 2) * 4} r={9} cor="#fcd34d" forca={0.3} />
+        </g>
+      ))}
+      <R x={104} y={56} w={36} h={4} c="#5a3d22" />
+      {[[110, 20], [128, 26], [40, 24]].map(([x, y]) => <R key={x} x={x} y={y} w={2} h={10} c="#4a5a3a" />)}
+    </>
+  ),
 };
 
 /** Os fundos que existem (o teste do conteúdo confere que toda cena e localidade usa um destes). */
@@ -334,7 +396,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   godric: '#8a6a3b', vesemir: '#4d6b5a', edran: '#6b4a3a', wren: '#b07a4a', maren: '#8a5a6b', dunstan: '#5a5f6b',
   alaric: '#a8893a', brenna: '#8a3b3b', hugh: '#5a4a7a', ilaria: '#c9a85a', evelyne: '#5a3b7a', lysenne: '#7a5a9a',
   orlan: '#3b4a7a', caelith: '#2f3a4a', severan: '#7a2a2a', lucan: '#c9b98a', tamsyn: '#4a5a4a', ingvar: '#3a3a5a',
-  nerys: '#5a8a7a', bram: '#8a7a3a',
+  nerys: '#5a8a7a', bram: '#8a7a3a', rhys: '#6a8a5a', aurelian: '#d9c98a', corvin: '#5a4a3a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

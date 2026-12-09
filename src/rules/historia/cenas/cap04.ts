@@ -4,9 +4,8 @@ import type { CenaDaHistoria } from '../tipos';
  * Prólogo e Capítulo IV — Conselho das Coroas (parte comum e o começo das duas rotas).
  * Fonte: `docs/narrativa/CAP_IV.md` (aprovado em 29/11/2026), os nós `e4a`…`b_family_choice` da árvore e
  * `SISTEMAS.md` (3.1 e 4.3). Os números (relações, H e C, tendência) são os aprovados; as falas foram escritas na
- * implementação a partir dos nós; as do lote 1 (prólogo até a despedida das rotas) foram aprovadas pelo Yuri em 09/12/2026,
- * e as do lote 2 (a viagem, Eldervar e o Conselho; Salgueira e Namar) são **proposta, a confirmar**. O que é proposta
- * nos efeitos está comentado.
+ * implementação a partir dos nós; as do lote 1 (prólogo até a despedida das rotas) e as do lote 2 (a viagem, Eldervar e o
+ * Conselho; Salgueira e Namar) foram aprovadas pelo Yuri em 09/12/2026.
  */
 
 const PROLOGO: CenaDaHistoria = {
