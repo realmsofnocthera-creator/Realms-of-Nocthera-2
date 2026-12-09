@@ -56,6 +56,16 @@ describe('Rotas do Painel do Mestre', () => {
     expect(dados.permissoes).toContain('papeis.gerir');
   });
 
+  it('/eu?sondar=1 (o atalho do Menu): 200 com papel null para quem não tem papel, sem 403 no console de todo jogador (BUG-OBS-02)', async () => {
+    const comum = await eu(pedido('/api/mestre/eu?sondar=1', 'estranho'));
+    expect(comum.status).toBe(200);
+    expect(await comum.json()).toEqual({ papel: null });
+    const dono = await eu(pedido('/api/mestre/eu?sondar=1', 'dono1'));
+    expect(dono.status).toBe(200);
+    expect(await dono.json()).toMatchObject({ papel: 'dono' });
+    expect((await eu(pedido('/api/mestre/eu?sondar=1', null))).status).toBe(401);
+  });
+
   it('sessão curta (3.5.1.3): só logins dos últimos 30 minutos entram no painel; os mais antigos recebem 401 com sessaoExpirada', async () => {
     const comLogin = (url: string, uid: string, minutosAtras: number) =>
       new NextRequest(`http://localhost${url}`, {

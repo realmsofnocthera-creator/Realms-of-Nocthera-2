@@ -36,8 +36,9 @@ export function AtalhoMestre() {
         return;
       }
       try {
-        const res = await fetch('/api/mestre/eu', { headers: { Authorization: `Bearer ${await usuario.getIdToken()}` } });
-        if (ativo) setVisivel(res.ok);
+        const res = await fetch('/api/mestre/eu?sondar=1', { headers: { Authorization: `Bearer ${await usuario.getIdToken()}` } });
+        const dados = (await res.json().catch(() => ({}))) as { papel?: unknown };
+        if (ativo) setVisivel(res.ok && !!dados.papel);
       } catch {
         if (ativo) setVisivel(false);
       }

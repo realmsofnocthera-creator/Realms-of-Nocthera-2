@@ -3,7 +3,10 @@ import { exigirSessaoRecente, identificar, papelDoUsuario, respostaErroMestre } 
 import { limitarPorConta, limitarPorIp } from '@/server/rateLimit';
 import { DESCRICAO_DO_PAPEL, NOME_DO_PAPEL, permissoesDoPapel } from '@/rules/mestre';
 
-/** Quem sou eu no painel: o papel e as permissões, ou 403 com o uid (para o Dono configurar o ambiente). */
+/**
+ * Quem sou eu no painel: o papel e as permissões, ou 403 com o uid (para o Dono configurar o ambiente). Com `?sondar=1` (o atalho do
+ * Menu), quem não tem papel recebe 200 com `papel: null`.
+ */
 export async function GET(req: NextRequest) {
   try {
     const limiteIp = limitarPorIp(req, 'leitura');
@@ -14,6 +17,8 @@ export async function GET(req: NextRequest) {
 
     const papel = await papelDoUsuario(user.uid);
     if (!papel) {
+      // o atalho do Menu só sonda: responder 403 a todo jogador comum enchia o console de erro (BUG-OBS-02)
+      if (req.nextUrl.searchParams.get('sondar') === '1') return NextResponse.json({ papel: null });
       return NextResponse.json({ error: 'Acesso restrito aos Mestres.', uid: user.uid }, { status: 403 });
     }
     exigirSessaoRecente(user);
