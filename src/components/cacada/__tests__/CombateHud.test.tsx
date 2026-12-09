@@ -28,3 +28,24 @@ describe('HUD da luta', () => {
   });
 });
 
+
+describe('controles da luta durante a abertura (BUG-UI-04)', () => {
+  it('ficam acima da camada da abertura, para o "pular para o fim" receber o toque', async () => {
+    const { ControlesDaLuta } = await import('../CombateCacada');
+    const { AberturaDeBatalha } = await import('@/components/cena/AberturaDeBatalha');
+    const camada = (h: string) => Number(/z-\[(\d+)\]/.exec(h)?.[1] ?? /\bz-(\d+)\b/.exec(h)?.[1] ?? 0);
+    const abertura = camada(renderToStaticMarkup(<AberturaDeBatalha aoTerminar={() => {}} />));
+    const props = { turno: 1, rapido: false, alternarRapido: () => {}, pular: () => {} };
+    expect(camada(renderToStaticMarkup(<ControlesDaLuta {...props} naAbertura />))).toBeGreaterThan(abertura);
+    // depois da abertura, voltam para a camada normal da HUD (abaixo dos painéis do fim)
+    expect(camada(renderToStaticMarkup(<ControlesDaLuta {...props} naAbertura={false} />))).toBe(20);
+  });
+  it('as três lutas com abertura usam os mesmos controles, e o "pular" fecha a abertura', async () => {
+    const fs = await import('node:fs');
+    for (const f of ['src/components/cacada/CombateCacada.tsx', 'src/components/arena/ReplayArena.tsx', 'src/components/testeEquipe/CombateEmGrupo.tsx']) {
+      const codigo = fs.readFileSync(f, 'utf8');
+      expect(codigo, f).toMatch(/<ControlesDaLuta[^/]*naAbertura=\{abertura\}/);
+      expect(codigo, f).toMatch(/pular=\{\(\) => \{ setAbertura\(false\); setIndice\(quadros\.length - 1\); \}\}/);
+    }
+  });
+});

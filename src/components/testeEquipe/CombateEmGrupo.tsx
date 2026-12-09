@@ -1,13 +1,12 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FastForward, Hourglass, SkipForward } from 'lucide-react';
 import { resolveAvatarSrc } from '@/assets/avatars';
 import type { MapaDaCacada as MapaAnimado } from '@/assets/mapasDaCacada';
 import { MapaDaCacada } from '@/components/cacada/MapaDaCacada';
 import { AberturaDeBatalha } from '@/components/cena/AberturaDeBatalha';
 import { SpriteAnimado } from '@/components/cena/SpriteAnimado';
-import { BarraComRastro, BarraDoInimigo, ESTILOS_DA_LUTA, MOLDURA, NumeroFlutuante, Sombra, Status, geometriaDaCena, variacao } from '@/components/cacada/CombateCacada';
+import { BarraComRastro, BarraDoInimigo, ControlesDaLuta, ESTILOS_DA_LUTA, MOLDURA, NumeroFlutuante, Sombra, Status, geometriaDaCena, variacao } from '@/components/cacada/CombateCacada';
 import { EfeitosDeStatus, FaixaDeHabilidade, FxPixelfx, ImpactoDaAcao } from '@/components/cacada/EfeitosDeLuta';
 import { GOLPE_DO_MONSTRO, tintaDosStatus } from '@/assets/efeitosPixelfx';
 import { ALTURA_DE_REFERENCIA_DA_ARTE, ANIMACAO_DO_MONSTRO, animacaoDoHeroi } from '@/lib/cacadaArte';
@@ -248,21 +247,8 @@ export function CombateEmGrupo({ replay, mapa, onFim }: { replay: ReplayDoTeste;
       <p className="sr-only" aria-live="polite">{ultimaLinha}</p>
 
       {/* em cima à esquerda: a rodada e as opções */}
-      <div className="absolute left-2 top-[max(8px,env(safe-area-inset-top))] z-20 flex items-center gap-1.5">
-        <div className="h-10 pl-1.5 pr-3 flex items-center gap-1.5 border-2 font-cinzel font-black text-[18px] text-[#F3E6CC]" style={MOLDURA} aria-label={textoDaFicha(T.turno, { n: q.rodada })}>
-          <Hourglass className="w-5 h-5" style={{ color: '#E9B872' }} aria-hidden="true" />
-          {q.rodada}
-        </div>
-        <button type="button" onClick={() => setRapido((r) => !r)} aria-pressed={rapido} aria-label={rapido ? T.velocidadeNormal : T.velocidadeDobrada}
-          className="w-10 h-10 flex flex-col items-center justify-center border-2 cursor-pointer active:scale-95" style={{ ...MOLDURA, color: rapido ? '#F3C769' : '#E9DCC8' }}>
-          <FastForward className="w-4 h-4" aria-hidden="true" />
-          <span className="text-[9px] font-black leading-none">2x</span>
-        </button>
-        <button type="button" onClick={() => setIndice(quadros.length - 1)} aria-label={T.pularParaOFim}
-          className="w-10 h-10 flex items-center justify-center border-2 cursor-pointer active:scale-95" style={{ ...MOLDURA, color: '#E9DCC8' }}>
-          <SkipForward className="w-5 h-5" aria-hidden="true" />
-        </button>
-      </div>
+      <ControlesDaLuta turno={q.rodada} rapido={rapido} alternarRapido={() => setRapido((r) => !r)} naAbertura={abertura}
+        pular={() => { setAbertura(false); setIndice(quadros.length - 1); }} />
 
       {/* em cima à direita: a vida do chefe */}
       <div className="absolute right-2 top-[max(64px,calc(env(safe-area-inset-top)+56px))] z-20 w-[62%] max-w-[300px]">

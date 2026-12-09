@@ -465,21 +465,8 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
       <p className="sr-only" aria-live="polite">{ultimaLinha}</p>
 
       {/* canto de cima à esquerda: o turno e as opções */}
-      <div className="absolute left-2 top-[max(8px,env(safe-area-inset-top))] z-20 flex items-center gap-1.5" data-tutorial="combate-controles">
-        <div className="h-10 pl-1.5 pr-3 flex items-center gap-1.5 border-2 font-cinzel font-black text-[18px] text-[#F3E6CC]" style={MOLDURA} aria-label={textoDaFicha(T.turno, { n: q.turno })}>
-          <Hourglass className="w-5 h-5" style={{ color: '#E9B872' }} aria-hidden="true" />
-          {q.turno}
-        </div>
-        <button type="button" onClick={() => setRapido((r) => !r)} aria-pressed={rapido} aria-label={rapido ? T.velocidadeNormal : T.velocidadeDobrada}
-          className="w-10 h-10 flex flex-col items-center justify-center border-2 cursor-pointer active:scale-95" style={{ ...MOLDURA, color: rapido ? '#F3C769' : '#E9DCC8' }}>
-          <FastForward className="w-4 h-4" aria-hidden="true" />
-          <span className="text-[9px] font-black leading-none">2x</span>
-        </button>
-        <button type="button" onClick={() => setIndice(quadros.length - 1)} aria-label={T.pularParaOFim}
-          className="w-10 h-10 flex items-center justify-center border-2 cursor-pointer active:scale-95" style={{ ...MOLDURA, color: '#E9DCC8' }}>
-          <SkipForward className="w-5 h-5" aria-hidden="true" />
-        </button>
-      </div>
+      <ControlesDaLuta turno={q.turno} rapido={rapido} alternarRapido={() => setRapido((r) => !r)} naAbertura={abertura}
+        pular={() => { setAbertura(false); setIndice(quadros.length - 1); }} dataTutorial="combate-controles" />
 
       {/* canto de cima à direita: a vida do inimigo */}
       <div className="absolute right-2 top-[max(64px,calc(env(safe-area-inset-top)+56px))] z-20 w-[62%] max-w-[300px]" data-tutorial="combate-inimigo">
@@ -559,6 +546,33 @@ export function Sombra({ x, y, largura, apagada }: { x: number; y: number; largu
 
 /** A moldura escura dos botões e caixas da HUD (vermelho-sangue, como na referência). */
 export const MOLDURA: React.CSSProperties = { backgroundColor: 'rgba(20, 8, 10, 0.86)', borderColor: '#6B1F1F', boxShadow: 'inset 0 0 0 1px #2A0A0C, 0 2px 6px rgba(0,0,0,.6)' };
+
+/**
+ * Os controles do canto de cima (o turno, o 2x e o "pular para o fim"), iguais na Caçada, na Arena e no Teste de Equipe.
+ * Durante a abertura (a camada de tela cheia em `z-[100]`), eles sobem para cima dela: antes, o toque no "pular" caía na
+ * abertura, que só se fechava, e era preciso tocar de novo (BUG-UI-04). `pular` deve fechar a abertura e ir ao fim.
+ */
+export function ControlesDaLuta({ turno, rapido, alternarRapido, pular, naAbertura, dataTutorial }: {
+  turno: number; rapido: boolean; alternarRapido: () => void; pular: () => void; naAbertura: boolean; dataTutorial?: string;
+}) {
+  return (
+    <div className={`absolute left-2 top-[max(8px,env(safe-area-inset-top))] ${naAbertura ? 'z-[110]' : 'z-20'} flex items-center gap-1.5`} data-tutorial={dataTutorial}>
+      <div className="h-10 pl-1.5 pr-3 flex items-center gap-1.5 border-2 font-cinzel font-black text-[18px] text-[#F3E6CC]" style={MOLDURA} aria-label={textoDaFicha(T.turno, { n: turno })}>
+        <Hourglass className="w-5 h-5" style={{ color: '#E9B872' }} aria-hidden="true" />
+        {turno}
+      </div>
+      <button type="button" onClick={alternarRapido} aria-pressed={rapido} aria-label={rapido ? T.velocidadeNormal : T.velocidadeDobrada}
+        className="w-10 h-10 flex flex-col items-center justify-center border-2 cursor-pointer active:scale-95" style={{ ...MOLDURA, color: rapido ? '#F3C769' : '#E9DCC8' }}>
+        <FastForward className="w-4 h-4" aria-hidden="true" />
+        <span className="text-[9px] font-black leading-none">2x</span>
+      </button>
+      <button type="button" onClick={pular} aria-label={T.pularParaOFim}
+        className="w-10 h-10 flex items-center justify-center border-2 cursor-pointer active:scale-95" style={{ ...MOLDURA, color: '#E9DCC8' }}>
+        <SkipForward className="w-5 h-5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
 
 /** Quanto a vida + escudo mudou de um quadro para o outro (negativo = dano, positivo = cura). */
 export function variacao(antes: PainelLuta, agora: PainelLuta): number {
