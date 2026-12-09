@@ -1,0 +1,60 @@
+import type { NpcDaHistoria } from './tipos';
+
+/**
+ * Elenco do modo História. Valor inicial da relação: `docs/narrativa/SISTEMAS.md` 1.1; alcunha (como chama o
+ * Guardião): as fichas (`FICHAS*.md`) e o `CANONE.md`. O Guardião nunca tem nome (D1): nas cenas, as falas dele saem
+ * como "Você", e os outros o chamam pela alcunha (`{apelido:<npc>}` no texto).
+ * As cores só servem ao retrato provisório (a arte final de cada retrato ainda falta).
+ */
+export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
+  // Estação de Velária
+  { id: 'godric', nome: 'Godric Hawkins', inicial: 15, ancora: true, apelido: 'Guardião', cor: '#8a6a3b' },
+  { id: 'vesemir', nome: 'Vesemir Novak', inicial: 20, apelido: 'Guardião', cor: '#4d6b5a' },
+  { id: 'edran', nome: 'Edran Valtor', inicial: 10, apelido: 'Novato', cor: '#6b4a3a' },
+  { id: 'wren', nome: 'Wren Hawkins', inicial: 15, apelido: 'Seu Guarda', cor: '#b07a4a' },
+  { id: 'maren', nome: 'Maren Hawkins', inicial: 12, apelido: 'o Guardião do meu marido', cor: '#8a5a6b' },
+  { id: 'dunstan', nome: 'Dunstan Stroud', inicial: 10, apelido: 'rapaz', cor: '#5a5f6b' },
+  { id: 'ansel', nome: 'Ansel Pryce', inicial: 8, apelido: 'Guarda', cor: '#6b6b4a' },
+  // O Sul
+  { id: 'alaric', nome: 'Alaric Veyrond', inicial: 15, ancora: true, apelido: 'o rapaz de Velária', cor: '#a8893a' },
+  { id: 'brenna', nome: 'Brenna Rathmore', inicial: 12, apelido: 'recruta', cor: '#8a3b3b' },
+  { id: 'hugh', nome: 'Hugh Delaval', inicial: 10, apelido: 'senhor Guardião', cor: '#5a4a7a' },
+  { id: 'ilaria', nome: 'Ilaria Veyrond', inicial: 10, apelido: 'senhor Guardião', cor: '#c9a85a' },
+  { id: 'piers', nome: 'Piers Tallowmere', inicial: 10, apelido: 'cliente', cor: '#7a6a3a' },
+  // Nocthera
+  { id: 'evelyne', nome: 'Evelyne Duskryn', inicial: 12, ancora: true, apelido: 'o Sem-Nome', cor: '#5a3b7a' },
+  { id: 'lysenne', nome: 'Lysenne Duskryn', inicial: 10, apelido: 'Quieto', cor: '#7a5a9a' },
+  { id: 'orlan', nome: 'Orlan Mereth', inicial: 8, apelido: 'o Sem-Sombra', cor: '#3b4a7a' },
+  { id: 'caelith', nome: 'Caelith Ravenor', inicial: 8, apelido: 'Silêncio', cor: '#2f3a4a' },
+  { id: 'tobias', nome: 'Tobias Quillon', inicial: 10, apelido: 'irmão', cor: '#4a6a8a' },
+  // Império e Igreja
+  { id: 'severan', nome: 'Severan Dravik', inicial: 5, ancora: true, apelido: 'o garoto do Sul', cor: '#7a2a2a' },
+  { id: 'lucan', nome: 'Lucan Ardelis', inicial: 8, apelido: 'senhor Guardião', cor: '#c9b98a' },
+  { id: 'aurelian', nome: 'Aurelian Vael', inicial: 15, apelido: 'meu filho', cor: '#d9c98a' },
+  { id: 'cassian', nome: 'Cassian Torvell', inicial: 5, apelido: 'o Sem-Nome', cor: '#5a2a2a' },
+  { id: 'ottilie', nome: 'Ottilie Marrow', inicial: 12, apelido: 'o Anônimo', cor: '#6a5a4a' },
+  { id: 'konrad', nome: 'Konrad Vorsk', inicial: 8, apelido: 'soldado', cor: '#4a3a3a' },
+  // Campo
+  { id: 'rhys', nome: 'Rhys Ashcombe', inicial: 12, apelido: 'veterano', cor: '#6a8a5a' },
+  { id: 'nerys', nome: 'Nerys Aldermere', inicial: 10, apelido: 'Pé-Leve', cor: '#5a8a7a' },
+  { id: 'corvin', nome: 'Corvin Hask', inicial: 6, apelido: 'novato', cor: '#5a4a3a' },
+  { id: 'odo', nome: 'Odo Wickham', inicial: 14, apelido: 'passageiro', cor: '#4a6a7a' },
+  { id: 'zofia', nome: 'Zofia Karst', inicial: 8, apelido: 'civil', cor: '#6a4a5a' },
+  // Nythara
+  { id: 'morvarias', nome: 'As Morvárias', inicial: 5, ancora: true, apelido: 'o Ausente', cor: '#3a5a4a' },
+  { id: 'tamsyn', nome: 'Tamsyn Ulwen', inicial: 8, apelido: 'Visitante', cor: '#4a5a4a' },
+  { id: 'bram', nome: 'Bram Ostrel', inicial: 12, apelido: 'forasteiro', cor: '#8a7a3a' },
+  // Ilhas
+  { id: 'ingvar', nome: 'Ingvar Skarholt', inicial: 3, ancora: true, apelido: 'forasteiro', cor: '#3a3a5a' },
+  { id: 'solva', nome: 'Sölva Hartt', inicial: 10, apelido: 'o Calado', cor: '#5a6a8a' },
+  // Draconianos e outros
+  { id: 'thalvar', nome: 'Thalvar Kess', inicial: 6, apelido: 'o Mudo', cor: '#7a4a2a' },
+  { id: 'orruveth', nome: 'Orruveth', inicial: 5, apelido: 'o Caminhante', cor: '#8a5a2a' },
+  { id: 'ilse', nome: 'Ilse Corrow', inicial: 10, apelido: 'o Que Procura', cor: '#6a3a6a' },
+  { id: 'teodor', nome: 'Teodor', inicial: 10, cor: '#5a5a5a' },
+];
+
+export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));
+
+/** Quem fala como o jogador nas cenas. */
+export const GUARDIAO = 'guardiao';
