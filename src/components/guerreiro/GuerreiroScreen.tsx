@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Lock } from 'lucide-react';
 import type { CharacterDocument, RespostaGuerreiro } from '@/server/characterService';
+import type { ResumoGuerreiroRegistro } from '@/server/persistencia/tipos';
 import { montarChefeGuerreiro } from '@/game/guerreiro';
 import { dificuldadesDoGuerreiro, EMBLEMAS_POR_VITORIA, emblemasDoPersonagem } from '@/lib/guerreiroTela';
 import { EMBLEMA_RARIDADE_MAP, EmblemaRaridade } from '@/rules/emblemas';
@@ -146,31 +147,41 @@ export function GuerreiroScreen({ character, onCharacterChange, tokenFresco }: G
           <div role="alert" className="rounded px-2 py-1.5 text-xs font-semibold" style={{ backgroundColor: colors.status.danger, color: colors.text.primary }}>{erro}</div>
         )}
 
-        {etapa.tipo === 'resultado' && (() => {
-          const g = etapa.resposta.guerreiro;
-          const ganhos = g.emblemas;
-          return (
-            <section aria-label="Resultado da Provação do Guerreiro" className="flex flex-col gap-2.5">
-              <div className="rounded-sm border-2 p-3 text-center flex flex-col gap-1" style={{ backgroundColor: colors.background.secondary, borderColor: g.venceu ? '#F3C769' : colors.status.danger }}>
-                <div className="font-cinzel font-black text-2xl" style={{ color: g.venceu ? '#F3C769' : '#FF8A80' }}>{g.venceu ? 'Chefe derrotado!' : 'Você foi derrotado'}</div>
-                <div className="text-sm" style={{ color: colors.text.secondary }}>{g.nome} · {g.mecanicaNome}</div>
-                {g.venceu ? (
-                  <div className="flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-sm font-cinzel font-bold mt-1" aria-label="Emblemas ganhos">
-                    {ganhos.map((e, i) => <span key={`${e.tipoId}-${i}`} className="inline-flex items-center gap-1" style={{ color: EMBLEMA_RARIDADE_MAP[e.raridade as EmblemaRaridade]?.cor }}><IconeDoEmblema tipo={e.tipoId} tamanho={32} className="w-8 h-8" />Emblema {e.nome} ({EMBLEMA_RARIDADE_MAP[e.raridade as EmblemaRaridade]?.nome})</span>)}
-                  </div>
-                ) : (
-                  <div className="text-sm mt-1" style={{ color: '#FF8A80' }}>Sem emblemas desta vez. Tente de novo amanhã.</div>
-                )}
-                {g.primeiraVitoria && g.dificuldade < 10 && <div className="font-cinzel font-bold" style={{ color: '#5FCB6A' }}>A dificuldade {romano[g.dificuldade]} foi liberada!</div>}
-              </div>
-              <button type="button" onClick={() => setEtapa({ tipo: 'dificuldades' })}
-                className="py-2 rounded font-cinzel font-bold text-sm cursor-pointer" style={{ backgroundColor: colors.accent.primary, color: colors.background.secondary }}>
-                Voltar aos chefes
-              </button>
-            </section>
-          );
-        })()}
+        {etapa.tipo === 'resultado' && <ResultadoDoGuerreiro g={etapa.resposta.guerreiro} aoVoltar={() => setEtapa({ tipo: 'dificuldades' })} />}
       </div>
     </main>
+  );
+}
+
+/**
+ * O resultado da Provação do Guerreiro, depois da luta. Como a janela da Caçada, é um diálogo com nome, e o foco vai para o título
+ * para o leitor de tela anunciar quem venceu (BUG-A11Y-01).
+ */
+export function ResultadoDoGuerreiro({ g, aoVoltar }: { g: ResumoGuerreiroRegistro; aoVoltar: () => void }) {
+  const { colors } = NOCTHERA_THEME;
+  const titulo = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    titulo.current?.focus();
+  }, []);
+  const ganhos = g.emblemas;
+  return (
+    <section role="dialog" aria-labelledby="resultado-do-guerreiro" className="flex flex-col gap-2.5">
+      <div className="rounded-sm border-2 p-3 text-center flex flex-col gap-1" style={{ backgroundColor: colors.background.secondary, borderColor: g.venceu ? '#F3C769' : colors.status.danger }}>
+        <h2 ref={titulo} id="resultado-do-guerreiro" tabIndex={-1} className="font-cinzel font-black text-2xl outline-none" style={{ color: g.venceu ? '#F3C769' : '#FF8A80' }}>{g.venceu ? 'Chefe derrotado!' : 'Você foi derrotado'}</h2>
+        <div className="text-sm" style={{ color: colors.text.secondary }}>{g.nome} · {g.mecanicaNome}</div>
+        {g.venceu ? (
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-sm font-cinzel font-bold mt-1" aria-label="Emblemas ganhos">
+            {ganhos.map((e, i) => <span key={`${e.tipoId}-${i}`} className="inline-flex items-center gap-1" style={{ color: EMBLEMA_RARIDADE_MAP[e.raridade as EmblemaRaridade]?.cor }}><IconeDoEmblema tipo={e.tipoId} tamanho={32} className="w-8 h-8" />Emblema {e.nome} ({EMBLEMA_RARIDADE_MAP[e.raridade as EmblemaRaridade]?.nome})</span>)}
+          </div>
+        ) : (
+          <div className="text-sm mt-1" style={{ color: '#FF8A80' }}>Sem emblemas desta vez. Tente de novo amanhã.</div>
+        )}
+        {g.primeiraVitoria && g.dificuldade < 10 && <div className="font-cinzel font-bold" style={{ color: '#5FCB6A' }}>A dificuldade {romano[g.dificuldade]} foi liberada!</div>}
+      </div>
+      <button type="button" onClick={aoVoltar}
+        className="py-2 rounded font-cinzel font-bold text-sm cursor-pointer" style={{ backgroundColor: colors.accent.primary, color: colors.background.secondary }}>
+        Voltar aos chefes
+      </button>
+    </section>
   );
 }
