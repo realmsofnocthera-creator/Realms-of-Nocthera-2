@@ -89,6 +89,19 @@ describe('Integridade: regras do ritmo (6.5-4)', () => {
     expect(doMestre.get('u1')!.ritmo!.acoes).toBe(TETO_DE_ACOES_POR_HORA + 1);
   });
 
+  it('o ouro resgatado do Correio (presente do Mestre, prêmios) não acende "Muito ouro em uma hora"; o resgate ainda conta como ação (BUG-INT-01)', () => {
+    const teto = tetoDeOuroPorHora(30);
+    const ganho = { uid: 'u1', tipo: 'ganho' as const, quantidade: teto * 2, moeda: 'ouro' as const, motivo: 'Correio: Presente do Mestre', criadoEm: T0.toISOString() };
+    for (const op of ['correio:resgatar', 'correio:resgatarTudo']) {
+      const gravados = new Map([['u1', char()]]);
+      expect(observarJogadores(op, new Map([['u1', char()]]), gravados, [ganho as never], [], T0)).toEqual([]);
+      expect(gravados.get('u1')!.ritmo).toMatchObject({ acoes: 1, ouro: 0 });
+    }
+    // o mesmo ouro ganho numa luta acende o sinal
+    const luta = new Map([['u1', char()]]);
+    expect(observarJogadores('combate', new Map([['u1', char()]]), luta, [ganho as never], [], T0).map((r) => r.tipo)).toEqual(['ouroPorHora']);
+  });
+
   it('leitura tolerante do ritmo', () => {
     expect(ritmoDoDocumento({ hora: 'x' })).toBeUndefined();
     expect(ritmoDoDocumento({ hora: '2026-10-24T13', acoes: 3.7, ouro: -1, marcas: [1, 'a', 2], avisados: ['ritmoDeRobo', 'falso'] })).toEqual({

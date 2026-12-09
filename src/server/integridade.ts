@@ -98,6 +98,11 @@ const SEM_RITMO = new Set([
   'chat:desbloquear',
 ]);
 const contaNoRitmo = (operacao: string) => !SEM_RITMO.has(operacao) && !operacao.startsWith('alterar:');
+/**
+ * O resgate do Correio conta como ação, mas o ouro dele não: todo presente do Correio foi criado pelo servidor (Mestre, Arena, VIP,
+ * passes, Chefe Mundial), e o Mercado e o Leilão só mandam itens por ele. Contar dava falso positivo com o presente do Mestre (BUG-INT-01).
+ */
+const OURO_FORA_DO_RITMO: ReadonlySet<string> = new Set(['correio:resgatar', 'correio:resgatarTudo']);
 
 /**
  * Soma a ação ao ritmo de cada jogador gravado (troca o personagem em `gravados`) e devolve as entradas novas da fila
@@ -135,7 +140,7 @@ export function observarJogadores(
       if (antes?.ritmo) gravados.set(uid, { ...depois, ritmo: antes.ritmo });
       continue;
     }
-    const ouro = transacoes.filter((t) => t.uid === uid && (t.moeda ?? 'ouro') === 'ouro' && t.tipo === 'ganho' && !t.semRegistro).reduce((s, t) => s + t.quantidade, 0);
+    const ouro = OURO_FORA_DO_RITMO.has(operacao) ? 0 : transacoes.filter((t) => t.uid === uid && (t.moeda ?? 'ouro') === 'ouro' && t.tipo === 'ganho' && !t.semRegistro).reduce((s, t) => s + t.quantidade, 0);
     const niveis = Math.max(0, (depois.nivel ?? 1) - (antes?.nivel ?? depois.nivel ?? 1));
     const ritmo = somarRitmo(antes?.ritmo, { ouro, niveis }, agora);
     const novos = sinaisDoRitmo(ritmo, depois.nivel ?? 1).filter((s) => !ritmo.avisados.includes(s.tipo));
