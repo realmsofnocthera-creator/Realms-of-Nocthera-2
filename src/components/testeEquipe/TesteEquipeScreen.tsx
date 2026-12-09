@@ -9,7 +9,7 @@ import { ArteDaCarta } from '@/components/alma/ArteDaCarta';
 import { CombateEmGrupo } from './CombateEmGrupo';
 import { CATEGORIAS_DO_TESTE, NOMES_DAS_DIFICULDADES, TAMANHO_MAXIMO_DA_PARTY, TAMANHO_MINIMO_DO_TESTE, type CartaGanha, type CategoriaDoTeste, type ReplayDoTeste, type ResultadoDaParty } from '@/rules/testeEquipe';
 import { TEXTOS_DO_TESTE_EQUIPE as T } from '@/rules/textosDoTesteEquipe';
-import { indiceDaRaridade, maiorRaridadeDaDificuldade, podeIniciar, segmentosDoFeixe } from '@/lib/testeEquipeTela';
+import { chaveDoResultadoVisto, indiceDaRaridade, maiorRaridadeDaDificuldade, podeIniciar, resultadoAindaNaoVisto, segmentosDoFeixe } from '@/lib/testeEquipeTela';
 import type { EstadoDoTeste } from '@/server/testeEquipe';
 
 type Token = () => Promise<string | null>;
@@ -18,6 +18,24 @@ const DOURADO = '#F3C769';
 const SUB = '#C8A25A';
 /** Enquanto está numa party, a tela recarrega sozinha para ver quem entrou e quem marcou "Pronto". */
 const ATUALIZAR_A_CADA_MS = 15_000;
+
+/** O `em` do último resultado da party já mostrado neste aparelho (sem armazenamento, só nesta visita). */
+const vistosNestaVisita = new Map<string, string>();
+function lerVisto(partyId: string): string | null {
+  try {
+    return window.localStorage.getItem(chaveDoResultadoVisto(partyId)) ?? vistosNestaVisita.get(partyId) ?? null;
+  } catch {
+    return vistosNestaVisita.get(partyId) ?? null;
+  }
+}
+function marcarVisto(partyId: string, em: string) {
+  vistosNestaVisita.set(partyId, em);
+  try {
+    window.localStorage.setItem(chaveDoResultadoVisto(partyId), em);
+  } catch {
+    // sem armazenamento (aba anônima, cota): fica só nesta visita
+  }
+}
 
 type Vista = 'testes' | 'party' | 'dificuldades' | 'recompensas';
 
@@ -94,6 +112,18 @@ export function TesteEquipeScreen({ tokenFresco }: { tokenFresco: Token }) {
     }
   }, [estado, abriu]);
 
+  // BUG-EQUIPE-01: os outros membros veem o resultado da luta que o líder iniciou (sem o replay e sem as cartas, que só o líder recebe)
+  useEffect(() => {
+    if (!party || !estado || luta || ocupado) return;
+    const r = resultadoAindaNaoVisto(party, lerVisto(party.id));
+    if (!r) return;
+    marcarVisto(party.id, r.em);
+    const regra = estado.testes.find((t) => t.categoria === r.categoria)?.dificuldades.find((d) => d.dificuldade === r.dificuldade);
+    setDesfecho({ resultado: r, cacos: regra?.cacos ?? 0, poeira: regra?.poeira ?? 0, diamantes: 0, cartas: [] });
+    setAviso(null);
+    setVista('recompensas');
+  }, [party, estado, luta, ocupado]);
+
   const agir = async (acao: string, extra: Record<string, unknown> = {}): Promise<Record<string, unknown> | null> => {
     setOcupado(true);
     setAviso(null);
@@ -104,7 +134,11 @@ export function TesteEquipeScreen({ tokenFresco }: { tokenFresco: Token }) {
       return null;
     }
     setAviso({ texto: String(r.dados.mensagem ?? T.feito), erro: false });
-    setEstado(r.dados.estado as EstadoDoTeste);
+    // quem inicia vê a luta pela resposta: o resultado gravado na party já conta como visto
+    const novoEstado = r.dados.estado as EstadoDoTeste;
+    const em = (r.dados.resultado as ResultadoDaParty | undefined)?.em;
+    if (em && novoEstado?.minhaParty) marcarVisto(novoEstado.minhaParty.id, em);
+    setEstado(novoEstado);
     return r.dados;
   };
 

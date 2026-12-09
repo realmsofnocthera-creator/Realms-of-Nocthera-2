@@ -1,5 +1,5 @@
 import type { EmblemaRaridade } from '@/rules/emblemas';
-import type { MembroDaParty } from '@/rules/testeEquipe';
+import type { MembroDaParty, PartyDocumento, ResultadoDaParty } from '@/rules/testeEquipe';
 
 /** Lógica da tela do Teste de Equipe (feixes da party, quem pode iniciar e a raridade mais alta de cada dificuldade), sem React. */
 
@@ -37,3 +37,17 @@ export function podeIniciar(c: CondicoesParaIniciar): boolean {
   if (!c.souLider || c.membros < 2 || !c.todosProntos || !c.liberada) return false;
   return c.custo === 'selo' ? c.selos > 0 : c.chaves > 0;
 }
+
+/**
+ * O resultado da party que a tela deste jogador ainda não mostrou (BUG-EQUIPE-01). A luta roda na resposta de quem a inicia; os outros
+ * membros só ficam sabendo pelo `ultimoResultado` da party, que chega na próxima atualização da tela. `vistoEm` é o `em` do último
+ * resultado já mostrado neste aparelho.
+ */
+export function resultadoAindaNaoVisto(party: Pick<PartyDocumento, 'ultimoResultado'> | null | undefined, vistoEm: string | null): ResultadoDaParty | null {
+  const r = party?.ultimoResultado;
+  if (!r || !r.em || r.em === vistoEm) return null;
+  return r;
+}
+
+/** Onde a tela guarda (no navegador) o `em` do último resultado já mostrado de cada party. */
+export const chaveDoResultadoVisto = (partyId: string) => `nocthera.testeEquipe.visto.${partyId}`;
