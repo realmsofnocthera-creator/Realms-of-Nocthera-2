@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import type { CharacterDocument } from '@/server/characterService';
 import type { RespostaDoLabirinto } from '@/server/labirinto';
 import type { AcaoDoLabirinto, EstadoDaCorrida } from '@/game/labirinto';
@@ -17,6 +16,9 @@ import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
 import { ANIMACAO_DO_GUARDIAO, ICONE_DA_SALA, ICONE_DO_ITEM_DO_LABIRINTO, iconeDaBencao, posicoesDasPortas } from '@/assets/labirintoUi';
 import { MapaDaCacada } from '@/components/cacada/MapaDaCacada';
 import { SpriteAnimado } from '@/components/cena/SpriteAnimado';
+import { CabecalhoDoLivro } from '@/components/provacoes/CabecalhoDoLivro';
+import { TEXTOS_DAS_PROVACOES } from '@/rules/textosDasProvacoes';
+import { textoDaFicha } from '@/rules/textosDaFicha';
 
 interface LabirintoScreenProps {
   character: CharacterDocument;
@@ -169,11 +171,10 @@ export function LabirintoScreen({ character, onCharacterChange, tokenFresco, est
         <MapaDaCacada estrela={0} mapa={MAPAS_DO_LABIRINTO.normal} style={{ inset: 0, width: '100%', height: '100%' }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(8,6,12,0.65) 0%, rgba(8,6,12,0.5) 45%, rgba(8,6,12,0.82) 100%)' }} />
       </div>
-      <header className="relative w-full max-w-xl flex items-center justify-between rounded px-3 py-2" style={{ backgroundColor: PAINEL }}>
-        <Link href="/provacoes" className="text-sm underline" style={{ color: colors.text.secondary }}>{T.voltar}</Link>
-        <h1 className="font-cinzel text-xl tracking-wider">{T.titulo}</h1>
-        <span className="w-12" />
-      </header>
+      {/* o mesmo cabeçalho de pergaminho das Provações, de onde o Labirinto sai (BUG-UI-05) */}
+      <div className="relative w-full max-w-xl [container-type:inline-size]">
+        <CabecalhoDoLivro titulo={T.titulo} voltarPara="/provacoes" rotuloVoltar={T.voltar} jogador={textoDaFicha(TEXTOS_DAS_PROVACOES.jogador, { nome: character.nome, nivel: character.nivel })} />
+      </div>
       {erro && <p role="alert" className="relative w-full max-w-xl rounded border px-3 py-2 text-sm" style={{ borderColor: '#c0392b', color: '#ffb4a8', backgroundColor: PAINEL }}>{erro}</p>}
       {!dados && <p className="relative text-sm">{T.carregando}</p>}
 
