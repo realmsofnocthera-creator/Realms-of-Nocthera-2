@@ -26,18 +26,20 @@ interface Buraco {
 /**
  * Onde o vídeo deixou buracos (verdes) para o jogo preencher, medidos no quadro de 1024 x 1536, e quando cada um aparece.
  * Vitória: o retrato, a barra de XP, a de ouro e os 5 espólios. Derrota: o retrato e os dois botões.
+ * O `t` é o instante em que o vídeo COMEÇA a abrir o buraco (medido quadro a quadro, 40 por segundo, em 09/12/2026): antes ele era o
+ * instante em que o buraco terminava de abrir e, com o fade de 200 ms, a caixa ficava vazia por até 0,35 s (BUG-UI-02).
  */
 export const BURACOS = {
   vitoria: {
-    retrato: { x: 104, y: 656, l: 256, a: 256, t: 1.45 },
-    xp: { x: 408, y: 744, l: 512, a: 40, t: 1.7 },
-    ouro: { x: 472, y: 840, l: 448, a: 48, t: 1.9 },
-    espolios: [104, 272, 440, 608, 776].map((x, i) => ({ x, y: 1048, l: 136, a: 136, t: [2.24, 2.4, 2.57, 2.74, 2.9][i] })),
+    retrato: { x: 104, y: 656, l: 256, a: 256, t: 1.3 },
+    xp: { x: 408, y: 744, l: 512, a: 40, t: 1.55 },
+    ouro: { x: 472, y: 840, l: 448, a: 48, t: 1.8 },
+    espolios: [104, 272, 440, 608, 776].map((x, i) => ({ x, y: 1048, l: 136, a: 136, t: [2.125, 2.3, 2.45, 2.625, 2.8][i] })),
     /** os botões ficam embaixo do painel, onde o vídeo escreve "toque para continuar" */
     botoes: { x: 60, y: 1372, l: 904, a: 92, t: 3.0 },
   },
   derrota: {
-    retrato: { x: 384, y: 688, l: 256, a: 256, t: 1.7 },
+    retrato: { x: 384, y: 688, l: 256, a: 256, t: 1.55 },
     repetir: { x: 180, y: 1078, l: 664, a: 86, t: 2.0 },
     voltar: { x: 180, y: 1206, l: 664, a: 86, t: 2.17 },
   },

@@ -624,7 +624,11 @@ export function BarraDoInimigo({ painel, modoDano }: { painel: PainelLuta; /** n
     <div className="flex flex-col items-end gap-1" role="group" aria-label={textoDaFicha(T.inimigo, { nome: painel.nome, n: painel.nivel })}>
       <div className="flex items-baseline gap-2 font-cinzel text-[#F3E6CC]" style={{ textShadow: '1px 1px 0 #000, -1px -1px 0 #000' }}>
         <span className="text-[11px] font-bold truncate max-w-[150px]">{painel.nome}</span>
-        <span className="text-[14px] font-black">{painel.escudo > 0 && <span className="text-[#BFE0FF] mr-1">+{Math.round(painel.escudo)}</span>}{Math.round(painel.hp)}/{painel.hpMax}</span>
+        <span className="text-[14px] font-black">{Math.round(painel.hp)}/{painel.hpMax}</span>
+        {/* o escudo num selo à parte, depois da vida: colado, "+1353" e "494/3494" liam "+1353494/3494" (BUG-UI-02) */}
+        {painel.escudo > 0 && (
+          <> <span className="text-[12px] font-black text-[#BFE0FF] px-1 rounded-sm border border-[#5AA7F0]/70 bg-[#1F5FA8]/45" aria-label={textoDaFicha(T.escudoDoInimigo, { n: Math.round(painel.escudo) })}>+{Math.round(painel.escudo)}</span></>
+        )}
       </div>
       <div className="flex items-center w-full">
         <span className="relative z-10 -mr-2 w-9 h-9 shrink-0 rotate-45 border-2 flex items-center justify-center" style={MOLDURA}>

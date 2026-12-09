@@ -7,6 +7,7 @@ export const TEXTOS_DO_COMBATE = {
   hp: 'HP',
   vida: 'Vida {hp} de {max}',
   escudo: 'Sobreescudo {n} de {max}',
+  escudoDoInimigo: 'Escudo {n}',
   nivel: 'Nível {n}',
   inimigo: '{nome}, nível {n}',
   danoCausado: 'Dano causado',

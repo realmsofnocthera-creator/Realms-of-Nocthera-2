@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { BarraVidaEscudo, geometriaDaCena } from '../CombateCacada';
+import { BarraDoInimigo, BarraVidaEscudo, geometriaDaCena } from '../CombateCacada';
 
 const painel = { nome: 'Lobo', nivel: 3, hp: 30, hpMax: 60, escudo: 5, escudoMax: 10, status: [], enfurecido: false } as never;
 
@@ -19,4 +19,12 @@ describe('HUD da luta', () => {
     // o monstro fica abaixo da barra de vida do inimigo
     expect(g.monstro.pes - g.monstro.altura).toBeGreaterThan(110);
   });
+  it('o escudo do inimigo vem num selo separado depois da vida, não colado no número (BUG-UI-02)', () => {
+    const h = renderToStaticMarkup(<BarraDoInimigo painel={{ nome: 'Morthalak', nivel: 40, hp: 494, hpMax: 3494, escudo: 1353, escudoMax: 2000, status: [], enfurecido: false }} />);
+    const texto = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(texto).toContain('494/3494 +1353');
+    expect(texto).not.toContain('+1353494');
+    expect(h).toContain('aria-label="Escudo 1353"');
+  });
 });
+

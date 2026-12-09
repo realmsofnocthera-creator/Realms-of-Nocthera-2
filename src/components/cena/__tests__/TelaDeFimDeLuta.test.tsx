@@ -23,6 +23,14 @@ describe('telas de vitória e de derrota', () => {
       expect(b.y + b.a).toBeLessThanOrEqual(1536);
     }
   });
+  it('cada caixa aparece quando o vídeo começa a abrir o buraco dela, não depois (BUG-UI-02; medido quadro a quadro, 40 por segundo)', () => {
+    expect(BURACOS.vitoria.retrato.t).toBeLessThanOrEqual(1.3);
+    expect(BURACOS.vitoria.xp.t).toBeLessThanOrEqual(1.55);
+    expect(BURACOS.vitoria.ouro.t).toBeLessThanOrEqual(1.8);
+    const abre = [2.125, 2.3, 2.45, 2.625, 2.8];
+    BURACOS.vitoria.espolios.forEach((b, i) => expect(b.t).toBeLessThanOrEqual(abre[i]));
+    expect(BURACOS.derrota.retrato.t).toBeLessThanOrEqual(1.55);
+  });
   it('a vitória mostra XP, ouro, espólios e os dois botões', () => {
     const h = renderToStaticMarkup(
       <TelaDeFimDeLuta tipo="vitoria" retrato="/x.webp" xp={{ ganho: 48, progresso: 0.5 }} ouro={35} espolios={espoliosDaLuta([{ materialId: 'orbe-de-armadura', quantidade: 2 }])}
