@@ -90,8 +90,8 @@ const WREN: CenaDaHistoria = {
       texto: 'O corpo ressecado está sobre a mesa de pedra. Você pode examinar a sala antes de dizer alguma coisa.',
       minimo: 2,
       pontos: [
-        { id: 'corpo', rotulo: 'O corpo da cria', x: 50, y: 52, texto: 'A pele colou nos ossos como papel molhado que secou. Não há ferida, mordida ou corte. Só a falta de tudo.' },
-        { id: 'marcas', rotulo: 'Marcas sob as costelas', x: 58, y: 62, texto: 'Sob as costelas, linhas finas e escuras, como raízes por dentro da pele. Vesemir não escreveu nada sobre isso.', efeitos: [{ tipo: 'flag', id: 'viu_marcas_da_cria', valor: true }] },
+        { id: 'corpo', rotulo: 'O corpo da cria', x: 40, y: 40, texto: 'A pele colou nos ossos como papel molhado que secou. Não há ferida, mordida ou corte. Só a falta de tudo.' },
+        { id: 'marcas', rotulo: 'Marcas sob as costelas', x: 64, y: 58, texto: 'Sob as costelas, linhas finas e escuras, como raízes por dentro da pele. Vesemir não escreveu nada sobre isso.', efeitos: [{ tipo: 'flag', id: 'viu_marcas_da_cria', valor: true }] },
         { id: 'caderno', rotulo: 'O caderno de Wren', x: 22, y: 66, texto: 'Desenhos da cria, de pássaros e, nas margens, datas. Muitas datas, com setas apontando para o mesmo lado.' },
         { id: 'janela', rotulo: 'A janela', x: 82, y: 28, texto: 'Lá fora, a floresta. Nenhum pássaro. Você percebe que não lembra de quando ouviu o último.' },
       ],

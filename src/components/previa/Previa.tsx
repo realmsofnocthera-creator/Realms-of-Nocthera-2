@@ -38,6 +38,8 @@ import type { RespostaDoPoco } from '@/server/poco';
 import type { EspacoDaRuna } from '@/rules/runas';
 import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
+import type { HistoriaDaPrevia } from '@/game/historia/roteiroDeTeste';
+import { HistoriaScreen } from '@/components/historia/HistoriaScreen';
 
 /** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
 function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
@@ -92,8 +94,10 @@ function RunasDaPrevia({ inicial, aba, runa }: { inicial: CharacterDocument; aba
   return <RunasPanel character={c} idToken="previa" onCharacterChange={setC} abaInicial={aba} runaInicial={runa} />;
 }
 
-export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition } }) {
+export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition }; historia?: HistoriaDaPrevia }) {
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
+  // o modo História sem login: historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N
+  if (cena === 'historia' && historia) return <HistoriaScreen tokenFresco={async () => null} visaoInicial={historia.visao} telaInicial={historia.tela} resumoInicial={historia.resumo} passoInicial={historia.passo} semAnimacao />;
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
   if (cena === 'ficha' || cena === 'arma' || cena === 'minha-arma' || cena === 'minha-peca') {

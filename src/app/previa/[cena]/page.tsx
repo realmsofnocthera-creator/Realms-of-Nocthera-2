@@ -6,6 +6,7 @@ import { resolverCombate, type Combatente } from '@/game/combat';
 import { MONSTROS_CACADA } from '@/rules/cacada';
 import { guardiaoDoLabirinto } from '@/game/labirinto';
 import { GUARDIAO } from '@/rules/labirinto';
+import { historiaDaPrevia } from '@/game/historia/roteiroDeTeste';
 
 /**
  * Prévia das telas para tirar print (scripts/previa/capturar.cjs): renderiza a tela de verdade com um personagem de teste, sem login.
@@ -26,5 +27,7 @@ export default async function PaginaDePrevia({ params, searchParams }: { params:
         ...(opcoes.runas ? { equipamento: { bonusDanoFisicoPercentual: 0, bonusDanoMagicoPercentual: 0, bonusChanceCriticoPontos: 0, bonusChanceEfeitosPontos: 0, statusArma: [], elementosArma: [], sobreescudoMaximo: 20000, habilidadesArmadura: { 'runa:escudo': 4, 'runa:perfurante': 8, 'runa:barreira': 8, 'runa:renasc': 8, 'runa:grito': 12 } } } : {}) }
     : null;
   const luta = monstro && heroiDeTeste ? { resultado: resolverCombate(heroiDeTeste, monstro, 7), monstro } : undefined;
-  return <Previa cena={cena} opcoes={opcoes} luta={luta} />;
+  // o modo História: o estado vem de um caminho fixo pelo Cap. IV, calculado aqui no servidor
+  const historia = cena === 'historia' ? historiaDaPrevia(opcoes) : undefined;
+  return <Previa cena={cena} opcoes={opcoes} luta={luta} historia={historia} />;
 }

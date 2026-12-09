@@ -1,0 +1,259 @@
+'use client';
+
+import React from 'react';
+
+/**
+ * Arte PROVISÓRIA do modo História, desenhada por código numa grade pequena (160×90) com bordas duras, para ler como
+ * pixel art. Fica até chegar a arte final (ilustrações das localidades, das cenas, os retratos e os mapas):
+ * a lista do que falta está em `docs/MODO_HISTORIA.md`.
+ */
+
+type Px = { x: number; y: number; w: number; h: number; c: string };
+const R = ({ x, y, w, h, c }: Px) => <rect x={x} y={y} width={w} height={h} fill={c} />;
+
+function Ceu({ de, para, chao, nivel = 60 }: { de: string; para: string; chao: string; nivel?: number }) {
+  const faixas = 6;
+  return (
+    <>
+      {Array.from({ length: faixas }, (_, i) => (
+        <rect key={i} x={0} y={(i * nivel) / faixas} width={160} height={nivel / faixas + 1} fill={misturar(de, para, i / (faixas - 1))} />
+      ))}
+      <rect x={0} y={nivel} width={160} height={90 - nivel} fill={chao} />
+    </>
+  );
+}
+
+function misturar(a: string, b: string, t: number): string {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function Arvore({ x, base, alt, cor, tronco = '#1a120b' }: { x: number; base: number; alt: number; cor: string; tronco?: string }) {
+  const larg = Math.round(alt * 0.55);
+  return (
+    <>
+      <rect x={x - 1} y={base - 4} width={2} height={4} fill={tronco} />
+      <polygon points={`${x},${base - alt} ${x - larg / 2},${base - 4} ${x + larg / 2},${base - 4}`} fill={cor} />
+    </>
+  );
+}
+
+function Floresta({ base, cores, semente = 1 }: { base: number; cores: string[]; semente?: number }) {
+  return (
+    <>
+      {cores.map((cor, camada) =>
+        Array.from({ length: 12 }, (_, i) => {
+          const x = ((i * 37 + camada * 19 + semente * 11) % 172) - 6;
+          const alt = 18 + ((i * 13 + camada * 7) % 14) + camada * 6;
+          return <Arvore key={`${camada}-${i}`} x={x} base={base + camada * 6} alt={alt} cor={cor} />;
+        }),
+      )}
+    </>
+  );
+}
+
+function Brilho({ x, y, r, cor, forca = 0.5 }: { x: number; y: number; r: number; cor: string; forca?: number }) {
+  return (
+    <>
+      {[1, 0.66, 0.33].map((k, i) => (
+        <rect key={i} x={x - r * k} y={y - r * k * 0.7} width={r * 2 * k} height={r * 1.4 * k} fill={cor} opacity={forca * (0.25 + i * 0.25)} />
+      ))}
+    </>
+  );
+}
+
+function Fogueira({ x, y }: { x: number; y: number }) {
+  return (
+    <>
+      <Brilho x={x} y={y - 3} r={22} cor="#ED8A0C" forca={0.35} />
+      <R x={x - 6} y={y} w={12} h={2} c="#3a2412" />
+      <R x={x - 3} y={y - 5} w={6} h={5} c="#c2410c" />
+      <R x={x - 2} y={y - 8} w={4} h={4} c="#ED8A0C" />
+      <R x={x - 1} y={y - 10} w={2} h={3} c="#fcd34d" />
+    </>
+  );
+}
+
+function Parede({ cor, escura, nivel = 64 }: { cor: string; escura: string; nivel?: number }) {
+  return (
+    <>
+      <R x={0} y={0} w={160} h={nivel} c={cor} />
+      {Array.from({ length: 16 }, (_, i) => <R key={i} x={i * 10} y={0} w={1} h={nivel} c={escura} />)}
+      <R x={0} y={nivel} w={160} h={90 - nivel} c={escura} />
+      {Array.from({ length: 6 }, (_, i) => <R key={`t${i}`} x={0} y={nivel + 4 + i * 5} w={160} h={1} c={misturar(escura, '#000000', 0.3)} />)}
+    </>
+  );
+}
+
+const CENAS: Record<string, () => React.ReactElement> = {
+  prologo: () => (
+    <>
+      <Ceu de="#05070d" para="#1a2433" chao="#0c120f" nivel={62} />
+      <R x={118} y={10} w={10} h={10} c="#e8e2c8" />
+      <R x={120} y={12} w={3} h={3} c="#c9c2a4" />
+      <Brilho x={123} y={15} r={16} cor="#e8e2c8" forca={0.15} />
+      <Floresta base={66} cores={['#0f1a1a', '#0a1210', '#060a08']} semente={3} />
+    </>
+  ),
+  floresta: () => (
+    <>
+      <Ceu de="#1b2a2a" para="#3c4a3a" chao="#1d2a1a" nivel={58} />
+      <Floresta base={62} cores={['#2a3d2c', '#1f2f22', '#142018']} semente={5} />
+      <R x={0} y={70} w={160} h={20} c="#18231a" />
+      <R x={70} y={70} w={40} h={20} c="#2a2418" />
+    </>
+  ),
+  acampamento: () => (
+    <>
+      <Ceu de="#070b16" para="#1d2238" chao="#1a1a12" nivel={50} />
+      {[12, 40, 77, 101, 140].map((x, i) => <R key={i} x={x} y={6 + (i % 3) * 5} w={1} h={1} c="#d5c7a4" />)}
+      <Floresta base={52} cores={['#10181c', '#0b1114']} semente={2} />
+      <polygon points="58,58 46,72 70,72" fill="#4a3a28" />
+      <polygon points="58,58 58,72 70,72" fill="#3a2c1e" />
+      <polygon points="104,56 94,70 114,70" fill="#3d3a2a" />
+      <R x={28} y={42} w={22} h={8} c="#5a3d22" />
+      <R x={28} y={40} w={22} h={2} c="#7a5a32" />
+      <R x={30} y={50} w={4} h={4} c="#2a1a0c" />
+      <R x={44} y={50} w={4} h={4} c="#2a1a0c" />
+      {[118, 126, 134, 142].map((x) => <R key={x} x={x} y={42} w={2} h={10} c="#4a3420" />)}
+      <R x={116} y={45} w={30} h={1} c="#4a3420" />
+      <Fogueira x={80} y={58} />
+    </>
+  ),
+  estacao: () => (
+    <>
+      <Ceu de="#2a2238" para="#6a4a3a" chao="#2a2418" nivel={56} />
+      <Floresta base={34} cores={['#2a2a2a']} semente={7} />
+      <R x={14} y={20} w={132} h={38} c="#4a3624" />
+      <polygon points="8,22 80,6 152,22" fill="#2a1d12" />
+      {Array.from({ length: 13 }, (_, i) => <R key={i} x={14 + i * 10} y={22} w={1} h={36} c="#3a2a1a" />)}
+      <R x={28} y={34} w={12} h={24} c="#24170d" />
+      <R x={38} y={45} w={1} h={2} c="#ED8A0C" />
+      <R x={118} y={30} w={12} h={28} c="#24170d" />
+      <R x={120} y={42} w={1} h={2} c="#ED8A0C" />
+      <R x={96} y={24} w={14} h={10} c="#8a6a3b" />
+      <R x={98} y={26} w={10} h={1} c="#e2d6b6" />
+      <R x={98} y={29} w={7} h={1} c="#e2d6b6" />
+      <R x={64} y={44} w={32} h={4} c="#6a4a2a" />
+      <R x={66} y={48} w={2} h={6} c="#3a2612" />
+      <R x={92} y={48} w={2} h={6} c="#3a2612" />
+      <Brilho x={80} y={40} r={10} cor="#fcd34d" forca={0.25} />
+      <R x={56} y={70} w={48} h={2} c="#3a2a1a" />
+      {[56, 64, 72, 88, 96, 102].map((x) => <R key={x} x={x} y={64} w={2} h={14} c="#4a3420" />)}
+      <R x={76} y={66} w={10} h={12} c="#5a4028" />
+    </>
+  ),
+  'sala-godric': () => (
+    <>
+      <Parede cor="#3a2a1c" escura="#24180e" />
+      <R x={88} y={18} w={30} h={22} c="#c9b98a" />
+      <R x={92} y={22} w={8} h={2} c="#6b4a3a" />
+      <R x={102} y={28} w={12} h={2} c="#6b4a3a" />
+      <R x={94} y={33} w={14} h={1} c="#6b4a3a" />
+      <R x={12} y={52} w={136} h={8} c="#5a3d22" />
+      <R x={12} y={50} w={136} h={2} c="#7a5a32" />
+      <R x={40} y={44} w={14} h={6} c="#e2d6b6" />
+      <R x={42} y={46} w={10} h={1} c="#8a7a5a" />
+      <R x={44} y={43} w={6} h={2} c="#8a2a2a" />
+      <R x={120} y={46} w={6} h={5} c="#d5c7a4" />
+      <R x={126} y={47} w={2} h={2} c="#d5c7a4" />
+      <R x={20} y={36} w={4} h={14} c="#6a4a2a" />
+      <Brilho x={22} y={34} r={18} cor="#fcd34d" forca={0.3} />
+      <R x={20} y={32} w={4} h={4} c="#fcd34d" />
+    </>
+  ),
+  'sala-da-cria': () => (
+    <>
+      <Parede cor="#22262a" escura="#14171a" nivel={60} />
+      {Array.from({ length: 5 }, (_, i) => <R key={i} x={0} y={i * 12 + 6} w={160} h={1} c="#1a1d20" />)}
+      <R x={124} y={14} w={16} h={16} c="#1a2a22" />
+      <R x={131} y={14} w={1} h={16} c="#14171a" />
+      <R x={124} y={21} w={16} h={1} c="#14171a" />
+      <R x={52} y={50} w={56} h={8} c="#4a4a4a" />
+      <R x={56} y={58} w={6} h={14} c="#3a3a3a" />
+      <R x={98} y={58} w={6} h={14} c="#3a3a3a" />
+      <polygon points="60,50 70,42 86,40 100,44 104,50" fill="#6a5a44" />
+      <R x={68} y={44} w={2} h={6} c="#4a3a2a" />
+      <R x={76} y={42} w={2} h={8} c="#4a3a2a" />
+      <R x={88} y={50} w={8} h={1} c="#2a1a2a" />
+      <R x={90} y={52} w={6} h={1} c="#2a1a2a" />
+      <R x={28} y={58} w={14} h={2} c="#e2d6b6" />
+      <R x={30} y={60} w={10} h={10} c="#3a2a1a" />
+      <R x={112} y={44} w={2} h={6} c="#e2d6b6" />
+      <R x={112} y={42} w={2} h={2} c="#fcd34d" />
+      <Brilho x={113} y={44} r={20} cor="#fcd34d" forca={0.22} />
+    </>
+  ),
+  vila: () => (
+    <>
+      <Ceu de="#3a4a5a" para="#8a7a5a" chao="#3a3a22" nivel={56} />
+      {[20, 60, 104].map((x) => (
+        <g key={x}>
+          <R x={x} y={40} w={28} h={18} c="#6a5038" />
+          <polygon points={`${x - 3},42 ${x + 14},30 ${x + 31},42`} fill="#4a2a1a" />
+        </g>
+      ))}
+    </>
+  ),
+  cidade: () => (
+    <>
+      <Ceu de="#3a3a5a" para="#a08a5a" chao="#4a4232" nivel={58} />
+      {[10, 36, 62, 98, 124].map((x, i) => <R key={x} x={x} y={28 + (i % 2) * 8} w={24} h={34} c="#6a6458" />)}
+      <R x={70} y={14} w={20} h={46} c="#7a7468" />
+      <polygon points="68,16 80,4 92,16" fill="#8a2a2a" />
+    </>
+  ),
+  pantano: () => (
+    <>
+      <Ceu de="#1a2a2a" para="#3a4a3a" chao="#1a2a24" nivel={54} />
+      <R x={0} y={62} w={160} h={28} c="#20342e" />
+      {[24, 70, 118].map((x) => (
+        <g key={x}>
+          <R x={x} y={44} w={1} h={18} c="#3a2a1a" />
+          <R x={x - 1} y={42} w={3} h={3} c="#fcd34d" />
+          <Brilho x={x} y={43} r={8} cor="#fcd34d" forca={0.3} />
+        </g>
+      ))}
+    </>
+  ),
+};
+
+/** Ilustração provisória de uma localidade ou cena (preenche o pai, 16:9). */
+export function FundoDaHistoria({ fundo, escuro = 0 }: { fundo: string; escuro?: number }) {
+  const Cena = CENAS[fundo] ?? CENAS.floresta;
+  return (
+    <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" className="absolute inset-0 w-full h-full" aria-hidden>
+      <Cena />
+      {escuro > 0 && <rect x={0} y={0} width={160} height={90} fill="#000" opacity={escuro} />}
+    </svg>
+  );
+}
+
+/** Cores dos retratos provisórios (o elenco fica no servidor; aqui só a cor de cada um). */
+const COR_DO_RETRATO: Record<string, string> = {
+  godric: '#8a6a3b', vesemir: '#4d6b5a', edran: '#6b4a3a', wren: '#b07a4a', maren: '#8a5a6b', dunstan: '#5a5f6b',
+  alaric: '#a8893a', brenna: '#8a3b3b', hugh: '#5a4a7a', ilaria: '#c9a85a', evelyne: '#5a3b7a', lysenne: '#7a5a9a',
+  orlan: '#3b4a7a', caelith: '#2f3a4a', severan: '#7a2a2a', lucan: '#c9b98a', tamsyn: '#4a5a4a', ingvar: '#3a3a5a',
+  nerys: '#5a8a7a', bram: '#8a7a3a',
+};
+
+/** Retrato provisório: busto em blocos, com a cor do personagem. */
+export function RetratoDaHistoria({ quem, nome, lado = 'esquerda' }: { quem: string; nome: string; lado?: 'esquerda' | 'direita' }) {
+  const cor = COR_DO_RETRATO[quem] ?? '#5a5a5a';
+  const escura = misturar(cor, '#000000', 0.45);
+  const pele = quem === 'guardiao' ? '#3a3530' : '#c9a886';
+  return (
+    <svg viewBox="0 0 24 28" shapeRendering="crispEdges" className="w-full h-full" style={{ transform: lado === 'direita' ? 'scaleX(-1)' : undefined }} role="img" aria-label={nome}>
+      <rect x={3} y={18} width={18} height={10} fill={cor} />
+      <rect x={3} y={18} width={18} height={2} fill={escura} />
+      <rect x={10} y={16} width={4} height={3} fill={misturar(pele, '#000000', 0.2)} />
+      <rect x={7} y={6} width={10} height={11} fill={pele} />
+      <rect x={6} y={4} width={12} height={4} fill={escura} />
+      <rect x={6} y={6} width={2} height={8} fill={escura} />
+      <rect x={16} y={6} width={2} height={6} fill={escura} />
+      <rect x={9} y={11} width={2} height={1} fill="#1a120b" />
+      <rect x={13} y={11} width={2} height={1} fill="#1a120b" />
+    </svg>
+  );
+}

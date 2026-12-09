@@ -72,7 +72,7 @@ npx next dev -p 3100 &                                   # deixe ligado; a 1ª v
 node scripts/previa/capturar.cjs <pasta> "livro?e=11" "grau2?estado=pronto" "mochila" "bestiario"
 ```
 
-Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `gemas?aba=gemas` (com os filtros de tipo, raridade e habilidade), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`, `labirinto?estado=inicio|portas|portas2|altar|mercador|fim[&d=infernal]`, `provacoes[?nivel=N]`, `luta?monstro=<id>` (inclui `besta-das-raizes` e `viuva-alada`, no mapa do Labirinto). Ao criar uma tela ou seção nova, acrescente a cena em
+Cenas: `gemas?aba=purificar|gemas|lapidar[&gema=g1][&novas=1][&lapidar=g1]`, `resgate` (aba Gemas), `gemas?aba=gemas` (com os filtros de tipo, raridade e habilidade), `ferreiro`, `livro?e=<estrela>`, `bestiario`, `mochila`, `armaduras`, `ficha?pecas=<0-5>&arma=1`, `arma?pecas=<0-5>&base=<id da arma>&cat=<categoria>`, `minha-arma`, `minha-peca`, `grau2?estado=faltam|pronto|liberado|animando`, `labirinto?estado=inicio|portas|portas2|altar|mercador|fim[&d=infernal]`, `provacoes[?nivel=N]`, `luta?monstro=<id>` (inclui `besta-das-raizes` e `viuva-alada`, no mapa do Labirinto), `historia?tela=continente|regiao|local|cena|resumo[&ate=N][&rota=a|b][&local=<id>][&cena=<id>][&r=<respostas>][&passo=N]` (Modo História). Ao criar uma tela ou seção nova, acrescente a cena em
 `Previa.tsx`. Confira o print antes de enviar, e mande-o ao Yuri (ou diga que a mudança não tem parte visual).
 
 ### Arte do Grau II e arte provisória
@@ -118,5 +118,6 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 - `docs/EXEMPLO_EQUIPAMENTOS_SERAPHYEL.md` — o conjunto Divino do Seraphyel (12★), o modelo aprovado: a Mítica, a Divina, a armadura só Divina e os bônus de conjunto; os 12 da 12★ já estão no jogo (sem arte e sem efeito de combate das exclusivas e das passivas).
 - `docs/ARTE_DAS_ARMAS_GRAU_2.md` — a arte FINAL das 40 armas do Grau II (aprovada pelo Yuri em 02/12/2026) (ElevenLabs + pixelagem com o codixel + aura nas que evoluem): como foi feita, onde está e a proveniência.
 - `docs/LABIRINTO_DAS_RAIZES.md` — o modo Labirinto das Raízes (03/12/2026): decisões do Yuri (normal 15 andares e Infernal 30, itens, corrida diária, sem gemas exclusivas), o que já está no código, balanceamento e pendências; sem ranking; mapas e Guardiões do Yuri (04/12).
+- `docs/MODO_HISTORIA.md` — o Modo História (09/12/2026): visual novel + point-and-click (continente → região → localidade → cena), motor próprio em `src/game/historia/`, estado só no servidor em `historias/{uid}`, conteúdo do lote 1 (Cap. IV) e as propostas a confirmar.
 - `docs/PODER_TOTAL.md` — o que conta no Poder Total e o Poder máximo hoje (03/12/2026, proposta a confirmar): pesos por bônus e simulação por classe.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.
