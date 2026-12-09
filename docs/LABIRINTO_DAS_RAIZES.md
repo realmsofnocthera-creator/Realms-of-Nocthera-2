@@ -31,7 +31,7 @@
 - **Bênçãos das Raízes:** 8 bênçãos em 3 raridades (Comum 1×, Rara 2× e Lendária 3× o pico do bônus de gema equivalente (uma bênção vale de 1 a 3 gemas Divinas)). Valem só na corrida e usam os ganchos que o motor já tem (dano final, roubo de vida, regeneração, reflexo, penetração, redução de dano, dano crítico).
 - **HP e escudo passam de andar para andar.** Perder encerra a corrida; os itens já ganhos ficam. Desistir também encerra, e a tentativa do dia se vai.
 - **Monstros antigos:** 12% das lutas (7★ a 9★). O resto é 10★ no início, 10★ e 11★ no meio e 11★ e 12★ no fim.
-- **Itens por andar:** normal 1 Fragmento (elite 2); infernal 1 Seiva Abissal (elite 2); o Guardião dá 1 Núcleo (normal) ou 1 Âmago (infernal). Mais Gema Bruta (20% normal, 30% infernal) e Pó Prismático (30% e 40%) por andar.
+- **Itens por andar:** normal 2 Fragmentos (elite 3; eram 1 e 2, BAL-07 do ciclo de testes de 09/12/2026, proposta); infernal 1 Seiva Abissal (elite 2); o Guardião dá 1 Núcleo (normal) ou 1 Âmago (infernal). Mais Gema Bruta (20% normal, 30% infernal) e Pó Prismático (30% e 40%) por andar.
 - **Segurança:** o servidor resolve as lutas; o cliente só escolhe a ação e manda o andar (o clique duplo não age no andar errado).
 
 ## Balanceamento (simulação, 20 dias por classe, 6 classes, nível 60)

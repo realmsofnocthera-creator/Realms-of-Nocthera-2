@@ -47,8 +47,10 @@ export const DEFINICOES_DO_LABIRINTO: readonly DefinicaoDoLabirinto[] = [
     nome: 'Labirinto das Raízes',
     andares: 15,
     itemDoAndar: ID_FRAGMENTO_DE_RAIZES,
-    quantidadeDoAndar: 1,
-    quantidadeDaElite: 2,
+    // 2 por andar e 3 na Elite (eram 1 e 2): os 8 nós de Fragmento da Árvore somam 216, e uma corrida inteira rendia ~14
+    // (BAL-07, ciclo de testes de 09/12/2026). Proposta, a confirmar pelo Yuri
+    quantidadeDoAndar: 2,
+    quantidadeDaElite: 3,
     itemDoChefe: ID_NUCLEO_DE_RAIZES,
     escala: { primeiro: 1, ultimoComum: 2.3, chefe: 2.8 },
     chanceDeGemaBruta: 20,

@@ -72,7 +72,7 @@ describe('Labirinto das Raízes (servidor)', () => {
     expect(r.resultado).toBeDefined();
     if (r.resultado!.vencedor === 'personagem') {
       expect(r.corrida?.andaresVencidos).toBe(1);
-      expect((await getCharacterByUid('l4'))!.inventario?.[ID_FRAGMENTO_DE_RAIZES]).toBe(1);
+      expect((await getCharacterByUid('l4'))!.inventario?.[ID_FRAGMENTO_DE_RAIZES]).toBe(2);
       await expect(agirNoLabirinto('l4', { andar: 1, acao: { tipo: 'porta', indice: 0 } }, { agora: DIA1 })).rejects.toThrow(MENSAGEM_DO_LABIRINTO.desatualizado);
     } else {
       expect(r.corrida?.resultado).toBe('derrota');

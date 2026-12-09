@@ -78,8 +78,8 @@ describe('Labirinto das Raízes (regras puras)', () => {
 
   it('as recompensas: Fragmento no normal, Núcleo no chefe; Seiva Abissal no infernal, Âmago no chefe', () => {
     const s = criarSorteioDaSemente(1);
-    expect(recompensaDoAndar('normal', 'luta', s)[ID_FRAGMENTO_DE_RAIZES]).toBe(1);
-    expect(recompensaDoAndar('normal', 'elite', s)[ID_FRAGMENTO_DE_RAIZES]).toBe(2);
+    expect(recompensaDoAndar('normal', 'luta', s)[ID_FRAGMENTO_DE_RAIZES]).toBe(2); // BAL-07: eram 1 e 2
+    expect(recompensaDoAndar('normal', 'elite', s)[ID_FRAGMENTO_DE_RAIZES]).toBe(3);
     expect(recompensaDoAndar('normal', 'chefe', s)).toEqual({ [ID_NUCLEO_DE_RAIZES]: 1 });
     expect(recompensaDoAndar('infernal', 'luta', s)[ID_SEIVA_ABISSAL]).toBe(1);
     expect(recompensaDoAndar('infernal', 'chefe', s)).toEqual({ [ID_AMAGO_DA_ARVORE_MORTA]: 1 });
@@ -138,11 +138,11 @@ describe('Labirinto das Raízes (a corrida)', () => {
     let e = novaCorrida('normal', '2026-12-03', 1000);
     e = passoDoLabirinto(e, { tipo: 'porta', indice: e.portas.indexOf('luta') }, VENCE(800), sorteio()).estado;
     expect(e.hp).toBe(800);
-    expect(e.ganhos[ID_FRAGMENTO_DE_RAIZES]).toBe(1);
+    expect(e.ganhos[ID_FRAGMENTO_DE_RAIZES]).toBe(2);
     const passo = passoDoLabirinto(e, { tipo: 'porta', indice: Math.max(0, e.portas.indexOf('luta')) }, PERDE, sorteio());
     expect(passo.estado.fase).toBe('fim');
     expect(passo.estado.resultado).toBe('derrota');
-    expect(passo.estado.ganhos[ID_FRAGMENTO_DE_RAIZES]).toBe(1);
+    expect(passo.estado.ganhos[ID_FRAGMENTO_DE_RAIZES]).toBe(2);
     expect(() => passoDoLabirinto(passo.estado, { tipo: 'porta', indice: 0 }, VENCE(1), sorteio())).toThrow();
   });
 
