@@ -1,6 +1,6 @@
 # Modo História — motor próprio, mapa e cenas
 
-**Data:** 10/12/2026. **Status:** os **Capítulos IV a VII inteiros** estão no código, nas duas rotas: o Ato II está fechado e o Ato III começou (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes; lote 5: o Capítulo VII, A Última Vigília, e as **lutas da história na arena**). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**, os lotes 3 e 4 em **10/12/2026** ("Pode continuar" e "Perfeito, continue"); as falas e os números do lote 5 marcados como proposta (seção 4.13) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 7.
+**Data:** 10/12/2026. **Status:** os **Capítulos IV a VIII inteiros** estão no código, nas duas rotas: o Ato II está fechado e o Ato III vai pela metade (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes; lote 5: o Capítulo VII, A Última Vigília, e as **lutas da história na arena**; lote 6: o Capítulo VIII, Dias de Falsa Paz). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**, os lotes 3 e 4 em **10/12/2026** ("Pode continuar" e "Perfeito, continue"); no lote 5, o Yuri mandou seguir em 10/12/2026 ("Continue"). As falas e os números do lote 6 marcados como proposta (seção 4.16) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 8.
 
 Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SECUNDARIAS.md` e `docs/narrativa/` (trazidos do branch da narrativa). Pedido do Yuri: o botão **História** (acima de Arena) abre um modo próprio, em estilo **visual novel com point-and-click**, com um **motor novo** (não o do Painel do Mestre) e o progresso salvo no Firestore.
 
@@ -16,7 +16,7 @@ Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SE
 
 | Camada | Onde | O que tem |
 |---|---|---|
-| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts` a `cap07.ts`, com arquivos `a`/`b` por rota nos Caps. IV e V), os inimigos das lutas (`inimigos.ts`) e a liberação (`HISTORIA_LIBERADA`) |
+| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts` a `cap08.ts`, com arquivos `a`/`b` por rota nos Caps. IV e V), os inimigos das lutas (`inimigos.ts`) e a liberação (`HISTORIA_LIBERADA`) |
 | Motor puro | `src/game/historia/` | `estado.ts` (estado, leitura tolerante, condições, efeitos e as regras do plano 5.4), `cena.ts` (executar a cena, validar o conteúdo, listar todos os caminhos), `visao.ts` (o mapa resolvido que vai para a tela), `luta.ts` (o inimigo de uma luta da história e a semente) |
 | Servidor | `src/server/historia.ts` | Ler o mapa, mostrar a cena até a próxima decisão, concluir a cena numa transação |
 | API | `src/app/api/historia/` | `GET /api/historia`, `POST /api/historia/cena`, `POST /api/historia/cena/concluir` |
@@ -197,7 +197,7 @@ Fonte: `docs/narrativa/CAP_VII.md` (aprovado em 29/11/2026), os nós `x_*` da á
 - **P3, a morte por escolha:** Kaldrun cobre a retirada com a última chama e cai de pé; o demônio sobe ferido.
 - **P4, o ancião vive:** a autoridade recua; o fogo velho está mais baixo; Teodor anota tudo para a Igreja.
 
-### 4.13 Proposta, a confirmar pelo Yuri (lote 5)
+### 4.13 Lote 5: o Yuri mandou seguir em 10/12/2026 ("Continue")
 
 - As **falas** de todas as cenas do Cap. VII.
 - **A luta do P1:** o ancião com 1,6× a vida e 0,5× o ataque do monstro-base (escamoso, de nível perto do personagem), sem XP nem ouro; o texto segue igual na vitória e na derrota.
@@ -206,6 +206,34 @@ Fonte: `docs/narrativa/CAP_VII.md` (aprovado em 29/11/2026), os nós `x_*` da á
 - **P4:** Thalvar +3. **P2:** Thalvar −4 e, na Rota B, Edran −2.
 - **P3** soma `demon_weaker` +1 (o demônio escapa ferido; regra 3.4 aprovada).
 - A **alcunha pública** do Guardião depois do confronto (CAP_VII.md, 8) ficou para o Cap. VIII.
+
+### 4.14 Lote 6: o Capítulo VIII, Dias de Falsa Paz
+
+Fonte: `docs/narrativa/CAP_VIII.md` (aprovado em 29/11/2026), os nós `y_*` da árvore e as seções 2.4, 3.4 e 4.3 do `SISTEMAS.md`. As duas rotas fazem o capítulo juntas: o regresso na serra, a cura em Namar (os Charcos agora abrem para a Rota A também) e os dias em Salgueira (ponto novo: **Praça**).
+
+| Cena | Onde | O que acontece | Efeitos |
+|---|---|---|---|
+| O regresso (dia 1) | Acampamento do mandato | O tom pelo P1 a P4 (Corvin pago, Thalvar hostil; Thalvar de costas e o olhar de Edran na B; a vigília de Thalvar; o ancião vivo e marcado pela Igreja). Wren e Maren esperam em Salgueira. **Interlúdio não jogável:** a mesa de mapas em Valdren, com Salgueira marcada (em R1, as tropas já posicionadas) | — |
+| O fundo do lago (dia 2) | Lanternas do lago (Namar) | O mergulho à noite e a imagem dos que andaram até aqui. **Quantas flores** | necessário: Bram +2, `nythara_respect`, Laço +1 / máximo: Bram −2, `lake_harmed`, `cure_for_all`, Laço +2 / uma a mais: Nerys +2, `cure_for_all`, Saber +1 |
+| A voz (dia 3) | Casa de Nerys | O ritual: a flor chama, a resina prende, a voz ancora. Na A, o Guardião chama "Edran", e ele responde "Parceiro" (relação ≥ 25) ou "Novato"; na B, Edran chama "Rhys", e Rhys responde "Edran", sem o "senhor". **A criatura expelida (importante)** | `amigo_curado` / queimar: `demon_weaker` +1, Laço +1 / a Godric: Godric +2, `parasite_kept`, Saber +2 |
+| Cassian chega (dia 4) | Praça (Salgueira) | O inquisidor e o turíbulo; Aurelian o enfrenta, com `aurelian_secret`; Tobias e a pista dos corpos. **O que fazer com Tobias (importante)** | esconder na Estação: Tobias +3, `tobias_hidden`, Laço +2 (Teodor vê a carroça) / Namar: Tobias +2, `nythara_respect`, `tobias_namar`, Laço +1, Fuga +1 / não se envolver: Tobias queimado (morre), Fuga +1 |
+| As lições de Wren (dias 4 a 6) | Casa dos Hawkins | Com `promise_wren_teach`: **investigação** com as três lições (pegadas, trilha, vento; cada uma soma 1 a `wren_lessons`), e Wren lê os rastros dos escoteiros de Valdren. Com `promise_wren_north`: o mapa do norte no caderno. Sem promessa: Wren olha de longe | `wren_lessons`, `wren_tracks`, `wren_mapa_norte` |
+| A festa de Salgueira (dia 6) | Praça | O último jantar. **Godric e Maren:** ficar / ir escrever / a carta (só com `godric_letter`). Vesemir e o pássaro de madeira (relação ≥ 25). **O convite de Edran** | ficar: Godric +1, `godric_stayed` / a carta: Maren +2 / aceitar: `edran_land_invite` / recusar: Edran −1 |
+| O último dia de paz | Casa dos Hawkins | Wren conta as lanternas no telhado; com `wren_tracks`, conta também as luzes pequenas na orla da floresta | capítulo IX |
+
+### 4.15 Os ecos das secundárias
+
+Os ecos das secundárias no Cap. VIII (PE-06, PE-13, PE-14, IN-01, IN-02, NA-08) ficam para quando as secundárias entrarem (seção 7). As cenas já têm o lugar deles: a voz, Cassian e a festa.
+
+### 4.16 Proposta, a confirmar pelo Yuri (lote 6)
+
+- As **falas** de todas as cenas do Cap. VIII e o **interlúdio** como o fim da cena do regresso (o motor não tem cena sem ponto no mapa).
+- **O ritual acontece na casa de Nerys**, em Namar, no dia seguinte à flor; o amigo fica curado (`amigo_curado`) nas duas rotas.
+- **Tobias em Namar** liga `nythara_respect` (a flag é booleana; o texto do capítulo diz "+1") e grava `tobias_namar`.
+- **A carta de Godric** virou uma terceira opção, que só aparece com `godric_letter` (o capítulo lista três saídas; a árvore põe a carta dentro de "deixá-lo ir"). Quem entrega a carta não fica (`godric_stayed` só em "ficar").
+- **As lições:** uma investigação com os três pontos (mínimo 3). `wren_tracks` só com as três lições. O mapa do norte grava `wren_mapa_norte`.
+- **Recusar o convite:** Edran −1 (a árvore). **Dizer que não sabe:** nada.
+- `HISTORIA_LIBERADA` em 8: quem termina o capítulo vê "O norte não responde no próximo capítulo".
 
 ## 5. Decisões do plano (D1 a D8) como ficaram
 
@@ -225,16 +253,16 @@ Fonte: `docs/narrativa/CAP_VII.md` (aprovado em 29/11/2026), os nós `x_*` da á
 - **Mapa do continente** de Vhaldoria (as cinco áreas, com a costa e os mares).
 - **Mapa do Sul** com as localidades (Estação, Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar, Charcos de Namar, Altos de Kharven).
 - **Ilustrações das localidades**, em 3/4, 16:9, com espaço para os pontos: Estação de Velária (pátio), Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar (a cidade e o paço), Charcos de Namar.
-- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar; do Cap. V, a tenda do Curador, a serra sem pássaros e a Caverna Muda com o casulo rasgado; do Cap. VI, o acampamento do mandato aos pés da serra (de dia e na Noite dos Nomes).
+- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar; do Cap. V, a tenda do Curador, a serra sem pássaros e a Caverna Muda com o casulo rasgado; do Cap. VI, o acampamento do mandato aos pés da serra (de dia e na Noite dos Nomes); do Cap. VIII, o fundo do lago com as flores, a casa de Nerys no ritual, a praça de Salgueira com Cassian e a festa sob o salgueiro, e o telhado dos Hawkins à noite.
 - **Serra da Caverna Muda** (localidade nova, Rota B no Cap. V e as duas rotas no Cap. VI, com o acampamento do mandato).
 - **O ancião** (o dragão velho de cicatrizes de fogo no peito), quando o Yuri quiser vê-lo na cena.
-- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan; do Cap. V, Rhys, Aurelian e Corvin; do Cap. VI, Teodor, Tomm e Pell.
+- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan; do Cap. V, Rhys, Aurelian e Corvin; do Cap. VI, Teodor, Tomm e Pell; do Cap. VIII, Cassian, Tobias e Konrad.
 - Ícones dos tipos de localidade e dos pontos de interesse.
 
 ## 7. Próximos passos (propostos)
 
-1. O Yuri lê e aprova as falas e os números do lote 5 (seção 4.13), e a luta do P1.
-2. **Capítulo VIII** (Dias de Falsa Paz): a cura (a flor, a resina, a voz), Cassian, as lições de Wren e o parasita, subindo `HISTORIA_LIBERADA` para 8.
+1. O Yuri lê e aprova as falas e os números do lote 6 (seção 4.16).
+2. **Capítulo IX** (O Norte Não Responde): as novas migrações, os outros dragões ancestrais indo ao norte e a decisão de ir, subindo `HISTORIA_LIBERADA` para 9.
 3. **Arte do ancião** (Kaldrun) para a arena, em 3/4, no fluxo do Yuri (ElevenLabs e pixelagem leve); até lá, a silhueta.
 4. **Diário:** as missões principais e o códex (verbetes) numa aba do modo.
 5. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos (o primeiro eco já tem lugar: IN-04 no Conselho).
@@ -242,4 +270,4 @@ Fonte: `docs/narrativa/CAP_VII.md` (aprovado em 29/11/2026), os nós `x_*` da á
 
 ## 8. Prévia (prints)
 
-`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a VII (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. VII (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B; o Cap. VII em `ate=34` na A e `ate=30` na B). Uma luta pendente vem resolvida com um herói de teste do nível 30; `&arena=1` abre a arena direto. Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes); `historia?tela=cena&local=serra-muda&cena=c07-confronto&ate=34&rota=b&r=a&arena=1` (a luta do P1 na arena). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).
+`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a VIII (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. VIII (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B; o Cap. VII em `ate=34` na A e `ate=30` na B; o Cap. VIII em `ate=41` na A e `ate=36` na B). Uma luta pendente vem resolvida com um herói de teste do nível 30; `&arena=1` abre a arena direto. Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes); `historia?tela=cena&local=serra-muda&cena=c07-confronto&ate=34&rota=b&r=a&arena=1` (a luta do P1 na arena); `historia?tela=cena&local=charcos-de-namar&cena=c08-voz&ate=43&rota=a` (o ritual). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).

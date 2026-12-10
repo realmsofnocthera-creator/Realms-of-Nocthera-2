@@ -78,9 +78,25 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'hostilidade', tipo: 'N', capitulo: 7, maximo: 20 },
   // a dobradiça 3: o destino do protetor (P1 a P4)
   { id: 'protetor', tipo: 'E', capitulo: 7, valores: ['P1', 'P2', 'P3', 'P4'] },
+
   // SISTEMAS.md 3.4 (aprovado): o demônio que escapa ferido no P3 conta como mais fraco
   { id: 'demon_weaker', tipo: 'N', capitulo: 7, maximo: 20 },
   { id: 'demon_stronger', tipo: 'N', capitulo: 7, maximo: 20 },
+
+  // ---- Capítulo VIII (CAP_VIII.md e SISTEMAS.md 2.3 e 2.4) ----
+  { id: 'nythara_respect', tipo: 'B', capitulo: 8 },
+  { id: 'lake_harmed', tipo: 'B', capitulo: 8 },
+  { id: 'cure_for_all', tipo: 'B', capitulo: 8 },
+  { id: 'parasite_kept', tipo: 'B', capitulo: 8 },
+  { id: 'tobias_hidden', tipo: 'B', capitulo: 8 },
+  { id: 'wren_lessons', tipo: 'N', capitulo: 8, maximo: 3 },
+  { id: 'wren_tracks', tipo: 'B', capitulo: 8 },
+  { id: 'godric_stayed', tipo: 'B', capitulo: 8 },
+  { id: 'edran_land_invite', tipo: 'B', capitulo: 8 },
+  // proposta: o amigo curado pelo ritual, Tobias mandado a Namar e o mapa do norte no caderno de Wren (reaparece no Ato IV)
+  { id: 'amigo_curado', tipo: 'B', capitulo: 8 },
+  { id: 'tobias_namar', tipo: 'B', capitulo: 8 },
+  { id: 'wren_mapa_norte', tipo: 'B', capitulo: 8 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

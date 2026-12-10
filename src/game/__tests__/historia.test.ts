@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -616,8 +616,9 @@ describe('Modo História: o Cap. VII inteiro (CAP_VII.md e SISTEMAS.md 3.2 e 4.3
     // Thalvar: 6 + 4 (como igual) + 3 (o ancião vive)
     expect(valorDaRelacao(e, 'thalvar')).toBe(13);
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('VIII');
+    expect(v.objetivo).toMatchObject({ localidade: 'serra-muda' });
   });
 
   it('Rota B até "A falsa calma": sem o nome, a força toda ataca e a luta passa pela arena (P1)', () => {
@@ -690,6 +691,92 @@ describe('Modo História: o Cap. VII inteiro (CAP_VII.md e SISTEMAS.md 3.2 e 4.3
     const p4 = jogar(base, 'c07-confronto', ['c']);
     expect(p4.flags.protetor).toBe('P4');
     expect(textosDaCena(p4, 'c07-fim', [])).toContain('A Chamada continua, mais fraca');
+  });
+});
+
+const ateOCap8 = (rota: 'A' | 'B') =>
+  jogarLista(vazio(), rota === 'A' ? [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7] : [...ROTEIRO_COMUM, ...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7]);
+
+describe('Modo História: o Cap. VIII inteiro (CAP_VIII.md e SISTEMAS.md 2.4, 3.4 e 4.3)', () => {
+  it('Rota A até "O último dia de paz": a flor extra, o parasita com Godric, Tobias na Estação, as três lições e o convite', () => {
+    const antes = ateOCap8('A');
+    const e = jogarLista(antes, ROTEIRO_A8);
+    expect(e.capitulo).toBe(9);
+    expect(e.flags).toMatchObject({
+      cure_for_all: true,
+      parasite_kept: true,
+      amigo_curado: true,
+      tobias_hidden: true,
+      wren_lessons: 3,
+      wren_tracks: true,
+      godric_stayed: true,
+      edran_land_invite: true,
+    });
+    expect(e.flags.lake_harmed).toBeUndefined();
+    // Godric: +2 (parasita) +1 (fica); Nerys +2; Tobias +3
+    expect(valorDaRelacao(e, 'godric') - valorDaRelacao(antes, 'godric')).toBe(3);
+    expect(valorDaRelacao(e, 'nerys') - valorDaRelacao(antes, 'nerys')).toBe(2);
+    expect(valorDaRelacao(e, 'tobias') - valorDaRelacao(antes, 'tobias')).toBe(3);
+    // SISTEMAS.md 4.3: flor extra Saber +1, Godric Saber +2, esconder Laço +2
+    expect(tendenciaQueConta(e).saber - tendenciaQueConta(antes).saber).toBe(3);
+    expect(e.tendencia.laco - antes.tendencia.laco).toBe(2);
+    expect(textosDaCena(e, 'c08-fim', [])).toContain('Aquelas não estavam lá ontem');
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('IX');
+  });
+
+  it('Rota B: o lago ferido, o parasita queimado (demon_weaker), Tobias queimado e o mapa do norte sem as lições', () => {
+    const antes = ateOCap8('B');
+    // a flor fica em Namar nas duas rotas
+    expect(visaoDaHistoria(jogar(antes, 'c08-regresso', [])).objetivo).toMatchObject({ localidade: 'charcos-de-namar' });
+    const e = jogarLista(antes, ROTEIRO_B8);
+    expect(e.flags).toMatchObject({ lake_harmed: true, cure_for_all: true, amigo_curado: true, wren_mapa_norte: true });
+    expect(e.flags.demon_weaker).toBe(((antes.flags.demon_weaker as number) ?? 0) + 1);
+    expect(e.flags.wren_lessons).toBeUndefined();
+    expect(e.flags.wren_tracks).toBeUndefined();
+    expect(e.flags.edran_land_invite).toBeUndefined();
+    expect(e.mortos).toContain('tobias');
+    expect(valorDaRelacao(e, 'bram') - valorDaRelacao(antes, 'bram')).toBe(-2);
+    expect(valorDaRelacao(e, 'edran') - valorDaRelacao(antes, 'edran')).toBe(-1);
+    // máximo Laço +2, queimar Laço +1; não se envolver Fuga +1
+    expect(e.tendencia.laco - antes.tendencia.laco).toBe(3);
+    expect(tendenciaQueConta(e).fuga - tendenciaQueConta(antes).fuga).toBe(1);
+    expect(textosDaCena(e, 'c08-fim', [])).not.toContain('Aquelas não estavam lá ontem');
+  });
+
+  it('a voz: Edran responde "Parceiro" a partir de 25 e "Novato" abaixo; na Rota B, Rhys diz "Edran"', () => {
+    const a = jogarLista(ateOCap8('A'), ROTEIRO_A8.slice(0, 2));
+    const comRelacao = (n: number) => ({ ...a, relacoes: { ...a.relacoes, edran: { valor: n } } });
+    expect(textosDaCena(comRelacao(25), 'c08-voz', ['a'])).toContain('... Parceiro.');
+    expect(textosDaCena(comRelacao(24), 'c08-voz', ['a'])).toContain('... Novato.');
+    const b = jogarLista(ateOCap8('B'), ROTEIRO_B8.slice(0, 2));
+    expect(textosDaCena(b, 'c08-voz', ['a'])).toContain('... Edran.');
+  });
+
+  it('a carta de Godric só aparece com godric_letter, e Tobias em Namar liga o respeito de Nythara', () => {
+    const base = jogarLista(ateOCap8('A'), ROTEIRO_A8.slice(0, 5));
+    const opcoesDe = (e: EstadoDaHistoria) => {
+      const p = executarCena(CENAS_DA_HISTORIA_MAP['c08-festa'], e, []).passos.find((x) => x.tipo === 'escolha');
+      return p?.tipo === 'escolha' ? p.opcoes.map((o) => o.id) : [];
+    };
+    expect(opcoesDe({ ...base, flags: { ...base.flags, godric_letter: false } })).toEqual(['a', 'b']);
+    const comCarta = { ...base, flags: { ...base.flags, godric_letter: true } };
+    expect(opcoesDe(comCarta)).toEqual(['a', 'b', 'c']);
+    const carta = jogar(comCarta, 'c08-festa', ['c', 'b']);
+    expect(valorDaRelacao(carta, 'maren') - valorDaRelacao(base, 'maren')).toBe(2);
+    expect(carta.flags.godric_stayed).toBeUndefined();
+    const ateCassian = jogarLista(ateOCap8('A'), ROTEIRO_A8.slice(0, 3));
+    const namar = jogar(ateCassian, 'c08-cassian', ['b']);
+    expect(namar.flags).toMatchObject({ nythara_respect: true, tobias_namar: true });
+    expect(namar.mortos).not.toContain('tobias');
+  });
+
+  it('Vesemir mostra o pássaro de madeira só com relação de 25 ou mais', () => {
+    const base = jogarLista(ateOCap8('A'), ROTEIRO_A8.slice(0, 5));
+    const com = (n: number) => ({ ...base, relacoes: { ...base.relacoes, vesemir: { valor: n } } });
+    expect(textosDaCena(com(25), 'c08-festa', ['b', 'b'])).toContain('Era da minha irmã');
+    expect(textosDaCena(com(24), 'c08-festa', ['b', 'b'])).not.toContain('Era da minha irmã');
   });
 });
 

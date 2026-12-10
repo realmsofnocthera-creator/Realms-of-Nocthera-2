@@ -125,6 +125,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // Cap. V (Rota A): a caravana do Curador e a tenda onde Edran fica
       { id: 'caravana-do-curador', rotulo: 'Caravana do Curador', tipo: 'pessoa', x: 46, y: 26, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'Tendas brancas, cheiro de incenso e de febre. Os aldeões esperam em fila, em silêncio.' },
       { id: 'leito-de-edran', rotulo: 'Edran', tipo: 'pessoa', x: 84, y: 72, condicao: { rota: 'A', vista: 'c05-a-aurelian' } },
+      // Cap. VIII: a praça, onde Cassian chega e a festa acontece
+      { id: 'praca-de-salgueira', rotulo: 'Praça', tipo: 'lugar', x: 22, y: 80, condicao: { capitulo: { minimo: 8 } }, observacao: 'O salgueiro velho, o banco de pedra e o chão batido. Daqui se ouve a vila inteira.' },
     ],
   },
   {
@@ -183,6 +185,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
         { rota: 'B', vista: 'c04-b-night-edran' },
         // Cap. V, Rota A: só quem levou Edran (ou foi com todos) a Namar
         { rota: 'A', vista: 'c05-a-decisao', ou: [{ flag: { id: 'dobradica_2a', igual: 'namar' } }, { flag: { id: 'dobradica_2a', igual: 'todos' } }] },
+        // Cap. VIII: a flor do lago, nas duas rotas
+        { capitulo: { minimo: 8 } },
       ],
     },
     trancada: 'Os vigias de Namar não deixam ninguém passar.',
