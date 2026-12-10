@@ -137,9 +137,25 @@ export const ROTEIRO_B9: [string, RespostaDaCena[]][] = [
   ['c09-reth', []],
 ];
 
+// Cap. X: na Rota A o Guardião está longe (os Picos); na Rota B está em Salgueira e luta duas vezes na arena
+export const ROTEIRO_A10: [string, RespostaDaCena[]][] = [
+  ['c10-vespera', []],
+  ['c10-brasa', []],
+  ['c10-cinzas', [['capa']]],
+  ['c10-teodor', ['c']],
+  ['c10-godric', ['b']],
+];
+export const ROTEIRO_B10: [string, RespostaDaCena[]][] = [
+  ['c10-vespera', ['c', 'lutou']],
+  ['c10-brasa', ['a', 'lutou']],
+  ['c10-cinzas', [['ultima']]],
+  ['c10-teodor', ['a']],
+  ['c10-godric', ['c']],
+];
+
 export function estadoDoRoteiro(cenas: number, rota: 'A' | 'B' = 'A'): EstadoDaHistoria {
   let e = estadoInicialDaHistoria();
-  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7, ...ROTEIRO_B8, ...ROTEIRO_B9])].slice(0, cenas)) {
+  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9, ...ROTEIRO_A10] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7, ...ROTEIRO_B8, ...ROTEIRO_B9, ...ROTEIRO_B10])].slice(0, cenas)) {
     const r = executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas);
     e = { ...r.estado, vistas: [...r.estado.vistas, id] };
   }

@@ -20,6 +20,9 @@ export interface InimigoDaHistoria {
 export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   // Cap. VII, P1: o ancião luta para se defender, sem querer matar (muita vida, pouco ataque)
   { id: 'anciao-da-caverna', nome: 'O ancião da Caverna Muda', categoriaCorporal: 'escamoso', elementoAtaque: 'fogo', vida: 1.6, ataque: 0.5 },
+  // Cap. X: os batedores da vanguarda de Osmund Kray (a emboscada) e o soldado na porta da escola. Proposta: o jogo
+  // não tem corpo humano entre as categorias, então usa o sombrio (silhueta escura) até a arte chegar
+  { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 
 export const INIMIGOS_DA_HISTORIA_MAP: Readonly<Record<string, InimigoDaHistoria>> = Object.fromEntries(INIMIGOS_DA_HISTORIA.map((i) => [i.id, i]));

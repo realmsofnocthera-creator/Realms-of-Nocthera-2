@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -807,8 +807,9 @@ describe('Modo História: o Cap. IX inteiro (CAP_IX.md e SISTEMAS.md 2.4 e 4.3)'
     expect(e.tendencia.fuga - antes.tendencia.fuga).toBe(1);
     expect(textosDaCena(e, 'c09-reth', [])).toContain('Eram eles');
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('X');
+    expect(cenaDisponivelNoMapa(e, 'c10-vespera')).toBe(true);
   });
 
   it('Rota B até Reth: a autoridade atira, Piers ameaçado, Thalvar hostil perdoa e Salgueira preparada', () => {
@@ -851,6 +852,75 @@ describe('Modo História: o Cap. IX inteiro (CAP_IX.md e SISTEMAS.md 2.4 e 4.3)'
     expect(tend('c')).toMatchObject({ saber: 2, fuga: 1, flags: { draconian_ally: true } });
     expect(tend('d')).toMatchObject({ laco: 1, saber: 1, flags: { aurelian_ally: true } });
     expect(tend('e')).toMatchObject({ laco: 1, flags: { salgueira_prepared: true } });
+  });
+});
+
+const ateOCap10 = (rota: 'A' | 'B') => jogarLista(ateOCap9(rota), rota === 'A' ? ROTEIRO_A9 : ROTEIRO_B9);
+
+describe('Modo História: o Cap. X inteiro (CAP_X.md e SISTEMAS.md 2.4 e 4.3)', () => {
+  it('Rota A (longe, nos Picos): Wren morre, três crianças salvas, Teodor testemunha e Godric amparado', () => {
+    const antes = ateOCap10('A');
+    const e = jogarLista(antes, ROTEIRO_A10);
+    expect(e.capitulo).toBe(11);
+    expect(e.mortos).toContain('wren');
+    expect(e.flags).toMatchObject({ presenca: 'longe', ordem_de_zofia: true, criancas_salvas: 3, caderno_de_wren: true, teodor_witness: true, ficou_com_godric: true });
+    expect(e.flags.first_blood).toBeUndefined();
+    expect(e.flags.doze_horas).toBeUndefined();
+    expect(e.tendencia.laco - antes.tendencia.laco).toBe(1);
+    expect(e.tendencia.saber - antes.tendencia.saber).toBe(1);
+    // longe: ninguém pergunta o que fazer nas doze horas; Dunstan recebe a ordem
+    expect(textosDaCena(antes, 'c10-vespera', [])).toContain('Quem a encontra é Dunstan Stroud.');
+    expect(textosDaCena(jogarLista(antes, ROTEIRO_A10.slice(0, 2)), 'c10-cinzas', [['capa']])).toContain('Aprendi.');
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('XI');
+  });
+
+  it('Rota B (em Salgueira): duas lutas na arena, a escola, Teodor morto e a vanguarda', () => {
+    const antes = ateOCap10('B');
+    // a emboscada pausa a cena na luta
+    const r = executarCena(CENAS_DA_HISTORIA_MAP['c10-vespera'], antes, ['c']);
+    expect(r.pendente).toBe(true);
+    expect(r.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'soldado-da-vanguarda' });
+    const e = jogarLista(antes, ROTEIRO_B10);
+    expect(e.capitulo).toBe(11);
+    expect(e.mortos).toEqual(expect.arrayContaining(['wren', 'teodor']));
+    expect(e.flags).toMatchObject({ presenca: 'salgueira', doze_horas: 'emboscar', first_blood: true, escola: 'entrou', teodor_killed: true, seguiu_vanguarda: true });
+    // as lições de Wren (ou a falta delas) e mais duas pela porta da escola
+    expect(e.flags.criancas_salvas).toBe(((antes.flags.wren_lessons as number | undefined) ?? 0) >= 3 ? 5 : 3);
+    expect(e.tendencia.poder - antes.tendencia.poder).toBe(3);
+    expect(e.tendencia.fuga - antes.tendencia.fuga).toBe(1);
+  });
+
+  it('Wren morre em todos os caminhos da escola, e segurar Maren deixa a culpa', () => {
+    const vespera = jogar(ateOCap10('B'), 'c10-vespera', ['a']);
+    expect(vespera.flags).toMatchObject({ salgueira_evacuated: true, doze_horas: 'evacuar' });
+    for (const r of ['b', 'c']) {
+      const e = jogar(vespera, 'c10-brasa', [r]);
+      expect(e.mortos).toContain('wren');
+      expect(e.flags.first_blood).toBeUndefined();
+    }
+    expect(jogar(vespera, 'c10-brasa', ['c']).flags.maren_culpa).toBe(true);
+    // perto (Alaric): chega no dia seguinte, sem escolha na escola
+    const perto = { ...ateOCap10('A'), flags: { ...ateOCap10('A').flags, aliado: 'alaric' } };
+    const p = jogar(perto, 'c10-vespera', ['b']);
+    expect(p.flags).toMatchObject({ presenca: 'perto', teodor_hesitou: true });
+    const b = jogar(p, 'c10-brasa', []);
+    expect(b.mortos).toContain('wren');
+    expect(b.flags.escola).toBeUndefined();
+  });
+
+  it('Teodor e Godric: poupar, ir com Maren e amparado só com 35 ou mais', () => {
+    const base = jogarLista(ateOCap10('A'), ROTEIRO_A10.slice(0, 3));
+    expect(jogar(base, 'c10-teodor', ['b']).flags.teodor_spared).toBe(true);
+    const t = jogar(base, 'c10-teodor', ['b']);
+    const m = jogar(t, 'c10-godric', ['a']);
+    expect(m.flags.godric_obcecado).toBe(true);
+    expect(valorDaRelacao(m, 'maren') - valorDaRelacao(t, 'maren')).toBe(3);
+    const baixo = { ...t, relacoes: { ...t.relacoes, godric: { valor: 20 } } };
+    expect(jogar(baixo, 'c10-godric', ['b']).flags.godric_amparado).toBeUndefined();
+    const alto = { ...t, relacoes: { ...t.relacoes, godric: { valor: 33 } } };
+    expect(jogar(alto, 'c10-godric', ['b']).flags.godric_amparado).toBe(true);
   });
 });
 

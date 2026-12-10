@@ -115,6 +115,28 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'leitura_de_ilse', tipo: 'B', capitulo: 9 },
   { id: 'dragoes_vigiam', tipo: 'B', capitulo: 9 },
   { id: 'aliado', tipo: 'E', capitulo: 9, valores: ['alaric', 'evelyne', 'orruveth', 'aurelian', 'salgueira'] },
+
+  // ---- Capítulo X (CAP_X.md e SISTEMAS.md 2.4) ----
+  { id: 'salgueira_evacuated', tipo: 'B', capitulo: 10 },
+  { id: 'first_blood', tipo: 'B', capitulo: 10 },
+  // SISTEMAS.md lista as três como uma flag E; aqui são três booleanas com os mesmos nomes
+  { id: 'teodor_killed', tipo: 'B', capitulo: 10 },
+  { id: 'teodor_spared', tipo: 'B', capitulo: 10 },
+  { id: 'teodor_witness', tipo: 'B', capitulo: 10 },
+  // proposta: onde o Guardião está (a dobradiça 4), as doze horas, a escola, as crianças salvas, o caderno, a ordem
+  // escrita, Teodor que hesitou, a culpa de Maren e o que ficou de Godric
+  { id: 'presenca', tipo: 'E', capitulo: 10, valores: ['salgueira', 'perto', 'longe'] },
+  { id: 'doze_horas', tipo: 'E', capitulo: 10, valores: ['evacuar', 'capitao', 'emboscar', 'mensageiros'] },
+  { id: 'escola', tipo: 'E', capitulo: 10, valores: ['entrou', 'portao', 'maren'] },
+  { id: 'criancas_salvas', tipo: 'N', capitulo: 10, maximo: 5 },
+  { id: 'caderno_de_wren', tipo: 'B', capitulo: 10 },
+  { id: 'ordem_de_zofia', tipo: 'B', capitulo: 10 },
+  { id: 'teodor_hesitou', tipo: 'B', capitulo: 10 },
+  { id: 'maren_culpa', tipo: 'B', capitulo: 10 },
+  { id: 'godric_obcecado', tipo: 'B', capitulo: 10 },
+  { id: 'ficou_com_godric', tipo: 'B', capitulo: 10 },
+  { id: 'godric_amparado', tipo: 'B', capitulo: 10 },
+  { id: 'seguiu_vanguarda', tipo: 'B', capitulo: 10 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));
