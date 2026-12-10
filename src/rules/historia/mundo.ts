@@ -212,9 +212,9 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'boca-da-caverna', rotulo: 'Caverna Muda', tipo: 'porta', x: 62, y: 26, observacao: 'A fenda escura na rocha. Um passo para dentro e o mundo para de fazer barulho.' },
       { id: 'acampamento-da-serra', rotulo: 'Acampamento', tipo: 'lugar', x: 84, y: 66, condicao: { rota: 'B' }, observacao: 'Um círculo de pedras e as mantas dobradas. Daqui se vê a fenda.' },
       // Cap. VI: o acampamento do mandato aos pés da serra
-      { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 32, y: 86, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.' },
-      { id: 'tenda-de-edran', rotulo: 'Tenda de Edran', tipo: 'pessoa', x: 54, y: 80, condicao: { rota: 'A', vista: 'c06-a-viagem' } },
-      { id: 'carroca-de-dunstan', rotulo: 'Carroça de Dunstan', tipo: 'objeto', x: 70, y: 88, condicao: { vista: 'c06-acampamento' }, observacao: 'Sacos de farinha, cordas, uma lona remendada. E migalhas de carvão de desenho.' },
+      { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 48, y: 74, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.' },
+      { id: 'tenda-de-edran', rotulo: 'Tenda de Edran', tipo: 'pessoa', x: 80, y: 74, condicao: { rota: 'A', vista: 'c06-a-viagem' } },
+      { id: 'carroca-de-dunstan', rotulo: 'Carroça de Dunstan', tipo: 'objeto', x: 64, y: 90, condicao: { vista: 'c06-acampamento' }, observacao: 'Sacos de farinha, cordas, uma lona remendada. E migalhas de carvão de desenho.' },
     ],
   },
   {
