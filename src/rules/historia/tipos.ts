@@ -67,6 +67,12 @@ export type TelaDaCena = { rotulo?: string } & (
   | { tipo: 'investigar'; id: string; texto: string; pontos: PontoDeInvestigacao[]; minimo: number }
   | { tipo: 'ramo'; casos: { condicao: Condicao; ir: string }[]; senao?: string }
   | { tipo: 'efeito'; efeitos: Efeito[] }
+  /**
+   * Uma luta na arena (com replay, como na Caçada): a cena pausa, o servidor resolve o combate com o personagem real
+   * contra o inimigo (`INIMIGOS_DA_HISTORIA`) e a tela toca a luta. O resultado não muda o caminho da cena: o texto
+   * seguinte vale para a vitória e para a derrota.
+   */
+  | { tipo: 'luta'; id: string; inimigo: string; texto: string }
   | { tipo: 'ir'; ir: string }
   | { tipo: 'fim' }
 );

@@ -4,6 +4,7 @@ import { resetCharacterStore, setTestPersistenceFailHook } from '@/test/reposito
 import { repositorio } from '@/server/persistencia';
 import { concluirCenaDaHistoria, lerVisaoDaHistoria, mostrarCenaDaHistoria, respostasValidas } from '@/server/historia';
 import { valorDaRelacao } from '@/game/historia/estado';
+import { estadoDoRoteiro, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 
 /** Modo História no servidor: conclusão conferida e idempotente, nada oculto na resposta, cenas fora de ordem recusadas. */
 describe('Modo História (servidor)', () => {
@@ -64,6 +65,33 @@ describe('Modo História (servidor)', () => {
     const texto = JSON.stringify(c) + JSON.stringify(await lerVisaoDaHistoria('h4'));
     for (const proibido of ['efeitos', 'relacoes', 'flags', 'condicao', 'leu_carta_de_alaric']) expect(texto).not.toContain(proibido);
     expect((await repositorio.lerHistoria('h4')).vistas).toEqual(['c00-prologo']);
+  });
+
+  it('a luta da história: a cena pausa com o combate resolvido no servidor (sempre o mesmo), e concluir não dá XP', async () => {
+    await setup('h5');
+    // Rota B até as runas do Cap. VII (sem o nome do ancião)
+    const ate = ROTEIRO_COMUM.length + ROTEIRO_B.length + ROTEIRO_B5.length + ROTEIRO_B6.length + 4;
+    await repositorio.executarTransacao('teste', async (ctx) => ctx.gravarHistoria('h5', estadoDoRoteiro(ate, 'B')));
+    const antes = await repositorio.lerPersonagem('h5');
+    const tela = await mostrarCenaDaHistoria('h5', 'c07-confronto', ['a']);
+    expect(tela.pendente).toBe(true);
+    const luta = tela.passos[tela.passos.length - 1];
+    expect(luta.tipo).toBe('luta');
+    if (luta.tipo !== 'luta') return;
+    expect(luta.combate?.monstro).toMatchObject({ id: 'anciao-da-caverna', xpConcedido: 0 });
+    expect(['personagem', 'monstro']).toContain(luta.combate?.resultado.vencedor);
+    expect(luta.combate?.hpInicial).toBeGreaterThan(0);
+    const deNovo = await mostrarCenaDaHistoria('h5', 'c07-confronto', ['a']);
+    const lutaDeNovo = deNovo.passos[deNovo.passos.length - 1];
+    expect(lutaDeNovo.tipo === 'luta' && lutaDeNovo.combate?.resultado.vencedor).toBe(luta.combate?.resultado.vencedor);
+    // sem a resposta da luta, a cena não conclui
+    await expect(concluirCenaDaHistoria('h5', 'c07-confronto', ['a'], 'codigo-luta-1')).rejects.toThrow();
+    const r = await concluirCenaDaHistoria('h5', 'c07-confronto', ['a', 'lutou'], 'codigo-luta-2');
+    expect(r.repetido).toBe(false);
+    expect((await repositorio.lerHistoria('h5')).flags.protetor).toBe('P1');
+    const depois = await repositorio.lerPersonagem('h5');
+    expect(depois?.xpAtual).toBe(antes?.xpAtual);
+    expect(depois?.nivel).toBe(antes?.nivel);
   });
 
   it('sem personagem não grava', async () => {

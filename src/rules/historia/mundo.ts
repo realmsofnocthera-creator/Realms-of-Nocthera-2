@@ -214,6 +214,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // Cap. VI: o acampamento do mandato aos pés da serra
       { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 48, y: 74, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.' },
       { id: 'tenda-de-edran', rotulo: 'Tenda de Edran', tipo: 'pessoa', x: 80, y: 74, condicao: { rota: 'A', vista: 'c06-a-viagem' } },
+      // Cap. VII: a forja de Thalvar Kess, na borda do acampamento
+      { id: 'forja-de-thalvar', rotulo: 'Forja do draconiano', tipo: 'pessoa', x: 28, y: 92, condicao: { capitulo: { minimo: 7 } }, observacao: 'O martelo bate num ritmo lento. Ninguém dos soldados chega perto da bigorna.' },
       { id: 'carroca-de-dunstan', rotulo: 'Carroça de Dunstan', tipo: 'objeto', x: 64, y: 90, condicao: { vista: 'c06-acampamento' }, observacao: 'Sacos de farinha, cordas, uma lona remendada. E migalhas de carvão de desenho.' },
     ],
   },

@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -509,8 +509,9 @@ describe('Modo História: o Cap. VI inteiro (CAP_VI.md e SISTEMAS.md 2.2, 2.4 e 
     expect(e.tendencia.laco).toBe(9);
     expect(valorDaRelacao(e, 'wren')).toBe(24);
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('VII');
+    expect(v.objetivo).toMatchObject({ localidade: 'serra-muda' });
   });
 
   it('Rota B até "Amanhã, a toca": Tomm e Pell perdidos, o sopro do ancião e Corvin jura subir', () => {
@@ -521,7 +522,7 @@ describe('Modo História: o Cap. VI inteiro (CAP_VI.md e SISTEMAS.md 2.2, 2.4 e 
     expect(e.capitulo).toBe(7);
     expect(e.flags.kaldrun_bond).toBe(2);
     expect(textosDaCena(antes, 'c06-fim', [])).toContain('Ninguém aqui sabia o nome dele');
-    expect(visaoDaHistoria(e).continuaEmBreve).toBe(true);
+    expect(visaoDaHistoria(e).continuaEmBreve).toBe(false);
   });
 
   it('Godric e a ferida: com relação 20 ou mais conta de Loric (+2); abaixo disso, fecha o caderno', () => {
@@ -602,3 +603,96 @@ describe('Modo História: o Cap. VI inteiro (CAP_VI.md e SISTEMAS.md 2.2, 2.4 e 
     expect(ids).not.toContain('acampamento-da-serra');
   });
 });
+
+const ateOConfrontoA = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7.slice(0, 5)]);
+
+describe('Modo História: o Cap. VII inteiro (CAP_VII.md e SISTEMAS.md 3.2 e 4.3)', () => {
+  it('Rota A até "A falsa calma": nome e guarda vistos, hostilidade baixa, o ancião vive (P4)', () => {
+    const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7]);
+    expect(e.capitulo).toBe(8);
+    expect(e.flags).toMatchObject({ expedicao: 'poucos', kaldrun_name: true, runas_lidas: true, guarda_vista: true, resina_colhida: true, protetor: 'P4' });
+    // R2 (+1), camp_trust 1 (−1), poucos (−1), sobre a base 5
+    expect(e.flags.hostilidade).toBe(4);
+    // Thalvar: 6 + 4 (como igual) + 3 (o ancião vive)
+    expect(valorDaRelacao(e, 'thalvar')).toBe(13);
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('VIII');
+  });
+
+  it('Rota B até "A falsa calma": sem o nome, a força toda ataca e a luta passa pela arena (P1)', () => {
+    const antes = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7.slice(0, 4)]);
+    // sem o nome, não há "o que ele guarda": o confronto vem logo depois das runas
+    expect(visaoDaHistoria(antes).objetivo).toMatchObject({ localidade: 'serra-muda' });
+    const pausa = executarCena(CENAS_DA_HISTORIA_MAP['c07-confronto'], antes, ['a']);
+    expect(pausa.pendente).toBe(true);
+    const luta = pausa.passos[pausa.passos.length - 1];
+    expect(luta).toMatchObject({ tipo: 'luta', id: 'anciao', inimigo: 'anciao-da-caverna' });
+    expect(() => executarCena(CENAS_DA_HISTORIA_MAP['c07-confronto'], antes, ['a', 'venci'])).toThrow();
+    const opcoes = pausa.passos.find((p) => p.tipo === 'escolha');
+    expect(opcoes?.tipo === 'escolha' && opcoes.opcoes.map((o) => o.id)).toEqual(['a', 'b']);
+    const e = jogarLista(antes, ROTEIRO_B7.slice(4));
+    expect(e.flags).toMatchObject({ expedicao: 'forca', protetor: 'P1', hostilidade: 8 });
+    // Poder +2 (P1; a força toda, +1, já veio na manhã)
+    expect(e.tendencia.poder - antes.tendencia.poder).toBe(2);
+    expect(textosDaCena(e, 'c07-fim', [])).toContain('A Chamada parou.');
+    expect(e.capitulo).toBe(8);
+  });
+
+  it('a hostilidade: R1, toca, Tomm perdido e a força toda passam de 4, e chamar o nome vira P3', () => {
+    const base = ateOConfrontoA();
+    const hostil = { ...base, flags: { ...base.flags, conselho: 'R1', tomm_perdido: true, expedicao: 'forca', camp_trust: 0, cocoon_lair: true } };
+    const e = jogar(hostil, 'c07-confronto', ['c']);
+    // 5 + 3 (R1) + 1 (toca) + 1 (Tomm) + 1 (força)
+    expect(e.flags).toMatchObject({ hostilidade: 11, protetor: 'P3', demon_weaker: 1 });
+    expect(e.tendencia.laco - base.tendencia.laco).toBe(1);
+    expect(tendenciaQueConta(e).saber - tendenciaQueConta(base).saber).toBe(1);
+    // corvin_met = verdade soma e subtrai: não muda a conta
+    const comCorvin = jogar({ ...hostil, flags: { ...hostil.flags, corvin_met: 'verdade' } }, 'c07-confronto', ['c']);
+    expect(comCorvin.flags.hostilidade).toBe(11);
+  });
+
+  it('as opções da dobradiça: o nome exige ter visto o que ele guarda; os fatos, R2 ou R3 com as runas', () => {
+    const base = ateOConfrontoA();
+    const opcoesDe = (e: EstadoDaHistoria) => {
+      const p = executarCena(CENAS_DA_HISTORIA_MAP['c07-confronto'], e, []).passos.find((x) => x.tipo === 'escolha');
+      return p?.tipo === 'escolha' ? p.opcoes.map((o) => o.id) : [];
+    };
+    expect(opcoesDe(base)).toEqual(['a', 'b', 'c', 'd']);
+    expect(opcoesDe({ ...base, flags: { ...base.flags, guarda_vista: undefined as never } })).toEqual(['a', 'b', 'd']);
+    expect(opcoesDe({ ...base, flags: { ...base.flags, conselho: 'R1' } })).toEqual(['a', 'b', 'c']);
+    // os fatos com hostilidade alta não convencem: o ancião morre visto (P2)
+    const r3 = jogar({ ...base, flags: { ...base.flags, conselho: 'R3', tomm_perdido: true, expedicao: 'forca', camp_trust: 0 } }, 'c07-confronto', ['d']);
+    expect(r3.flags).toMatchObject({ hostilidade: 9, protetor: 'P4' });
+    const r3pior = jogar({ ...base, flags: { ...base.flags, conselho: 'R3', tomm_perdido: true, expedicao: 'forca', camp_trust: 0, cocoon_lair: true } }, 'c07-confronto', ['d']);
+    expect(r3pior.flags).toMatchObject({ hostilidade: 10, protetor: 'P2' });
+  });
+
+  it('Thalvar: defendê-lo custa a confiança do acampamento (1 vira 0; 0 vira −1) e as runas ainda são lidas', () => {
+    const a = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ['c07-manha', ['c']]]);
+    expect(a.flags.camp_trust).toBe(1);
+    const defendeu = jogar(a, 'c07-thalvar', ['b']);
+    expect(defendeu.flags.camp_trust).toBe(0);
+    expect(defendeu.flags.kaldrun_name).toBeUndefined();
+    expect(jogar({ ...a, flags: { ...a.flags, camp_trust: 0 } }, 'c07-thalvar', ['b']).flags.camp_trust).toBe(-1);
+    const runas = jogarLista(defendeu, [['c07-descida', ['b']], ['c07-runas', [['olho', 'raizes']]]]);
+    expect(runas.flags.runas_lidas).toBe(true);
+    // sem o nome não há "o que ele guarda", e o confronto já está no mapa
+    expect(cenaDisponivelNoMapa(runas, 'c07-guarda')).toBe(false);
+    expect(cenaDisponivelNoMapa(runas, 'c07-confronto')).toBe(true);
+    // ignorá-lo: ninguém lê as paredes
+    const ignorou = jogarLista(jogar(a, 'c07-thalvar', ['c']), [['c07-descida', ['b']], ['c07-runas', [['olho', 'raizes']]]]);
+    expect(ignorou.flags.runas_lidas).toBeUndefined();
+  });
+
+  it('a falsa calma em P4: a Chamada continua, mais fraca', () => {
+    const base = ateOConfrontoA();
+    const p4 = jogar(base, 'c07-confronto', ['c']);
+    expect(p4.flags.protetor).toBe('P4');
+    expect(textosDaCena(p4, 'c07-fim', [])).toContain('A Chamada continua, mais fraca');
+  });
+});
+
+function cenaDisponivelNoMapa(e: EstadoDaHistoria, id: string): boolean {
+  return visaoDaHistoria(e).localidades.some((l) => l.pontos.some((p) => p.cena?.id === id));
+}

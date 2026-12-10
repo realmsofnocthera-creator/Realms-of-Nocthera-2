@@ -397,7 +397,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   alaric: '#a8893a', brenna: '#8a3b3b', hugh: '#5a4a7a', ilaria: '#c9a85a', evelyne: '#5a3b7a', lysenne: '#7a5a9a',
   orlan: '#3b4a7a', caelith: '#2f3a4a', severan: '#7a2a2a', lucan: '#c9b98a', tamsyn: '#4a5a4a', ingvar: '#3a3a5a',
   nerys: '#5a8a7a', bram: '#8a7a3a', rhys: '#6a8a5a', aurelian: '#d9c98a', corvin: '#5a4a3a',
-  teodor: '#5a5a5a', tomm: '#4a4a3a', pell: '#7a6a4a',
+  teodor: '#5a5a5a', tomm: '#4a4a3a', pell: '#7a6a4a', thalvar: '#7a4a2a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

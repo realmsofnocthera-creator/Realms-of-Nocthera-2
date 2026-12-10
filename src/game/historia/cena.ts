@@ -8,6 +8,10 @@ import {
   type Efeito,
   type TelaDaCena,
 } from '@/rules/historia';
+import { INIMIGOS_DA_HISTORIA_MAP } from '@/rules/historia/inimigos';
+import type { MonsterDefinition } from '@/rules/monsters';
+import type { ResultadoCombate } from '@/game/combat';
+import type { CharacterDocument } from '@/server/characterService';
 import { apelidoDoGuardiao, aplicarEfeitos, avaliarCondicao, ErroDaHistoria, MENSAGEM_DA_HISTORIA, valorDaRelacao, type EstadoDaHistoria } from './estado';
 
 /**
@@ -17,8 +21,20 @@ import { apelidoDoGuardiao, aplicarEfeitos, avaliarCondicao, ErroDaHistoria, MEN
  * - para concluir: roda a cena inteira de novo, a partir do estado salvo, e recusa qualquer caminho impossível.
  */
 
-/** A resposta de uma escolha é o id da opção; a de uma investigação, os pontos examinados, na ordem. */
+/** A resposta de uma escolha é o id da opção; a de uma investigação, os pontos examinados, na ordem; a de uma luta, `lutou`. */
 export type RespostaDaCena = string | string[];
+
+/** A resposta que encerra uma luta (o resultado é do servidor, não do navegador). */
+export const RESPOSTA_DA_LUTA = 'lutou';
+
+/** A luta resolvida pelo servidor, para a tela tocar o replay na arena. */
+export interface CombateDaHistoria {
+  resultado: ResultadoCombate;
+  monstro: MonsterDefinition;
+  hpInicial: number;
+  /** O personagem como estava ao lutar (a arena desenha o herói, a classe e a skin dele). */
+  personagem: CharacterDocument;
+}
 
 export type PassoDaCena =
   | { tipo: 'narracao'; texto: string }
@@ -40,6 +56,16 @@ export type PassoDaCena =
       minimo: number;
       pontos: { id: string; rotulo: string; x: number; y: number; texto: string }[];
       examinados?: string[];
+    }
+  | {
+      tipo: 'luta';
+      id: string;
+      inimigo: string;
+      nome: string;
+      texto: string;
+      lutou?: boolean;
+      /** Só no passo pendente, preenchido pelo servidor. */
+      combate?: CombateDaHistoria;
     };
 
 export interface ResultadoDaCena {
@@ -137,6 +163,21 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
           estado = aplicarEfeitos(estado, ponto.efeitos);
         }
         passo.examinados = [...resposta];
+        i++;
+        break;
+      }
+      case 'luta': {
+        const passo: Extract<PassoDaCena, { tipo: 'luta' }> = {
+          tipo: 'luta',
+          id: tela.id,
+          inimigo: tela.inimigo,
+          nome: INIMIGOS_DA_HISTORIA_MAP[tela.inimigo]?.nome ?? tela.inimigo,
+          texto: textoDaCena(tela.texto, estado),
+        };
+        passos.push(passo);
+        if (r >= respostas.length) return { passos, estado, pendente: true, fim: false };
+        if (respostas[r++] !== RESPOSTA_DA_LUTA) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.respostaInvalida);
+        passo.lutou = true;
         i++;
         break;
       }
@@ -252,6 +293,10 @@ export function validarCena(cena: CenaDaHistoria, cenasConhecidas: ReadonlySet<s
       if (t.senao) alvo(t.senao, onde);
     }
     if (t.tipo === 'efeito') erros.push(...errosDosEfeitos(t.efeitos, `${cena.id}/${onde}`));
+    if (t.tipo === 'luta') {
+      if (!INIMIGOS_DA_HISTORIA_MAP[t.inimigo]) erros.push(`${cena.id}/${onde}: inimigo inexistente (${t.inimigo})`);
+      falas(t.texto, onde);
+    }
     if (t.tipo === 'ir') alvo(t.ir, onde);
   });
   return erros;
@@ -274,6 +319,7 @@ export function caminhosDaCena(cena: CenaDaHistoria, estado: EstadoDaHistoria, l
     const ultimo = r.passos[r.passos.length - 1];
     if (ultimo.tipo === 'escolha') for (const o of ultimo.opcoes) fila.push([...respostas, o.id]);
     else if (ultimo.tipo === 'investigar') fila.push([...respostas, ultimo.pontos.map((p) => p.id)]);
+    else if (ultimo.tipo === 'luta') fila.push([...respostas, RESPOSTA_DA_LUTA]);
   }
   return finais;
 }

@@ -1,8 +1,12 @@
 import { CENAS_DA_HISTORIA_MAP, HISTORIA_LIBERADA, capituloDaHistoria, romano } from '@/rules/historia';
 import { ErroDaHistoria, MAXIMO_DE_USOS_GUARDADOS, MENSAGEM_DA_HISTORIA, type EstadoDaHistoria } from '@/game/historia/estado';
-import { cenaDisponivel, executarCena, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
+import { cenaDisponivel, executarCena, type CombateDaHistoria, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
+import type { CharacterDocument } from '@/server/characterService';
 import { visaoDaHistoria, type VisaoDaHistoria } from '@/game/historia/visao';
 import { repositorio } from '@/server/persistencia';
+import { resolverCombate } from '@/game/combat';
+import { inimigoDaHistoria, sementeDaLuta } from '@/game/historia/luta';
+import { combatenteDoPersonagem, getCharacterByUid } from '@/server/characterService';
 import { exigirSistemaLigado } from '@/server/sistemasLeitura';
 
 /**
@@ -56,12 +60,29 @@ export async function mostrarCenaDaHistoria(uid: string, cenaId: string, respost
   const estado = await repositorio.lerHistoria(uid);
   const cena = cenaParaJogar(cenaId, estado);
   const r = executarCena(cena, estado, respostas);
+  const ultimo = r.passos[r.passos.length - 1];
+  if (r.pendente && ultimo?.tipo === 'luta') {
+    const personagem = await getCharacterByUid(uid);
+    if (!personagem) throw new Error(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
+    ultimo.combate = lutaDaHistoria(uid, cena.id, ultimo.id, ultimo.inimigo, personagem);
+  }
   return {
     cena: { id: cena.id, titulo: cena.titulo, fundo: cena.fundo, capitulo: `Capítulo ${romano(cena.capitulo)}` },
     passos: r.passos,
     pendente: r.pendente,
     fim: r.fim,
   };
+}
+
+/**
+ * Resolve uma luta da história com o personagem real (vida cheia) contra o inimigo montado para o nível dele. Não dá
+ * XP, ouro nem itens e não grava nada: o resultado só é tocado na arena (a cena segue igual na vitória e na derrota).
+ */
+export function lutaDaHistoria(uid: string, cenaId: string, lutaId: string, inimigo: string, personagem: CharacterDocument): CombateDaHistoria {
+  const combatente = structuredClone(combatenteDoPersonagem(personagem));
+  combatente.hp = combatente.hpMax;
+  const monstro = inimigoDaHistoria(inimigo, personagem.nivel ?? 1);
+  return { resultado: resolverCombate(combatente, monstro, sementeDaLuta(uid, cenaId, lutaId)), monstro, hpInicial: combatente.hpMax, personagem };
 }
 
 /** Conclui a cena: reexecuta, aplica os efeitos, marca como vista e grava. Repetir o mesmo código não aplica de novo. */

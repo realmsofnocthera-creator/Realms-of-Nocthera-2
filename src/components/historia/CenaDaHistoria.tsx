@@ -3,8 +3,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, User, DoorOpen, MapPin, ScrollText, Eye, ChevronRight, X } from 'lucide-react';
 import type { LocalidadeNaTela, PontoNaTela } from '@/game/historia/visao';
-import type { PassoDaCena, RespostaDaCena } from '@/game/historia/cena';
+import { RESPOSTA_DA_LUTA, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
 import { FundoDaHistoria, RetratoDaHistoria } from './ArteDaHistoria';
+import { CombateCacada } from '@/components/cacada/CombateCacada';
 import { NOCTHERA_THEME } from '@/theme/theme';
 
 const { colors } = NOCTHERA_THEME;
@@ -79,17 +80,20 @@ export interface CenaVisualProps {
   inicio?: number;
   /** Sem animação de texto (prints e quem prefere). */
   semAnimacao?: boolean;
+  /** Só para a prévia: começa já dentro da arena da luta pendente. */
+  arenaInicial?: boolean;
   onResponder: (resposta: RespostaDaCena) => void;
   onConcluir: () => void;
   onSair: () => void;
 }
 
 /** A cena em estilo visual novel: fundo, retrato de quem fala, caixa de texto, escolhas e investigação por toque. */
-export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocupado, erro, inicio = 0, semAnimacao, onResponder, onConcluir, onSair }: CenaVisualProps) {
+export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocupado, erro, inicio = 0, semAnimacao, arenaInicial, onResponder, onConcluir, onSair }: CenaVisualProps) {
   const [atual, setAtual] = useState(Math.min(inicio, Math.max(0, passos.length - 1)));
   const [historico, setHistorico] = useState(false);
   const [examinados, setExaminados] = useState<string[]>([]);
   const [aberto, setAberto] = useState<string | null>(null);
+  const [naArena, setNaArena] = useState(!!arenaInicial);
   const passo = passos[atual];
   const ultimo = atual === passos.length - 1;
 
@@ -97,7 +101,7 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
   useEffect(() => {
     setAtual((a) => {
       const p = passos[a];
-      const respondido = !!p && ((p.tipo === 'escolha' && !!p.escolhida) || (p.tipo === 'investigar' && !!p.examinados));
+      const respondido = !!p && ((p.tipo === 'escolha' && !!p.escolhida) || (p.tipo === 'investigar' && !!p.examinados) || (p.tipo === 'luta' && !!p.lutou));
       return respondido && a < passos.length - 1 ? a + 1 : a;
     });
   }, [passos]);
@@ -107,7 +111,7 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
     setAberto(null);
   }, [atual]);
 
-  const textoDoPasso = passo && (passo.tipo === 'narracao' || passo.tipo === 'fala') ? passo.texto : passo?.tipo === 'investigar' ? passo.texto : passo?.tipo === 'escolha' ? passo.pergunta ?? '' : '';
+  const textoDoPasso = passo && (passo.tipo === 'narracao' || passo.tipo === 'fala' || passo.tipo === 'luta') ? passo.texto : passo?.tipo === 'investigar' ? passo.texto : passo?.tipo === 'escolha' ? passo.pergunta ?? '' : '';
   const [visivel, completo, completar] = useDatilografia(textoDoPasso, !semAnimacao);
 
   const lembrancas = useMemo(() => {
@@ -115,15 +119,37 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
     return anterior?.tipo === 'escolha' && anterior.lembram ? anterior.lembram : [];
   }, [passos, atual]);
 
-  const aguardandoResposta = ultimo && pendente && (passo?.tipo === 'escolha' || passo?.tipo === 'investigar');
+  const aguardandoResposta = ultimo && pendente && (passo?.tipo === 'escolha' || passo?.tipo === 'investigar' || passo?.tipo === 'luta');
 
   const avancar = () => {
     if (!completo) return completar();
     if (!passo || passo.tipo === 'escolha' || passo.tipo === 'investigar') return;
+    if (passo.tipo === 'luta' && !passo.lutou) return;
     if (!ultimo) setAtual(atual + 1);
   };
 
   if (!passo) return null;
+
+  // a luta da história acontece na arena, com o replay da Caçada (nunca só em texto)
+  if (naArena && passo.tipo === 'luta' && passo.combate) {
+    const { combate } = passo;
+    return (
+      <div className="fixed inset-0 z-50" style={{ background: '#07050b' }}>
+        <CombateCacada
+          resultado={combate.resultado}
+          personagem={combate.personagem}
+          monstro={combate.monstro}
+          hpInicialJogador={combate.hpInicial}
+          titulo={`${capitulo} · ${passo.nome}`}
+          estrela={9}
+          onFim={() => {
+            setNaArena(false);
+            onResponder(RESPOSTA_DA_LUTA);
+          }}
+        />
+      </div>
+    );
+  }
   const falante = passo.tipo === 'fala' ? passo : null;
 
   return (
@@ -209,6 +235,13 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
         </div>
       )}
 
+      {completo && passo.tipo === 'luta' && aguardandoResposta && (
+        <button type="button" disabled={!passo.combate || ocupado} onClick={() => setNaArena(true)}
+          className="botao-pixel self-end px-5 py-2 text-sm font-cinzel font-bold disabled:opacity-50" style={{ color: colors.text.primary }}>
+          {passo.combate ? 'Lutar na arena' : 'Preparando a arena...'}
+        </button>
+      )}
+
       {passo.tipo === 'investigar' && aguardandoResposta && (
         <button type="button" disabled={examinados.length < passo.minimo || ocupado} onClick={() => onResponder(examinados)}
           className="botao-pixel self-end px-5 py-2 text-sm font-cinzel font-bold disabled:opacity-50" style={{ color: colors.text.primary }}>
@@ -234,7 +267,7 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
             {passos.slice(0, atual + 1).map((p, i) => (
               <p key={i} className={`text-sm mb-2 leading-relaxed ${p.tipo === 'narracao' ? 'italic' : ''}`} style={{ color: colors.text.secondary }}>
                 {p.tipo === 'fala' && <span className="font-cinzel font-bold" style={{ color: colors.accent.primary }}>{p.nome}: </span>}
-                {p.tipo === 'narracao' || p.tipo === 'fala' ? p.texto : p.tipo === 'escolha' ? `› ${p.opcoes.find((o) => o.id === p.escolhida)?.texto ?? p.pergunta ?? ''}` : `› Você examinou: ${p.pontos.filter((x) => p.examinados?.includes(x.id)).map((x) => x.rotulo).join(', ') || '...'}`}
+                {p.tipo === 'narracao' || p.tipo === 'fala' ? p.texto : p.tipo === 'luta' ? `› ${p.texto} (luta contra ${p.nome})` : p.tipo === 'escolha' ? `› ${p.opcoes.find((o) => o.id === p.escolhida)?.texto ?? p.pergunta ?? ''}` : `› Você examinou: ${p.pontos.filter((x) => p.examinados?.includes(x.id)).map((x) => x.rotulo).join(', ') || '...'}`}
               </p>
             ))}
           </div>

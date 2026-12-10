@@ -7,6 +7,7 @@ import { MONSTROS_CACADA } from '@/rules/cacada';
 import { guardiaoDoLabirinto } from '@/game/labirinto';
 import { GUARDIAO } from '@/rules/labirinto';
 import { historiaDaPrevia } from '@/game/historia/roteiroDeTeste';
+import { inimigoDaHistoria } from '@/game/historia/luta';
 
 /**
  * Prévia das telas para tirar print (scripts/previa/capturar.cjs): renderiza a tela de verdade com um personagem de teste, sem login.
@@ -29,5 +30,12 @@ export default async function PaginaDePrevia({ params, searchParams }: { params:
   const luta = monstro && heroiDeTeste ? { resultado: resolverCombate(heroiDeTeste, monstro, 7), monstro } : undefined;
   // o modo História: o estado vem de um caminho fixo pelo Cap. IV, calculado aqui no servidor
   const historia = cena === 'historia' ? historiaDaPrevia(opcoes) : undefined;
+  // uma luta da história pendente: resolvida com um herói de teste do nível 30 (a Previa põe o personagem de teste)
+  const ultimo = historia?.tela.tipo === 'cena' ? historia.tela.cena.passos[historia.tela.cena.passos.length - 1] : undefined;
+  if (ultimo?.tipo === 'luta' && !ultimo.combate) {
+    const heroi: Combatente = { nome: 'Aria', hp: 9000, hpMax: 9000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 30, atributos: { vigor: 120, sorte: 10, forca: 260, vitalidade: 120, arcano: 0, inteligencia: 0, agilidade: 30 } };
+    const monstroDaHistoria = inimigoDaHistoria(ultimo.inimigo, 30);
+    ultimo.combate = { resultado: resolverCombate(heroi, monstroDaHistoria, 7), monstro: monstroDaHistoria, hpInicial: heroi.hpMax, personagem: null as never };
+  }
   return <Previa cena={cena} opcoes={opcoes} luta={luta} historia={historia} />;
 }

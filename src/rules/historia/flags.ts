@@ -3,7 +3,7 @@ import type { DefinicaoDeFlag } from './tipos';
 /**
  * Glossário das flags do modo História (`docs/narrativa/SISTEMAS.md` seções 2, 3 e 7). Uma flag fora daqui é erro:
  * o teste do conteúdo recusa a cena. Vai crescendo a cada capítulo implementado.
- * As marcadas "proposta" nasceram na implementação e esperam o Yuri; as do Cap. IV foram aprovadas em 09/12/2026 e as do Cap. V em 10/12/2026.
+ * As marcadas "proposta" nasceram na implementação e esperam o Yuri; as do Cap. IV foram aprovadas em 09/12/2026 e as dos Caps. V e VI em 10/12/2026.
  */
 export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   // 3.1: contadores do Conselho (H = a favor da caça; C = a favor da cautela)
@@ -59,11 +59,28 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'church_knows_nerys', tipo: 'B', capitulo: 6 },
   { id: 'promise_wren_teach', tipo: 'B', capitulo: 6 },
   { id: 'promise_wren_north', tipo: 'B', capitulo: 6 },
-  // proposta: quem se perdeu na Noite dos Nomes ("Tomm perdido +1" na hostilidade do Cap. VII, SISTEMAS.md 3.2)
+  // aprovada em 10/12/2026: quem se perdeu na Noite dos Nomes ("Tomm perdido +1" na hostilidade do Cap. VII, SISTEMAS.md 3.2)
   { id: 'tomm_perdido', tipo: 'B', capitulo: 6 },
   { id: 'pell_perdido', tipo: 'B', capitulo: 6 },
-  // proposta: o amigo (Edran na A, Rhys na B) piorou um estágio na Noite dos Nomes
+  // aprovada em 10/12/2026: o amigo (Edran na A, Rhys na B) piorou um estágio na Noite dos Nomes
   { id: 'amigo_piorou', tipo: 'B', capitulo: 6 },
+
+  // ---- Capítulo VII (CAP_VII.md e SISTEMAS.md 2.2 e 3.2) ----
+  // proposta: quem entra na caverna (a hostilidade lê isto)
+  { id: 'expedicao', tipo: 'E', capitulo: 7, valores: ['poucos', 'forca', 'dois'] },
+  { id: 'kaldrun_name', tipo: 'B', capitulo: 7 },
+  // proposta: as runas dos vigias lidas, a resina colhida e o que o ancião guarda visto
+  { id: 'runas_lidas', tipo: 'B', capitulo: 7 },
+  { id: 'resina_colhida', tipo: 'B', capitulo: 7 },
+  { id: 'guarda_vista', tipo: 'B', capitulo: 7 },
+  // proposta: a hostilidade da caverna (SISTEMAS.md 3.2) guardada com 5 de base, porque a soma do motor não desce
+  // de 0: "≥ 4" vira "≥ 9" e "≤ 3" vira "≤ 8"
+  { id: 'hostilidade', tipo: 'N', capitulo: 7, maximo: 20 },
+  // a dobradiça 3: o destino do protetor (P1 a P4)
+  { id: 'protetor', tipo: 'E', capitulo: 7, valores: ['P1', 'P2', 'P3', 'P4'] },
+  // SISTEMAS.md 3.4 (aprovado): o demônio que escapa ferido no P3 conta como mais fraco
+  { id: 'demon_weaker', tipo: 'N', capitulo: 7, maximo: 20 },
+  { id: 'demon_stronger', tipo: 'N', capitulo: 7, maximo: 20 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

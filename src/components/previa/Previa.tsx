@@ -97,7 +97,13 @@ function RunasDaPrevia({ inicial, aba, runa }: { inicial: CharacterDocument; aba
 export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition }; historia?: HistoriaDaPrevia }) {
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
   // o modo História sem login: historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N
-  if (cena === 'historia' && historia) return <HistoriaScreen tokenFresco={async () => null} visaoInicial={historia.visao} telaInicial={historia.tela} resumoInicial={historia.resumo} passoInicial={historia.passo} semAnimacao />;
+  if (cena === 'historia' && historia) {
+    // a luta da história (se houver) recebe o personagem de teste aqui; ?arena=1 abre a arena direto
+    if (historia.tela.tipo === 'cena') {
+      for (const p of historia.tela.cena.passos) if (p.tipo === 'luta' && p.combate) p.combate = { ...p.combate, personagem: heroi({ nivel: 30, classeId: 'cavaleiro' }) };
+    }
+    return <HistoriaScreen tokenFresco={async () => null} visaoInicial={historia.visao} telaInicial={historia.tela} resumoInicial={historia.resumo} passoInicial={historia.passo} arenaInicial={opcoes.arena === '1'} semAnimacao />;
+  }
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
   if (cena === 'ficha' || cena === 'arma' || cena === 'minha-arma' || cena === 'minha-peca') {

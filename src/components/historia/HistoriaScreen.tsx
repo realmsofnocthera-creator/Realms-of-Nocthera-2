@@ -25,6 +25,8 @@ export interface HistoriaScreenProps {
   telaInicial?: TelaDaHistoria;
   resumoInicial?: RespostaDaConclusao['resumo'];
   passoInicial?: number;
+  /** Só para a prévia: abre a arena da luta pendente direto. */
+  arenaInicial?: boolean;
   semAnimacao?: boolean;
 }
 
@@ -32,7 +34,7 @@ export interface HistoriaScreenProps {
  * Modo História: mapa do continente → região → localidade (ilustração com pontos de interesse) → cena em estilo
  * visual novel. Toda regra roda no servidor; a tela só mostra o que ele devolve.
  */
-export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoInicial, passoInicial, semAnimacao }: HistoriaScreenProps) {
+export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoInicial, passoInicial, arenaInicial, semAnimacao }: HistoriaScreenProps) {
   const [visao, setVisao] = useState<VisaoDaHistoria | null>(visaoInicial ?? null);
   const [tela, setTela] = useState<TelaDaHistoria>(telaInicial ?? { tipo: 'continente' });
   const [ocupado, setOcupado] = useState(false);
@@ -163,6 +165,7 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
             erro={erro}
             semAnimacao={semAnimacao}
             inicio={passoInicial}
+            arenaInicial={arenaInicial}
             onResponder={(r) => abrirCena(tela.local, tela.cena.cena.id, [...tela.respostas, r])}
             onConcluir={concluir}
             onSair={voltar}

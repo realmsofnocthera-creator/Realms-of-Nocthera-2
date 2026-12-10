@@ -5,7 +5,7 @@ import type { CenaDaHistoria, TelaDaCena } from '../tipos';
  * ferida de Edran (Rota A), Namar e o reencontro (Rota B), e depois o comum: o clérigo e a curandeira, Wren no
  * acampamento, a Noite dos Nomes, o ancião ao amanhecer e "Amanhã, a toca". Fonte: `docs/narrativa/CAP_VI.md` (aprovado
  * em 29/11/2026), os nós `w_*` da árvore e `SISTEMAS.md` (2.2, 2.4, 3.2 e 4.3). Os números são os da árvore e da tabela
- * 4.3; as falas foram escritas na implementação (lote 4) e são **proposta, a confirmar** pelo Yuri, assim como os efeitos
+ * 4.3; as falas foram escritas na implementação (lote 4) e foram **aprovadas pelo Yuri em 10/12/2026**, assim como os efeitos
  * comentados como proposta. O ancião ainda não tem nome para o grupo (é do Cap. VII).
  */
 
