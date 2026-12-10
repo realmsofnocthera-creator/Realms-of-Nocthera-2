@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -872,8 +872,9 @@ describe('Modo História: o Cap. X inteiro (CAP_X.md e SISTEMAS.md 2.4 e 4.3)', 
     expect(textosDaCena(antes, 'c10-vespera', [])).toContain('Quem a encontra é Dunstan Stroud.');
     expect(textosDaCena(jogarLista(antes, ROTEIRO_A10.slice(0, 2)), 'c10-cinzas', [['capa']])).toContain('Aprendi.');
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('XI');
+    expect(cenaDisponivelNoMapa(e, 'c11-nomes')).toBe(true);
   });
 
   it('Rota B (em Salgueira): duas lutas na arena, a escola, Teodor morto e a vanguarda', () => {
@@ -921,6 +922,86 @@ describe('Modo História: o Cap. X inteiro (CAP_X.md e SISTEMAS.md 2.4 e 4.3)', 
     expect(jogar(baixo, 'c10-godric', ['b']).flags.godric_amparado).toBeUndefined();
     const alto = { ...t, relacoes: { ...t.relacoes, godric: { valor: 33 } } };
     expect(jogar(alto, 'c10-godric', ['b']).flags.godric_amparado).toBe(true);
+  });
+});
+
+const ateOCap11 = (rota: 'A' | 'B') => jogarLista(ateOCap10(rota), rota === 'A' ? ROTEIRO_A10 : ROTEIRO_B10);
+
+describe('Modo História: o Cap. XI inteiro (CAP_XI.md e SISTEMAS.md 3.3 e 4.3)', () => {
+  it('Rota A: o nome de Wren, Godric com o baú, Konrad se volta e Eldervar resiste', () => {
+    const antes = ateOCap11('A');
+    const e = jogarLista(antes, ROTEIRO_A11);
+    expect(e.capitulo).toBe(12);
+    expect(e.flags).toMatchObject({
+      named_wren: true,
+      edran_destino: 'ficou',
+      godric_destino: 'corrompido',
+      read_chest: true,
+      konrad: 'voltado',
+      lysenne: 'ficou',
+      cerco: 'resiste',
+    });
+    // base 1 + Konrad voltado 2 + depósitos 1 + Brenna 1 + Lysenne 1
+    expect(e.flags.cerco_pontos).toBe(6);
+    expect(e.mortos).not.toContain('brenna');
+    expect(e.mortos).not.toContain('edran');
+    expect(valorDaRelacao(e, 'maren') - valorDaRelacao(antes, 'maren')).toBe(2);
+    // Laço: Wren +1, Lysenne +1; Saber: o baú
+    expect(e.tendencia.laco - antes.tendencia.laco).toBe(2);
+    expect(e.tendencia.saber - antes.tendencia.saber).toBe(1);
+    expect(textosDaCena(jogarLista(antes, ROTEIRO_A11.slice(0, 6)), 'c11-caca', [])).toContain('Eu vou junto.');
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('XII');
+  });
+
+  it('Rota B: Eldervar abre, o Procurado, Lysenne foge e a rendição negociada', () => {
+    const antes = ateOCap11('B');
+    expect(visaoDaHistoria(antes).localidades.find((l) => l.id === 'eldervar')?.aberta).toBe(true);
+    // a luta na muralha pausa a cena
+    const meio = jogarLista(antes, ROTEIRO_B11.slice(0, 5));
+    const r = executarCena(CENAS_DA_HISTORIA_MAP['c11-cerco'], meio, []);
+    expect(r.pendente).toBe(true);
+    expect(r.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'oficial-imperial' });
+    const e = jogarLista(antes, ROTEIRO_B11);
+    expect(e.flags).toMatchObject({ godric_destino: 'corrompido', bau_queimado: true, konrad: 'endurecido', outlawed: true, lysenne: 'fugiu', cerco: 'rendicao' });
+    expect(e.flags.named_wren).toBeUndefined();
+    expect(valorDaRelacao(e, 'maren') - valorDaRelacao(antes, 'maren')).toBe(-1);
+    expect(valorDaRelacao(e, 'lysenne') - valorDaRelacao(antes, 'lysenne')).toBe(3);
+    expect(e.tendencia.fuga - antes.tendencia.fuga).toBe(1);
+    expect(e.capitulo).toBe(12);
+  });
+
+  it('o cerco cai com R1 e sem ajuda: Brenna morre e Alaric é levado', () => {
+    const meio = jogarLista(ateOCap11('B'), ROTEIRO_B11.slice(0, 5));
+    const r1 = { ...meio, flags: { ...meio.flags, conselho: 'R1' } };
+    const e = jogar(r1, 'c11-cerco', ['lutou']);
+    expect(e.flags).toMatchObject({ cerco: 'cai', alaric_capturado: true });
+    expect(e.mortos).toContain('brenna');
+    // Konrad levado ao Conselho: Nocthera rompe (+1) e a ordem (+1) seguram a cidade
+    const conselho = jogar(jogarLista(ateOCap11('B'), ROTEIRO_B11.slice(0, 3)), 'c11-konrad', ['c']);
+    expect(conselho.flags).toMatchObject({ konrad: 'conselho', nocthera_ally: true });
+    const c = jogar(jogar(conselho, 'c11-lysenne', ['b']), 'c11-cerco', ['lutou']);
+    expect(c.flags.cerco_pontos).toBe(5);
+    expect(c.flags.cerco).toBe('resiste');
+  });
+
+  it('Godric: amparado, obcecado ou corrompido; e Edran segue ao norte com 25 ou mais', () => {
+    const base = jogarLista(ateOCap11('A'), ROTEIRO_A11.slice(0, 2));
+    const amparado = jogar({ ...base, flags: { ...base.flags, godric_amparado: true } }, 'c11-godric', []);
+    expect(amparado.flags.godric_destino).toBe('amparado');
+    const { parasite_kept: _p, ...semP } = base.flags;
+    const semParasita = { ...base, flags: semP };
+    expect(jogar(semParasita, 'c11-godric', []).flags.godric_destino).toBe('obcecado');
+    const nomes = jogar(ateOCap11('A'), 'c11-nomes', ['b']);
+    const amigo = { ...nomes, relacoes: { ...nomes.relacoes, edran: { valor: 30 } } };
+    expect(jogar(amigo, 'c11-edran', []).flags.edran_destino).toBe('norte');
+    // Rota A sem a cura (o ritual adiado): Edran morre e pede para ser queimado
+    const { amigo_curado: _c, ...semC } = nomes.flags;
+    const semCura = { ...nomes, flags: semC };
+    const morto = jogar(semCura, 'c11-edran', ['a']);
+    expect(morto.mortos).toContain('edran');
+    expect(morto.flags).toMatchObject({ edran_destino: 'morreu', edran_queimado: true, heranca_do_terreno: true });
   });
 });
 

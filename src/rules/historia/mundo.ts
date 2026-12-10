@@ -159,7 +159,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 72,
     y: 76,
     fundo: 'cidade',
-    aberta: { rota: 'A', vista: 'c04-a-edran-alone' },
+    // Cap. XI: o cerco abre Eldervar nas duas rotas
+    aberta: { ou: [{ rota: 'A', vista: 'c04-a-edran-alone' }, { capitulo: { minimo: 11 } }] },
     trancada: 'O Conselho das Coroas espera em Eldervar. A estrada ainda não se abriu para você.',
     pontos: [
       { id: 'portoes-de-eldervar', rotulo: 'Portões', tipo: 'porta', x: 50, y: 82, observacao: 'Guardas, carroças e estandartes dourados. A fila para entrar não acaba nunca.' },
@@ -171,6 +172,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'galeria-do-paco', rotulo: 'Galeria', tipo: 'lugar', x: 20, y: 28 },
       { id: 'aposentos-do-rei', rotulo: 'Aposentos do rei', tipo: 'porta', x: 64, y: 44 },
       { id: 'patio-de-eldervar', rotulo: 'Pátio', tipo: 'lugar', x: 26, y: 78 },
+      { id: 'acampamento-de-konrad', rotulo: 'Acampamento imperial', tipo: 'lugar', x: 84, y: 88, condicao: { capitulo: { minimo: 11 } }, observacao: 'Tendas cinzentas em fileiras retas, fora do alcance das flechas.' },
+      { id: 'muralha-de-eldervar', rotulo: 'Muralha', tipo: 'lugar', x: 66, y: 68, condicao: { capitulo: { minimo: 11 } }, observacao: 'Pedra velha, remendada às pressas. Do adarve se vê o acampamento inteiro.' },
     ],
   },
   {

@@ -1,6 +1,6 @@
 # Modo História — motor próprio, mapa e cenas
 
-**Data:** 10/12/2026. **Status:** os **Capítulos IV a X inteiros** estão no código, nas duas rotas: os Atos II e III estão fechados (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes; lote 5: o Capítulo VII, A Última Vigília, e as **lutas da história na arena**; lote 6: o Capítulo VIII, Dias de Falsa Paz; lote 7: o Capítulo IX, O Norte Não Responde; lote 8: o Capítulo X, O Dia da Brasa, que abre o Ato IV). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**, os lotes 3 e 4 em **10/12/2026** ("Pode continuar" e "Perfeito, continue"); nos lotes 5 e 6, o Yuri mandou seguir em 10/12/2026 ("Continue"), e no lote 7 também ("Pode continuar"). As falas e os números do lote 8 marcados como proposta (seção 4.22) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 10.
+**Data:** 10/12/2026. **Status:** os **Capítulos IV a XI inteiros** estão no código, nas duas rotas: os Atos II e III estão fechados (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes; lote 5: o Capítulo VII, A Última Vigília, e as **lutas da história na arena**; lote 6: o Capítulo VIII, Dias de Falsa Paz; lote 7: o Capítulo IX, O Norte Não Responde; lote 8: o Capítulo X, O Dia da Brasa, que abre o Ato IV; lote 9: o Capítulo XI, O Peso da Ordem). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**, os lotes 3 e 4 em **10/12/2026** ("Pode continuar" e "Perfeito, continue"); nos lotes 5 e 6, o Yuri mandou seguir em 10/12/2026 ("Continue"), e nos lotes 7 e 8 também ("Pode continuar"). As falas e os números do lote 9 marcados como proposta (seção 4.25) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 11.
 
 Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SECUNDARIAS.md` e `docs/narrativa/` (trazidos do branch da narrativa). Pedido do Yuri: o botão **História** (acima de Arena) abre um modo próprio, em estilo **visual novel com point-and-click**, com um **motor novo** (não o do Painel do Mestre) e o progresso salvo no Firestore.
 
@@ -282,7 +282,7 @@ As duas lutas usam o inimigo novo **Soldado da vanguarda** (`src/rules/historia/
 
 Os ecos do Cap. X ficam para quando as secundárias entrarem.
 
-### 4.22 Proposta, a confirmar pelo Yuri (lote 8)
+### 4.22 Lote 8: o Yuri mandou seguir em 10/12/2026 ("Pode continuar")
 
 - As **falas** de todas as cenas do Cap. X.
 - **A presença** sai do aliado do Cap. IX: Salgueira = presente; Alaric ou Aurelian = perto; Evelyne ou Orruveth = longe.
@@ -291,6 +291,37 @@ Os ecos do Cap. X ficam para quando as secundárias entrarem.
 - **O Soldado da vanguarda**: vida 0,9 e ataque 0,8 do herói, categoria sombrio (o jogo ainda não tem corpo humano entre as categorias; fica a silhueta até a arte).
 - **Godric "amparado"** com 35 ou mais (SISTEMAS.md 1), gravado só se o Guardião ficar com ele.
 - `HISTORIA_LIBERADA` em 10: quem termina o capítulo vê "O peso da ordem chega no próximo capítulo".
+
+### 4.23 Lote 9: o Capítulo XI, O Peso da Ordem
+
+Fonte: `docs/narrativa/CAP_XI.md` (aprovado em 29/11/2026) e as seções 1, 2.4, 3.3 e 4.3 do `SISTEMAS.md`. Vai do íntimo ao público: começa no luto e termina na guerra. **Eldervar abre nas duas rotas** a partir do Cap. XI, com dois pontos novos: o **Acampamento imperial** (Konrad) e a **Muralha**.
+
+| Cena | Onde | O que acontece | Efeitos |
+|---|---|---|---|
+| A chamada dos nomes | Praça de Salgueira | O costume tomado de Namar: cada morto chamado três vezes. Pedem ao Guardião que chame Wren. Vesemir enterra o pássaro de madeira da irmã | chamar: `named_wren`, Maren +2, Laço +1 / pedir a Maren: Maren +1 / calar: Maren −1 |
+| A vontade de Edran | Casa dos Hawkins | Curado (Rota A) ou na Rota B: vivo; com 25 ou mais segue ao norte ("Eu prometi."), senão fica. Sem a cura (Rota A): a última corda, "Queimem. Não quero alimentar aquilo." **O corpo (importante)** | `edran_destino` / queimar: `demon_weaker` +1, `edran_queimado` / enterrar: `demon_stronger` +1. A herança do terreno (`heranca_do_terreno`) |
+| O que Godric se torna | Sala de Godric | **Amparado** (`godric_amparado` do Cap. X): entrega as notas e vai ao norte como pesquisador. **Corrompido** (guardou o parasita ou o Guardião seguiu a vanguarda): o baú dos Arquivos "de um admirador". **Obcecado** (o resto): "Preciso entender." | `godric_destino` / baú: ler (`read_chest`, Saber +1), queimar (Godric −3, `bau_queimado`) ou deixar |
+| O Marechal e a ordem | Acampamento imperial | Bandeira branca, Zofia e Teodor (se testemunha). Konrad reconhece o próprio selo. **A ordem (importante)** | em privado: Konrad se volta (suspende as queimas; Severan o destitui) / diante das tropas: endurece, `outlawed` ("o Procurado") / ao Conselho: Nocthera rompe com o Império (`nocthera_ally`). Todas gravam `konrad` |
+| A fuga de Lysenne | Muralha | Rota A: desce a muralha com Caelith; Rota B: na estrada. Com `lysenne_bond`, lembra o jardim | ajudar: Lysenne +3, Fuga +1, `evelyne_favor` −1 / ficar e lutar: Laço +1, +1 no cerco / avisar Evelyne: Lysenne −3, Poder +1. Todas gravam `lysenne` |
+| O cerco de Eldervar | Portões | **Luta na arena** com o Oficial imperial, no adarve com Brenna. Depois, o placar de SISTEMAS.md 3.3 decide: resiste (Alaric e Brenna vivos), rendição negociada por Hugh, ou cai (Brenna morre nos portões; Alaric levado ao norte; Ilaria com a coroa) | `cerco_pontos`, `cerco`, `alaric_capturado` |
+| A Grande Caça | Casa dos Hawkins | Severan proclama a cruzada ao norte; Cassian parte à frente. Zofia: "Eles vão matá-lo antes de vocês chegarem." Com `named_wren`, Maren vai junto. Vesemir: "Agora." | capítulo XII |
+
+**O placar do cerco** (base 1, para não ficar negativo): `south_ready` +1, `nocthera_ally` +1, Konrad voltado +2, `intel_depots` +1, ordem ao Conselho +1, Brenna viva +1, Lysenne ficou +1, R1 −1. **4 ou mais** resiste; **2 ou 3** rendição; **1 ou menos** cai (os mesmos cortes da regra, com a base somada). No caminho fixo de teste: Rota A resiste com 6; Rota B rende-se com 2.
+
+### 4.24 Os ecos das secundárias
+
+Os ecos do Cap. XI (PE-02, PE-09, PE-10, PE-12, NA-11, IN-07 e IN-09) ficam para quando as secundárias entrarem.
+
+### 4.25 Proposta, a confirmar pelo Yuri (lote 9)
+
+- As **falas** de todas as cenas do Cap. XI.
+- **Edran sem a cura** só acontece se a cura for adiada; hoje o ritual do Cap. VIII sempre acontece, então na Rota A Edran sempre chega curado. A cena da última corda já está pronta para quando o adiamento entrar.
+- **Enterrar Edran** fortalece o Devorador (`demon_stronger` +1): o capítulo diz que o parasita segue para o norte.
+- **Godric corrompido** também quando o Guardião seguiu a vanguarda (o "deixou só" do capítulo); ir com Maren e ficar com Godric abaixo de 35 dão o obcecado.
+- **Zofia sempre conta como testemunha** (ela não morre em nenhum caminho até aqui), então mostrar a ordem em privado sempre volta Konrad.
+- **A luta do cerco** com o inimigo novo **Oficial imperial** (vida 1,2 e ataque 0,9 do herói, silhueta até a arte). O resultado do cerco não depende da luta: depende do placar.
+- **Lysenne antes do cerco**: a cena dela vem antes do desfecho, para o "ficar e lutar" contar no placar.
+- `HISTORIA_LIBERADA` em 11: quem termina o capítulo vê "O caminho ao norte começa no próximo capítulo".
 
 ## 5. Decisões do plano (D1 a D8) como ficaram
 
@@ -310,17 +341,17 @@ Os ecos do Cap. X ficam para quando as secundárias entrarem.
 - **Mapa do continente** de Vhaldoria (as cinco áreas, com a costa e os mares).
 - **Mapa do Sul** com as localidades (Estação, Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar, Charcos de Namar, Altos de Kharven).
 - **Ilustrações das localidades**, em 3/4, 16:9, com espaço para os pontos: Estação de Velária (pátio), Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar (a cidade e o paço), Charcos de Namar.
-- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar; do Cap. V, a tenda do Curador, a serra sem pássaros e a Caverna Muda com o casulo rasgado; do Cap. VI, o acampamento do mandato aos pés da serra (de dia e na Noite dos Nomes); do Cap. VIII, o fundo do lago com as flores, a casa de Nerys no ritual, a praça de Salgueira com Cassian e a festa sob o salgueiro, e o telhado dos Hawkins à noite; do Cap. IX, a Ponte de Avelorn com os animais e os dragões no céu, o terreno de Trigalva, o mercado de Eldraven, a tenda de Ilse e a fumaça de Reth no horizonte; do Cap. X, Salgueira em chamas (os clérigos com os turíbulos), a escola queimando e Salgueira em cinzas com o salgueiro preto.
+- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar; do Cap. V, a tenda do Curador, a serra sem pássaros e a Caverna Muda com o casulo rasgado; do Cap. VI, o acampamento do mandato aos pés da serra (de dia e na Noite dos Nomes); do Cap. VIII, o fundo do lago com as flores, a casa de Nerys no ritual, a praça de Salgueira com Cassian e a festa sob o salgueiro, e o telhado dos Hawkins à noite; do Cap. IX, a Ponte de Avelorn com os animais e os dragões no céu, o terreno de Trigalva, o mercado de Eldraven, a tenda de Ilse e a fumaça de Reth no horizonte; do Cap. X, Salgueira em chamas (os clérigos com os turíbulos), a escola queimando e Salgueira em cinzas com o salgueiro preto; do Cap. XI, a chamada dos nomes sob o salgueiro, o acampamento imperial fora de Eldervar e o cerco (a muralha e os portões).
 - **Serra da Caverna Muda** (localidade nova, Rota B no Cap. V e as duas rotas no Cap. VI, com o acampamento do mandato).
 - **O ancião** (o dragão velho de cicatrizes de fogo no peito), quando o Yuri quiser vê-lo na cena.
-- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan; do Cap. V, Rhys, Aurelian e Corvin; do Cap. VI, Teodor, Tomm e Pell; do Cap. VIII, Cassian, Tobias e Konrad; do Cap. IX, Odo, Piers e Ilse; do Cap. X, Zofia Karst e o Capitão Osmund Kray.
-- **O Soldado da vanguarda** para a arena (as duas lutas do Cap. X), em 3/4; até lá, a silhueta.
+- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan; do Cap. V, Rhys, Aurelian e Corvin; do Cap. VI, Teodor, Tomm e Pell; do Cap. VIII, Cassian, Tobias e Konrad; do Cap. IX, Odo, Piers e Ilse; do Cap. X, Zofia Karst e o Capitão Osmund Kray; do Cap. XI, Caelith.
+- **O Soldado da vanguarda** (as duas lutas do Cap. X) e o **Oficial imperial** (o cerco do Cap. XI) para a arena, em 3/4; até lá, a silhueta.
 - Ícones dos tipos de localidade e dos pontos de interesse.
 
 ## 7. Próximos passos (propostos)
 
-1. O Yuri lê e aprova as falas e os números do lote 8 (seção 4.22).
-2. **Capítulo XI** (O Peso da Ordem): o cerco, subindo `HISTORIA_LIBERADA` para 11.
+1. O Yuri lê e aprova as falas e os números do lote 9 (seção 4.25).
+2. **Capítulo XII** (O Caminho ao Norte): fecha o Ato IV, subindo `HISTORIA_LIBERADA` para 12.
 3. **Arte do ancião** (Kaldrun) para a arena, em 3/4, no fluxo do Yuri (ElevenLabs e pixelagem leve); até lá, a silhueta.
 4. **Diário:** as missões principais e o códex (verbetes) numa aba do modo.
 5. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos (o primeiro eco já tem lugar: IN-04 no Conselho).
@@ -328,4 +359,4 @@ Os ecos do Cap. X ficam para quando as secundárias entrarem.
 
 ## 8. Prévia (prints)
 
-`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a X (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. X (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B; o Cap. VII em `ate=34` na A e `ate=30` na B; o Cap. VIII em `ate=41` na A e `ate=36` na B; o Cap. IX em `ate=48` na A e `ate=43` na B; o Cap. X em `ate=55` na A e `ate=48` na B). Uma luta pendente vem resolvida com um herói de teste do nível 30; `&arena=1` abre a arena direto. Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes); `historia?tela=cena&local=serra-muda&cena=c07-confronto&ate=34&rota=b&r=a&arena=1` (a luta do P1 na arena); `historia?tela=cena&local=charcos-de-namar&cena=c08-voz&ate=43&rota=a` (o ritual); `historia?tela=cena&local=estacao-velaria&cena=c09-equipe&ate=53&rota=a` (a quem pedir ajuda); `historia?tela=cena&local=salgueira&cena=c10-vespera&ate=48&rota=b&r=c&arena=1` (a emboscada na arena). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).
+`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a XI (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. XI (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B; o Cap. VII em `ate=34` na A e `ate=30` na B; o Cap. VIII em `ate=41` na A e `ate=36` na B; o Cap. IX em `ate=48` na A e `ate=43` na B; o Cap. X em `ate=55` na A e `ate=48` na B; o Cap. XI em `ate=60` na A e `ate=53` na B). Uma luta pendente vem resolvida com um herói de teste do nível 30; `&arena=1` abre a arena direto. Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes); `historia?tela=cena&local=serra-muda&cena=c07-confronto&ate=34&rota=b&r=a&arena=1` (a luta do P1 na arena); `historia?tela=cena&local=charcos-de-namar&cena=c08-voz&ate=43&rota=a` (o ritual); `historia?tela=cena&local=estacao-velaria&cena=c09-equipe&ate=53&rota=a` (a quem pedir ajuda); `historia?tela=cena&local=salgueira&cena=c10-vespera&ate=48&rota=b&r=c&arena=1` (a emboscada na arena); `historia?tela=cena&local=eldervar&cena=c11-konrad&ate=63&rota=a` (o Marechal e a ordem). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).

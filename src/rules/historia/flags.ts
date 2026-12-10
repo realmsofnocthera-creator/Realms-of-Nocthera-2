@@ -137,6 +137,23 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'ficou_com_godric', tipo: 'B', capitulo: 10 },
   { id: 'godric_amparado', tipo: 'B', capitulo: 10 },
   { id: 'seguiu_vanguarda', tipo: 'B', capitulo: 10 },
+
+  // ---- Capítulo XI (CAP_XI.md e SISTEMAS.md 2.4 e 3.3) ----
+  { id: 'named_wren', tipo: 'B', capitulo: 11 },
+  { id: 'outlawed', tipo: 'B', capitulo: 11 },
+  { id: 'read_chest', tipo: 'B', capitulo: 11 },
+  // proposta: o destino de Edran e a herança do terreno, o corpo queimado, o que Godric se torna, o baú queimado, a
+  // saída de Konrad, a escolha de Lysenne, o placar e o desfecho do cerco e Alaric capturado
+  { id: 'edran_destino', tipo: 'E', capitulo: 11, valores: ['morreu', 'norte', 'ficou'] },
+  { id: 'heranca_do_terreno', tipo: 'B', capitulo: 11 },
+  { id: 'edran_queimado', tipo: 'B', capitulo: 11 },
+  { id: 'godric_destino', tipo: 'E', capitulo: 11, valores: ['amparado', 'corrompido', 'obcecado'] },
+  { id: 'bau_queimado', tipo: 'B', capitulo: 11 },
+  { id: 'konrad', tipo: 'E', capitulo: 11, valores: ['voltado', 'endurecido', 'conselho'] },
+  { id: 'lysenne', tipo: 'E', capitulo: 11, valores: ['fugiu', 'ficou', 'avisou'] },
+  { id: 'cerco_pontos', tipo: 'N', capitulo: 11, maximo: 10 },
+  { id: 'cerco', tipo: 'E', capitulo: 11, valores: ['resiste', 'rendicao', 'cai'] },
+  { id: 'alaric_capturado', tipo: 'B', capitulo: 11 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));
