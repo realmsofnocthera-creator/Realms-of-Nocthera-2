@@ -143,6 +143,8 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
           titulo={`${capitulo} · ${passo.nome}`}
           estrela={9}
           onFim={() => {
+            // na prévia (arenaInicial), a arena fica na tela para o print
+            if (arenaInicial) return;
             setNaArena(false);
             onResponder(RESPOSTA_DA_LUTA);
           }}
