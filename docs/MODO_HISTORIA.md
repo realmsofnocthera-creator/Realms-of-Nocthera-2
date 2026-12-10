@@ -1,6 +1,6 @@
 # Modo História — motor próprio, mapa e cenas
 
-**Data:** 10/12/2026. **Status:** os **Capítulos IV, V e VI inteiros** estão no código, nas duas rotas, e o **Ato II está fechado** (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026** e o lote 3 em **10/12/2026** ("Pode continuar"); as falas e os números do lote 4 marcados como proposta (seção 4.10) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 6.
+**Data:** 10/12/2026. **Status:** os **Capítulos IV a VII inteiros** estão no código, nas duas rotas: o Ato II está fechado e o Ato III começou (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes; lote 5: o Capítulo VII, A Última Vigília, e as **lutas da história na arena**). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**, os lotes 3 e 4 em **10/12/2026** ("Pode continuar" e "Perfeito, continue"); as falas e os números do lote 5 marcados como proposta (seção 4.13) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 7.
 
 Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SECUNDARIAS.md` e `docs/narrativa/` (trazidos do branch da narrativa). Pedido do Yuri: o botão **História** (acima de Arena) abre um modo próprio, em estilo **visual novel com point-and-click**, com um **motor novo** (não o do Painel do Mestre) e o progresso salvo no Firestore.
 
@@ -16,14 +16,16 @@ Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SE
 
 | Camada | Onde | O que tem |
 |---|---|---|
-| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts` comum, `cap04a.ts` Rota A, `cap04b.ts` Rota B) e a liberação (`HISTORIA_LIBERADA`) |
-| Motor puro | `src/game/historia/` | `estado.ts` (estado, leitura tolerante, condições, efeitos e as regras do plano 5.4), `cena.ts` (executar a cena, validar o conteúdo, listar todos os caminhos), `visao.ts` (o mapa resolvido que vai para a tela) |
+| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts` a `cap07.ts`, com arquivos `a`/`b` por rota nos Caps. IV e V), os inimigos das lutas (`inimigos.ts`) e a liberação (`HISTORIA_LIBERADA`) |
+| Motor puro | `src/game/historia/` | `estado.ts` (estado, leitura tolerante, condições, efeitos e as regras do plano 5.4), `cena.ts` (executar a cena, validar o conteúdo, listar todos os caminhos), `visao.ts` (o mapa resolvido que vai para a tela), `luta.ts` (o inimigo de uma luta da história e a semente) |
 | Servidor | `src/server/historia.ts` | Ler o mapa, mostrar a cena até a próxima decisão, concluir a cena numa transação |
 | API | `src/app/api/historia/` | `GET /api/historia`, `POST /api/historia/cena`, `POST /api/historia/cena/concluir` |
 | Telas | `src/components/historia/` | `HistoriaScreen` (navegação), `MapasDaHistoria` (continente e região), `CenaDaHistoria` (localidade e cena), `ArteDaHistoria` (arte provisória) |
 | Página | `src/app/historia/` | O botão História do Hub agora leva para cá (antes ia para `/campanha`) |
 
-**Cena.** Uma lista de telas: `narracao`, `fala`, `escolha` (2 a 5 opções, condição opcional, efeitos e rótulo para onde vai), `investigar` (pontos sobre a ilustração, cada um com texto e efeitos, e um mínimo), `ramo` (destino condicional e ecos de secundária), `efeito` (pontos fixos), `ir` e `fim`. O texto aceita `{apelido:<npc>}`, que vira o nome que aquele personagem usa para o Guardião naquele momento (Edran: "Novato" abaixo de 25 e "Parceiro" a partir de 25, como no cânone).
+**Cena.** Uma lista de telas: `narracao`, `fala`, `escolha` (2 a 5 opções, condição opcional, efeitos e rótulo para onde vai), `investigar` (pontos sobre a ilustração, cada um com texto e efeitos, e um mínimo), `ramo` (destino condicional e ecos de secundária), `efeito` (pontos fixos), `luta` (uma luta na arena, abaixo), `ir` e `fim`. O texto aceita `{apelido:<npc>}`, que vira o nome que aquele personagem usa para o Guardião naquele momento (Edran: "Novato" abaixo de 25 e "Parceiro" a partir de 25, como no cânone).
+
+**Lutas da história (lote 5).** Toda luta acontece **na arena, com replay**, como na Caçada, nunca só em texto. A tela `luta` pausa a cena; o servidor resolve o combate com o **personagem real** (vida cheia) contra o inimigo de `INIMIGOS_DA_HISTORIA`, montado a partir do monstro da Caçada da mesma categoria corporal com o nível mais perto do personagem e os multiplicadores do inimigo (proposta). A semente é fixa por jogador, cena e luta (reabrir mostra o mesmo replay). A luta não dá XP, ouro nem itens, e o resultado não muda o caminho: o texto seguinte serve à vitória e à derrota. O navegador responde `lutou` depois de assistir; a conclusão confere tudo de novo no servidor. Sem arte própria, o inimigo aparece como silhueta.
 
 **Efeitos e condições:** os do plano (5.4): flag, contador, relação, ruptura, tendência, apelido, morte, rota, capítulo e verbete; condições por flag, relação, **diferença entre dois contadores** (a regra do Conselho, H − C), rota, capítulo, vivo ou morto, cena vista e "ou". Regras testadas: relação entre 0 e 50 (25 depois de ruptura), tendência das secundárias até +3 por eixo, Saber só conta na Rota A e Fuga só na B (o resto fica guardado), âncora não morre, capítulo só avança, rota só se define uma vez, flag fora do glossário é erro.
 
@@ -160,7 +162,9 @@ Fonte: `docs/narrativa/CAP_VI.md` (aprovado em 29/11/2026), os nós `w_*` da ár
 
 O ancião ainda não tem nome para o grupo. Não há luta no Cap. VI; a primeira será na arena com replay.
 
-### 4.10 Proposta, a confirmar pelo Yuri (lote 4)
+### 4.10 Lote 4: aprovado pelo Yuri em 10/12/2026 ("Perfeito, continue")
+
+O que estava como proposta no lote 4 e foi aprovado:
 
 - As **falas** de todas as cenas do Cap. VI.
 - NPCs novos: **Irmão Teodor Ames** (já existia como id, agora com o nome completo), **Tomm Brack** e **Pell**, todos com relação inicial 10.
@@ -169,6 +173,39 @@ O ancião ainda não tem nome para o grupo. Não há luta no Cap. VI; a primeira
 - **O mandato na Rota A**: Edran chega à serra dois dias depois, na carroça de Dunstan.
 - **Wren** reconhece a promessa do Cap. V cumprida ("Você trouxe ele") quando Edran está no acampamento sem promessa quebrada.
 - **Dizer o nome do morto** ao ancião é uma escolha sem efeito numérico (só o sopro).
+
+### 4.11 Lote 5: o Capítulo VII, A Última Vigília
+
+Fonte: `docs/narrativa/CAP_VII.md` (aprovado em 29/11/2026), os nós `x_*` da árvore e as seções 3.2, 3.4 e 4.3 do `SISTEMAS.md`. As duas rotas fazem o capítulo juntas, na Serra da Caverna Muda (ponto novo: **Forja do draconiano**).
+
+| Cena | Onde | O que acontece | Efeitos |
+|---|---|---|---|
+| A manhã depois | Acampamento do mandato | O conselho de guerra por R1 (Corvin e o capitão), R2 (o oficial da comissão) ou R3 (o tenente de Brenna). **Escolha importante: quem entra** | poucos: `expedicao` poucos, Saber +1 / a força toda: Poder +1 / dois grupos: nada |
+| O ferreiro exilado | Forja do draconiano | Thalvar Kess, provocado pelos soldados | como igual: Thalvar +4, `kaldrun_name`, Saber +1 / defendê-lo: Thalvar +3, `camp_trust` −1, Laço +1 / seguir caminho: nada |
+| A descida | Caverna Muda | Primeira vez (A) ou segunda (B); o casulo aberto; colher a resina (quem já tem o pote da Rota B não precisa) | `resina_colhida` |
+| As runas dos vigias | Caverna Muda | Investigação (o olho, as raízes, as garras; mín. 2). Com o nome ou com Thalvar junto (relação ≥ 9), ele lê: **um posto de vigia draconiano sobre uma rachadura nas raízes** | `runas_lidas` |
+| O que ele guarda | Caverna Muda | Só com `kaldrun_name` e `kaldrun_bond` ≥ 2: o Guardião atravessa o fogo velho e vê a coisa presa na resina, chamando. **Kaldrun não é a causa; é a barreira** | `guarda_vista` |
+| O confronto | Caverna Muda | A hostilidade (abaixo); a autoridade perde a paciência. **Dobradiça 3 (importante)** | atacar: **luta na arena**, P1, Poder +2 / ficar: P2, Fuga +2, Thalvar −4 (B: Edran −2) / o nome (exige `guarda_vista`): P3 se hostilidade ≥ 4 (Laço +1, Saber +1, `demon_weaker` +1), senão P4 (Laço +2) / os fatos (R2 ou R3, com as runas): P4 se hostilidade ≤ 4, senão P2 |
+| A falsa calma | Acampamento do mandato | P1 a P3: a Chamada para, o amigo acorda sem febre, a festa; Nerys avisa que os parasitas ficaram. P4: a Chamada continua, mais fraca, e a Igreja vai querer saber | capítulo VIII |
+
+**A hostilidade (SISTEMAS 3.2):** R1 +3, R3 +2, R2 +1; `cocoon_lair` +1; Tomm perdido +1; local reportado (Rota B) +1; a força toda +1; menos `cocoon_prevented`, `camp_trust` ≥ 1, poucos e `corvin_met` = verdade (que também soma +1 como relato, então não muda a conta). Fica guardada com **5 de base** (a soma do motor não desce de 0): "≥ 4" é "≥ 9" no código.
+
+### 4.12 Os quatro caminhos, como ficaram
+
+- **P1, a morte por engano:** a luta contra "O ancião da Caverna Muda" na arena; depois, as lanças terminam o que o Guardião começou e o demônio rompe o teto rumo ao norte.
+- **P2, a morte vista:** o Guardião dá um passo para o lado; Thalvar vira as costas; na Rota B, Edran o confronta ("Você ficou olhando").
+- **P3, a morte por escolha:** Kaldrun cobre a retirada com a última chama e cai de pé; o demônio sobe ferido.
+- **P4, o ancião vive:** a autoridade recua; o fogo velho está mais baixo; Teodor anota tudo para a Igreja.
+
+### 4.13 Proposta, a confirmar pelo Yuri (lote 5)
+
+- As **falas** de todas as cenas do Cap. VII.
+- **A luta do P1:** o ancião com 1,6× a vida e 0,5× o ataque do monstro-base (escamoso, de nível perto do personagem), sem XP nem ouro; o texto segue igual na vitória e na derrota.
+- **Thalvar lê as runas** com o nome ou com relação ≥ 9 (quem o defendeu: 6 + 3).
+- **Os fatos** convencem com hostilidade até 4 (um ponto mais brandos que o nome); acima disso, o ancião morre visto (P2) e Thalvar −2.
+- **P4:** Thalvar +3. **P2:** Thalvar −4 e, na Rota B, Edran −2.
+- **P3** soma `demon_weaker` +1 (o demônio escapa ferido; regra 3.4 aprovada).
+- A **alcunha pública** do Guardião depois do confronto (CAP_VII.md, 8) ficou para o Cap. VIII.
 
 ## 5. Decisões do plano (D1 a D8) como ficaram
 
@@ -196,13 +233,13 @@ O ancião ainda não tem nome para o grupo. Não há luta no Cap. VI; a primeira
 
 ## 7. Próximos passos (propostos)
 
-1. O Yuri lê e aprova as falas e os números do lote 4 (seção 4.10).
-2. **Capítulo VII** (abre o Ato III): a toca, o nome do ancião (`kaldrun_name`) e a hostilidade (SISTEMAS 3.2), subindo `HISTORIA_LIBERADA` para 7. A primeira luta da história, se houver, na arena com replay.
-3. **Diário:** as missões principais e o códex (verbetes) numa aba do modo.
-4. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos (o primeiro eco já tem lugar: IN-04 no Conselho).
-5. **Lutas da história na arena:** quando uma cena pedir combate, ele acontece na arena com replay visual (como na Caçada), nunca só em texto.
+1. O Yuri lê e aprova as falas e os números do lote 5 (seção 4.13), e a luta do P1.
+2. **Capítulo VIII** (Dias de Falsa Paz): a cura (a flor, a resina, a voz), Cassian, as lições de Wren e o parasita, subindo `HISTORIA_LIBERADA` para 8.
+3. **Arte do ancião** (Kaldrun) para a arena, em 3/4, no fluxo do Yuri (ElevenLabs e pixelagem leve); até lá, a silhueta.
+4. **Diário:** as missões principais e o códex (verbetes) numa aba do modo.
+5. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos (o primeiro eco já tem lugar: IN-04 no Conselho).
 6. Arte final (seção 6), começando pelos retratos do núcleo, pela Estação e por Eldervar.
 
 ## 8. Prévia (prints)
 
-`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a VI (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. VI (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B). Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).
+`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a VII (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. VII (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B; o Cap. VII em `ate=34` na A e `ate=30` na B). Uma luta pendente vem resolvida com um herói de teste do nível 30; `&arena=1` abre a arena direto. Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes); `historia?tela=cena&local=serra-muda&cena=c07-confronto&ate=34&rota=b&r=a&arena=1` (a luta do P1 na arena). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).
