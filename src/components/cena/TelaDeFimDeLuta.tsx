@@ -70,6 +70,8 @@ export interface TelaDeFimProps {
   espolios?: EspolioDaLuta[];
   /** uma linha extra embaixo (por exemplo, "a 4★ está liberada") */
   aviso?: string;
+  /** luta sem recompensa (Modo História): cobre as caixas de XP, ouro e espólios com este texto */
+  semRecompensa?: string;
   /** voltar (ao livro, à torre...) e repetir a luta; sem eles, a tela some sozinha quando o vídeo acaba */
   voltar?: BotaoDoFim;
   repetir?: BotaoDoFim;
@@ -82,7 +84,7 @@ export interface TelaDeFimProps {
  * retrato, a XP, o ouro, os espólios e os botões), cada um na hora em que o buraco aparece. Com "reduzir movimento", o
  * vídeo pula direto para o fim.
  */
-export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso, voltar, repetir, aoAcabar }: TelaDeFimProps) {
+export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso, semRecompensa, voltar, repetir, aoAcabar }: TelaDeFimProps) {
   // o aviso sonoro de quem venceu ou perdeu
   useEffect(() => {
     tocar(tipo === 'vitoria' ? 'stinger_vitoria' : 'stinger_derrota');
@@ -183,7 +185,15 @@ export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso,
                 </span>
               </div>
             )}
-            {B.vitoria.espolios.map((b, i) => {
+            {semRecompensa && (
+              <>
+                <div aria-hidden="true" className="absolute bg-[#1a1016]" style={{ ...caixa({ x: 392, y: 700, l: 544, a: 204 }), ...visivel(B.vitoria.xp.t) }} />
+                <div className="absolute flex items-center justify-center px-[4%] bg-[#1a1016]" style={{ ...caixa({ x: 92, y: 1036, l: 840, a: 160 }), ...visivel(B.vitoria.espolios[0].t) }}>
+                  <p className="text-center font-cinzel font-black text-[clamp(10px,3vw,15px)] text-[#F3C769]" style={{ textShadow: '1px 1px 0 #000' }}>{semRecompensa}</p>
+                </div>
+              </>
+            )}
+            {!semRecompensa && B.vitoria.espolios.map((b, i) => {
               const e = espolios[i];
               return (
                 <div key={i} className="absolute flex items-center justify-center bg-[#1a1016]" style={{ ...caixa(b), ...visivel(b.t) }} title={e ? textoDaFicha(T.espolio, { nome: e.nome, qtd: e.quantidade }) : undefined} aria-label={e ? textoDaFicha(T.espolio, { nome: e.nome, qtd: e.quantidade }) : T.semEspolio}>

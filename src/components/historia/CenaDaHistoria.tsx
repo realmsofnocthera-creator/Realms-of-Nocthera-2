@@ -6,6 +6,7 @@ import type { LocalidadeNaTela, PontoNaTela } from '@/game/historia/visao';
 import { RESPOSTA_DA_LUTA, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
 import { FundoDaHistoria, RetratoDaHistoria } from './ArteDaHistoria';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
+import { resolveAvatarSrc } from '@/assets/avatars';
 import { NOCTHERA_THEME } from '@/theme/theme';
 
 const { colors } = NOCTHERA_THEME;
@@ -142,11 +143,19 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
           hpInicialJogador={combate.hpInicial}
           titulo={`${capitulo} · ${passo.nome}`}
           estrela={9}
-          onFim={() => {
-            // na prévia (arenaInicial), a arena fica na tela para o print
-            if (arenaInicial) return;
-            setNaArena(false);
-            onResponder(RESPOSTA_DA_LUTA);
+          onFim={() => undefined}
+          // luta da história: sem XP, ouro nem espólios; o botão volta para a cena (na prévia, a tela fica para o print)
+          telaDeFim={{
+            retrato: resolveAvatarSrc(combate.personagem?.avatarId, combate.personagem?.classeId),
+            semRecompensa: 'A luta da história não dá XP, ouro nem espólios.',
+            voltar: {
+              rotulo: 'Continuar a história',
+              acao: () => {
+                if (arenaInicial) return;
+                setNaArena(false);
+                onResponder(RESPOSTA_DA_LUTA);
+              },
+            },
           }}
         />
       </div>
