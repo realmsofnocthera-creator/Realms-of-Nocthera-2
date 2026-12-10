@@ -1,6 +1,6 @@
 # Modo História — motor próprio, mapa e cenas
 
-**Data:** 10/12/2026. **Status:** os **Capítulos IV a VIII inteiros** estão no código, nas duas rotas: o Ato II está fechado e o Ato III vai pela metade (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes; lote 5: o Capítulo VII, A Última Vigília, e as **lutas da história na arena**; lote 6: o Capítulo VIII, Dias de Falsa Paz). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**, os lotes 3 e 4 em **10/12/2026** ("Pode continuar" e "Perfeito, continue"); no lote 5, o Yuri mandou seguir em 10/12/2026 ("Continue"). As falas e os números do lote 6 marcados como proposta (seção 4.16) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 8.
+**Data:** 10/12/2026. **Status:** os **Capítulos IV a IX inteiros** estão no código, nas duas rotas: os Atos II e III estão fechados (lote 1: motor, servidor, telas e o começo; lote 2: a viagem, Eldervar e o Conselho na Rota A; Salgueira, Namar e a Chamada na Rota B; lote 3: o Capítulo V, O Silêncio Chama; lote 4: o Capítulo VI, A Noite dos Nomes; lote 5: o Capítulo VII, A Última Vigília, e as **lutas da história na arena**; lote 6: o Capítulo VIII, Dias de Falsa Paz; lote 7: o Capítulo IX, O Norte Não Responde). Os lotes 1 e 2 foram **aprovados pelo Yuri em 09/12/2026**, os lotes 3 e 4 em **10/12/2026** ("Pode continuar" e "Perfeito, continue"); nos lotes 5 e 6, o Yuri mandou seguir em 10/12/2026 ("Continue"). As falas e os números do lote 7 marcados como proposta (seção 4.19) esperam a aprovação dele. `HISTORIA_LIBERADA` está em 9.
 
 Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SECUNDARIAS.md` e `docs/narrativa/` (trazidos do branch da narrativa). Pedido do Yuri: o botão **História** (acima de Arena) abre um modo próprio, em estilo **visual novel com point-and-click**, com um **motor novo** (não o do Painel do Mestre) e o progresso salvo no Firestore.
 
@@ -16,7 +16,7 @@ Base: `docs/implementacao/PLANO_DA_LORE.md`, `ANEXO_A_CAPITULOS.md`, `ANEXO_B_SE
 
 | Camada | Onde | O que tem |
 |---|---|---|
-| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts` a `cap08.ts`, com arquivos `a`/`b` por rota nos Caps. IV e V), os inimigos das lutas (`inimigos.ts`) e a liberação (`HISTORIA_LIBERADA`) |
+| Catálogos e conteúdo | `src/rules/historia/` | Tipos, elenco (37 personagens com o valor inicial da tabela 1.1 e a alcunha das fichas), glossário de flags, capítulos, regiões, localidades com pontos, as cenas (`cenas/cap04.ts` a `cap09.ts`, com arquivos `a`/`b` por rota nos Caps. IV e V), os inimigos das lutas (`inimigos.ts`) e a liberação (`HISTORIA_LIBERADA`) |
 | Motor puro | `src/game/historia/` | `estado.ts` (estado, leitura tolerante, condições, efeitos e as regras do plano 5.4), `cena.ts` (executar a cena, validar o conteúdo, listar todos os caminhos), `visao.ts` (o mapa resolvido que vai para a tela), `luta.ts` (o inimigo de uma luta da história e a semente) |
 | Servidor | `src/server/historia.ts` | Ler o mapa, mostrar a cena até a próxima decisão, concluir a cena numa transação |
 | API | `src/app/api/historia/` | `GET /api/historia`, `POST /api/historia/cena`, `POST /api/historia/cena/concluir` |
@@ -225,7 +225,7 @@ Fonte: `docs/narrativa/CAP_VIII.md` (aprovado em 29/11/2026), os nós `y_*` da �
 
 Os ecos das secundárias no Cap. VIII (PE-06, PE-13, PE-14, IN-01, IN-02, NA-08) ficam para quando as secundárias entrarem (seção 7). As cenas já têm o lugar deles: a voz, Cassian e a festa.
 
-### 4.16 Proposta, a confirmar pelo Yuri (lote 6)
+### 4.16 Lote 6: o Yuri mandou seguir em 10/12/2026 ("Continue")
 
 - As **falas** de todas as cenas do Cap. VIII e o **interlúdio** como o fim da cena do regresso (o motor não tem cena sem ponto no mapa).
 - **O ritual acontece na casa de Nerys**, em Namar, no dia seguinte à flor; o amigo fica curado (`amigo_curado`) nas duas rotas.
@@ -234,6 +234,35 @@ Os ecos das secundárias no Cap. VIII (PE-06, PE-13, PE-14, IN-01, IN-02, NA-08)
 - **As lições:** uma investigação com os três pontos (mínimo 3). `wren_tracks` só com as três lições. O mapa do norte grava `wren_mapa_norte`.
 - **Recusar o convite:** Edran −1 (a árvore). **Dizer que não sabe:** nada.
 - `HISTORIA_LIBERADA` em 8: quem termina o capítulo vê "O norte não responde no próximo capítulo".
+
+### 4.17 Lote 7: o Capítulo IX, O Norte Não Responde
+
+Fonte: `docs/narrativa/CAP_IX.md` (aprovado em 29/11/2026), os nós `z_*` da árvore e as seções 2.4, 3.3 e 4.3 do `SISTEMAS.md`. Três localidades novas no Sul, que aparecem no Cap. IX: **Ponte de Avelorn** (a balsa de Odo), **Trigalva** (o terreno) e **Eldraven** (o mercado, a tenda de Ilse e o Campo dos Sem-Pedra); na Estação, o ponto **Thalvar**.
+
+| Cena | Onde | O que acontece | Efeitos |
+|---|---|---|---|
+| Os corredores de migração | Ponte de Avelorn | Os animais atravessando em silêncio, Odo na balsa, três dragões rumo ao norte e os arqueiros da autoridade (R1: os de Corvin; R2: a guarda da comissão; R3: o esquadrão do tenente). **Os arqueiros (importante)** | impedir: `dragons_spared` +1 (Thalvar +2 quando ele chega; o relatório a Valdren) / o povo: Odo +2, `dragon_shot` / a autoridade: `dragon_shot` (Thalvar −1 quando ele chega) |
+| O terreno vazio (opcional) | Trigalva | Só com `edran_land_invite`: o campo sem um único pássaro | — |
+| O mercador de Eldraven | Banca de Piers | As caravanas paradas e os depósitos imperiais | pagar: Piers +2, `intel_depots` / ameaçar: Piers −2, `intel_parcial` / recusar: nada |
+| A cartomante (opcional) | Tenda roxa | Ilse não pergunta o nome. Uma pergunta | Vesemir: "alguém vai chamá-lo pelo nome. Ele vai responder" (`leitura_de_ilse`) / "O que sou eu?" / "atrás do véu": "se eu disser, ele me ouve" |
+| O que Thalvar tem a dizer | Estação (Thalvar) | Os dragões não fogem, vão vigiar (o selo das Raízes Eternas). P3 ou P4: direto, com o convite aos Picos. P1 ou P2: hostil | `dragoes_vigiam` / perdão: Thalvar +3 / direto: Thalvar −1, sem revelação / deixá-lo: sem revelação |
+| O conselho da equipe | Sala de Godric | O mapa: as migrações convergem em Althor. P1 ou P2: "a hipótese estava errada"; P3 ou P4: Alaric ouve, Hugh descarta, Evelyne quer ver. **A quem pedir ajuda (importante)** | Alaric: `south_ready` +1, Laço +2 / Evelyne: `nocthera_ally`, `evelyne_favor` +1, Poder +2 / Orruveth: `draconian_ally`, Saber +2, Fuga +1 / Aurelian: `aurelian_ally`, Laço +1, Saber +1 / Salgueira: `salgueira_prepared`, Laço +1. Todas gravam `aliado` |
+| O Posto de Reth não responde | Casa dos Hawkins | As cartas sem resposta, Reth sem sinal, a fumaça e a mensagem de Brenna: "O Império cruzou a fronteira." Com `wren_tracks`, Wren entende as luzes | capítulo X |
+
+### 4.18 Os ecos das secundárias
+
+O eco de PE-01 (o código de luzes de Wren em Reth) e os outros do Cap. IX ficam para quando as secundárias entrarem.
+
+### 4.19 Proposta, a confirmar pelo Yuri (lote 7)
+
+- As **falas** de todas as cenas do Cap. IX.
+- **Thalvar reage à ponte quando chega** (+2 ou −1), e não na hora da ponte (o capítulo diz "mais tarde").
+- **"Deixar a autoridade decidir"** também grava `dragon_shot` (um dragão cai nos dois casos).
+- **A informação parcial de Piers** ganhou a flag `intel_parcial` (o cerco do Cap. XI pode contá-la pela metade).
+- **Thalvar vem à Estação** (Thalvar): a cena acontece lá, e não na serra.
+- **O conselho da equipe na sala de Godric**, com as respostas de Alaric, Hugh e Evelyne chegando por carta; a escolha de aliados grava `aliado` (onde o Guardião está no Cap. X).
+- **O fim em Salgueira**: a mensagem de Brenna chega pela voz de um cavaleiro de Eldervar, e Wren está no telhado.
+- `HISTORIA_LIBERADA` em 9: quem termina o capítulo vê "O Dia da Brasa começa no próximo capítulo".
 
 ## 5. Decisões do plano (D1 a D8) como ficaram
 
@@ -253,16 +282,16 @@ Os ecos das secundárias no Cap. VIII (PE-06, PE-13, PE-14, IN-01, IN-02, NA-08)
 - **Mapa do continente** de Vhaldoria (as cinco áreas, com a costa e os mares).
 - **Mapa do Sul** com as localidades (Estação, Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar, Charcos de Namar, Altos de Kharven).
 - **Ilustrações das localidades**, em 3/4, 16:9, com espaço para os pontos: Estação de Velária (pátio), Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar (a cidade e o paço), Charcos de Namar.
-- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar; do Cap. V, a tenda do Curador, a serra sem pássaros e a Caverna Muda com o casulo rasgado; do Cap. VI, o acampamento do mandato aos pés da serra (de dia e na Noite dos Nomes); do Cap. VIII, o fundo do lago com as flores, a casa de Nerys no ritual, a praça de Salgueira com Cassian e a festa sob o salgueiro, e o telhado dos Hawkins à noite.
+- **Fundos das cenas:** sala de Godric, sala da cria, o prólogo (floresta à noite), a estrada ao entardecer, o Salão das Coroas (de dia e os aposentos do rei à noite), o terraço sobre Eldervar, o jardim do paço à noite, as lanternas do lago de Namar; do Cap. V, a tenda do Curador, a serra sem pássaros e a Caverna Muda com o casulo rasgado; do Cap. VI, o acampamento do mandato aos pés da serra (de dia e na Noite dos Nomes); do Cap. VIII, o fundo do lago com as flores, a casa de Nerys no ritual, a praça de Salgueira com Cassian e a festa sob o salgueiro, e o telhado dos Hawkins à noite; do Cap. IX, a Ponte de Avelorn com os animais e os dragões no céu, o terreno de Trigalva, o mercado de Eldraven, a tenda de Ilse e a fumaça de Reth no horizonte.
 - **Serra da Caverna Muda** (localidade nova, Rota B no Cap. V e as duas rotas no Cap. VI, com o acampamento do mandato).
 - **O ancião** (o dragão velho de cicatrizes de fogo no peito), quando o Yuri quiser vê-lo na cena.
-- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan; do Cap. V, Rhys, Aurelian e Corvin; do Cap. VI, Teodor, Tomm e Pell; do Cap. VIII, Cassian, Tobias e Konrad.
+- **Retratos** (busto, com 2 ou 3 expressões): Godric, Vesemir, Edran, Wren, Maren primeiro; depois Alaric, Hugh, Brenna, Ilaria, Evelyne, Lysenne, Orlan, Severan, Lucan, Ingvar, Tamsyn, Nerys, Bram e Dunstan; do Cap. V, Rhys, Aurelian e Corvin; do Cap. VI, Teodor, Tomm e Pell; do Cap. VIII, Cassian, Tobias e Konrad; do Cap. IX, Odo, Piers e Ilse.
 - Ícones dos tipos de localidade e dos pontos de interesse.
 
 ## 7. Próximos passos (propostos)
 
-1. O Yuri lê e aprova as falas e os números do lote 6 (seção 4.16).
-2. **Capítulo IX** (O Norte Não Responde): as novas migrações, os outros dragões ancestrais indo ao norte e a decisão de ir, subindo `HISTORIA_LIBERADA` para 9.
+1. O Yuri lê e aprova as falas e os números do lote 7 (seção 4.19).
+2. **Capítulo X** (O Dia da Brasa): a invasão começa no Ato IV, com o Guardião onde o aliado o deixou, subindo `HISTORIA_LIBERADA` para 10.
 3. **Arte do ancião** (Kaldrun) para a arena, em 3/4, no fluxo do Yuri (ElevenLabs e pixelagem leve); até lá, a silhueta.
 4. **Diário:** as missões principais e o códex (verbetes) numa aba do modo.
 5. **Secundárias** (Anexo B): janelas por capítulo, perdas e ecos (o primeiro eco já tem lugar: IN-04 no Conselho).
@@ -270,4 +299,4 @@ Os ecos das secundárias no Cap. VIII (PE-06, PE-13, PE-14, IN-01, IN-02, NA-08)
 
 ## 8. Prévia (prints)
 
-`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a VIII (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. VIII (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B; o Cap. VII em `ate=34` na A e `ate=30` na B; o Cap. VIII em `ate=41` na A e `ate=36` na B). Uma luta pendente vem resolvida com um herói de teste do nível 30; `&arena=1` abre a arena direto. Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes); `historia?tela=cena&local=serra-muda&cena=c07-confronto&ate=34&rota=b&r=a&arena=1` (a luta do P1 na arena); `historia?tela=cena&local=charcos-de-namar&cena=c08-voz&ate=43&rota=a` (o ritual). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).
+`/previa/historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N`. O estado vem de um caminho fixo pelos Caps. IV a IX (`src/game/historia/roteiroDeTeste.ts`). O caminho fixo cobre as duas rotas até o fim do Cap. IX (`ate` conta as cenas: 5 do comum, mais 15 na Rota A ou 10 na B até o fim do Cap. IV, mais 7 do Cap. V em cada rota, mais 7 do Cap. VI na A ou 8 na B; o Cap. V começa em `ate=20` na A e `ate=15` na B; o Cap. VI em `ate=27` na A e `ate=22` na B; o Cap. VII em `ate=34` na A e `ate=30` na B; o Cap. VIII em `ate=41` na A e `ate=36` na B; o Cap. IX em `ate=48` na A e `ate=43` na B). Uma luta pendente vem resolvida com um herói de teste do nível 30; `&arena=1` abre a arena direto. Ex.: `historia?tela=cena&cena=c04-e4-wren&ate=3&r=corpo.marcas` (a escolha de Wren, depois da investigação); `historia?tela=cena&local=eldervar&cena=c04-e4-council-session&ate=14&rota=a&r=severan.tamsyn` (o testemunho); `historia?tela=cena&local=charcos-de-namar&cena=c04-b-chamada&ate=11&rota=b` (a Chamada); `historia?tela=cena&local=salgueira&cena=c05-a-decisao&ate=24&rota=a` (a dobradiça 2A); `historia?tela=cena&local=serra-muda&cena=c05-b-kaldrun&ate=18&rota=b` (o ancião); `historia?tela=cena&local=serra-muda&cena=c06-noite&ate=31&rota=a` (a Noite dos Nomes); `historia?tela=cena&local=serra-muda&cena=c07-confronto&ate=34&rota=b&r=a&arena=1` (a luta do P1 na arena); `historia?tela=cena&local=charcos-de-namar&cena=c08-voz&ate=43&rota=a` (o ritual); `historia?tela=cena&local=estacao-velaria&cena=c09-equipe&ate=53&rota=a` (a quem pedir ajuda). Respostas de cenas diferentes vão separadas por vírgula; os pontos examinados numa investigação, por ponto (`.`).

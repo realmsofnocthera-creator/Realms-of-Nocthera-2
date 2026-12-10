@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -722,8 +722,9 @@ describe('Modo História: o Cap. VIII inteiro (CAP_VIII.md e SISTEMAS.md 2.4, 3.
     expect(e.tendencia.laco - antes.tendencia.laco).toBe(2);
     expect(textosDaCena(e, 'c08-fim', [])).toContain('Aquelas não estavam lá ontem');
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('IX');
+    expect(v.objetivo).toMatchObject({ localidade: 'ponte-de-avelorn' });
   });
 
   it('Rota B: o lago ferido, o parasita queimado (demon_weaker), Tobias queimado e o mapa do norte sem as lições', () => {
@@ -777,6 +778,79 @@ describe('Modo História: o Cap. VIII inteiro (CAP_VIII.md e SISTEMAS.md 2.4, 3.
     const com = (n: number) => ({ ...base, relacoes: { ...base.relacoes, vesemir: { valor: n } } });
     expect(textosDaCena(com(25), 'c08-festa', ['b', 'b'])).toContain('Era da minha irmã');
     expect(textosDaCena(com(24), 'c08-festa', ['b', 'b'])).not.toContain('Era da minha irmã');
+  });
+});
+
+const ateOCap9 = (rota: 'A' | 'B') =>
+  jogarLista(ateOCap8(rota), rota === 'A' ? ROTEIRO_A8 : ROTEIRO_B8);
+
+describe('Modo História: o Cap. IX inteiro (CAP_IX.md e SISTEMAS.md 2.4 e 4.3)', () => {
+  it('Rota A até Reth: os arqueiros impedidos, o terreno vazio, Piers pago, a leitura de Ilse, Thalvar direto e os Picos', () => {
+    const antes = ateOCap9('A');
+    const e = jogarLista(antes, ROTEIRO_A9);
+    expect(e.capitulo).toBe(10);
+    expect(e.flags).toMatchObject({
+      dragons_spared: 1,
+      ponte: 'impediu',
+      intel_depots: true,
+      leitura_de_ilse: true,
+      dragoes_vigiam: true,
+      draconian_ally: true,
+      aliado: 'orruveth',
+    });
+    expect(e.flags.dragon_shot).toBeUndefined();
+    // Thalvar: +2 pela ponte, contado só quando ele chega (P4: fala direto, sem escolha)
+    expect(valorDaRelacao(e, 'thalvar') - valorDaRelacao(antes, 'thalvar')).toBe(2);
+    expect(valorDaRelacao(e, 'piers') - valorDaRelacao(antes, 'piers')).toBe(2);
+    // SISTEMAS.md 4.3: os Picos, Saber +2 e Fuga +1 (Saber conta só na Rota A; Fuga só na B)
+    expect(e.tendencia.saber - antes.tendencia.saber).toBe(2);
+    expect(e.tendencia.fuga - antes.tendencia.fuga).toBe(1);
+    expect(textosDaCena(e, 'c09-reth', [])).toContain('Eram eles');
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('X');
+  });
+
+  it('Rota B até Reth: a autoridade atira, Piers ameaçado, Thalvar hostil perdoa e Salgueira preparada', () => {
+    const antes = ateOCap9('B');
+    expect(antes.flags.protetor).toBe('P1');
+    // sem o convite, o terreno não aparece
+    expect(cenaDisponivelNoMapa(jogar(antes, 'c09-ponte', ['c']), 'c09-terreno')).toBe(false);
+    const e = jogarLista(antes, ROTEIRO_B9);
+    expect(e.flags).toMatchObject({ dragon_shot: true, ponte: 'autoridade', intel_parcial: true, dragoes_vigiam: true, salgueira_prepared: true, aliado: 'salgueira' });
+    expect(e.flags.intel_depots).toBeUndefined();
+    // Thalvar: −1 (a omissão na ponte) +3 (o perdão)
+    expect(valorDaRelacao(e, 'thalvar') - valorDaRelacao(antes, 'thalvar')).toBe(2);
+    expect(valorDaRelacao(e, 'piers') - valorDaRelacao(antes, 'piers')).toBe(-2);
+    expect(e.tendencia.laco - antes.tendencia.laco).toBe(1);
+    expect(textosDaCena(e, 'c09-reth', [])).not.toContain('Eram eles');
+    expect(e.capitulo).toBe(10);
+  });
+
+  it('Thalvar hostil (P1 ou P2): pedir direto custa 1 e ninguém fica sabendo dos dragões', () => {
+    const base = jogarLista(ateOCap9('B'), ROTEIRO_B9.slice(0, 2));
+    const direto = jogar(base, 'c09-thalvar', ['b']);
+    expect(direto.flags.dragoes_vigiam).toBeUndefined();
+    expect(valorDaRelacao(direto, 'thalvar') - valorDaRelacao(base, 'thalvar')).toBe(-2);
+    const deixou = jogar(base, 'c09-thalvar', ['c']);
+    expect(deixou.flags.dragoes_vigiam).toBeUndefined();
+    // P3 ou P4: fala direto e convida aos Picos
+    const p4 = { ...base, flags: { ...base.flags, protetor: 'P4' } };
+    expect(textosDaCena(p4, 'c09-thalvar', [])).toContain('vive Orruveth');
+  });
+
+  it('os cinco aliados e os pesos de SISTEMAS.md 4.3', () => {
+    const base = jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, 5));
+    const tend = (r: string) => {
+      const e = jogar(base, 'c09-equipe', [r]);
+      const d = (x: keyof EstadoDaHistoria['tendencia']) => e.tendencia[x] - base.tendencia[x];
+      return { laco: d('laco'), saber: d('saber'), fuga: d('fuga'), poder: d('poder'), flags: e.flags };
+    };
+    expect(tend('a')).toMatchObject({ laco: 2, poder: 0, flags: { south_ready: 1, aliado: 'alaric' } });
+    expect(tend('b')).toMatchObject({ poder: 2, flags: { nocthera_ally: true, evelyne_favor: 1, aliado: 'evelyne' } });
+    expect(tend('c')).toMatchObject({ saber: 2, fuga: 1, flags: { draconian_ally: true } });
+    expect(tend('d')).toMatchObject({ laco: 1, saber: 1, flags: { aurelian_ally: true } });
+    expect(tend('e')).toMatchObject({ laco: 1, flags: { salgueira_prepared: true } });
   });
 });
 

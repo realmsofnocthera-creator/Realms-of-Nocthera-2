@@ -97,6 +97,24 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'amigo_curado', tipo: 'B', capitulo: 8 },
   { id: 'tobias_namar', tipo: 'B', capitulo: 8 },
   { id: 'wren_mapa_norte', tipo: 'B', capitulo: 8 },
+
+  // ---- Capítulo IX (CAP_IX.md e SISTEMAS.md 2.4 e 3.3) ----
+  { id: 'dragons_spared', tipo: 'N', capitulo: 9, maximo: 20 },
+  { id: 'dragon_shot', tipo: 'B', capitulo: 9 },
+  { id: 'intel_depots', tipo: 'B', capitulo: 9 },
+  { id: 'south_ready', tipo: 'N', capitulo: 9, maximo: 20 },
+  { id: 'nocthera_ally', tipo: 'B', capitulo: 9 },
+  { id: 'evelyne_favor', tipo: 'N', capitulo: 9, maximo: 20 },
+  { id: 'draconian_ally', tipo: 'B', capitulo: 9 },
+  { id: 'aurelian_ally', tipo: 'B', capitulo: 9 },
+  { id: 'salgueira_prepared', tipo: 'B', capitulo: 9 },
+  // proposta: o que se fez na ponte (Thalvar reage "mais tarde"), a informação parcial de Piers, a leitura de Ilse,
+  // a verdade sobre os dragões e o aliado escolhido (onde o Guardião está no Cap. X)
+  { id: 'ponte', tipo: 'E', capitulo: 9, valores: ['impediu', 'povo', 'autoridade'] },
+  { id: 'intel_parcial', tipo: 'B', capitulo: 9 },
+  { id: 'leitura_de_ilse', tipo: 'B', capitulo: 9 },
+  { id: 'dragoes_vigiam', tipo: 'B', capitulo: 9 },
+  { id: 'aliado', tipo: 'E', capitulo: 9, valores: ['alaric', 'evelyne', 'orruveth', 'aurelian', 'salgueira'] },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

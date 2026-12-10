@@ -62,6 +62,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'portao-da-estacao', rotulo: 'Portão da estação', tipo: 'porta', x: 50, y: 78, observacao: 'O portão range como sempre. Lá fora, a floresta está quieta demais.' },
       { id: 'sala-de-godric', rotulo: 'Sala de Godric', tipo: 'porta', x: 22, y: 44, observacao: 'Mapas, relatórios e uma xícara de chá frio. Godric quase não sai daqui.' },
       { id: 'mesa-da-equipe', rotulo: 'Mesa da equipe', tipo: 'lugar', x: 50, y: 52, observacao: 'Canecas, amostras rotuladas e o cheiro de lamparina. Alguém deixou um mapa da floresta aberto.' },
+      // Cap. IX: Thalvar vem a pé desde a serra
+      { id: 'thalvar-na-estacao', rotulo: 'Thalvar', tipo: 'pessoa', x: 66, y: 74, condicao: { capitulo: { minimo: 9 } } },
       { id: 'sala-da-cria', rotulo: 'Sala da cria', tipo: 'porta', x: 78, y: 40, observacao: 'A porta fica trancada. Do outro lado, o corpo ressecado da cria, preservado por Vesemir.' },
       { id: 'quadro-de-avisos', rotulo: 'Quadro de avisos', tipo: 'objeto', x: 64, y: 30, observacao: 'Escala de vigias, uma lista de animais avistados fora do território e, embaixo, a letra de Wren: "os pássaros pararam".' },
       // Cap. V (Rota A): a volta à Estação
@@ -235,6 +237,59 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     aberta: { capitulo: { minimo: 99 } },
     trancada: 'Nada leva você às terras altas, por enquanto.',
     pontos: [],
+  },
+  // ---- Cap. IX: a ponte, Trigalva e Eldraven (CANONE.md 5) ----
+  {
+    id: 'ponte-de-avelorn',
+    regiao: 'sul',
+    nome: 'Ponte de Avelorn',
+    tipo: 'estrada',
+    descricao: 'A ponte de pedra e a balsa de Odo sobre o rio grande, no meio do Sul. Por aqui passa todo mundo que vai ao norte.',
+    x: 58,
+    y: 38,
+    fundo: 'estrada',
+    visivel: { capitulo: { minimo: 9 } },
+    aberta: { capitulo: { minimo: 9 } },
+    trancada: 'A ponte ainda não está no seu caminho.',
+    pontos: [
+      { id: 'balsa-de-odo', rotulo: 'Balsa de Odo', tipo: 'pessoa', x: 30, y: 70 },
+      { id: 'cabeceira-da-ponte', rotulo: 'Cabeceira da ponte', tipo: 'lugar', x: 72, y: 50, observacao: 'Marcas de bota e penas de flecha no chão. Os arqueiros esperaram aqui muito tempo.' },
+    ],
+  },
+  {
+    id: 'trigalva',
+    regiao: 'sul',
+    nome: 'Trigalva',
+    tipo: 'vila',
+    descricao: 'Um povoado de trigo e moinhos nas planícies. Edran fala daqui como quem fala de um lugar que ainda não existe.',
+    x: 24,
+    y: 74,
+    fundo: 'vila',
+    visivel: { capitulo: { minimo: 9 } },
+    aberta: { capitulo: { minimo: 9 } },
+    trancada: 'Trigalva fica longe do seu caminho agora.',
+    pontos: [
+      { id: 'terreno-de-edran', rotulo: 'O terreno', tipo: 'lugar', x: 70, y: 64, observacao: 'Capim alto, um riacho e duas árvores tortas. Nenhum pássaro.' },
+      { id: 'moinho-de-trigalva', rotulo: 'Moinho', tipo: 'objeto', x: 28, y: 46, observacao: 'As pás giram devagar. O moleiro diz que o vento anda soprando sempre para o norte.' },
+    ],
+  },
+  {
+    id: 'eldraven',
+    regiao: 'sul',
+    nome: 'Eldraven',
+    tipo: 'cidade',
+    descricao: 'O mercado da encruzilhada, onde as caravanas do norte costumavam chegar.',
+    x: 90,
+    y: 58,
+    fundo: 'cidade',
+    visivel: { capitulo: { minimo: 9 } },
+    aberta: { capitulo: { minimo: 9 } },
+    trancada: 'O mercado de Eldraven ainda não está no seu caminho.',
+    pontos: [
+      { id: 'banca-de-piers', rotulo: 'Banca de Piers', tipo: 'pessoa', x: 30, y: 62 },
+      { id: 'tenda-de-ilse', rotulo: 'Tenda roxa', tipo: 'porta', x: 74, y: 56, observacao: 'A tenda está fechada. Do lado de dentro, alguém embaralha cartas.' },
+      { id: 'campo-dos-sem-pedra', rotulo: 'Campo dos Sem-Pedra', tipo: 'lugar', x: 52, y: 26, observacao: 'O cemitério dos que morreram sem família para pagar uma pedra. Montes de terra, sem nome nenhum.' },
+    ],
   },
 ];
 
