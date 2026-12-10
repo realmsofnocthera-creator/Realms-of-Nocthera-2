@@ -5,7 +5,7 @@ import type { CenaDaHistoria, TelaDaCena } from '../tipos';
  * Edran amarrado ao carvalho, o Curador em Salgueira, a dobradiça 2A (o tempo ou o amigo), Namar e "Qual é o seu nome?".
  * Fonte: `docs/narrativa/CAP_V.md` (parte A, aprovado em 29/11/2026), os nós `v_a_open`…`v_a_end` da árvore e
  * `SISTEMAS.md` (2.2, 2.3 e 4.3). Os números são os da árvore e da tabela 4.3; as falas foram escritas na implementação
- * (lote 3) e são **proposta, a confirmar** pelo Yuri, assim como os efeitos comentados como proposta.
+ * (lote 3) e foram **aprovadas pelo Yuri em 10/12/2026**, assim como os efeitos comentados como proposta.
  */
 
 /** O ramo da resolução do Conselho (a flag `conselho`, gravada no fim do Cap. IV). */

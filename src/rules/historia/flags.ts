@@ -3,7 +3,7 @@ import type { DefinicaoDeFlag } from './tipos';
 /**
  * Glossário das flags do modo História (`docs/narrativa/SISTEMAS.md` seções 2, 3 e 7). Uma flag fora daqui é erro:
  * o teste do conteúdo recusa a cena. Vai crescendo a cada capítulo implementado.
- * As marcadas "proposta" nasceram na implementação e esperam o Yuri; as do Cap. IV foram aprovadas em 09/12/2026.
+ * As marcadas "proposta" nasceram na implementação e esperam o Yuri; as do Cap. IV foram aprovadas em 09/12/2026 e as do Cap. V em 10/12/2026.
  */
 export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   // 3.1: contadores do Conselho (H = a favor da caça; C = a favor da cautela)
@@ -31,7 +31,7 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'leu_carta_de_alaric', tipo: 'B', capitulo: 4 },
   // aprovada pelo Yuri em 09/12/2026: Edran contou do terreno perto de Trigalva (Rota B); prepara edran_land_invite (Cap. VIII)
   { id: 'edran_terreno', tipo: 'B', capitulo: 4 },
-  // proposta: o que o Guardião fez com o pescador na Chamada (Rota B); o estágio de Rhys no Cap. V lê isto (CAP_V.md, B6)
+  // aprovada em 10/12/2026: o que o Guardião fez com o pescador na Chamada (Rota B); o estágio de Rhys no Cap. V lê isto (CAP_V.md, B6)
   { id: 'pescador', tipo: 'E', capitulo: 4, valores: ['segurou', 'seguiu', 'bram'] },
 
   // ---- Capítulo V (SISTEMAS.md 2.2 e 2.3) ----
@@ -46,12 +46,24 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'corvin_met', tipo: 'E', capitulo: 5, valores: ['mentiu', 'calou', 'verdade'] },
   { id: 'kaldrun_bond', tipo: 'N', capitulo: 5, maximo: 3 },
   { id: 'rhys_infected', tipo: 'B', capitulo: 5 },
-  // proposta: a dobradiça 2A guardada (o Cap. VI abre a viagem à serra de três jeitos: CAP_VI.md, w_a_v1…v3)
+  // aprovada em 10/12/2026: a dobradiça 2A guardada (o Cap. VI abre a viagem à serra de três jeitos: CAP_VI.md, w_a_v1…v3)
   { id: 'dobradica_2a', tipo: 'E', capitulo: 5, valores: ['namar', 'mandato', 'todos'] },
-  // proposta: a dobradiça 2B guardada ("local reportado" soma na hostilidade do Cap. VII, SISTEMAS.md 3.2; o reencontro do Cap. VI lê as três)
+  // aprovada em 10/12/2026: a dobradiça 2B guardada ("local reportado" soma na hostilidade do Cap. VII, SISTEMAS.md 3.2; o reencontro do Cap. VI lê as três)
   { id: 'caverna_relatada', tipo: 'E', capitulo: 5, valores: ['reportou', 'segredo', 'godric'] },
-  // proposta: o estágio da doença de Rhys na Rota B (1 a 3; CAP_V.md, B6)
+  // aprovada em 10/12/2026: o estágio da doença de Rhys na Rota B (1 a 3; CAP_V.md, B6)
   { id: 'rhys_estagio', tipo: 'N', capitulo: 5, maximo: 3 },
+
+  // ---- Capítulo VI (SISTEMAS.md 2.2 e 2.4) ----
+  // camp_trust vai de −1 a +1: é gravado direto (a soma do motor não desce de 0)
+  { id: 'camp_trust', tipo: 'N', capitulo: 6, maximo: 1 },
+  { id: 'church_knows_nerys', tipo: 'B', capitulo: 6 },
+  { id: 'promise_wren_teach', tipo: 'B', capitulo: 6 },
+  { id: 'promise_wren_north', tipo: 'B', capitulo: 6 },
+  // proposta: quem se perdeu na Noite dos Nomes ("Tomm perdido +1" na hostilidade do Cap. VII, SISTEMAS.md 3.2)
+  { id: 'tomm_perdido', tipo: 'B', capitulo: 6 },
+  { id: 'pell_perdido', tipo: 'B', capitulo: 6 },
+  // proposta: o amigo (Edran na A, Rhys na B) piorou um estágio na Noite dos Nomes
+  { id: 'amigo_piorou', tipo: 'B', capitulo: 6 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

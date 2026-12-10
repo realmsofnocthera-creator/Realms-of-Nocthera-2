@@ -203,14 +203,18 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     y: 12,
     fundo: 'serra',
     // Cap. V é da Rota B; a Rota A chega aqui no Cap. VI (convergência)
-    visivel: { rota: 'B', vista: 'c04-b-end' },
-    aberta: { rota: 'B', vista: 'c04-b-end' },
+    visivel: { ou: [{ rota: 'B', vista: 'c04-b-end' }, { rota: 'A', capitulo: { minimo: 6 } }] },
+    aberta: { ou: [{ rota: 'B', vista: 'c04-b-end' }, { rota: 'A', capitulo: { minimo: 6 } }] },
     trancada: 'A serra ainda está longe.',
     pontos: [
       { id: 'subida-da-serra', rotulo: 'Trilha da subida', tipo: 'lugar', x: 20, y: 74, observacao: 'Cinzas de fogueiras alheias e marcas de bota. A trilha não é mais só de vocês.' },
-      { id: 'pedra-do-vigia', rotulo: 'Pedra do vigia', tipo: 'lugar', x: 40, y: 50, observacao: 'Uma pedra alta, boa para vigiar. Edran deixou ali um galho fincado: "aqui não se acende fogo".' },
+      { id: 'pedra-do-vigia', rotulo: 'Pedra do vigia', tipo: 'lugar', x: 40, y: 50, condicao: { rota: 'B' }, observacao: 'Uma pedra alta, boa para vigiar. Edran deixou ali um galho fincado: "aqui não se acende fogo".' },
       { id: 'boca-da-caverna', rotulo: 'Caverna Muda', tipo: 'porta', x: 62, y: 26, observacao: 'A fenda escura na rocha. Um passo para dentro e o mundo para de fazer barulho.' },
-      { id: 'acampamento-da-serra', rotulo: 'Acampamento', tipo: 'lugar', x: 84, y: 66, observacao: 'Um círculo de pedras e as mantas dobradas. Daqui se vê a fenda.' },
+      { id: 'acampamento-da-serra', rotulo: 'Acampamento', tipo: 'lugar', x: 84, y: 66, condicao: { rota: 'B' }, observacao: 'Um círculo de pedras e as mantas dobradas. Daqui se vê a fenda.' },
+      // Cap. VI: o acampamento do mandato aos pés da serra
+      { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 32, y: 86, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.' },
+      { id: 'tenda-de-edran', rotulo: 'Tenda de Edran', tipo: 'pessoa', x: 54, y: 80, condicao: { rota: 'A', vista: 'c06-a-viagem' } },
+      { id: 'carroca-de-dunstan', rotulo: 'Carroça de Dunstan', tipo: 'objeto', x: 70, y: 88, condicao: { vista: 'c06-acampamento' }, observacao: 'Sacos de farinha, cordas, uma lona remendada. E migalhas de carvão de desenho.' },
     ],
   },
   {

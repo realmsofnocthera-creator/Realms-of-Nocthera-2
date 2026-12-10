@@ -5,7 +5,7 @@ import type { CenaDaHistoria } from '../tipos';
  * casulo aberto, o ancião na boca da caverna (primeiro contato antes da dobradiça 3), a dobradiça 2B, a segunda Chamada
  * e o nome que para um homem. Fonte: `docs/narrativa/CAP_V.md` (parte B, aprovado em 29/11/2026), os nós
  * `v_b_open`…`v_b_end` da árvore e `SISTEMAS.md` (2.2, 2.3, 3.2 e 4.3). Os números são os da árvore e da tabela 4.3; as
- * falas foram escritas na implementação (lote 3) e são **proposta, a confirmar** pelo Yuri, assim como os efeitos
+ * falas foram escritas na implementação (lote 3) e foram **aprovadas pelo Yuri em 10/12/2026**, assim como os efeitos
  * comentados como proposta. O ancião não tem nome para o grupo ainda (o nome é do Cap. VII, `kaldrun_name`).
  */
 

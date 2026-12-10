@@ -4,7 +4,7 @@ import { executarCena, type RespostaDaCena } from './cena';
 import { visaoDaHistoria, type VisaoDaHistoria } from './visao';
 
 /**
- * Um caminho fixo pelos Caps. IV e V (o comum e as duas rotas até o fim do Cap. V), para a prévia (prints) e para os testes: joga as N primeiras cenas e devolve o estado.
+ * Um caminho fixo pelos Caps. IV a VI (o comum e as duas rotas até o fim do Cap. VI), para a prévia (prints) e para os testes: joga as N primeiras cenas e devolve o estado.
  * Só roda no servidor (a página da prévia é um componente de servidor).
  */
 export const ROTEIRO_COMUM: [string, RespostaDaCena[]][] = [
@@ -63,9 +63,29 @@ export const ROTEIRO_B5: [string, RespostaDaCena[]][] = [
   ['c05-b-end', []],
 ];
 
+export const ROTEIRO_A6: [string, RespostaDaCena[]][] = [
+  ['c06-a-viagem', []],
+  ['c06-a-ferida', []],
+  ['c06-acampamento', ['a']],
+  ['c06-wren', ['a']],
+  ['c06-noite', ['c']],
+  ['c06-kaldrun', ['c']],
+  ['c06-fim', []],
+];
+export const ROTEIRO_B6: [string, RespostaDaCena[]][] = [
+  ['c06-b-namar', []],
+  ['c06-b-volta', []],
+  ['c06-b-reencontro', []],
+  ['c06-acampamento', ['b']],
+  ['c06-wren', ['b']],
+  ['c06-noite', ['a']],
+  ['c06-kaldrun', ['a']],
+  ['c06-fim', []],
+];
+
 export function estadoDoRoteiro(cenas: number, rota: 'A' | 'B' = 'A'): EstadoDaHistoria {
   let e = estadoInicialDaHistoria();
-  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5] : [...ROTEIRO_B, ...ROTEIRO_B5])].slice(0, cenas)) {
+  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6])].slice(0, cenas)) {
     const r = executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas);
     e = { ...r.estado, vistas: [...r.estado.vistas, id] };
   }

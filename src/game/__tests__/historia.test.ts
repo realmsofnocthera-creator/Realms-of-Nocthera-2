@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -371,7 +371,7 @@ function capVNaRotaB(relatorio: 'a' | 'b' | 'c', pedido: string, pescador: strin
 }
 
 describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.3)', () => {
-  it('Rota A até "Qual é o seu nome?": capítulo VI e "continua em breve"', () => {
+  it('Rota A até "Qual é o seu nome?": capítulo VI e a serra como próximo objetivo', () => {
     const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5]);
     expect(e.capitulo).toBe(6);
     expect(e.flags).toMatchObject({ promise_wren_edran: true, aurelian_secret: true, dobradica_2a: 'namar' });
@@ -383,8 +383,9 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     // Laço: +1 (Aurelian) +2 (dobradiça) sobre os 2 do Cap. IV
     expect(e.tendencia.laco).toBe(5);
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('VI');
+    expect(v.objetivo).toMatchObject({ localidade: 'serra-muda' });
   });
 
   it('Rota B até o nome que para um homem: capítulo VI, Rhys no estágio 2', () => {
@@ -394,7 +395,8 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     expect(e.flags.C).toBe(4);
     expect(valorDaRelacao(e, 'rhys')).toBe(11);
     expect(valorDaRelacao(e, 'edran')).toBe(19);
-    expect(visaoDaHistoria(e).continuaEmBreve).toBe(true);
+    expect(visaoDaHistoria(e).continuaEmBreve).toBe(false);
+    expect(visaoDaHistoria(e).objetivo).toMatchObject({ localidade: 'charcos-de-namar' });
   });
 
   it('Edran dá o nome conforme a relação: "Novato" abaixo de 25, "Parceiro" a partir de 25', () => {
@@ -485,5 +487,118 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     const b = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B]));
     expect(b.localidades.find((l) => l.id === 'serra-muda')?.aberta).toBe(true);
     expect(b.localidades.find((l) => l.id === 'salgueira')?.pontos.some((p) => p.id === 'caravana-do-curador')).toBe(false);
+  });
+});
+
+/** Os textos que a cena mostra com as respostas dadas. */
+function textosDaCena(e: EstadoDaHistoria, id: string, respostas: (string | string[])[]): string {
+  return executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas).passos.map((p) => ('texto' in p ? p.texto : '')).join(' ');
+}
+
+const ateOAcampamentoA = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6.slice(0, 2)]);
+const ateOAcampamentoB = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6.slice(0, 3)]);
+
+describe('Modo História: o Cap. VI inteiro (CAP_VI.md e SISTEMAS.md 2.2, 2.4 e 4.3)', () => {
+  it('Rota A até "Amanhã, a toca": capítulo VII, ninguém perdido com o acampamento organizado', () => {
+    const e = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6]);
+    expect(e.capitulo).toBe(7);
+    expect(e.flags).toMatchObject({ camp_trust: 1, church_knows_nerys: true, promise_wren_teach: true, kaldrun_bond: 3 });
+    expect(e.flags.tomm_perdido).toBeUndefined();
+    expect(e.flags.amigo_piorou).toBeUndefined();
+    // Laço: 5 no fim do Cap. V, +1 (interceder) +1 (ensinar Wren) +2 (organizar)
+    expect(e.tendencia.laco).toBe(9);
+    expect(valorDaRelacao(e, 'wren')).toBe(24);
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('VII');
+  });
+
+  it('Rota B até "Amanhã, a toca": Tomm e Pell perdidos, o sopro do ancião e Corvin jura subir', () => {
+    const antes = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6.slice(0, 6)]);
+    expect(antes.flags).toMatchObject({ tomm_perdido: true, pell_perdido: true, promise_wren_north: true });
+    expect(textosDaCena(antes, 'c06-kaldrun', ['a'])).toContain('Um sopro quente');
+    const e = jogarLista(antes, ROTEIRO_B6.slice(6));
+    expect(e.capitulo).toBe(7);
+    expect(e.flags.kaldrun_bond).toBe(2);
+    expect(textosDaCena(antes, 'c06-fim', [])).toContain('Ninguém aqui sabia o nome dele');
+    expect(visaoDaHistoria(e).continuaEmBreve).toBe(true);
+  });
+
+  it('Godric e a ferida: com relação 20 ou mais conta de Loric (+2); abaixo disso, fecha o caderno', () => {
+    const antes = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6.slice(0, 1)]);
+    const comAmizade = { ...antes, relacoes: { ...antes.relacoes, godric: { valor: 20 } } };
+    const semAmizade = { ...antes, relacoes: { ...antes.relacoes, godric: { valor: 19 } } };
+    expect(textosDaCena(comAmizade, 'c06-a-ferida', [])).toContain('Loric');
+    expect(valorDaRelacao(jogar(comAmizade, 'c06-a-ferida', []), 'godric')).toBe(22);
+    expect(textosDaCena(semAmizade, 'c06-a-ferida', [])).toContain('Não é um assunto para esta tenda.');
+    expect(valorDaRelacao(jogar(semAmizade, 'c06-a-ferida', []), 'godric')).toBe(19);
+  });
+
+  it('o clérigo: mentir só funciona com a carta do Curador; sem ela, camp_trust −1 e Nerys −2', () => {
+    const comCarta = ateOAcampamentoA();
+    expect(comCarta.flags.aurelian_secret).toBe(true);
+    const a = jogar(comCarta, 'c06-acampamento', ['c']);
+    expect(a.flags.camp_trust).toBe(1);
+    expect(a.flags.church_knows_nerys).toBeUndefined();
+    const semCarta = ateOAcampamentoB();
+    expect(semCarta.flags.aurelian_secret).toBeUndefined();
+    const b = jogar(semCarta, 'c06-acampamento', ['c']);
+    expect(b.flags).toMatchObject({ camp_trust: -1, church_knows_nerys: true });
+    expect(valorDaRelacao(b, 'nerys') - valorDaRelacao(semCarta, 'nerys')).toBe(-2);
+    // Poder +1 em qualquer caso (4.3)
+    expect(b.tendencia.poder - semCarta.tendencia.poder).toBe(1);
+  });
+
+  it('a Noite dos Nomes: organizar sem a confiança do acampamento perde Tomm e piora o amigo', () => {
+    const b = jogarLista(ateOAcampamentoB(), [['c06-acampamento', ['b']], ['c06-wren', ['c']]]);
+    expect(b.flags.camp_trust).toBeUndefined();
+    expect(b.flags.rhys_estagio).toBe(2);
+    const org = jogar(b, 'c06-noite', ['c']);
+    expect(org.flags).toMatchObject({ tomm_perdido: true, amigo_piorou: true, rhys_estagio: 3 });
+    expect(org.flags.pell_perdido).toBeUndefined();
+    expect(org.tendencia.laco - b.tendencia.laco).toBe(2);
+    // os batedores: Pell volta, Tomm (sem nome) se perde, e o amigo piora
+    const bat = jogar(b, 'c06-noite', ['b']);
+    expect(bat.flags).toMatchObject({ tomm_perdido: true, amigo_piorou: true, rhys_estagio: 3 });
+    expect(bat.flags.pell_perdido).toBeUndefined();
+    // na Rota A, organizar com camp_trust 1 segura todos
+    const a = jogarLista(ateOAcampamentoA(), [['c06-acampamento', ['a']], ['c06-wren', ['c']]]);
+    const todos = jogar(a, 'c06-noite', ['c']);
+    expect(todos.flags.tomm_perdido).toBeUndefined();
+    expect(textosDaCena(a, 'c06-noite', ['c'])).toContain('Ninguém se perde nesta noite.');
+  });
+
+  it('o reencontro na Rota B: esconder a caverna custa Godric −2; as amostras dão Vesemir +1', () => {
+    const base = capVNaRotaB('c', 'c', 'a');
+    const ate = (relatorio: string) =>
+      jogarLista(base, [
+        ['c05-b-open', []],
+        ['c05-b-rhys', []],
+        ['c05-b-cave', [['carcacas', 'botas', 'garras'], 'c']],
+        ['c05-b-kaldrun', ['b']],
+        ['c05-b-decisao', [relatorio]],
+        ['c05-b-chamada2', []],
+        ['c05-b-end', []],
+        ['c06-b-namar', []],
+        ['c06-b-volta', []],
+      ]);
+    const segredo = ate('b');
+    expect(textosDaCena(segredo, 'c06-b-namar', [])).toContain('Uma das três já veio sozinha.');
+    const depois = jogar(segredo, 'c06-b-reencontro', []);
+    expect(valorDaRelacao(depois, 'godric') - valorDaRelacao(segredo, 'godric')).toBe(-2);
+    expect(valorDaRelacao(depois, 'vesemir') - valorDaRelacao(segredo, 'vesemir')).toBe(1);
+    const reportou = ate('a');
+    expect(textosDaCena(reportou, 'c06-b-reencontro', [])).toContain('Você fez o que eu faria.');
+  });
+
+  it('o mapa do Cap. VI: a Rota A chega à serra, mas não vê a pedra do vigia nem o acampamento da Rota B', () => {
+    const a = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5]);
+    const serra = visaoDaHistoria(a).localidades.find((l) => l.id === 'serra-muda');
+    expect(serra?.aberta).toBe(true);
+    const ids = serra?.pontos.map((p) => p.id) ?? [];
+    expect(ids).toContain('subida-da-serra');
+    expect(ids).toContain('tendas-do-mandato');
+    expect(ids).not.toContain('pedra-do-vigia');
+    expect(ids).not.toContain('acampamento-da-serra');
   });
 });
