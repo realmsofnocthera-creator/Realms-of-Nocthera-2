@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -1024,8 +1024,11 @@ describe('Modo História: o Cap. XII inteiro (CAP_XII.md e SISTEMAS.md 3.5 e 4)'
     expect(pontos).not.toContain('mesa-de-cassian');
     expect(textosDaCena(jogarLista(antes, ROTEIRO_A12.slice(0, 3)), 'c12-portao', [])).toContain('Eu ouvi ela. (a voz quebrada) Eu ouvi ela.');
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('XIII');
+    // a estrada dá lugar às Montanhas de Althor
+    expect(v.localidades.some((l) => l.id === 'caminho-ao-norte')).toBe(false);
+    expect(cenaDisponivelNoMapa(e, 'c13-lamento')).toBe(true);
   });
 
   it('Rota B: o Pântano, as Morvárias chamam de "o Ausente", a lanterna e a dívida; o Carrasco de Brasa', () => {
@@ -1071,6 +1074,76 @@ describe('Modo História: o Cap. XII inteiro (CAP_XII.md e SISTEMAS.md 3.5 e 4)'
     // sem named_wren, Maren não vem
     const aldB = jogar(ateOCap12('B'), 'c12-partida', ['d']);
     expect(jogar(aldB, 'c12-aldeias', []).flags.maren_acompanha).toBeUndefined();
+  });
+});
+
+const ateOCap13 = (rota: 'A' | 'B') => jogarLista(ateOCap12(rota), rota === 'A' ? ROTEIRO_A12 : ROTEIRO_B12);
+
+describe('Modo História: o Cap. XIII inteiro (CAP_XIII.md e CANONE.md)', () => {
+  it('Rota A (P4): Kaldrun responde, a voz no lamento, a noite toda na bacia, Ansel morre e "empresto rostos"', () => {
+    const antes = ateOCap13('A');
+    expect(textosDaCena(antes, 'c13-lamento', ['a'])).toContain('Kaldrun, ferido, cantando o próprio nome de volta.');
+    const e = jogarLista(antes, ROTEIRO_A13);
+    expect(e.flags).toMatchObject({ dragons_trust: true, congregacao: 'todos', ansel: 'morto', diario_de_ansel: true, danka: 'perguntou', danka_truth: true, primeira_chama: true });
+    expect(e.flags.demon_weaker).toBe(((antes.flags.demon_weaker as number | undefined) ?? 0) + 1);
+    expect(valorDaRelacao(e, 'thalvar') - valorDaRelacao(antes, 'thalvar')).toBe(2);
+    expect(e.tendencia.laco - antes.tendencia.laco).toBe(2);
+    expect(e.mortos).toContain('ansel');
+    expect(e.flags.quem_chamou_ansel).toBeUndefined();
+    const meio = jogarLista(antes, ROTEIRO_A13.slice(0, 2));
+    // ninguém que conheça Ansel está ali: não há escolha, ele agradece e morre
+    expect(textosDaCena(meio, 'c13-ansel', [])).toContain('Obrigado.');
+    expect(textosDaCena(jogarLista(antes, ROTEIRO_A13.slice(0, 3)), 'c13-danka', ['c'])).toContain('Sou muitos que morreram. Empresto rostos.');
+    expect(textosDaCena(jogarLista(antes, ROTEIRO_A13.slice(0, 4)), 'c13-coluna', [])).toContain('Queimem-nos antes que o que está dentro deles chegue lá em cima.');
+    expect(e.capitulo).toBe(14);
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('XIV');
+  });
+
+  it('Rota B (P1): Thalvar só fala com os draconianos, Rhys chama Ansel e Vesemir esquece o moinho', () => {
+    const antes = ateOCap13('B');
+    expect(antes.flags.protetor).toBe('P1');
+    const lamento = textosDaCena(antes, 'c13-lamento', ['b']);
+    expect(lamento).toContain('Ele não estava chamando ninguém. Estava segurando a porta.');
+    expect(lamento).not.toContain('Vocês o mataram.');
+    expect(textosDaCena({ ...antes, flags: { ...antes.flags, caminho: 'dragoes' } }, 'c13-lamento', ['b'])).toContain('Vocês o mataram.');
+    const e = jogarLista(antes, ROTEIRO_B13);
+    expect(e.flags).toMatchObject({ congregacao: 'conhecidos', ansel: 'livre', quem_chamou_ansel: 'rhys', danka: 'ouviu', vesemir_esvaziado: 1 });
+    expect(e.flags.dragons_trust).toBeUndefined();
+    expect(e.mortos).not.toContain('ansel');
+    expect(valorDaRelacao(e, 'rhys') - valorDaRelacao(antes, 'rhys')).toBe(2);
+    // P1: o diário prova que o ancião era inocente
+    const meio = jogarLista(antes, ROTEIRO_B13.slice(0, 2));
+    expect(textosDaCena(meio, 'c13-ansel', ['rhys'])).toContain('"Ele não chama. Ele segura."');
+    expect(e.capitulo).toBe(14);
+  });
+
+  it('quem pode chamar Ansel: Godric amparado, Dunstan nas aldeias, Vesemir com 30 ou mais; senão, só o Guardião', () => {
+    const base = jogarLista(ateOCap13('A'), ROTEIRO_A13.slice(0, 2));
+    const opcoes = (e: EstadoDaHistoria) => {
+      const ultimo = executarCena(CENAS_DA_HISTORIA_MAP['c13-ansel'], e, []).passos.at(-1);
+      return ultimo?.tipo === 'escolha' ? ultimo.opcoes.map((o) => o.id) : [];
+    };
+    expect(opcoes(base)).toEqual([]);
+    expect(opcoes({ ...base, flags: { ...base.flags, godric_destino: 'amparado' } })).toEqual(['godric', 'guardiao']);
+    expect(opcoes({ ...base, flags: { ...base.flags, caminho: 'aldeias' } })).toEqual(['dunstan', 'guardiao']);
+    const vesemir = { ...base, relacoes: { ...base.relacoes, vesemir: { valor: 30 } } };
+    expect(opcoes(vesemir)).toEqual(['vesemir', 'guardiao']);
+    // mesmo com alguém presente, se o Guardião chama, Ansel morre
+    expect(jogar(vesemir, 'c13-ansel', ['guardiao']).flags.ansel).toBe('morto');
+    expect(jogar(vesemir, 'c13-ansel', ['vesemir']).flags).toMatchObject({ ansel: 'livre', quem_chamou_ansel: 'vesemir' });
+  });
+
+  it('a congregação: subir sem parar engorda o demônio; segurar Vesemir custa a relação', () => {
+    const base = jogarLista(ateOCap13('A'), ROTEIRO_A13.slice(0, 1));
+    const subiu = jogar(base, 'c13-congregacao', ['lutou', 'c']);
+    expect(subiu.flags.congregacao).toBe('subiu');
+    expect(subiu.flags.demon_stronger).toBe(((base.flags.demon_stronger as number | undefined) ?? 0) + 1);
+    const ate = jogarLista(ateOCap13('A'), ROTEIRO_A13.slice(0, 3));
+    const segurou = jogar(ate, 'c13-danka', ['a']);
+    expect(valorDaRelacao(segurou, 'vesemir') - valorDaRelacao(ate, 'vesemir')).toBe(-2);
+    expect(textosDaCena(ate, 'c13-danka', ['a'])).toContain('Eu espero, Vesi.');
   });
 });
 

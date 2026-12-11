@@ -52,6 +52,8 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'orruveth', nome: 'Orruveth', inicial: 5, apelido: 'o Caminhante', cor: '#8a5a2a' },
   { id: 'ilse', nome: 'Ilse Corrow', inicial: 10, apelido: 'o Que Procura', cor: '#6a3a6a' },
   { id: 'teodor', nome: 'Irmão Teodor Ames', inicial: 10, apelido: 'senhor Guardião', cor: '#5a5a5a' },
+  // Cap. XIII: a criatura com o rosto da irmã de Vesemir (âncora: não morre por efeito; não chama o Guardião)
+  { id: 'danka', nome: 'Danka', inicial: 0, ancora: true, cor: '#9aa6b4' },
   // Cap. VI: os batedores locais (fichas na árvore, nós "tomm" e "pell"); valor inicial proposto, a confirmar
   { id: 'tomm', nome: 'Tomm Brack', inicial: 10, apelido: 'Guardião', cor: '#4a4a3a' },
   { id: 'pell', nome: 'Pell', inicial: 10, apelido: 'senhor', cor: '#7a6a4a' },

@@ -11,6 +11,7 @@ import { CENAS_DO_CAPITULO_9 } from './cenas/cap09';
 import { CENAS_DO_CAPITULO_10 } from './cenas/cap10';
 import { CENAS_DO_CAPITULO_11 } from './cenas/cap11';
 import { CENAS_DO_CAPITULO_12 } from './cenas/cap12';
+import { CENAS_DO_CAPITULO_13 } from './cenas/cap13';
 
 export * from './tipos';
 export * from './npcs';
@@ -33,6 +34,7 @@ export const CENAS_DA_HISTORIA: readonly CenaDaHistoria[] = [
   ...CENAS_DO_CAPITULO_10,
   ...CENAS_DO_CAPITULO_11,
   ...CENAS_DO_CAPITULO_12,
+  ...CENAS_DO_CAPITULO_13,
 ];
 
 export const CENAS_DA_HISTORIA_MAP: Readonly<Record<string, CenaDaHistoria>> = Object.fromEntries(CENAS_DA_HISTORIA.map((c) => [c.id, c]));
@@ -41,4 +43,4 @@ export const CENAS_DA_HISTORIA_MAP: Readonly<Record<string, CenaDaHistoria>> = O
  * Liberação progressiva (D5): até onde a história está publicada. Quem chega ao fim do que existe vê "continua em
  * breve", e o progresso fica guardado. Sobe a cada lote de conteúdo.
  */
-export const HISTORIA_LIBERADA = { capitulo: 12, texto: 'O Ato V começa no próximo capítulo, nas Montanhas Geladas de Althor. A história segue em breve.' } as const;
+export const HISTORIA_LIBERADA = { capitulo: 13, texto: 'No próximo capítulo, a pira dos chamados e o Anel dos Vigias. A história segue em breve.' } as const;

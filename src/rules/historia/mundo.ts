@@ -251,7 +251,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 86,
     y: 14,
     fundo: 'serra',
-    visivel: { flag: { id: 'caminho' } },
+    // no Cap. XIII a estrada dá lugar às Montanhas de Althor, no mesmo lugar do mapa
+    visivel: { flag: { id: 'caminho' }, capitulo: { maximo: 12 } },
     pontos: [
       // só a estrada escolhida aparece
       { id: 'mesa-de-cassian', rotulo: 'Tenda de Cassian', tipo: 'pessoa', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'imperial' } } },
@@ -260,6 +261,26 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'caravana-de-vozes', rotulo: 'A caravana', tipo: 'lugar', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'aldeias' } } },
       { id: 'fogueira-dos-nomes', rotulo: 'Último acampamento', tipo: 'lugar', x: 46, y: 76 },
       { id: 'portao-de-neve', rotulo: 'Portão de Neve', tipo: 'lugar', x: 70, y: 36, observacao: 'O desfiladeiro, branco e calado. Nas cristas, formas imóveis que não são pedras.' },
+    ],
+  },
+  // ---- Cap. XIII: as Montanhas Geladas de Althor (CAP_XIII.md) ----
+  {
+    id: 'montanhas-de-althor',
+    regiao: 'sul',
+    nome: 'Montanhas Geladas de Althor',
+    tipo: 'estrada',
+    descricao: 'Além do Portão de Neve: as cristas dos vigias e a bacia onde esperam os que chegaram antes.',
+    x: 86,
+    y: 14,
+    fundo: 'serra',
+    visivel: { capitulo: { minimo: 13 } },
+    aberta: { capitulo: { minimo: 13 } },
+    pontos: [
+      { id: 'crista-dos-vigias', rotulo: 'Crista dos vigias', tipo: 'lugar', x: 24, y: 30, observacao: 'Formas enormes nas cristas, cobertas de neve. Não se mexem. Respiram.' },
+      { id: 'bacia-de-neve', rotulo: 'Bacia de neve', tipo: 'lugar', x: 50, y: 62 },
+      { id: 'primeira-fila', rotulo: 'A primeira fila', tipo: 'pessoa', x: 72, y: 44 },
+      { id: 'borda-da-bacia', rotulo: 'Borda da bacia', tipo: 'pessoa', x: 22, y: 76 },
+      { id: 'turibulos', rotulo: 'Fumaça na encosta', tipo: 'lugar', x: 78, y: 78 },
     ],
   },
   // ---- Cap. IX: a ponte, Trigalva e Eldraven (CANONE.md 5) ----

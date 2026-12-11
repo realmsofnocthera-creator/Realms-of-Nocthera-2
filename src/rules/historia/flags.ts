@@ -167,6 +167,19 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'cassian', tipo: 'E', capitulo: 12, valores: ['marcha', 'a_parte', 'desenho'] },
   { id: 'lanterna_das_morvarias', tipo: 'B', capitulo: 12 },
   { id: 'maren_acompanha', tipo: 'B', capitulo: 12 },
+
+  // ---- Capítulo XIII (CAP_XIII.md e CANONE.md) ----
+  { id: 'dragons_trust', tipo: 'B', capitulo: 13 },
+  { id: 'danka_truth', tipo: 'B', capitulo: 13 },
+  // proposta: o que se fez na congregação, Ansel (livre ou morto) e quem o chamou, o diário, a saída com Danka, o
+  // grau de esvaziamento de Vesemir e a primeira chama
+  { id: 'congregacao', tipo: 'E', capitulo: 13, valores: ['todos', 'conhecidos', 'subiu'] },
+  { id: 'ansel', tipo: 'E', capitulo: 13, valores: ['livre', 'morto'] },
+  { id: 'quem_chamou_ansel', tipo: 'E', capitulo: 13, valores: ['godric', 'dunstan', 'rhys', 'vesemir'] },
+  { id: 'diario_de_ansel', tipo: 'B', capitulo: 13 },
+  { id: 'danka', tipo: 'E', capitulo: 13, valores: ['segurou', 'ouviu', 'perguntou'] },
+  { id: 'vesemir_esvaziado', tipo: 'N', capitulo: 13, maximo: 3 },
+  { id: 'primeira_chama', tipo: 'B', capitulo: 13 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));
