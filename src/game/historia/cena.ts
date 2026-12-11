@@ -6,13 +6,14 @@ import {
   type CenaDaHistoria,
   type Condicao,
   type Efeito,
+  type Eixo,
   type TelaDaCena,
 } from '@/rules/historia';
 import { INIMIGOS_DA_HISTORIA_MAP } from '@/rules/historia/inimigos';
 import type { MonsterDefinition } from '@/rules/monsters';
 import type { ResultadoCombate } from '@/game/combat';
 import type { CharacterDocument } from '@/server/characterService';
-import { apelidoDoGuardiao, aplicarEfeitos, avaliarCondicao, ErroDaHistoria, MENSAGEM_DA_HISTORIA, valorDaRelacao, type EstadoDaHistoria } from './estado';
+import { apelidoDoGuardiao, aplicarEfeitos, avaliarCondicao, ErroDaHistoria, MENSAGEM_DA_HISTORIA, tendenciaQueConta, valorDaRelacao, type EstadoDaHistoria } from './estado';
 
 /**
  * Execução de uma cena (PLANO_DA_LORE 5.7). A mesma função pura serve aos dois lados do servidor:
@@ -44,7 +45,8 @@ export type PassoDaCena =
       id: string;
       pergunta?: string;
       importante?: boolean;
-      opcoes: { id: string; texto: string }[];
+      /** `trancada`: a razão (a opção aparece acinzentada); `destaque`: a mais perto da tendência de quem joga. */
+      opcoes: { id: string; texto: string; trancada?: string; destaque?: boolean }[];
       escolhida?: string;
       /** Quem vai se lembrar da escolha (sem dizer se para o bem ou para o mal: os números são ocultos). */
       lembram?: string[];
@@ -127,17 +129,24 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
         break;
       case 'escolha': {
         const visiveis = tela.opcoes.filter((o) => avaliarCondicao(o.condicao, estado));
+        const aberta = (o: (typeof visiveis)[number]) => !o.trancada || avaliarCondicao(o.trancada.condicao, estado);
+        const destaque = opcaoEmDestaque(visiveis.filter(aberta), estado);
         const passo: Extract<PassoDaCena, { tipo: 'escolha' }> = {
           tipo: 'escolha',
           id: tela.id,
           ...(tela.pergunta ? { pergunta: textoDaCena(tela.pergunta, estado) } : {}),
           ...(tela.importante ? { importante: true } : {}),
-          opcoes: visiveis.map((o) => ({ id: o.id, texto: textoDaCena(o.texto, estado) })),
+          opcoes: visiveis.map((o) => ({
+            id: o.id,
+            texto: textoDaCena(o.texto, estado),
+            ...(!aberta(o) && o.trancada ? { trancada: textoDaCena(o.trancada.razao, estado) } : {}),
+            ...(o.id === destaque ? { destaque: true } : {}),
+          })),
         };
         passos.push(passo);
         if (r >= respostas.length) return { passos, estado, pendente: true, fim: false };
         const resposta = respostas[r++];
-        const opcao = typeof resposta === 'string' ? visiveis.find((o) => o.id === resposta) : undefined;
+        const opcao = typeof resposta === 'string' ? visiveis.find((o) => o.id === resposta && aberta(o)) : undefined;
         if (!opcao) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.respostaInvalida);
         const antes = estado;
         estado = aplicarEfeitos(estado, opcao.efeitos);
@@ -209,6 +218,20 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
   }
 }
 
+/**
+ * A opção destacada (SISTEMAS.md 4.1): entre as abertas que têm eixo, a de maior tendência que conta (o Saber só na
+ * Rota A e a Fuga só na B). Só destaca quando há mais de uma com eixo e uma delas tem pontos; no empate, a primeira
+ * (proposta: o cânone pede "a que recebeu pontos por último", que o estado não guarda).
+ */
+function opcaoEmDestaque(abertas: readonly { id: string; eixo?: Eixo }[], estado: EstadoDaHistoria): string | undefined {
+  const comEixo = abertas.filter((o) => o.eixo);
+  if (comEixo.length < 2) return undefined;
+  const t = tendenciaQueConta(estado);
+  let melhor = comEixo[0];
+  for (const o of comEixo) if (t[o.eixo!] > t[melhor.eixo!]) melhor = o;
+  return t[melhor.eixo!] > 0 ? melhor.id : undefined;
+}
+
 /** A cena está disponível: ainda não foi vista e a condição dela atende. */
 export function cenaDisponivel(cena: CenaDaHistoria, estado: EstadoDaHistoria): boolean {
   return !estado.vistas.includes(cena.id) && avaliarCondicao(cena.condicao, estado);
@@ -277,6 +300,7 @@ export function validarCena(cena: CenaDaHistoria, cenasConhecidas: ReadonlySet<s
       if (new Set(t.opcoes.map((o) => o.id)).size !== t.opcoes.length) erros.push(`${cena.id}/${onde}: opções com id repetido`);
       for (const o of t.opcoes) {
         if (o.ir) alvo(o.ir, `${onde}/${o.id}`);
+        erros.push(...errosDaCondicao(o.trancada?.condicao, `${cena.id}/${onde}/${o.id}`, cenasConhecidas));
         erros.push(...errosDaCondicao(o.condicao, `${cena.id}/${onde}/${o.id}`, cenasConhecidas), ...errosDosEfeitos(o.efeitos, `${cena.id}/${onde}/${o.id}`));
         falas(o.texto, onde);
       }
@@ -321,7 +345,9 @@ export function caminhosDaCena(cena: CenaDaHistoria, estado: EstadoDaHistoria, l
       continue;
     }
     const ultimo = r.passos[r.passos.length - 1];
-    if (ultimo.tipo === 'escolha') for (const o of ultimo.opcoes) fila.push([...respostas, o.id]);
+    if (ultimo.tipo === 'escolha') {
+      for (const o of ultimo.opcoes) if (!o.trancada) fila.push([...respostas, o.id]);
+    }
     else if (ultimo.tipo === 'investigar') fila.push([...respostas, ultimo.pontos.map((p) => p.id)]);
     else if (ultimo.tipo === 'luta') fila.push([...respostas, RESPOSTA_DA_LUTA]);
   }

@@ -276,11 +276,17 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     visivel: { capitulo: { minimo: 13 } },
     aberta: { capitulo: { minimo: 13 } },
     pontos: [
-      { id: 'crista-dos-vigias', rotulo: 'Crista dos vigias', tipo: 'lugar', x: 24, y: 30, observacao: 'Formas enormes nas cristas, cobertas de neve. Não se mexem. Respiram.' },
-      { id: 'bacia-de-neve', rotulo: 'Bacia de neve', tipo: 'lugar', x: 50, y: 62 },
-      { id: 'primeira-fila', rotulo: 'A primeira fila', tipo: 'pessoa', x: 72, y: 44 },
-      { id: 'borda-da-bacia', rotulo: 'Borda da bacia', tipo: 'pessoa', x: 22, y: 76 },
-      { id: 'turibulos', rotulo: 'Fumaça na encosta', tipo: 'lugar', x: 78, y: 78 },
+      { id: 'crista-dos-vigias', rotulo: 'Crista dos vigias', tipo: 'lugar', x: 24, y: 30, condicao: { capitulo: { maximo: 13 } }, observacao: 'Formas enormes nas cristas, cobertas de neve. Não se mexem. Respiram.' },
+      { id: 'bacia-de-neve', rotulo: 'Bacia de neve', tipo: 'lugar', x: 50, y: 62, condicao: { capitulo: { maximo: 13 } } },
+      { id: 'primeira-fila', rotulo: 'A primeira fila', tipo: 'pessoa', x: 72, y: 44, condicao: { capitulo: { maximo: 13 } } },
+      { id: 'borda-da-bacia', rotulo: 'Borda da bacia', tipo: 'pessoa', x: 22, y: 76, condicao: { capitulo: { maximo: 13 } } },
+      { id: 'turibulos', rotulo: 'Fumaça na encosta', tipo: 'lugar', x: 78, y: 78, condicao: { capitulo: { maximo: 13 } } },
+      // Cap. XIV: a pira e a subida ao Anel
+      { id: 'pira-dos-chamados', rotulo: 'A pira', tipo: 'lugar', x: 50, y: 70, condicao: { capitulo: { minimo: 14 } } },
+      { id: 'antes-do-anel', rotulo: 'A última subida', tipo: 'pessoa', x: 24, y: 52, condicao: { capitulo: { minimo: 14 } } },
+      { id: 'anel-dos-vigias', rotulo: 'Anel dos Vigias', tipo: 'lugar', x: 52, y: 26, condicao: { capitulo: { minimo: 14 } } },
+      { id: 'centro-do-anel', rotulo: 'Danka', tipo: 'pessoa', x: 78, y: 40, condicao: { capitulo: { minimo: 14 } } },
+      { id: 'devorador', rotulo: 'O Devorador', tipo: 'lugar', x: 74, y: 16, condicao: { capitulo: { minimo: 14 } } },
     ],
   },
   // ---- Cap. IX: a ponte, Trigalva e Eldraven (CANONE.md 5) ----

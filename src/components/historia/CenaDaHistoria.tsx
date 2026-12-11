@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, User, DoorOpen, MapPin, ScrollText, Eye, ChevronRight, X } from 'lucide-react';
+import { Search, User, DoorOpen, MapPin, ScrollText, Eye, ChevronRight, X, Lock } from 'lucide-react';
 import type { LocalidadeNaTela, PontoNaTela } from '@/game/historia/visao';
 import { RESPOSTA_DA_LUTA, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
 import { FundoDaHistoria, RetratoDaHistoria } from './ArteDaHistoria';
@@ -235,10 +235,20 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
         <div className="flex flex-col gap-2">
           {passo.opcoes.map((o) => {
             const escolhida = passo.escolhida === o.id;
+            if (o.trancada) {
+              // um final trancado: acinzentado, com a razão (SISTEMAS.md 4.1)
+              return (
+                <div key={o.id} aria-disabled="true" className="caixa-pixel relative px-4 py-3 text-left text-sm leading-snug opacity-50 grayscale">
+                  <span className="flex items-center gap-2" style={{ color: colors.text.secondary }}><Lock size={14} aria-hidden="true" />{o.texto}</span>
+                  <span className="block mt-1 text-xs italic" style={{ color: colors.text.muted }}>{o.trancada}</span>
+                </div>
+              );
+            }
             return (
               <button key={o.id} type="button" disabled={!aguardandoResposta || ocupado} onClick={() => onResponder(o.id)}
                 className={`caixa-pixel ${passo.importante ? 'caixa-pixel-ardente' : 'caixa-pixel-arcana'} relative px-4 py-3 text-left text-sm leading-snug disabled:opacity-60`}
-                style={{ color: escolhida ? colors.accent.primary : colors.text.primary }}>
+                style={{ color: escolhida ? colors.accent.primary : colors.text.primary, outline: o.destaque ? `2px solid ${colors.accent.primary}` : undefined }}>
+                {o.destaque && <span className="block text-[10px] font-cinzel tracking-widest uppercase mb-1" style={{ color: colors.accent.primary }}>O seu caminho</span>}
                 {o.texto}
               </button>
             );

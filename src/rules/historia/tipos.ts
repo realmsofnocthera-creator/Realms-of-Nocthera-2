@@ -47,6 +47,14 @@ export interface OpcaoDeEscolha {
   efeitos?: Efeito[];
   /** Rótulo para onde vai; sem ele, segue para a tela seguinte. */
   ir?: string;
+  /**
+   * Aparece acinzentada, com a razão, quando a condição não atende (os finais trancados da dobradiça 5, SISTEMAS.md
+   * 4.1). Diferente de `condicao`, que esconde a opção. Se todas as opções podem trancar, a cena precisa de uma rede de
+   * segurança antes da escolha (no Cap. XIV, `final_por_omissao` abre o Poder), e um teste deve cobri-la.
+   */
+  trancada?: { condicao: Condicao; razao: string };
+  /** O eixo da tendência desta opção: entre as abertas, a de maior tendência vem destacada. */
+  eixo?: Eixo;
 }
 
 /** Um objeto ou detalhe que o jogador examina dentro da cena (o "point-and-click" da cena). */

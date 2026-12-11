@@ -203,9 +203,26 @@ export const ROTEIRO_B13: [string, RespostaDaCena[]][] = [
   ['c13-coluna', []],
 ];
 
+// Cap. XIV: na Rota A, a pira com fogo, a voz perdida, Vesemir tomado e o Poder (Alaric, cerco resistido); na Rota B,
+// chamar os nomes na pira, esperar os vivos, Vesemir fica e a Fuga com Lysenne e Caelith
+export const ROTEIRO_A14: [string, RespostaDaCena[]][] = [
+  ['c14-pira', ['b']],
+  ['c14-palavras', []],
+  ['c14-anel', ['a']],
+  ['c14-vesemir', ['a']],
+  ['c14-decisao', ['poder', 'lutou']],
+];
+export const ROTEIRO_B14: [string, RespostaDaCena[]][] = [
+  ['c14-pira', ['a']],
+  ['c14-palavras', []],
+  ['c14-anel', ['b']],
+  ['c14-vesemir', ['b']],
+  ['c14-decisao', ['fuga', 'lutou']],
+];
+
 export function estadoDoRoteiro(cenas: number, rota: 'A' | 'B' = 'A'): EstadoDaHistoria {
   let e = estadoInicialDaHistoria();
-  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9, ...ROTEIRO_A10, ...ROTEIRO_A11, ...ROTEIRO_A12, ...ROTEIRO_A13] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7, ...ROTEIRO_B8, ...ROTEIRO_B9, ...ROTEIRO_B10, ...ROTEIRO_B11, ...ROTEIRO_B12, ...ROTEIRO_B13])].slice(0, cenas)) {
+  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9, ...ROTEIRO_A10, ...ROTEIRO_A11, ...ROTEIRO_A12, ...ROTEIRO_A13, ...ROTEIRO_A14] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7, ...ROTEIRO_B8, ...ROTEIRO_B9, ...ROTEIRO_B10, ...ROTEIRO_B11, ...ROTEIRO_B12, ...ROTEIRO_B13, ...ROTEIRO_B14])].slice(0, cenas)) {
     const r = executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas);
     e = { ...r.estado, vistas: [...r.estado.vistas, id] };
   }

@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_A14, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_B14, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -1097,8 +1097,9 @@ describe('Modo História: o Cap. XIII inteiro (CAP_XIII.md e CANONE.md)', () => 
     expect(textosDaCena(jogarLista(antes, ROTEIRO_A13.slice(0, 4)), 'c13-coluna', [])).toContain('Queimem-nos antes que o que está dentro deles chegue lá em cima.');
     expect(e.capitulo).toBe(14);
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('XIV');
+    expect(cenaDisponivelNoMapa(e, 'c14-pira')).toBe(true);
   });
 
   it('Rota B (P1): Thalvar só fala com os draconianos, Rhys chama Ansel e Vesemir esquece o moinho', () => {
@@ -1144,6 +1145,74 @@ describe('Modo História: o Cap. XIII inteiro (CAP_XIII.md e CANONE.md)', () => 
     const segurou = jogar(ate, 'c13-danka', ['a']);
     expect(valorDaRelacao(segurou, 'vesemir') - valorDaRelacao(ate, 'vesemir')).toBe(-2);
     expect(textosDaCena(ate, 'c13-danka', ['a'])).toContain('Eu espero, Vesi.');
+  });
+});
+
+const ateOCap14 = (rota: 'A' | 'B') => jogarLista(ateOCap13(rota), rota === 'A' ? ROTEIRO_A13 : ROTEIRO_B13);
+
+type PassoDeEscolha = { tipo: 'escolha'; opcoes: { id: string; trancada?: string; destaque?: boolean }[] };
+const escolhaPendente = (e: EstadoDaHistoria, id: string, respostas: (string | string[])[] = []) =>
+  executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas).passos.at(-1) as PassoDeEscolha;
+
+describe('Modo História: o Cap. XIV inteiro (CAP_XIV.md e SISTEMAS.md 4.1)', () => {
+  it('Rota A: a pira com fogo, a voz perdida, Vesemir tomado e o Poder; o Laço e o Saber trancados, com a razão', () => {
+    const antes = ateOCap14('A');
+    const e = jogarLista(antes, ROTEIRO_A14);
+    expect(e.flags).toMatchObject({ pira: 'queimou', mercy_fire: true, nomes: 'respondeu', voice_lost: true, vesemir: 'tomado', final: 'poder' });
+    expect(e.flags.demon_weaker).toBe(((antes.flags.demon_weaker as number | undefined) ?? 0) + 2);
+    expect(e.mortos).not.toContain('vesemir');
+    const ate = jogarLista(antes, ROTEIRO_A14.slice(0, 4));
+    const final = escolhaPendente(ate, 'c14-decisao');
+    expect(final.opcoes.map((o) => o.id)).toEqual(['laco', 'saber', 'poder']);
+    expect(final.opcoes.find((o) => o.id === 'laco')?.trancada).toContain('três ou mais vozes vivas');
+    expect(final.opcoes.find((o) => o.id === 'saber')?.trancada).toContain('Godric');
+    expect(final.opcoes.find((o) => o.id === 'poder')?.trancada).toBeUndefined();
+    // um final trancado não pode ser escolhido
+    expect(() => jogar(ate, 'c14-decisao', ['laco', 'lutou'])).toThrow();
+    // a luta na arena fecha o capítulo
+    const r = executarCena(CENAS_DA_HISTORIA_MAP['c14-decisao'], ate, ['poder']);
+    expect(r.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'devorador-de-essencia' });
+    expect(e.capitulo).toBe(15);
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('XV');
+  });
+
+  it('Rota B: chamar na pira, esperar os vivos, Vesemir fica e a Fuga com Lysenne; o Laço vem destacado', () => {
+    const antes = ateOCap14('B');
+    const e = jogarLista(antes, ROTEIRO_B14);
+    expect(e.flags).toMatchObject({ pira: 'chamou', nomes: 'esperou', vesemir: 'ficou', final: 'fuga' });
+    expect(e.flags.voice_lost).toBeUndefined();
+    expect(e.mortos).toContain('vesemir');
+    expect(textosDaCena(antes, 'c14-pira', ['a'])).toContain('Piedade que não queima é crueldade lenta.');
+    const ate = jogarLista(antes, ROTEIRO_B14.slice(0, 4));
+    const final = escolhaPendente(ate, 'c14-decisao');
+    expect(final.opcoes.map((o) => o.id)).toEqual(['laco', 'fuga', 'poder']);
+    expect(final.opcoes.find((o) => o.id === 'laco')?.destaque).toBe(true);
+    expect(final.opcoes.find((o) => o.id === 'poder')?.trancada).toContain('Cassian');
+    expect(textosDaCena(ate, 'c14-decisao', ['fuga', 'lutou'])).toContain('Lysenne já segura as rédeas.');
+    expect(e.capitulo).toBe(15);
+  });
+
+  it('a rede de segurança: sem nenhum final aberto, o Poder abre por omissão', () => {
+    const ate = jogarLista(ateOCap14('A'), ROTEIRO_A14.slice(0, 4));
+    const { cerco: _cerco, ...semCerco } = ate.flags;
+    const sem = { ...ate, flags: semCerco };
+    const final = escolhaPendente(sem, 'c14-decisao');
+    expect(final.opcoes.every((o) => o.id === 'poder' || o.trancada)).toBe(true);
+    expect(final.opcoes.find((o) => o.id === 'poder')?.trancada).toBeUndefined();
+    expect(jogar(sem, 'c14-decisao', ['poder', 'lutou']).flags).toMatchObject({ final: 'poder', final_por_omissao: true });
+  });
+
+  it('Vesemir salvo e esvaziado com 30 ou mais e a flor de Nerys; poucas vozes ao responder custam a voz', () => {
+    const ate = jogarLista(ateOCap14('A'), ROTEIRO_A14.slice(0, 3));
+    const forte = { ...ate, relacoes: { ...ate.relacoes, vesemir: { valor: 30 } }, flags: { ...ate.flags, cure_for_all: true } };
+    expect(jogar(forte, 'c14-vesemir', ['a']).flags).toMatchObject({ vesemir: 'salvo', vesemir_esvaziado: 3 });
+    expect(textosDaCena(forte, 'c14-vesemir', ['a'])).toContain('Desculpe. Não sei o que me deu.');
+    const base = jogarLista(ateOCap14('B'), ROTEIRO_B14.slice(0, 2));
+    // com a lanterna (algumas vozes), ele volta com a cicatriz
+    expect(jogar(base, 'c14-anel', ['a']).flags.voice_lost).toBeUndefined();
+    expect(jogar(base, 'c14-anel', ['c']).flags.demon_weaker).toBe(((base.flags.demon_weaker as number | undefined) ?? 0) + 1);
   });
 });
 

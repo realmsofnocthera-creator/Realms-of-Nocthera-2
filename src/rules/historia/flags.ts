@@ -180,6 +180,16 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'danka', tipo: 'E', capitulo: 13, valores: ['segurou', 'ouviu', 'perguntou'] },
   { id: 'vesemir_esvaziado', tipo: 'N', capitulo: 13, maximo: 3 },
   { id: 'primeira_chama', tipo: 'B', capitulo: 13 },
+
+  // ---- Capítulo XIV (CAP_XIV.md e SISTEMAS.md 3.4, 3.5 e 4) ----
+  { id: 'mercy_fire', tipo: 'B', capitulo: 14 },
+  { id: 'voice_lost', tipo: 'B', capitulo: 14 },
+  { id: 'final', tipo: 'E', capitulo: 14, valores: ['laco', 'saber', 'fuga', 'poder'] },
+  // proposta: a escolha na pira, a resposta aos nomes, o destino de Vesemir e o Poder por omissão (a rede de segurança)
+  { id: 'pira', tipo: 'E', capitulo: 14, valores: ['chamou', 'queimou', 'metade'] },
+  { id: 'nomes', tipo: 'E', capitulo: 14, valores: ['respondeu', 'esperou', 'negou'] },
+  { id: 'vesemir', tipo: 'E', capitulo: 14, valores: ['salvo', 'tomado', 'ficou'] },
+  { id: 'final_por_omissao', tipo: 'B', capitulo: 14 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));
