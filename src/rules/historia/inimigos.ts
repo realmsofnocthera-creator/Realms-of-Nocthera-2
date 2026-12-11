@@ -28,6 +28,8 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   { id: 'chamado-esvaziado', nome: 'Um chamado esvaziado', categoriaCorporal: 'aberrante', elementoAtaque: 'gelo', vida: 1.1, ataque: 0.9 },
   // Cap. XIV: o primeiro golpe no Devorador de Essência, no Anel dos Vigias (proposta, silhueta até a arte)
   { id: 'devorador-de-essencia', nome: 'O Devorador de Essência', categoriaCorporal: 'escamoso', elementoAtaque: 'sombrio', vida: 2, ataque: 1.1 },
+  // Cap. XV: o Devorador ferido, no último golpe do Laço, do Saber e do Poder (proposta, silhueta até a arte)
+  { id: 'devorador-ferido', nome: 'O Devorador de Essência, ferido', categoriaCorporal: 'escamoso', elementoAtaque: 'sombrio', vida: 1.5, ataque: 1.2 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

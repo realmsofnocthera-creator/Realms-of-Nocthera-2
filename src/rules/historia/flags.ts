@@ -190,6 +190,18 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'nomes', tipo: 'E', capitulo: 14, valores: ['respondeu', 'esperou', 'negou'] },
   { id: 'vesemir', tipo: 'E', capitulo: 14, valores: ['salvo', 'tomado', 'ficou'] },
   { id: 'final_por_omissao', tipo: 'B', capitulo: 14 },
+
+  // ---- Capítulo XV (CAP_XV.md; a herança para as atualizações, seção 6) ----
+  // proposta: a variante do final, o destino de Kaldrun (P4), o relicário do Saber, o estado do selo, com quem partiu
+  // (Fuga), o patrocinador do Poder, o nome que o mundo dá ao Guardião e a campanha concluída
+  { id: 'final_variante', tipo: 'E', capitulo: 15, valores: ['a', 'b', 'c'] },
+  { id: 'kaldrun_destino', tipo: 'E', capitulo: 15, valores: ['dorme', 'morreu', 'queimado'] },
+  { id: 'relicario', tipo: 'E', capitulo: 15, valores: ['fragil', 'seguro', 'kaldrun'] },
+  { id: 'selo', tipo: 'E', capitulo: 15, valores: ['aberta', 'entreaberta', 'sem_vigilia'] },
+  { id: 'partiu_com', tipo: 'E', capitulo: 15, valores: ['edran', 'lysenne'] },
+  { id: 'patrocinador', tipo: 'E', capitulo: 15, valores: ['cassian', 'evelyne', 'alaric', 'omissao'] },
+  { id: 'nome_final', tipo: 'E', capitulo: 15, valores: ['quem_chamou', 'quem_abriu_a_porta', 'sem_rastro', 'espada_do_sol', 'lamina_de_evelyne', 'braco_de_alaric', 'quem_assistiu'] },
+  { id: 'campanha_concluida', tipo: 'B', capitulo: 15 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

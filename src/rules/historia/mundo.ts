@@ -282,11 +282,16 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'borda-da-bacia', rotulo: 'Borda da bacia', tipo: 'pessoa', x: 22, y: 76, condicao: { capitulo: { maximo: 13 } } },
       { id: 'turibulos', rotulo: 'Fumaça na encosta', tipo: 'lugar', x: 78, y: 78, condicao: { capitulo: { maximo: 13 } } },
       // Cap. XIV: a pira e a subida ao Anel
-      { id: 'pira-dos-chamados', rotulo: 'A pira', tipo: 'lugar', x: 50, y: 70, condicao: { capitulo: { minimo: 14 } } },
-      { id: 'antes-do-anel', rotulo: 'A última subida', tipo: 'pessoa', x: 24, y: 52, condicao: { capitulo: { minimo: 14 } } },
-      { id: 'anel-dos-vigias', rotulo: 'Anel dos Vigias', tipo: 'lugar', x: 52, y: 26, condicao: { capitulo: { minimo: 14 } } },
-      { id: 'centro-do-anel', rotulo: 'Danka', tipo: 'pessoa', x: 78, y: 40, condicao: { capitulo: { minimo: 14 } } },
-      { id: 'devorador', rotulo: 'O Devorador', tipo: 'lugar', x: 74, y: 16, condicao: { capitulo: { minimo: 14 } } },
+      { id: 'pira-dos-chamados', rotulo: 'A pira', tipo: 'lugar', x: 50, y: 70, condicao: { capitulo: { minimo: 14, maximo: 14 } } },
+      { id: 'antes-do-anel', rotulo: 'A última subida', tipo: 'pessoa', x: 24, y: 52, condicao: { capitulo: { minimo: 14, maximo: 14 } } },
+      { id: 'anel-dos-vigias', rotulo: 'Anel dos Vigias', tipo: 'lugar', x: 52, y: 26, condicao: { capitulo: { minimo: 14, maximo: 14 } } },
+      { id: 'centro-do-anel', rotulo: 'Danka', tipo: 'pessoa', x: 78, y: 40, condicao: { capitulo: { minimo: 14, maximo: 14 } } },
+      { id: 'devorador', rotulo: 'O Devorador', tipo: 'lugar', x: 74, y: 16, condicao: { capitulo: { minimo: 14, maximo: 14 } } },
+      // Cap. XV: o último golpe, a fissura, os epílogos e o pós-créditos
+      { id: 'o-anel', rotulo: 'O Anel', tipo: 'lugar', x: 52, y: 30, condicao: { capitulo: { minimo: 15 } } },
+      { id: 'a-fissura', rotulo: 'A fissura', tipo: 'lugar', x: 74, y: 16, condicao: { capitulo: { minimo: 15 } } },
+      { id: 'depois', rotulo: 'Depois', tipo: 'lugar', x: 26, y: 60, condicao: { capitulo: { minimo: 15 } } },
+      { id: 'porao-de-arvend', rotulo: 'Meses depois', tipo: 'lugar', x: 70, y: 76, condicao: { capitulo: { minimo: 15 } } },
     ],
   },
   // ---- Cap. IX: a ponte, Trigalva e Eldraven (CANONE.md 5) ----

@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_A14, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_B14, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_A14, ROTEIRO_A15, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_B14, ROTEIRO_B15, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -1174,8 +1174,9 @@ describe('Modo História: o Cap. XIV inteiro (CAP_XIV.md e SISTEMAS.md 4.1)', ()
     expect(r.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'devorador-de-essencia' });
     expect(e.capitulo).toBe(15);
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('XV');
+    expect(cenaDisponivelNoMapa(e, 'c15-golpe')).toBe(true);
   });
 
   it('Rota B: chamar na pira, esperar os vivos, Vesemir fica e a Fuga com Lysenne; o Laço vem destacado', () => {
@@ -1213,6 +1214,69 @@ describe('Modo História: o Cap. XIV inteiro (CAP_XIV.md e SISTEMAS.md 4.1)', ()
     // com a lanterna (algumas vozes), ele volta com a cicatriz
     expect(jogar(base, 'c14-anel', ['a']).flags.voice_lost).toBeUndefined();
     expect(jogar(base, 'c14-anel', ['c']).flags.demon_weaker).toBe(((base.flags.demon_weaker as number | undefined) ?? 0) + 1);
+  });
+});
+
+const ateOCap15 = (rota: 'A' | 'B') => jogarLista(ateOCap14(rota), rota === 'A' ? ROTEIRO_A14 : ROTEIRO_B14);
+
+describe('Modo História: o Cap. XV inteiro (CAP_XV.md) e o fim da primeira campanha', () => {
+  it('Rota A: o Poder com Alaric, Kaldrun queimado (P4), "o Braço de Alaric", os epílogos e o pós-créditos', () => {
+    const antes = ateOCap15('A');
+    expect(antes.flags.final).toBe('poder');
+    const r = executarCena(CENAS_DA_HISTORIA_MAP['c15-golpe'], antes, []);
+    expect(r.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'devorador-ferido' });
+    const e = jogarLista(antes, ROTEIRO_A15);
+    expect(e.flags).toMatchObject({ final_variante: 'c', patrocinador: 'alaric', kaldrun_destino: 'queimado', selo: 'aberta', nome_final: 'braco_de_alaric', campanha_concluida: true });
+    const fissura = textosDaCena(jogarLista(antes, ROTEIRO_A15.slice(0, 1)), 'c15-fissura', []);
+    expect(fissura).toContain('"Obrigado." Para o Sol.');
+    expect(fissura).toContain('o Que Chamou Wren');
+    const epilogo = textosDaCena(jogarLista(antes, ROTEIRO_A15.slice(0, 2)), 'c15-epilogos', []);
+    expect(epilogo).toContain('Kaldrun. Queimado pelo fogo branco.');
+    expect(epilogo).toContain('Godric. Trabalha para os Arquivos da Igreja.');
+    expect(epilogo).toContain('Vesemir. Anda pelas aldeias do norte');
+    expect(epilogo).toContain('Eldervar resistiu');
+    expect(epilogo).toContain('Fim da primeira campanha.');
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.objetivo.texto).toContain('A primeira campanha terminou.');
+  });
+
+  it('Rota B: a Fuga com Lysenne e Caelith, os vigias ressentidos (P1) e "Sem Rastro"', () => {
+    const antes = ateOCap15('B');
+    expect(antes.flags.final).toBe('fuga');
+    const e = jogarLista(antes, ROTEIRO_B15);
+    expect(e.flags).toMatchObject({ final_variante: 'a', partiu_com: 'lysenne', selo: 'sem_vigilia', nome_final: 'sem_rastro', campanha_concluida: true });
+    expect(e.flags.kaldrun_destino).toBeUndefined();
+    expect(textosDaCena(antes, 'c15-golpe', ['lutou'])).toContain('Dizem que Thalvar chorou.');
+    const epilogo = textosDaCena(jogarLista(antes, ROTEIRO_B15.slice(0, 2)), 'c15-epilogos', []);
+    expect(epilogo).toContain('Lysenne e Caelith. Livres, na costa.');
+    expect(epilogo).toContain('Vesemir. Ficou no Anel.');
+    expect(epilogo).toContain('As Morvárias ainda não cobraram a dívida.');
+  });
+
+  it('o Laço nas três variantes: a perda (menos com o demônio fraco), o vigia que morre e Kaldrun que dorme', () => {
+    const base = { ...ateOCap15('B'), flags: { ...ateOCap15('B').flags, final: 'laco', demon_weaker: 0, demon_stronger: 0 } };
+    // P1 (variante A), pelo pântano: Rhys sustenta o último nome
+    const a = jogar(base, 'c15-golpe', ['lutou']);
+    expect(a.flags.final_variante).toBe('a');
+    expect(a.mortos).toContain('rhys');
+    const poupado = jogar({ ...base, flags: { ...base.flags, demon_weaker: 3 } }, 'c15-golpe', ['lutou']);
+    expect(poupado.mortos).not.toContain('rhys');
+    const b = jogar({ ...base, flags: { ...base.flags, protetor: 'P3' } }, 'c15-golpe', ['lutou']);
+    expect(b.flags.final_variante).toBe('b');
+    const c = jogar({ ...base, flags: { ...base.flags, protetor: 'P4' } }, 'c15-golpe', ['lutou']);
+    expect(c.flags).toMatchObject({ final_variante: 'c', kaldrun_destino: 'dorme', selo: 'aberta' });
+    expect(jogar(c, 'c15-fissura', []).flags.nome_final).toBe('quem_chamou');
+  });
+
+  it('o Saber (relicário e a fenda entreaberta) e o Poder por omissão ("Quem Assistiu")', () => {
+    const a = ateOCap15('A');
+    const saber = jogar({ ...a, flags: { ...a.flags, final: 'saber' } }, 'c15-golpe', ['lutou']);
+    expect(saber.flags).toMatchObject({ final_variante: 'c', relicario: 'kaldrun', kaldrun_destino: 'morreu', selo: 'entreaberta' });
+    expect(jogar(saber, 'c15-fissura', []).flags.nome_final).toBe('quem_abriu_a_porta');
+    const omissao = jogar({ ...a, flags: { ...a.flags, final_por_omissao: true } }, 'c15-golpe', ['lutou']);
+    expect(omissao.flags.patrocinador).toBe('omissao');
+    expect(jogar(omissao, 'c15-fissura', []).flags.nome_final).toBe('quem_assistiu');
   });
 });
 

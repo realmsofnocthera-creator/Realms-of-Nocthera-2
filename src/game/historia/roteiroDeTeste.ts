@@ -220,9 +220,24 @@ export const ROTEIRO_B14: [string, RespostaDaCena[]][] = [
   ['c14-decisao', ['fuga', 'lutou']],
 ];
 
+// Cap. XV: na Rota A, o Poder com Alaric (P4: Kaldrun queimado); na Rota B, a Fuga com Lysenne e Caelith (P1: os vigias
+// ressentidos); depois a fissura, os epílogos e o pós-créditos
+export const ROTEIRO_A15: [string, RespostaDaCena[]][] = [
+  ['c15-golpe', ['lutou']],
+  ['c15-fissura', []],
+  ['c15-epilogos', []],
+  ['c15-poscreditos', []],
+];
+export const ROTEIRO_B15: [string, RespostaDaCena[]][] = [
+  ['c15-golpe', ['lutou']],
+  ['c15-fissura', []],
+  ['c15-epilogos', []],
+  ['c15-poscreditos', []],
+];
+
 export function estadoDoRoteiro(cenas: number, rota: 'A' | 'B' = 'A'): EstadoDaHistoria {
   let e = estadoInicialDaHistoria();
-  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9, ...ROTEIRO_A10, ...ROTEIRO_A11, ...ROTEIRO_A12, ...ROTEIRO_A13, ...ROTEIRO_A14] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7, ...ROTEIRO_B8, ...ROTEIRO_B9, ...ROTEIRO_B10, ...ROTEIRO_B11, ...ROTEIRO_B12, ...ROTEIRO_B13, ...ROTEIRO_B14])].slice(0, cenas)) {
+  for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9, ...ROTEIRO_A10, ...ROTEIRO_A11, ...ROTEIRO_A12, ...ROTEIRO_A13, ...ROTEIRO_A14, ...ROTEIRO_A15] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7, ...ROTEIRO_B8, ...ROTEIRO_B9, ...ROTEIRO_B10, ...ROTEIRO_B11, ...ROTEIRO_B12, ...ROTEIRO_B13, ...ROTEIRO_B14, ...ROTEIRO_B15])].slice(0, cenas)) {
     const r = executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas);
     e = { ...r.estado, vistas: [...r.estado.vistas, id] };
   }
