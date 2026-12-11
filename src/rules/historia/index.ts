@@ -14,6 +14,7 @@ import { CENAS_DO_CAPITULO_12 } from './cenas/cap12';
 import { CENAS_DO_CAPITULO_13 } from './cenas/cap13';
 import { CENAS_DO_CAPITULO_14 } from './cenas/cap14';
 import { CENAS_DO_CAPITULO_15 } from './cenas/cap15';
+import { CENAS_DAS_SECUNDARIAS } from './secundarias';
 
 export * from './tipos';
 export * from './npcs';
@@ -21,6 +22,7 @@ export * from './flags';
 export * from './mundo';
 export * from './inimigos';
 export * from './capitulos';
+export * from './secundarias';
 
 /** Todas as cenas do modo História, na ordem em que aparecem. */
 export const CENAS_DA_HISTORIA: readonly CenaDaHistoria[] = [
@@ -39,6 +41,8 @@ export const CENAS_DA_HISTORIA: readonly CenaDaHistoria[] = [
   ...CENAS_DO_CAPITULO_13,
   ...CENAS_DO_CAPITULO_14,
   ...CENAS_DO_CAPITULO_15,
+  // as missões secundárias vêm depois: num ponto com cena principal, a principal aparece primeiro
+  ...CENAS_DAS_SECUNDARIAS,
 ];
 
 export const CENAS_DA_HISTORIA_MAP: Readonly<Record<string, CenaDaHistoria>> = Object.fromEntries(CENAS_DA_HISTORIA.map((c) => [c.id, c]));

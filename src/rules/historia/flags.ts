@@ -202,6 +202,22 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'patrocinador', tipo: 'E', capitulo: 15, valores: ['cassian', 'evelyne', 'alaric', 'omissao'] },
   { id: 'nome_final', tipo: 'E', capitulo: 15, valores: ['quem_chamou', 'quem_abriu_a_porta', 'sem_rastro', 'espada_do_sol', 'lamina_de_evelyne', 'braco_de_alaric', 'quem_assistiu'] },
   { id: 'campanha_concluida', tipo: 'B', capitulo: 15 },
+
+  // Missões secundárias (lote S1: as do Cap. IV), nomes do `SEC_*.md`; `na03_recibo` é da implementação
+  { id: 'ex01_found', tipo: 'N', capitulo: 4, maximo: 3 },
+  { id: 'observatory_diary', tipo: 'B', capitulo: 4 },
+  { id: 'hc01_clues', tipo: 'N', capitulo: 4, maximo: 2 },
+  { id: 'boar_killed', tipo: 'B', capitulo: 4 },
+  { id: 'boar_passed', tipo: 'B', capitulo: 4 },
+  { id: 'boar_led', tipo: 'B', capitulo: 4 },
+  // as criaturas poupadas nos contratos (0 a 7): só aparece no epílogo do mundo
+  { id: 'eco_spared', tipo: 'N', capitulo: 4, maximo: 7 },
+  { id: 'bell_restored', tipo: 'B', capitulo: 4 },
+  { id: 'bell_hidden', tipo: 'B', capitulo: 4 },
+  { id: 'bell_pattern', tipo: 'B', capitulo: 4 },
+  { id: 'ghost_gone', tipo: 'B', capitulo: 4 },
+  { id: 'ghost_guest', tipo: 'B', capitulo: 4 },
+  { id: 'na03_recibo', tipo: 'B', capitulo: 4 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

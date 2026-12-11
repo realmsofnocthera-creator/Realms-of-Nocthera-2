@@ -13,6 +13,8 @@ import { INIMIGOS_DA_HISTORIA_MAP } from '@/rules/historia/inimigos';
 import type { MonsterDefinition } from '@/rules/monsters';
 import type { ResultadoCombate } from '@/game/combat';
 import type { CharacterDocument } from '@/server/characterService';
+import { MISSOES_SECUNDARIAS_MAP, VERBETES_DA_HISTORIA_MAP } from '@/rules/historia/secundarias';
+import { missaoAberta } from './missoes';
 import { apelidoDoGuardiao, aplicarEfeitos, avaliarCondicao, ErroDaHistoria, MENSAGEM_DA_HISTORIA, tendenciaQueConta, valorDaRelacao, type EstadoDaHistoria } from './estado';
 
 /**
@@ -112,6 +114,8 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
     return i;
   };
   let estado = estadoInicial;
+  // a tendência das missões secundárias conta à parte, com o teto de +3 por eixo (SECUNDARIAS_PLANO.md 3.4)
+  const origem = cena.missao ? 'secundaria' : 'principal';
   const passos: PassoDaCena[] = [];
   let i = 0;
   let r = 0;
@@ -149,7 +153,7 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
         const opcao = typeof resposta === 'string' ? visiveis.find((o) => o.id === resposta && aberta(o)) : undefined;
         if (!opcao) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.respostaInvalida);
         const antes = estado;
-        estado = aplicarEfeitos(estado, opcao.efeitos);
+        estado = aplicarEfeitos(estado, opcao.efeitos, origem);
         passo.escolhida = opcao.id;
         const lembram = npcsQueMudaram(antes, estado, opcao.efeitos);
         if (lembram.length > 0) passo.lembram = lembram;
@@ -173,7 +177,7 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
         for (const id of resposta) {
           const ponto = tela.pontos.find((p) => p.id === id);
           if (!ponto) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.respostaInvalida);
-          estado = aplicarEfeitos(estado, ponto.efeitos);
+          estado = aplicarEfeitos(estado, ponto.efeitos, origem);
         }
         passo.examinados = [...resposta];
         i++;
@@ -200,7 +204,7 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
         break;
       }
       case 'efeito':
-        estado = aplicarEfeitos(estado, tela.efeitos);
+        estado = aplicarEfeitos(estado, tela.efeitos, origem);
         i++;
         break;
       case 'ir':
@@ -232,9 +236,12 @@ function opcaoEmDestaque(abertas: readonly { id: string; eixo?: Eixo }[], estado
   return t[melhor.eixo!] > 0 ? melhor.id : undefined;
 }
 
-/** A cena está disponível: ainda não foi vista e a condição dela atende. */
+/** A cena está disponível: ainda não foi vista, a condição dela atende e, se é de uma missão, a missão está aberta. */
 export function cenaDisponivel(cena: CenaDaHistoria, estado: EstadoDaHistoria): boolean {
-  return !estado.vistas.includes(cena.id) && avaliarCondicao(cena.condicao, estado);
+  if (estado.vistas.includes(cena.id) || !avaliarCondicao(cena.condicao, estado)) return false;
+  if (!cena.missao) return true;
+  const missao = MISSOES_SECUNDARIAS_MAP[cena.missao];
+  return !!missao && missaoAberta(missao, estado);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -268,6 +275,7 @@ function errosDosEfeitos(efeitos: readonly Efeito[] | undefined, onde: string): 
     }
     if ((ef.tipo === 'relacao' || ef.tipo === 'ruptura' || ef.tipo === 'morte') && !NPCS_DA_HISTORIA_MAP[ef.npc]) erros.push(`${onde}: personagem fora do elenco (${ef.npc})`);
     if (ef.tipo === 'relacao' && (Math.abs(ef.n) > 4 || ef.n === 0)) erros.push(`${onde}: magnitude de relação fora de ±1..±4`);
+    if (ef.tipo === 'verbete' && !VERBETES_DA_HISTORIA_MAP[ef.id]) erros.push(`${onde}: verbete inexistente (${ef.id})`);
   }
   return erros;
 }
@@ -283,6 +291,8 @@ export function validarCena(cena: CenaDaHistoria, cenasConhecidas: ReadonlySet<s
   }
   const alvo = (rotulo: string, onde: string) => !marcas.has(rotulo) && erros.push(`${cena.id}/${onde}: rótulo inexistente (${rotulo})`);
   if (!LOCALIDADE_DO_PONTO[cena.ponto]) erros.push(`${cena.id}: ponto de interesse inexistente (${cena.ponto})`);
+  if (cena.missao && !MISSOES_SECUNDARIAS_MAP[cena.missao]) erros.push(`${cena.id}: missão inexistente (${cena.missao})`);
+  if (cena.missao && cena.principal) erros.push(`${cena.id}: cena de missão não pode ser da linha principal`);
   erros.push(...errosDaCondicao(cena.condicao, cena.id, cenasConhecidas));
   const falas = (texto: string, onde: string) => {
     for (const m of texto.matchAll(/\{apelido:([a-z]+)\}/g)) if (!NPCS_DA_HISTORIA_MAP[m[1]]) erros.push(`${cena.id}/${onde}: apelido de personagem inexistente (${m[1]})`);

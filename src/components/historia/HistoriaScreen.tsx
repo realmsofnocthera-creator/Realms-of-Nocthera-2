@@ -2,12 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, BookOpen } from 'lucide-react';
+import { ChevronLeft, BookOpen, NotebookText } from 'lucide-react';
 import type { VisaoDaHistoria } from '@/game/historia/visao';
 import type { RespostaDaCena } from '@/game/historia/cena';
 import type { CenaNaTela, RespostaDaConclusao } from '@/server/historia';
 import { MapaDaRegiao, MapaDoContinente } from './MapasDaHistoria';
 import { CenaVisual, TelaDaLocalidade } from './CenaDaHistoria';
+import { DiarioDaHistoria } from './DiarioDaHistoria';
 import { NOCTHERA_THEME } from '@/theme/theme';
 
 const { colors } = NOCTHERA_THEME;
@@ -16,6 +17,8 @@ export type TelaDaHistoria =
   | { tipo: 'continente' }
   | { tipo: 'regiao'; regiao: string }
   | { tipo: 'local'; local: string }
+  /** O Diário (missões secundárias e verbetes); `de` é a tela para onde voltar. */
+  | { tipo: 'diario'; de: Exclude<TelaDaHistoria, { tipo: 'diario' } | { tipo: 'cena' }> }
   | { tipo: 'cena'; local: string; cena: CenaNaTela; respostas: RespostaDaCena[] };
 
 export interface HistoriaScreenProps {
@@ -96,6 +99,7 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
 
   const voltar = () => {
     setErro(null);
+    if (tela.tipo === 'diario') return setTela(tela.de);
     if (tela.tipo === 'cena') return setTela({ tipo: 'local', local: tela.local });
     if (tela.tipo === 'local') return setTela({ tipo: 'regiao', regiao: visao?.localidades.find((l) => l.id === tela.local)?.regiao ?? 'sul' });
     if (tela.tipo === 'regiao') return setTela({ tipo: 'continente' });
@@ -113,8 +117,10 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
 
   const local = tela.tipo === 'local' || tela.tipo === 'cena' ? visao.localidades.find((l) => l.id === tela.local) : undefined;
   const regiao = tela.tipo === 'regiao' ? visao.regioes.find((r) => r.id === tela.regiao) : undefined;
-  const titulo = tela.tipo === 'continente' ? 'Vhaldoria' : tela.tipo === 'regiao' ? regiao?.nome : local?.nome;
-  const subtitulo = tela.tipo === 'continente' ? 'O Continente' : tela.tipo === 'regiao' ? regiao?.governo : local?.descricao;
+  const titulo = tela.tipo === 'diario' ? 'Diário' : tela.tipo === 'continente' ? 'Vhaldoria' : tela.tipo === 'regiao' ? regiao?.nome : local?.nome;
+  const subtitulo = tela.tipo === 'diario' ? 'Missões e verbetes' : tela.tipo === 'continente' ? 'O Continente' : tela.tipo === 'regiao' ? regiao?.governo : local?.descricao;
+  // missões disponíveis ou em andamento: o botão do Diário ganha um ponto
+  const missoesAbertas = visao.diario.filter((e) => e.situacao === 'disponivel' || e.situacao === 'andamento').length;
 
   return (
     <main className="min-h-screen px-4 py-4" style={fundoDaPagina}>
@@ -131,10 +137,19 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
                   <ChevronLeft size={14} /> Voltar
                 </button>
               )}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h1 className="text-lg sm:text-xl font-cinzel font-bold truncate" style={{ color: colors.text.primary }}>{titulo}</h1>
                 {tela.tipo !== 'local' && <p className="text-xs truncate" style={{ color: colors.text.muted }}>{subtitulo}</p>}
               </div>
+              {tela.tipo !== 'diario' && (
+                <button type="button" onClick={() => setTela({ tipo: 'diario', de: tela })} className="pilula-pixel relative shrink-0 px-3 py-1.5 text-xs flex items-center gap-1 font-cinzel font-bold" style={{ color: colors.text.primary }}
+                  aria-label={missoesAbertas > 0 ? `Diário: ${missoesAbertas} missões abertas` : 'Diário'}>
+                  <NotebookText size={14} /> Diário
+                  {missoesAbertas > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-0.5 text-[10px] font-bold flex items-center justify-center" style={{ background: '#E2D6B6', color: '#1a120b', boxShadow: '0 0 0 1px #1A120B' }}>{missoesAbertas}</span>
+                  )}
+                </button>
+              )}
             </div>
             <div className="caixa-pixel caixa-pixel-arcana relative px-4 py-2.5 flex items-start gap-3">
               <BookOpen size={18} className="shrink-0 mt-0.5" style={{ color: colors.accent.primary }} />
@@ -150,6 +165,7 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
           </>
         )}
 
+        {tela.tipo === 'diario' && <DiarioDaHistoria visao={visao} />}
         {tela.tipo === 'continente' && <MapaDoContinente visao={visao} onRegiao={(id) => setTela({ tipo: 'regiao', regiao: id })} />}
         {tela.tipo === 'regiao' && <MapaDaRegiao visao={visao} regiao={tela.regiao} onLocal={(id) => setTela({ tipo: 'local', local: id })} />}
         {tela.tipo === 'local' && local && <TelaDaLocalidade local={local} carregando={ocupado} onCena={(id) => abrirCena(local.id, id)} />}

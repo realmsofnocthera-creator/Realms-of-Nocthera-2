@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CENAS_DA_HISTORIA, CENAS_DA_HISTORIA_MAP, LOCALIDADES_DA_HISTORIA, NPCS_DA_HISTORIA_MAP } from '@/rules/historia';
+import { CENAS_DA_HISTORIA, CENAS_DA_HISTORIA_MAP, LOCALIDADES_DA_HISTORIA, MISSOES_SECUNDARIAS, NPCS_DA_HISTORIA_MAP } from '@/rules/historia';
 import {
   apelidoDoGuardiao,
   aplicarEfeito,
@@ -10,9 +10,9 @@ import {
   valorDaRelacao,
   type EstadoDaHistoria,
 } from '@/game/historia/estado';
-import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
+import { caminhosDaCena, cenaDisponivel, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_A14, ROTEIRO_A15, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_B14, ROTEIRO_B15, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_A14, ROTEIRO_A15, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_B14, ROTEIRO_B15, ROTEIRO_COMUM, ROTEIRO_SECUNDARIAS, comSecundarias } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -1283,3 +1283,104 @@ describe('Modo História: o Cap. XV inteiro (CAP_XV.md) e o fim da primeira camp
 function cenaDisponivelNoMapa(e: EstadoDaHistoria, id: string): boolean {
   return visaoDaHistoria(e).localidades.some((l) => l.pontos.some((p) => p.cena?.id === id));
 }
+
+describe('Modo História: missões secundárias (SECUNDARIAS_PLANO.md, lote S1)', () => {
+  const comRota = (rota: 'A' | 'B') => jogarLista(vazio(), [...ROTEIRO_COMUM, rota === 'A' ? ROTEIRO_A[0] : ROTEIRO_B[0]]);
+  const diario = (e: EstadoDaHistoria) => visaoDaHistoria(e).diario;
+
+  it('cada missão tem cenas, termina na cena de conclusão e dá no máximo +1 a cada contador', () => {
+    for (const m of MISSOES_SECUNDARIAS) {
+      const cenas = CENAS_DA_HISTORIA.filter((c) => c.missao === m.id);
+      expect(cenas.length, m.id).toBeGreaterThan(0);
+      expect(cenas.map((c) => c.id), m.id).toContain(m.conclusao);
+      expect(m.id).toBe(`sec-${m.codigo.toLowerCase()}`);
+      // a soma do maior ganho de cada cena, por eixo, não passa de 1 (3.4)
+      let e = { ...comRota('A'), capitulo: m.abre };
+      const maximo = { laco: 0, saber: 0, fuga: 0, poder: 0 };
+      for (const c of cenas) {
+        for (const r of caminhosDaCena(c, e)) for (const eixo of Object.keys(maximo) as (keyof typeof maximo)[]) maximo[eixo] = Math.max(maximo[eixo], r.estado.tendenciaSecundaria[eixo] - e.tendenciaSecundaria[eixo]);
+        e = comSecundarias(e, [c.id]);
+      }
+      for (const v of Object.values(maximo)) expect(v, m.id).toBeLessThanOrEqual(1);
+      for (const c of cenas) expect(ROTEIRO_SECUNDARIAS[c.id], c.id).toBeDefined();
+    }
+  });
+
+  it('as do Cap. IV abrem com a rota escolhida, nas duas rotas, e aparecem no mapa com a pena', () => {
+    expect(diario(jogarLista(vazio(), ROTEIRO_COMUM))).toEqual([]);
+    for (const rota of ['A', 'B'] as const) {
+      const e = comRota(rota);
+      expect(diario(e).map((d) => [d.codigo, d.situacao])).toEqual([['EX-01', 'disponivel'], ['HC-01', 'disponivel'], ['NA-02', 'disponivel'], ['NA-03', 'disponivel']]);
+      const estrada = visaoDaHistoria(e).localidades.find((l) => l.id === 'estrada-do-sul')!;
+      expect(estrada.pontos.find((p) => p.id === 'quadro-de-contratos')?.cena).toEqual({ id: 'sec-hc01-quadro', titulo: 'O quadro de contratos', principal: false, missao: true });
+      expect(diario(e).find((d) => d.codigo === 'HC-01')?.onde).toBe('Estrada do Sul');
+    }
+  });
+
+  it('a tendência das missões conta à parte (secundária), e a cena só abre com a missão aberta', () => {
+    const e = comRota('A');
+    const poupou = jogarLista(e, [['sec-hc01-quadro', ROTEIRO_SECUNDARIAS['sec-hc01-quadro']], ['sec-hc01-noite', ['c']]]);
+    expect(poupou.tendencia.laco).toBe(e.tendencia.laco);
+    expect(poupou.tendenciaSecundaria.laco).toBe(1);
+    expect(poupou.flags).toMatchObject({ boar_led: true, eco_spared: 1, hc01_clues: 2 });
+    expect(visaoDaHistoria(poupou).verbetes.map((v) => v.titulo)).toEqual(['O Javali de Três Sombras']);
+    expect(diario(poupou).find((d) => d.codigo === 'HC-01')?.situacao).toBe('concluida');
+    // a segunda cena espera a primeira
+    expect(cenaDisponivelNoMapa(e, 'sec-hc01-noite')).toBe(false);
+    // matar paga o contrato e leva à arena
+    const r = executarCena(CENAS_DA_HISTORIA_MAP['sec-hc01-noite'], jogar(e, 'sec-hc01-quadro', ROTEIRO_SECUNDARIAS['sec-hc01-quadro']), ['a']);
+    expect(r.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'javalina' });
+  });
+
+  it('a janela: no último capítulo, "o tempo está acabando"; depois, some do mapa e fica "a situação mudou"', () => {
+    const capVI = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5]);
+    expect(capVI.capitulo).toBe(6);
+    expect(diario(capVI).find((d) => d.codigo === 'HC-01')).toMatchObject({ situacao: 'disponivel', aviso: 'O tempo está acabando.' });
+    const capVII = jogarLista(capVI, ROTEIRO_A6);
+    expect(capVII.capitulo).toBe(7);
+    const d = diario(capVII);
+    expect(d.find((x) => x.codigo === 'HC-01')).toMatchObject({ situacao: 'perdida', aviso: 'A situação mudou.' });
+    expect(d.find((x) => x.codigo === 'EX-01')).toMatchObject({ situacao: 'disponivel' });
+    expect(d.find((x) => x.codigo === 'EX-01')?.aviso).toBeUndefined();
+    expect(visaoDaHistoria(capVII).localidades.some((l) => l.id === 'estrada-do-sul')).toBe(false);
+    // o servidor recusa a cena de uma missão fechada
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-hc01-quadro'], capVII)).toBe(false);
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-hc01-quadro'], capVI)).toBe(true);
+    expect(cenaDisponivelNoMapa(capVII, 'sec-ex01-subida')).toBe(true);
+  });
+
+  it('EX-01: as três descobertas, o diário levado (Saber +1 secundário) e o verbete', () => {
+    const e = comSecundarias(comRota('A'), ['sec-ex01-subida', 'sec-ex01-diario']);
+    expect(e.flags).toMatchObject({ ex01_found: 3, observatory_diary: true });
+    expect(e.tendenciaSecundaria.saber).toBe(1);
+    expect(e.verbetes).toEqual(['observatorio']);
+  });
+
+  it('NA-02 e o eco do Cap. X: com os dois toques, a sineira toca "três e uma" e morre no campanário, salvo com a vila preparada', () => {
+    const antes = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9, ROTEIRO_A10[0]]);
+    const comSino = { ...antes, flags: { ...antes.flags, bell_restored: true, salgueira_prepared: false } };
+    const morreu = jogar(comSino, 'c10-brasa', []);
+    expect(morreu.mortos).toContain('sineira');
+    expect(textosDaCena(comSino, 'c10-brasa', [])).toContain('três batidas e uma');
+    expect(jogar({ ...comSino, flags: { ...comSino.flags, salgueira_prepared: true } }, 'c10-brasa', []).mortos).not.toContain('sineira');
+    expect(textosDaCena(antes, 'c10-brasa', [])).not.toContain('três batidas e uma');
+    // Cap. XI: o nome dela na chamada
+    const ate11 = jogarLista(morreu, ROTEIRO_A10.slice(2));
+    expect(textosDaCena(ate11, 'c11-nomes', ['a'])).toContain('Chamam Agnes Tolley');
+  });
+
+  it('NA-03: sem achar a viga, a cena leva até ela; pedir que o fantasma conte faz ele partir', () => {
+    const e = jogar(comRota('B'), 'sec-na03-meia-noite', ['c']);
+    const fim = jogar(e, 'sec-na03-recibo', [['livro'], 'c']);
+    expect(fim.flags).toMatchObject({ na03_recibo: true, ghost_gone: true });
+    expect(valorDaRelacao(fim, 'estalajadeiro')).toBe(12);
+  });
+
+  it('o epílogo lembra as criaturas poupadas (eco_spared)', () => {
+    const a = ateOCap15('A');
+    const golpe = jogar(a, 'c15-golpe', ['lutou']);
+    const fissura = jogar(golpe, 'c15-fissura', []);
+    expect(textosDaCena({ ...fissura, flags: { ...fissura.flags, eco_spared: 1 } }, 'c15-epilogos', [])).toContain('Ver antes se não é mãe');
+    expect(textosDaCena(fissura, 'c15-epilogos', [])).not.toContain('Ver antes se não é mãe');
+  });
+});

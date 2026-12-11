@@ -375,6 +375,40 @@ const CENAS: Record<string, () => React.ReactElement> = {
       {[[110, 20], [128, 26], [40, 24]].map(([x, y]) => <R key={x} x={x} y={y} w={2} h={10} c="#4a5a3a" />)}
     </>
   ),
+  // Missões secundárias. EX-01: a torre da Era de Ouro, coberta de hera, com a árvore atravessando o telhado
+  torre: () => (
+    <>
+      <Ceu de="#0e1626" para="#4a5a5a" chao="#16221a" nivel={64} />
+      <Floresta base={70} cores={['#1a2a22', '#12201a']} semente={5} />
+      <R x={64} y={18} w={32} h={56} c="#5a5a52" />
+      {Array.from({ length: 7 }, (_, i) => <R key={i} x={64} y={22 + i * 8} w={32} h={1} c="#44443e" />)}
+      <R x={60} y={14} w={40} h={6} c="#6a6a60" />
+      <R x={76} y={50} w={8} h={24} c="#1a1814" />
+      <R x={72} y={28} w={4} h={6} c="#0e0e10" />
+      <R x={86} y={36} w={4} h={6} c="#0e0e10" />
+      {[[64, 30, 6, 30], [90, 24, 6, 40], [70, 60, 4, 14], [80, 18, 8, 10]].map(([x, y, w, h], i) => <R key={i} x={x} y={y} w={w} h={h} c="#2e4a2a" />)}
+      <R x={79} y={2} w={3} h={14} c="#2a1e14" />
+      <polygon points="66,8 80,-2 96,8 90,14 72,14" fill="#2a4426" />
+      <R x={82} y={10} w={10} h={2} c="#c9a85a" />
+    </>
+  ),
+  // NA-03: a sala da Estalagem do Ganso Cego, com a lareira acesa e as botas que ninguém calça
+  estalagem: () => (
+    <>
+      <Parede cor="#4a3a2a" escura="#2a1e14" nivel={60} />
+      <R x={56} y={24} w={48} h={36} c="#5a4a3a" />
+      <R x={62} y={34} w={36} h={26} c="#160e08" />
+      <Fogueira x={80} y={60} />
+      <R x={14} y={46} w={36} h={4} c="#7a5a32" />
+      <R x={14} y={50} w={36} h={16} c="#5a3d22" />
+      <R x={30} y={40} w={4} h={6} c="#8a7a6a" />
+      <R x={108} y={8} w={40} h={3} c="#3a2a1a" />
+      {[112, 122, 132, 142].map((x) => <R key={x} x={x} y={11} w={2} h={6} c="#8a8270" />)}
+      <R x={86} y={64} w={5} h={4} c="#2a1a0c" />
+      <R x={93} y={64} w={5} h={4} c="#2a1a0c" />
+      <Brilho x={120} y={56} r={14} cor="#9ab0b8" forca={0.12} />
+    </>
+  ),
 };
 
 /** Os fundos que existem (o teste do conteúdo confere que toda cena e localidade usa um destes). */
@@ -398,6 +432,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   orlan: '#3b4a7a', caelith: '#2f3a4a', severan: '#7a2a2a', lucan: '#c9b98a', tamsyn: '#4a5a4a', ingvar: '#3a3a5a',
   nerys: '#5a8a7a', bram: '#8a7a3a', rhys: '#6a8a5a', aurelian: '#d9c98a', corvin: '#5a4a3a', cassian: '#5a2a2a', tobias: '#4a6a8a', konrad: '#4a3a3a', odo: '#4a6a7a', piers: '#7a6a3a', ilse: '#6a3a6a',
   zofia: '#6a4a5a', teodor: '#5a5a5a', tomm: '#4a4a3a', pell: '#7a6a4a', thalvar: '#7a4a2a', danka: '#9aa6b4',
+  sineira: '#8a8a9a', estalajadeiro: '#7a5a3a', credor: '#9ab0b8',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

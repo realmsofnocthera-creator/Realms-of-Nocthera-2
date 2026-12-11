@@ -30,6 +30,8 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   { id: 'devorador-de-essencia', nome: 'O Devorador de Essência', categoriaCorporal: 'escamoso', elementoAtaque: 'sombrio', vida: 2, ataque: 1.1 },
   // Cap. XV: o Devorador ferido, no último golpe do Laço, do Saber e do Poder (proposta, silhueta até a arte)
   { id: 'devorador-ferido', nome: 'O Devorador de Essência, ferido', categoriaCorporal: 'escamoso', elementoAtaque: 'sombrio', vida: 1.5, ataque: 1.2 },
+  // HC-01: a javalina encurralada na cerca, quando o Guardião escolhe matá-la (proposta, silhueta até a arte)
+  { id: 'javalina', nome: 'A javalina das três sombras', categoriaCorporal: 'feral', vida: 1.0, ataque: 0.8 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

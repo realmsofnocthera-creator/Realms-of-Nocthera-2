@@ -97,7 +97,42 @@ export interface CenaDaHistoria {
   principal?: boolean;
   /** Fundo da cena: id em `FUNDOS_DA_HISTORIA` (arte provisória). */
   fundo: string;
+  /**
+   * A missão secundária a que a cena pertence (`MISSOES_SECUNDARIAS`). Só abre com a missão aberta, e a tendência que
+   * ela dá conta como secundária (no máximo +3 por eixo, `SECUNDARIAS_PLANO.md` 3.4).
+   */
+  missao?: string;
   telas: TelaDaCena[];
+}
+
+export type CategoriaDeMissao = 'personagem' | 'contrato' | 'investigacao' | 'exploracao' | 'narrativa';
+
+/**
+ * Uma missão secundária (`docs/narrativa/SECUNDARIAS_PLANO.md` e o Anexo B). Abre no capítulo `abre` e fica aberta até o
+ * fim do capítulo `ate`; ao começar o seguinte, some do mapa e o Diário marca "a situação mudou". As cenas dela são
+ * as do catálogo com `missao` igual ao id, e a missão termina quando a cena `conclusao` é vista.
+ */
+export interface MissaoSecundaria {
+  /** `sec-` + o código em minúsculas (ex.: `sec-hc-01`), como no Anexo B. */
+  id: string;
+  codigo: string;
+  titulo: string;
+  categoria: CategoriaDeMissao;
+  abre: number;
+  ate: number;
+  /** O acesso (rota, relação, quem está vivo). Se deixa de valer antes do fim, a missão se perde. */
+  condicao?: Condicao;
+  /** O gancho, como aparece no Diário (sem números e sem dizer o que se perde). */
+  gancho: string;
+  /** A última cena: vista, a missão está concluída. */
+  conclusao: string;
+}
+
+/** Um verbete do Diário (lore do mundo), ganho com o efeito `verbete`. */
+export interface Verbete {
+  id: string;
+  titulo: string;
+  texto: string;
 }
 
 export type TipoDeLocalidade = 'estacao' | 'acampamento' | 'floresta' | 'vila' | 'cidade' | 'ruina' | 'caverna' | 'pantano' | 'estrada';

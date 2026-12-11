@@ -28,7 +28,11 @@ const NOMES: CenaDaHistoria = {
   telas: [
     { tipo: 'narracao', texto: 'Ao amanhecer, os sobreviventes se reúnem debaixo do salgueiro preto. Ninguém combinou. Todos vieram.' },
     { tipo: 'narracao', texto: 'É um costume que o povoado tomou de Namar: cada nome dos mortos é chamado em voz alta, três vezes, para que a terra saiba quem recebe.' },
-    { tipo: 'narracao', texto: 'Um nome. Outro. O ferreiro chama o filho e a voz falha na terceira vez. Depois, todos olham para você.' },
+    { tipo: 'narracao', texto: 'Um nome. Outro. O ferreiro chama o filho e a voz falha na terceira vez.' },
+    // NA-02: se a sineira morreu no campanário
+    { tipo: 'ramo', casos: [{ condicao: { morto: 'sineira' }, ir: 'sineira' }], senao: 'olham' },
+    { rotulo: 'sineira', tipo: 'narracao', texto: 'Chamam Agnes Tolley, três vezes. Do fundo, alguém bate na tampa de um balde: três e uma.' },
+    { rotulo: 'olham', tipo: 'narracao', texto: 'Depois, todos olham para você.' },
     { tipo: 'fala', quem: 'dunstan', texto: '(baixo) Ela ia querer que fosse você.' },
     {
       tipo: 'escolha',

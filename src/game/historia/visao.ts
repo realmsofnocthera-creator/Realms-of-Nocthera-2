@@ -1,5 +1,7 @@
 import {
   CENAS_DA_HISTORIA,
+  CENAS_DA_HISTORIA_MAP,
+  VERBETES_DA_HISTORIA_MAP,
   HISTORIA_LIBERADA,
   LOCALIDADES_DA_HISTORIA,
   REGIOES_DO_CONTINENTE,
@@ -11,6 +13,7 @@ import {
 } from '@/rules/historia';
 import { avaliarCondicao, type EstadoDaHistoria } from './estado';
 import { cenaDisponivel } from './cena';
+import { diarioDaHistoria, type EntradaDoDiario } from './missoes';
 
 /**
  * O que a tela do modo História recebe: o mapa já resolvido pelo estado (o que está aberto, trancado, onde há cena).
@@ -22,7 +25,8 @@ export interface PontoNaTela {
   tipo: 'pessoa' | 'objeto' | 'porta' | 'lugar';
   x: number;
   y: number;
-  cena?: { id: string; titulo: string; principal: boolean };
+  /** `missao`: a cena é de uma missão secundária (marcador próprio no mapa). */
+  cena?: { id: string; titulo: string; principal: boolean; missao?: boolean };
   observacao?: string;
 }
 
@@ -63,6 +67,10 @@ export interface VisaoDaHistoria {
   regioes: RegiaoNaTela[];
   localidades: LocalidadeNaTela[];
   cenasVistas: number;
+  /** As missões secundárias que o jogador conhece (sem condição, efeito nem número). */
+  diario: EntradaDoDiario[];
+  /** Os verbetes ganhos, na ordem. */
+  verbetes: { id: string; titulo: string; texto: string }[];
 }
 
 /** A cena disponível num ponto (a primeira na ordem do catálogo), respeitando a liberação. */
@@ -84,7 +92,7 @@ export function visaoDaHistoria(estado: EstadoDaHistoria): VisaoDaHistoria {
               tipo: p.tipo,
               x: p.x,
               y: p.y,
-              ...(cena ? { cena: { id: cena.id, titulo: cena.titulo, principal: cena.principal === true } } : {}),
+              ...(cena ? { cena: { id: cena.id, titulo: cena.titulo, principal: cena.principal === true, ...(cena.missao ? { missao: true } : {}) } } : {}),
               ...(p.observacao ? { observacao: p.observacao } : {}),
             };
           })
@@ -140,5 +148,10 @@ export function visaoDaHistoria(estado: EstadoDaHistoria): VisaoDaHistoria {
     regioes,
     localidades,
     cenasVistas: estado.vistas.length,
+    diario: diarioDaHistoria(estado, (id) => {
+      const c = CENAS_DA_HISTORIA_MAP[id];
+      return !!c && c.capitulo <= HISTORIA_LIBERADA.capitulo && cenaDisponivel(c, estado);
+    }),
+    verbetes: estado.verbetes.flatMap((id) => (VERBETES_DA_HISTORIA_MAP[id] ? [VERBETES_DA_HISTORIA_MAP[id]] : [])),
   };
 }

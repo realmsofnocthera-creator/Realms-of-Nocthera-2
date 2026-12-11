@@ -106,6 +106,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // Rota B: o acampamento com Edran
       // Cap. V (Rota A): onde Edran se amarrou
       { id: 'carvalho-de-edran', rotulo: 'Carvalho velho', tipo: 'objeto', x: 50, y: 22, condicao: { rota: 'A', vista: 'c05-a-estacao' }, observacao: 'Os pedaços da corda ainda estão ao pé do tronco. Ninguém teve coragem de recolher.' },
+      // EX-01: a torre da Era de Ouro (só aparece com cena; a missão abre no Cap. IV e fecha no X)
+      { id: 'torre-esquecida', rotulo: 'Torre na hera', tipo: 'lugar', x: 16, y: 26 },
       { id: 'fogueira-de-edran', rotulo: 'Fogueira de Edran', tipo: 'lugar', x: 84, y: 70, condicao: { rota: 'B', vista: 'c04-b-unexamined' }, observacao: 'Cinzas frias e um círculo de pedras. Edran apaga sempre o fogo antes de dormir.' },
     ],
   },
@@ -127,6 +129,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // Cap. V (Rota A): a caravana do Curador e a tenda onde Edran fica
       { id: 'caravana-do-curador', rotulo: 'Caravana do Curador', tipo: 'pessoa', x: 46, y: 26, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'Tendas brancas, cheiro de incenso e de febre. Os aldeões esperam em fila, em silêncio.' },
       { id: 'leito-de-edran', rotulo: 'Edran', tipo: 'pessoa', x: 84, y: 72, condicao: { rota: 'A', vista: 'c05-a-aurelian' } },
+      // NA-02: o campanário sem badalo (só aparece com cena)
+      { id: 'campanario', rotulo: 'Campanário', tipo: 'lugar', x: 88, y: 30 },
       // Cap. VIII: a praça, onde Cassian chega e a festa acontece
       { id: 'praca-de-salgueira', rotulo: 'Praça', tipo: 'lugar', x: 22, y: 80, condicao: { capitulo: { minimo: 8 } }, observacao: 'O salgueiro velho, o banco de pedra e o chão batido. Daqui se ouve a vila inteira.' },
     ],
@@ -327,6 +331,24 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     pontos: [
       { id: 'terreno-de-edran', rotulo: 'O terreno', tipo: 'lugar', x: 70, y: 64, observacao: 'Capim alto, um riacho e duas árvores tortas. Nenhum pássaro.' },
       { id: 'moinho-de-trigalva', rotulo: 'Moinho', tipo: 'objeto', x: 28, y: 46, observacao: 'As pás giram devagar. O moleiro diz que o vento anda soprando sempre para o norte.' },
+    ],
+  },
+  {
+    // Missões secundárias do Ato II (HC-01 e NA-03): a vila de beira de estrada, com o quadro de contratos e a Estalagem
+    // do Ganso Cego, no caminho de Eldervar (Rota A) e de Namar (Rota B). Nome e posição: proposta, a confirmar.
+    id: 'estrada-do-sul',
+    regiao: 'sul',
+    nome: 'Estrada do Sul',
+    tipo: 'vila',
+    descricao: 'Uma vila de beira de estrada: hortas, um quadro de contratos e uma estalagem com a lareira acesa em pleno dia.',
+    x: 30,
+    y: 88,
+    fundo: 'estrada',
+    visivel: { ou: [{ rota: 'A' }, { rota: 'B' }], capitulo: { maximo: 6 } },
+    pontos: [
+      { id: 'quadro-de-contratos', rotulo: 'Quadro de contratos', tipo: 'objeto', x: 24, y: 56, observacao: 'Papéis velhos e pregos enferrujados. Nenhum pedido novo.' },
+      { id: 'estalagem-ganso-cego', rotulo: 'Ganso Cego', tipo: 'porta', x: 70, y: 50, observacao: 'A estalagem do Ganso Cego. A lareira continua acesa, e o estalajadeiro, calado.' },
+      { id: 'hortas-pisadas', rotulo: 'Hortas', tipo: 'lugar', x: 46, y: 76, observacao: 'Couves, nabos e uma cerca de estacas no fundo do terreno.' },
     ],
   },
   {

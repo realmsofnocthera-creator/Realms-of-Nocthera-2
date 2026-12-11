@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, User, DoorOpen, MapPin, ScrollText, Eye, ChevronRight, X, Lock } from 'lucide-react';
+import { Search, User, DoorOpen, MapPin, ScrollText, Eye, ChevronRight, X, Lock, Feather } from 'lucide-react';
 import type { LocalidadeNaTela, PontoNaTela } from '@/game/historia/visao';
 import { RESPOSTA_DA_LUTA, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
 import { FundoDaHistoria, RetratoDaHistoria } from './ArteDaHistoria';
@@ -34,6 +34,7 @@ export function TelaDaLocalidade({ local, onCena, carregando }: { local: Localid
                 style={{ background: brilha ? 'rgba(36,23,13,0.92)' : 'rgba(13,13,13,0.55)', boxShadow: `0 0 0 2px #1A120B, inset 0 0 0 2px ${brilha ? (p.cena!.principal ? '#ED8A0C' : '#E2D6B6') : 'rgba(178,166,108,0.55)'}`, color: colors.text.primary }}>
                 <Icone size={15} />
                 {p.cena?.principal && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 text-[10px] font-bold flex items-center justify-center" style={{ background: '#ED8A0C', color: '#1a120b', boxShadow: '0 0 0 1px #1A120B' }}>!</span>}
+                {p.cena?.missao && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center" style={{ background: '#E2D6B6', color: '#1a120b', boxShadow: '0 0 0 1px #1A120B' }}><Feather size={10} /></span>}
               </span>
               <span className="px-1 text-[9px] sm:text-[11px] font-cinzel font-bold whitespace-nowrap" style={{ color: colors.text.primary, background: 'rgba(13,13,13,0.7)' }}>{p.rotulo}</span>
             </button>

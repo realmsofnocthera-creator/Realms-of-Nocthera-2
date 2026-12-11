@@ -357,7 +357,11 @@ const EPILOGOS: CenaDaHistoria = {
     ], 'Nocthera. Evelyne, isolada, observa.', 'nythara'),
     ...carta('nythara', [
       [{ flag: { id: 'morvaria_debt' } }, 'Nythara. As Morvárias ainda não cobraram a dívida. Mas mandaram dizer que lembram.'],
-    ], 'Nythara. O véu continua fechado. Ninguém deve nada às Morvárias.', 'selo'),
+    ], 'Nythara. O véu continua fechado. Ninguém deve nada às Morvárias.', 'poupados'),
+    // os contratos de caça: as criaturas poupadas (`eco_spared`) só aparecem aqui (SEC_CONTRATOS.md)
+    ...carta('poupados', [
+      [{ flag: { id: 'eco_spared', minimo: 1 } }, 'Nas estradas do Sul, os caçadores contam de um Guardião que deixava certos bichos passarem. Alguns quadros de contratos ganharam uma linha nova, a carvão: "Ver antes se não é mãe."'],
+    ], null, 'selo'),
     // O selo
     ...carta('selo', [
       [{ flag: { id: 'selo', igual: 'entreaberta' } }, 'O selo. A fissura, entreaberta. Godric a mantém assim.'],

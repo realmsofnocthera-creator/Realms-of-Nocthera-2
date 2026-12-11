@@ -57,6 +57,12 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   // Cap. VI: os batedores locais (fichas na árvore, nós "tomm" e "pell"); valor inicial proposto, a confirmar
   { id: 'tomm', nome: 'Tomm Brack', inicial: 10, apelido: 'Guardião', cor: '#4a4a3a' },
   { id: 'pell', nome: 'Pell', inicial: 10, apelido: 'senhor', cor: '#7a6a4a' },
+  // Missões secundárias. Os nomes são proposta, a confirmar (os documentos só dão o código).
+  // NA-02: a sineira de Salgueira (SEC-11, recorrente no Cap. X)
+  { id: 'sineira', nome: 'Agnes Tolley', inicial: 10, apelido: 'moço', cor: '#8a8a9a' },
+  // NA-03: o estalajadeiro do Ganso Cego (FIG-34) e o fantasma credor (uma entidade da história: não morre por efeito)
+  { id: 'estalajadeiro', nome: 'Hobb Fennick', inicial: 10, apelido: 'hóspede', cor: '#7a5a3a' },
+  { id: 'credor', nome: 'O credor', inicial: 10, ancora: true, cor: '#9ab0b8' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

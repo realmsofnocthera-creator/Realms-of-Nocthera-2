@@ -235,6 +235,28 @@ export const ROTEIRO_B15: [string, RespostaDaCena[]][] = [
   ['c15-poscreditos', []],
 ];
 
+/** As missões secundárias com respostas fixas (para a prévia e os testes): diário levado, javalina poupada, dois toques. */
+export const ROTEIRO_SECUNDARIAS: Readonly<Record<string, RespostaDaCena[]>> = {
+  'sec-ex01-subida': ['c', ['luneta', 'mesa']],
+  'sec-ex01-diario': [['disco', 'riscada'], 'a'],
+  'sec-hc01-quadro': ['a', ['pegadas', 'cerca']],
+  'sec-hc01-noite': ['b'],
+  'sec-na02-sino': [['la', 'trilha']],
+  'sec-na02-sineira': ['b'],
+  'sec-na03-meia-noite': ['a'],
+  'sec-na03-recibo': [['viga'], 'c'],
+};
+
+/** Joga cenas de missões depois do roteiro principal (com as respostas de `ROTEIRO_SECUNDARIAS`). */
+export function comSecundarias(estado: EstadoDaHistoria, cenas: readonly string[]): EstadoDaHistoria {
+  let e = estado;
+  for (const id of cenas) {
+    const r = executarCena(CENAS_DA_HISTORIA_MAP[id], e, ROTEIRO_SECUNDARIAS[id] ?? []);
+    e = { ...r.estado, vistas: [...r.estado.vistas, id] };
+  }
+  return e;
+}
+
 export function estadoDoRoteiro(cenas: number, rota: 'A' | 'B' = 'A'): EstadoDaHistoria {
   let e = estadoInicialDaHistoria();
   for (const [id, respostas] of [...ROTEIRO_COMUM, ...(rota === 'A' ? [...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8, ...ROTEIRO_A9, ...ROTEIRO_A10, ...ROTEIRO_A11, ...ROTEIRO_A12, ...ROTEIRO_A13, ...ROTEIRO_A14, ...ROTEIRO_A15] : [...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6, ...ROTEIRO_B7, ...ROTEIRO_B8, ...ROTEIRO_B9, ...ROTEIRO_B10, ...ROTEIRO_B11, ...ROTEIRO_B12, ...ROTEIRO_B13, ...ROTEIRO_B14, ...ROTEIRO_B15])].slice(0, cenas)) {
@@ -253,18 +275,22 @@ export function respostasDoTexto(t: string | undefined): RespostaDaCena[] {
 
 export interface HistoriaDaPrevia {
   visao: VisaoDaHistoria;
-  tela: { tipo: 'continente' } | { tipo: 'regiao'; regiao: string } | { tipo: 'local'; local: string } | { tipo: 'cena'; local: string; cena: { cena: { id: string; titulo: string; fundo: string; capitulo: string }; passos: ReturnType<typeof executarCena>['passos']; pendente: boolean; fim: boolean }; respostas: RespostaDaCena[] };
+  tela: { tipo: 'continente' } | { tipo: 'regiao'; regiao: string } | { tipo: 'local'; local: string } | { tipo: 'diario'; de: { tipo: 'continente' } } | { tipo: 'cena'; local: string; cena: { cena: { id: string; titulo: string; fundo: string; capitulo: string }; passos: ReturnType<typeof executarCena>['passos']; pendente: boolean; fim: boolean }; respostas: RespostaDaCena[] };
   passo?: number;
   resumo?: { titulo: string; lembram: string[]; capituloNovo?: { romano: string; titulo: string } };
 }
 
-/** A prévia: ?tela=continente|regiao|local|cena|resumo&ate=N&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N */
+/**
+ * A prévia: ?tela=continente|regiao|local|diario|cena|resumo&ate=N&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N
+ * &sec=<cenas de missão jogadas depois do roteiro, separadas por vírgula>
+ */
 export function historiaDaPrevia(o: Record<string, string | undefined>): HistoriaDaPrevia {
-  const estado = estadoDoRoteiro(Number(o.ate ?? 0), o.rota === 'b' ? 'B' : 'A');
+  const estado = comSecundarias(estadoDoRoteiro(Number(o.ate ?? 0), o.rota === 'b' ? 'B' : 'A'), (o.sec ?? '').split(',').filter(Boolean));
   const visao = visaoDaHistoria(estado);
   const tela = o.tela ?? 'continente';
   if (tela === 'regiao') return { visao, tela: { tipo: 'regiao', regiao: o.regiao ?? 'sul' } };
   if (tela === 'local') return { visao, tela: { tipo: 'local', local: o.local ?? 'estacao-velaria' } };
+  if (tela === 'diario') return { visao, tela: { tipo: 'diario', de: { tipo: 'continente' } } };
   if (tela === 'resumo') return { visao, tela: { tipo: 'local', local: o.local ?? 'estacao-velaria' }, resumo: { titulo: 'O que aconteceu em Velária', lembram: [], capituloNovo: { romano: romano(4), titulo: 'Conselho das Coroas' } } };
   if (tela === 'cena') {
     const c = CENAS_DA_HISTORIA_MAP[o.cena ?? 'c04-e4-wren'];

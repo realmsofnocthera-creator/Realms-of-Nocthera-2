@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, Tent, Trees, Castle, Home, Landmark, Mountain, Droplets, FlaskConical, Footprints } from 'lucide-react';
+import { Lock, Tent, Trees, Castle, Home, Landmark, Mountain, Droplets, FlaskConical, Footprints, Feather } from 'lucide-react';
 import type { LocalidadeNaTela, VisaoDaHistoria } from '@/game/historia/visao';
 import type { TipoDeLocalidade } from '@/rules/historia/tipos';
 import { NOCTHERA_THEME } from '@/theme/theme';
@@ -113,7 +113,12 @@ export function MapaDaRegiao({ visao, regiao, onLocal }: { visao: VisaoDaHistori
               <span className={`relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 ${l.objetivo ? 'animate-pulse' : ''}`}
                 style={{ background: l.aberta ? '#24170d' : '#1a1a1a', boxShadow: `0 0 0 2px #1A120B, inset 0 0 0 2px ${l.objetivo ? '#ED8A0C' : l.aberta ? '#B2A66C' : '#4a4a4a'}`, color: l.aberta ? colors.text.primary : colors.text.muted }}>
                 {l.aberta ? <Icone size={16} /> : <Lock size={14} />}
-                {l.novidade && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 text-[10px] font-bold flex items-center justify-center" style={{ background: '#ED8A0C', color: '#1a120b', boxShadow: '0 0 0 1px #1A120B' }}>!</span>}
+                {/* só missão secundária ali: a pena; qualquer outra cena: o "!" */}
+                {l.novidade && (l.pontos.every((p) => !p.cena || p.cena.missao) ? (
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center" style={{ background: '#E2D6B6', color: '#1a120b', boxShadow: '0 0 0 1px #1A120B' }}><Feather size={10} /></span>
+                ) : (
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 text-[10px] font-bold flex items-center justify-center" style={{ background: '#ED8A0C', color: '#1a120b', boxShadow: '0 0 0 1px #1A120B' }}>!</span>
+                ))}
               </span>
               <span className="px-1 max-w-[6.5rem] text-center leading-tight text-[9px] sm:text-[11px] font-cinzel font-bold" style={{ color: l.aberta ? colors.text.primary : colors.text.muted, background: 'rgba(13,13,13,0.7)' }}>{l.nome}</span>
             </button>

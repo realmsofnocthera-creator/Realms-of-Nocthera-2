@@ -108,7 +108,16 @@ const BRASA: CenaDaHistoria = {
     { rotulo: 'contam', tipo: 'narracao', texto: 'Você não estava lá. O que segue é o que contaram depois, aos pedaços, quem sobreviveu.' },
     { rotulo: 've', tipo: 'narracao', texto: 'Amanhecer. Cavalos na estrada, e à frente deles, clérigos balançando turíbulos de brasa.' },
     { tipo: 'narracao', texto: 'Os clérigos bendizem a aldeia em voz alta, com palavras bonitas. Depois encostam as brasas nos telhados de palha.' },
-    { tipo: 'ramo', casos: [{ condicao: { ou: [{ flag: { id: 'salgueira_prepared' } }, { flag: { id: 'salgueira_evacuated' } }] }, ir: 'sairam' }], senao: 'dunstan' },
+    // NA-02: com os dois toques negociados, a sineira toca "três e uma" e a evacuação ganha minutos (um aldeão a mais
+    // vive; Wren não muda). Ela morre no campanário, salvo com `salgueira_prepared`
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'bell_restored' }, vivo: 'sineira' }, ir: 'sino' }], senao: 'fogo' },
+    { rotulo: 'sino', tipo: 'narracao', texto: 'Do campanário, o sino: três batidas e uma. O toque dos de casa. Quem é de Salgueira larga o que tem na mão e corre antes de entender por quê.' },
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'salgueira_prepared' } }, ir: 'sino-sai' }], senao: 'sino-fica' },
+    { rotulo: 'sino-sai', tipo: 'narracao', texto: 'Agnes Tolley toca até a última carroça passar. Depois desce a escada devagar e sai com os últimos, de xale na cabeça.' },
+    { tipo: 'ir', ir: 'fogo' },
+    { rotulo: 'sino-fica', tipo: 'narracao', texto: 'O sino toca enquanto o campanário queima. Ganha minutos, e com eles mais uma família na trilha. Depois para.' },
+    { tipo: 'efeito', efeitos: [{ tipo: 'morte', npc: 'sineira' }] },
+    { rotulo: 'fogo', tipo: 'ramo', casos: [{ condicao: { ou: [{ flag: { id: 'salgueira_prepared' } }, { flag: { id: 'salgueira_evacuated' } }] }, ir: 'sairam' }], senao: 'dunstan' },
     { rotulo: 'sairam', tipo: 'narracao', texto: 'Metade da vila já está na trilha da floresta. As carroças de Dunstan voltam vazias, uma vez, duas, para buscar mais.' },
     { rotulo: 'dunstan', tipo: 'narracao', texto: 'Dunstan Stroud vê o fogo nascer debaixo do estandarte da Igreja. Algo nele se parte, devagar, como uma viga.' },
     { tipo: 'fala', quem: 'dunstan', texto: '(arrancando uma forquilha da cerca) Eu rezei a vida inteira para essa gente.' },
