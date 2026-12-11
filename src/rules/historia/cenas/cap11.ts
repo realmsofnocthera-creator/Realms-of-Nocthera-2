@@ -327,7 +327,7 @@ const CACA: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Uma cruzada. Uma coluna de clérigos já partiu à frente do exército, sob o comando do Inquisidor Cassian Torvell.' },
     { tipo: 'fala', quem: 'zofia', texto: '(depois que o arauto vai embora) Eles vão matá-lo antes de vocês chegarem. Seja o que for que está lá em cima.' },
     { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'named_wren' } }, ir: 'maren' }], senao: 'caderno' },
-    { rotulo: 'maren', tipo: 'fala', quem: 'maren', texto: '(com a sacola pronta no ombro) Você chamou o nome dela na frente de todo mundo. Eu vou junto.' },
+    { rotulo: 'maren', tipo: 'fala', quem: 'maren', texto: '(com a sacola pronta no ombro) Você chamou o nome dela na frente de todo mundo. (pausa) Se for pelas aldeias, me espere. Eu vou junto.' },
     { rotulo: 'caderno', tipo: 'narracao', texto: 'Você leva a mão ao peito. O caderno de Wren está ali, debaixo da camisa, onde fica desde as cinzas.' },
     { tipo: 'narracao', texto: 'Ao norte, as montanhas estão brancas pela primeira vez no ano.' },
     { tipo: 'ramo', casos: [{ condicao: { vivo: 'vesemir' }, ir: 'vesemir' }], senao: 'fim' },

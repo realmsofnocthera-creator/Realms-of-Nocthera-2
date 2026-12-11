@@ -241,6 +241,27 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     trancada: 'Nada leva você às terras altas, por enquanto.',
     pontos: [],
   },
+  // ---- Cap. XII: o caminho ao norte (o ponto da estrada escolhida, o último acampamento e o Portão de Neve) ----
+  {
+    id: 'caminho-ao-norte',
+    regiao: 'sul',
+    nome: 'O Caminho ao Norte',
+    tipo: 'estrada',
+    descricao: 'As estradas que sobem para as Montanhas Geladas de Althor, até o Portão de Neve.',
+    x: 86,
+    y: 14,
+    fundo: 'serra',
+    visivel: { flag: { id: 'caminho' } },
+    pontos: [
+      // só a estrada escolhida aparece
+      { id: 'mesa-de-cassian', rotulo: 'Tenda de Cassian', tipo: 'pessoa', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'imperial' } } },
+      { id: 'ninho-de-orruveth', rotulo: 'Ninho de Orruveth', tipo: 'pessoa', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'dragoes' } } },
+      { id: 'veu-das-morvarias', rotulo: 'O véu de Nythara', tipo: 'lugar', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'pantano' } } },
+      { id: 'caravana-de-vozes', rotulo: 'A caravana', tipo: 'lugar', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'aldeias' } } },
+      { id: 'fogueira-dos-nomes', rotulo: 'Último acampamento', tipo: 'lugar', x: 46, y: 76 },
+      { id: 'portao-de-neve', rotulo: 'Portão de Neve', tipo: 'lugar', x: 70, y: 36, observacao: 'O desfiladeiro, branco e calado. Nas cristas, formas imóveis que não são pedras.' },
+    ],
+  },
   // ---- Cap. IX: a ponte, Trigalva e Eldraven (CANONE.md 5) ----
   {
     id: 'ponte-de-avelorn',

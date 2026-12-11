@@ -12,7 +12,7 @@ import {
 } from '@/game/historia/estado';
 import { caminhosDaCena, executarCena, validarCena } from '@/game/historia/cena';
 import { visaoDaHistoria } from '@/game/historia/visao';
-import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
+import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 import { FUNDOS_DA_HISTORIA } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
@@ -949,10 +949,11 @@ describe('Modo História: o Cap. XI inteiro (CAP_XI.md e SISTEMAS.md 3.3 e 4.3)'
     // Laço: Wren +1, Lysenne +1; Saber: o baú
     expect(e.tendencia.laco - antes.tendencia.laco).toBe(2);
     expect(e.tendencia.saber - antes.tendencia.saber).toBe(1);
-    expect(textosDaCena(jogarLista(antes, ROTEIRO_A11.slice(0, 6)), 'c11-caca', [])).toContain('Eu vou junto.');
+    expect(textosDaCena(jogarLista(antes, ROTEIRO_A11.slice(0, 6)), 'c11-caca', [])).toContain('Se for pelas aldeias, me espere. Eu vou junto.');
     const v = visaoDaHistoria(e);
-    expect(v.continuaEmBreve).toBe(true);
+    expect(v.continuaEmBreve).toBe(false);
     expect(v.capitulo.romano).toBe('XII');
+    expect(cenaDisponivelNoMapa(e, 'c12-partida')).toBe(true);
   });
 
   it('Rota B: Eldervar abre, o Procurado, Lysenne foge e a rendição negociada', () => {
@@ -1002,6 +1003,74 @@ describe('Modo História: o Cap. XI inteiro (CAP_XI.md e SISTEMAS.md 3.3 e 4.3)'
     const morto = jogar(semCura, 'c11-edran', ['a']);
     expect(morto.mortos).toContain('edran');
     expect(morto.flags).toMatchObject({ edran_destino: 'morreu', edran_queimado: true, heranca_do_terreno: true });
+  });
+});
+
+const ateOCap12 = (rota: 'A' | 'B') => jogarLista(ateOCap11(rota), rota === 'A' ? ROTEIRO_A11 : ROTEIRO_B11);
+
+describe('Modo História: o Cap. XII inteiro (CAP_XII.md e SISTEMAS.md 3.5 e 4)', () => {
+  it('Rota A (P4): o demônio escapa, a Rota dos Dragões, Orruveth e o Portão com Kaldrun', () => {
+    const antes = ateOCap12('A');
+    expect(antes.flags.protetor).toBe('P4');
+    const e = jogarLista(antes, ROTEIRO_A12);
+    expect(e.capitulo).toBe(13);
+    expect(e.flags).toMatchObject({ desenho_de_wren: true, demonio_escapou: true, caminho: 'dragoes', demon_nameable: true, voices: 'poucas', public_name: 'chamou_wren' });
+    // a matriz: Dragões na A = Saber +2; Orruveth: Saber +1
+    expect(e.tendencia.saber - antes.tendencia.saber).toBe(3);
+    // só a estrada escolhida aparece no caminho ao norte
+    const norte = visaoDaHistoria(jogar(antes, 'c12-partida', ['b'])).localidades.find((l) => l.id === 'caminho-ao-norte');
+    const pontos = norte?.pontos.map((p) => p.id) ?? [];
+    expect(pontos).toContain('ninho-de-orruveth');
+    expect(pontos).not.toContain('mesa-de-cassian');
+    expect(textosDaCena(jogarLista(antes, ROTEIRO_A12.slice(0, 3)), 'c12-portao', [])).toContain('Eu ouvi ela. (a voz quebrada) Eu ouvi ela.');
+    const v = visaoDaHistoria(e);
+    expect(v.continuaEmBreve).toBe(true);
+    expect(v.capitulo.romano).toBe('XIII');
+  });
+
+  it('Rota B: o Pântano, as Morvárias chamam de "o Ausente", a lanterna e a dívida; o Carrasco de Brasa', () => {
+    const antes = ateOCap12('B');
+    const e = jogarLista(antes, ROTEIRO_B12);
+    expect(e.flags).toMatchObject({ caminho: 'pantano', morvaria_debt: true, lanterna_das_morvarias: true, voices: 'algumas', public_name: 'carrasco' });
+    expect(e.apelidos.morvarias).toBe('o Ausente');
+    expect(e.flags.demonio_escapou).toBeUndefined();
+    // Pântano na B = Fuga +2
+    expect(e.tendencia.fuga - antes.tendencia.fuga).toBe(2);
+    expect(textosDaCena(antes, 'c12-morvarias', [])).toContain('Muitos nomes. Nenhum seu. (pausa) O Ausente.');
+    expect(e.capitulo).toBe(13);
+  });
+
+  it('a matriz das quatro estradas nas duas rotas', () => {
+    const soma = (rota: 'A' | 'B', r: string) => {
+      const base = ateOCap12(rota);
+      const e = jogar(base, 'c12-partida', [r]);
+      const d = (x: keyof EstadoDaHistoria['tendencia']) => e.tendencia[x] - base.tendencia[x];
+      return { laco: d('laco'), saber: d('saber'), fuga: d('fuga'), poder: d('poder') };
+    };
+    expect(soma('A', 'a')).toMatchObject({ poder: 2 });
+    expect(soma('B', 'a')).toMatchObject({ poder: 2 });
+    expect(soma('A', 'b')).toMatchObject({ saber: 2, laco: 0 });
+    expect(soma('B', 'b')).toMatchObject({ laco: 1, fuga: 1 });
+    expect(soma('A', 'c')).toMatchObject({ saber: 1, laco: 1 });
+    expect(soma('B', 'c')).toMatchObject({ fuga: 2 });
+    expect(soma('A', 'd')).toMatchObject({ laco: 2 });
+    expect(soma('B', 'd')).toMatchObject({ laco: 2 });
+  });
+
+  it('a Estrada Imperial (Cassian e o desenho) e as aldeias (a caravana e Maren)', () => {
+    const imp = jogar(ateOCap12('A'), 'c12-partida', ['a']);
+    const desenho = jogar(imp, 'c12-cassian', ['c']);
+    expect(desenho.flags.cassian).toBe('desenho');
+    expect(textosDaCena(imp, 'c12-cassian', ['c'])).toContain('(baixo) Ela era boa.');
+    const marcha = jogar(imp, 'c12-cassian', ['a']);
+    expect(marcha.tendencia.poder - imp.tendencia.poder).toBe(2);
+    const ald = jogar(ateOCap12('A'), 'c12-partida', ['d']);
+    const car = jogar(ald, 'c12-aldeias', []);
+    expect(car.flags).toMatchObject({ voices: 'muitas', maren_acompanha: true });
+    expect(jogar(car, 'c12-fogueira', []).flags.voices).toBe('muitas');
+    // sem named_wren, Maren não vem
+    const aldB = jogar(ateOCap12('B'), 'c12-partida', ['d']);
+    expect(jogar(aldB, 'c12-aldeias', []).flags.maren_acompanha).toBeUndefined();
   });
 });
 

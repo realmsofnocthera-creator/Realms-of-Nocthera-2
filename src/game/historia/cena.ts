@@ -84,7 +84,11 @@ export function textoDaCena(texto: string, estado: EstadoDaHistoria): string {
 }
 
 function nomeDeQuemFala(quem: string): string {
-  return quem === GUARDIAO ? 'Você' : NPCS_DA_HISTORIA_MAP[quem]?.nome.split(' ')[0] ?? quem;
+  if (quem === GUARDIAO) return 'Você';
+  const nome = NPCS_DA_HISTORIA_MAP[quem]?.nome;
+  if (!nome) return quem;
+  // o primeiro nome; nomes com artigo ("As Morvárias", "O Velho") ficam inteiros
+  return /^(O|A|Os|As) /.test(nome) ? nome : nome.split(' ')[0];
 }
 
 function rotulos(cena: CenaDaHistoria): Map<string, number> {

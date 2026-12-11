@@ -154,6 +154,19 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'cerco_pontos', tipo: 'N', capitulo: 11, maximo: 10 },
   { id: 'cerco', tipo: 'E', capitulo: 11, valores: ['resiste', 'rendicao', 'cai'] },
   { id: 'alaric_capturado', tipo: 'B', capitulo: 11 },
+
+  // ---- Capítulo XII (CAP_XII.md e SISTEMAS.md 2.4 e 3.5) ----
+  { id: 'demon_nameable', tipo: 'B', capitulo: 12 },
+  { id: 'morvaria_debt', tipo: 'B', capitulo: 12 },
+  { id: 'voices', tipo: 'E', capitulo: 12, valores: ['poucas', 'algumas', 'muitas'] },
+  { id: 'public_name', tipo: 'E', capitulo: 12, valores: ['chamou_wren', 'poupou', 'carrasco', 'procurado', 'sem_nome'] },
+  // proposta: o desenho de Wren, o demônio que escapa (P4), a estrada, a resposta a Cassian, a lanterna e Maren junto
+  { id: 'desenho_de_wren', tipo: 'B', capitulo: 12 },
+  { id: 'demonio_escapou', tipo: 'B', capitulo: 12 },
+  { id: 'caminho', tipo: 'E', capitulo: 12, valores: ['imperial', 'dragoes', 'pantano', 'aldeias'] },
+  { id: 'cassian', tipo: 'E', capitulo: 12, valores: ['marcha', 'a_parte', 'desenho'] },
+  { id: 'lanterna_das_morvarias', tipo: 'B', capitulo: 12 },
+  { id: 'maren_acompanha', tipo: 'B', capitulo: 12 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));
