@@ -123,8 +123,38 @@ const MERCADOR: CenaDaHistoria = {
   condicao: { vista: 'c09-ponte' },
   fundo: 'cidade',
   telas: [
-    { tipo: 'narracao', texto: 'Eldraven, o mercado da encruzilhada. Metade das bancas está vazia. Piers Tallowmere conta caixas que não vão chegar.' },
-    { tipo: 'fala', quem: 'piers', texto: '{apelido:piers}. (suspira) As caravanas do norte pararam faz duas semanas. Nem uma carta, nem um cavalo.' },
+    { tipo: 'narracao', texto: 'Eldraven, o mercado da encruzilhada. Metade das bancas está vazia.' },
+    // eco do IN-03 (O Escriturário de Eldraven): Piers exposto, acobertado ou tendo entregado o Gil
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'piers_exposed' } }, ir: 'exposto' },
+        { condicao: { flag: { id: 'piers_covered' } }, ir: 'acobertado' },
+        { condicao: { flag: { id: 'piers_handed' } }, ir: 'entregue' },
+      ],
+      senao: 'piers',
+    },
+    { rotulo: 'exposto', tipo: 'narracao', texto: 'A banca de Piers está fechada com tábuas, e alguém escreveu "LADRÃO" a carvão por cima. Na banca do lado, uma vendedora de especiarias acena para você.' },
+    { tipo: 'narracao', texto: '"O gordo vendia para os dois lados, e eu fiquei com os fregueses dele. E com os segredos também. Quer saber o que o Império guarda na fronteira? Custa."' },
+    {
+      tipo: 'escolha',
+      id: 'especiarias',
+      pergunta: 'A vendedora estende a mão.',
+      opcoes: [
+        { id: 'a', texto: 'Pagar.', efeitos: [{ tipo: 'flag', id: 'intel_depots', valor: true }], ir: 'pagar-outra' },
+        { id: 'b', texto: 'Recusar.', ir: 'fim' },
+      ],
+    },
+    { rotulo: 'pagar-outra', tipo: 'narracao', texto: 'Ela desenha três pontos num pedaço de pano. Depósitos imperiais, na fronteira. Os mesmos que Piers teria vendido, pela metade do preço.' },
+    { tipo: 'ir', ir: 'fim' },
+    { rotulo: 'acobertado', tipo: 'narracao', texto: 'Piers Tallowmere conta caixas que não vão chegar. Quando vê você, para de contar.' },
+    { tipo: 'fala', quem: 'piers', texto: '{apelido:piers}. (baixo) A gente tem um morto em comum, lembra? Para você, saber não custa nada. (desdobra o mapa) Os três depósitos estão cheios. Ferraduras, flechas, grão. Ninguém guarda tanta ferradura para ficar em casa.' },
+    { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'intel_depots', valor: true }] },
+    { tipo: 'ir', ir: 'fim' },
+    { rotulo: 'entregue', tipo: 'narracao', texto: 'Piers Tallowmere conta caixas que não vão chegar. Dizem que Gil Marrock ainda está na cadeia da guilda, esperando os juízes que não vêm por causa das estradas.' },
+    { tipo: 'ir', ir: 'pergunta' },
+    { rotulo: 'piers', tipo: 'narracao', texto: 'Piers Tallowmere conta caixas que não vão chegar.' },
+    { rotulo: 'pergunta', tipo: 'fala', quem: 'piers', texto: '{apelido:piers}. (suspira) As caravanas do norte pararam faz duas semanas. Nem uma carta, nem um cavalo.' },
     { tipo: 'fala', quem: 'piers', texto: 'Mas eu sei de umas coisas. Eu sempre sei de umas coisas. (esfrega os dedos) Saber custa caro em tempo de guerra. Ou de quase guerra.' },
     {
       tipo: 'escolha',

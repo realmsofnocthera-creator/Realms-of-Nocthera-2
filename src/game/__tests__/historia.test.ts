@@ -1489,3 +1489,144 @@ describe('Modo História: missões secundárias (lote S2: IN-04, NA-01, NA-04, P
     expect(textosDaCena({ ...comNome('killed'), rota: 'A' }, 'c12-fogueira', [])).not.toContain('Eu sou o do Vau');
   });
 });
+
+describe('Modo História: missões secundárias (lote S3: PE-09, PE-11, IN-03, IN-01, PE-13)', () => {
+  const diario = (e: EstadoDaHistoria) => visaoDaHistoria(e).diario;
+  const depoisDoJardim = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 11)]);
+  const depoisDeOrlan = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 12)]);
+  const capV = (rota: 'A' | 'B') => jogarLista(vazio(), [...ROTEIRO_COMUM, ...(rota === 'A' ? ROTEIRO_A : ROTEIRO_B)]);
+  const capVI = (rota: 'A' | 'B') => jogarLista(capV(rota), rota === 'A' ? ROTEIRO_A5 : ROTEIRO_B5);
+  const texto = (e: EstadoDaHistoria, id: string, r: (string | string[])[]) => textosDaCena(e, id, r);
+
+  it('PE-09: só na Rota A, depois do jardim; ler, recusar ou mentir marcam a carta, e o Laço vem uma vez só', () => {
+    expect(diario(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 10)])).some((d) => d.codigo === 'PE-09')).toBe(false);
+    const e = depoisDoJardim();
+    expect(diario(e).find((d) => d.codigo === 'PE-09')).toMatchObject({ situacao: 'disponivel', onde: 'Eldervar' });
+    expect(cenaDisponivelNoMapa(e, 'sec-pe09-jardim')).toBe(true);
+    expect(diario(capV('B')).some((d) => d.codigo === 'PE-09')).toBe(false);
+    const leu = jogar(e, 'sec-pe09-jardim', ['a']);
+    expect(leu.flags.lysenne_letter).toBe('read');
+    expect(texto(e, 'sec-pe09-jardim', ['a'])).toContain('Desculpa por—');
+    expect(valorDaRelacao(jogar(e, 'sec-pe09-jardim', ['c']), 'lysenne')).toBe(valorDaRelacao(e, 'lysenne') + 2);
+    // a verdade, a promessa e a carta lida dão +1 de Laço no total (o teto da missão)
+    const fim = jogar(leu, 'sec-pe09-evelyne', ['a', 'a']);
+    expect(fim.flags).toMatchObject({ evelyne_told_truth: true, caelith_promise: true });
+    expect(fim.tendenciaSecundaria.laco).toBe(1);
+    expect(jogar(jogar(e, 'sec-pe09-jardim', ['b']), 'sec-pe09-evelyne', ['c', 'c']).tendenciaSecundaria.laco).toBe(0);
+    expect(diario(fim).find((d) => d.codigo === 'PE-09')?.situacao).toBe('concluida');
+  });
+
+  it('PE-09: a opção do moinho só aparece com o NA-04 concluído', () => {
+    const e = jogar(depoisDoJardim(), 'sec-pe09-jardim', ['b']);
+    expect(() => jogar(e, 'sec-pe09-evelyne', ['d', 'c'])).toThrow();
+    const comMoinho = comSecundarias(e, ['sec-na04-moinho', 'sec-na04-mesa']);
+    expect(jogar(comMoinho, 'sec-pe09-evelyne', ['d', 'c']).flags.evelyne_mill).toBe(true);
+  });
+
+  it('PE-09, ecos: a fuga do Cap. XI, a fogueira do Cap. XII e a carta do epílogo', () => {
+    const a = ateOCap11('A');
+    const pre = jogarLista(a, ROTEIRO_A11.slice(0, ROTEIRO_A11.findIndex(([id]) => id === 'c11-lysenne')));
+    const comCarta = (v: string, extra: Record<string, unknown> = {}) => ({ ...pre, vistas: [...pre.vistas, 'sec-pe09-jardim'], flags: { ...pre.flags, lysenne_letter: v, ...extra } });
+    expect(texto(comCarta('lied'), 'c11-lysenne', ['a'])).toContain('foi bom acreditar');
+    expect(texto(comCarta('refused', { caelith_promise: true }), 'c11-lysenne', ['a'])).toContain('protegia as duas');
+    expect(valorDaRelacao(jogar(comCarta('read'), 'c11-lysenne', ['c-carta']), 'lysenne')).toBe(valorDaRelacao(pre, 'lysenne') - 4);
+    expect(valorDaRelacao(jogar(pre, 'c11-lysenne', ['c']), 'lysenne')).toBe(valorDaRelacao(pre, 'lysenne') - 3);
+    expect(() => jogar(comCarta('read'), 'c11-lysenne', ['c'])).toThrow();
+    const b = ateOCap15('A');
+    const fugiu = { ...b, mortos: b.mortos.filter((m) => m !== 'lysenne'), flags: { ...b.flags, lysenne: 'fugiu', caminho: 'pantano', lysenne_letter: 'read' } };
+    expect(texto(fugiu, 'c12-fogueira', [])).toContain('papel dobrado em quatro');
+    const laco = { ...b, mortos: b.mortos.filter((m) => m !== 'lysenne'), flags: { ...b.flags, final: 'laco', partiu_com: 'edran', evelyne_mill: true } };
+    expect(texto(laco, 'c15-epilogos', [])).toContain('"O que você quer?"');
+    expect(texto({ ...laco, flags: { ...laco.flags, evelyne_mill: false, lysenne_letter: 'lied' } }, 'c15-epilogos', [])).toContain('Ela nunca cobrou');
+  });
+
+  it('PE-11: Rota A, depois de Orlan; o vidro negro em anel e as notas a Godric ecoam no Saber do Cap. XIV', () => {
+    const e = depoisDeOrlan();
+    expect(diario(e).find((d) => d.codigo === 'PE-11')?.situacao).toBe('disponivel');
+    expect(cenaDisponivelNoMapa(e, 'sec-pe11-pedido')).toBe(true);
+    const fim = comSecundarias(e, ['sec-pe11-pedido', 'sec-pe11-colina']);
+    expect(fim.flags).toMatchObject({ orlan_field: true, orlan_glass: true, orlan_notes: 'godric' });
+    expect(fim.verbetes).toContain('tres-estacas');
+    expect(fim.tendenciaSecundaria.saber).toBe(1);
+    expect(valorDaRelacao(fim, 'orlan')).toBe(valorDaRelacao(e, 'orlan') + 4);
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-pe11-pedido'], { ...e, mortos: [...e.mortos, 'orlan'] })).toBe(false);
+    const c14 = jogarLista(ateOCap14('A'), ROTEIRO_A14.slice(0, 4));
+    const aberto = { ...c14, mortos: c14.mortos.filter((m) => m !== 'godric'), flags: { ...c14.flags, godric_destino: 'amparado', resina_colhida: true, demon_nameable: true } };
+    const ondeSaber = (flags: Record<string, unknown>) => texto({ ...aberto, flags: { ...aberto.flags, ...flags } }, 'c14-decisao', ['saber']);
+    expect(ondeSaber({ orlan_notes: 'godric' })).toContain('página nove');
+    expect(ondeSaber({ orlan_notes: 'evelyne' })).not.toContain('página nove');
+  });
+
+  it('IN-03: Eldraven abre nos Caps. V–VIII com Piers ≥ 10; sem três pistas, expor fica trancado; o eco no mercador do Cap. IX', () => {
+    const eldraven = (e: EstadoDaHistoria) => visaoDaHistoria(e).localidades.find((l) => l.id === 'eldraven');
+    expect(eldraven(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 12)]))).toBeUndefined();
+    for (const rota of ['A', 'B'] as const) {
+      const e = capV(rota);
+      expect(eldraven(e)?.pontos.map((p) => p.id), rota).toEqual(['escritorio-do-escrivao']);
+      expect(diario(e).find((d) => d.codigo === 'IN-03')?.situacao, rota).toBe('disponivel');
+    }
+    const e = capV('A');
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-in03-escritorio'], { ...e, relacoes: { ...e.relacoes, piers: { valor: 9 } } })).toBe(false);
+    const poucas = jogar(e, 'sec-in03-escritorio', [['corpo'], ['rival']]);
+    expect(poucas.flags.in03_clues).toBeUndefined();
+    expect(() => jogar(poucas, 'sec-in03-livro', [['segundo'], 'a'])).toThrow();
+    const muitas = jogar(e, 'sec-in03-escritorio', [['livro'], ['agente', 'ajudante']]);
+    const exposto = jogar(muitas, 'sec-in03-livro', [['segundo'], 'a']);
+    expect(exposto.flags).toMatchObject({ in03_clues: 4, piers_exposed: true });
+    expect(valorDaRelacao(exposto, 'piers')).toBe(valorDaRelacao(e, 'piers') - 3);
+    const acobertado = jogar(muitas, 'sec-in03-livro', [['segundo'], 'b']);
+    expect(acobertado.flags).toMatchObject({ piers_covered: true, intel_depots: true });
+    expect(acobertado.tendenciaSecundaria.poder).toBe(1);
+    // depois da missão, Eldraven fecha de novo até o Cap. IX
+    expect(eldraven(acobertado)).toBeUndefined();
+    const cap9 = jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([id]) => id === 'c09-mercador')));
+    expect(texto({ ...cap9, flags: { ...cap9.flags, piers_exposed: true } }, 'c09-mercador', ['a'])).toContain('fechada com tábuas');
+    expect(jogar({ ...cap9, flags: { ...cap9.flags, piers_covered: true } }, 'c09-mercador', []).flags.intel_depots).toBe(true);
+    expect(texto({ ...cap9, flags: { ...cap9.flags, piers_handed: true } }, 'c09-mercador', ['c'])).toContain('Gil Marrock');
+    expect(texto(cap9, 'c09-mercador', ['c'])).not.toContain('tábuas');
+  });
+
+  it('IN-01: Caps. VI–VII; o apelido traz o pescador de volta (Laço +1), segurar à força é luta na arena, e o eco no ritual', () => {
+    for (const rota of ['A', 'B'] as const) expect(diario(capVI(rota)).find((d) => d.codigo === 'IN-01')?.situacao, rota).toBe('disponivel');
+    const a = capVI('A');
+    expect(diario({ ...a, flags: { ...a.flags, dobradica_2a: 'mandato' } }).some((d) => d.codigo === 'IN-01')).toBe(false);
+    const e = capVI('B');
+    expect(cenaDisponivelNoMapa(e, 'sec-in01-casa')).toBe(true);
+    const ouviu = jogar(e, 'sec-in01-casa', [['pes'], 'a']);
+    expect(ouviu.flags).toMatchObject({ in01_nickname: true, in01_clues: 2 });
+    const chamou = jogar(ouviu, 'sec-in01-limite', [['agua'], 'a']);
+    expect(chamou.flags.namar_called).toBe(true);
+    expect(chamou.tendenciaSecundaria.laco).toBe(1);
+    // sem o apelido, a opção fica trancada
+    const pressa = jogar(e, 'sec-in01-casa', [['cadela'], 'c']);
+    expect(() => jogar(pressa, 'sec-in01-limite', [['junco'], 'a'])).toThrow();
+    const luta = executarCena(CENAS_DA_HISTORIA_MAP['sec-in01-limite'], pressa, [['junco'], 'c']);
+    expect(luta.passos.some((p) => p.tipo === 'luta' && p.inimigo === 'pescador-chamado')).toBe(true);
+    expect(jogar(pressa, 'sec-in01-limite', [['junco'], 'c', 'lutou']).flags.namar_dragged).toBe(true);
+    // o nome de batismo com poucas pistas não basta
+    expect(jogar(pressa, 'sec-in01-limite', [['junco'], 'b', 'b']).flags.namar_lost).toBe(true);
+    const c8 = jogarLista(ateOCap8('B'), ROTEIRO_B8.slice(0, ROTEIRO_B8.findIndex(([id]) => id === 'c08-voz')));
+    const resp = ROTEIRO_B8.find(([id]) => id === 'c08-voz')![1];
+    expect(texto({ ...c8, flags: { ...c8.flags, namar_called: true } }, 'c08-voz', resp)).toContain('Chame como quem sabe que ele vem');
+    expect(valorDaRelacao(jogar({ ...c8, flags: { ...c8.flags, namar_called: true } }, 'c08-voz', resp), 'nerys')).toBe(valorDaRelacao(jogar(c8, 'c08-voz', resp), 'nerys') + 1);
+  });
+
+  it('PE-13: Caps. VI–VIII, antes de Cassian; a proteção de soleira abre uma saída nova para Tobias no Cap. VIII', () => {
+    const e = capVI('B');
+    expect(diario(e).find((d) => d.codigo === 'PE-13')?.situacao).toBe('disponivel');
+    expect(cenaDisponivelNoMapa(e, 'sec-pe13-pedido')).toBe(true);
+    const fim = comSecundarias(e, ['sec-pe13-pedido', 'sec-pe13-poco']);
+    expect(fim.flags).toMatchObject({ tobias_ward: true, tobias_book: true });
+    expect(fim.tendenciaSecundaria.laco).toBe(1);
+    expect(jogar(jogar(e, 'sec-pe13-pedido', ['a']), 'sec-pe13-poco', ['a', 'b']).flags.seen_by_church).toBe(true);
+    const c8 = jogarLista(ateOCap8('B'), ROTEIRO_B8.slice(0, ROTEIRO_B8.findIndex(([id]) => id === 'c08-cassian')));
+    const comLivro = { ...c8, vistas: [...c8.vistas, 'sec-pe13-pedido'], flags: { ...c8.flags, tobias_ward: true, seen_by_church: true } };
+    const fica = jogar(comLivro, 'c08-cassian', ['d']);
+    expect(fica.flags.tobias_ward_stay).toBe(true);
+    expect(fica.mortos).not.toContain('tobias');
+    expect(texto(comLivro, 'c08-cassian', ['d'])).toContain('rosto coberto');
+    expect(texto(comLivro, 'c08-cassian', ['d'])).toContain('Só não sabe a porta');
+    expect(() => jogar(c8, 'c08-cassian', ['d'])).toThrow();
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-pe13-pedido'], jogar(c8, 'c08-cassian', ['a']))).toBe(false);
+  });
+});

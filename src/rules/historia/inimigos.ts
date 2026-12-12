@@ -34,6 +34,8 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   { id: 'javalina', nome: 'A javalina das três sombras', categoriaCorporal: 'feral', vida: 1.0, ataque: 0.8 },
   // PE-07: o Velho Cobre, o urso do Vau, velho e quase cego, quando arranca a corrente da armadilha (proposta)
   { id: 'velho-cobre', nome: 'O Velho Cobre', categoriaCorporal: 'feral', vida: 1.1, ataque: 0.8 },
+  // IN-01: o pescador chamado, quando o Guardião tenta tirá-lo da água à força (proposta)
+  { id: 'pescador-chamado', nome: 'O pescador chamado', categoriaCorporal: 'organicoDesprotegido', vida: 0.8, ataque: 0.6 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

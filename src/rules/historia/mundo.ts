@@ -133,6 +133,9 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'leito-de-edran', rotulo: 'Edran', tipo: 'pessoa', x: 84, y: 72, condicao: { rota: 'A', vista: 'c05-a-aurelian' } },
       // NA-02: o campanário sem badalo (só aparece com cena)
       { id: 'campanario', rotulo: 'Campanário', tipo: 'lugar', x: 88, y: 30 },
+      // PE-13: o sótão atrás do poço, onde Tobias se esconde, e o caminho de Brejo-Alto (só aparecem com cena)
+      { id: 'sotao-atras-do-poco', rotulo: 'Sótão atrás do poço', tipo: 'porta', x: 36, y: 62 },
+      { id: 'caminho-de-brejo-alto', rotulo: 'Caminho de Brejo-Alto', tipo: 'lugar', x: 8, y: 66 },
       // PE-07: a taverna do Vau, onde o menestrel canta o Velho Cobre (só aparece com cena)
       { id: 'taverna-do-vau', rotulo: 'Taverna do Vau', tipo: 'porta', x: 10, y: 34 },
       // Cap. VIII: a praça, onde Cassian chega e a festa acontece
@@ -156,6 +159,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'marco-da-estrada', rotulo: 'Marco de pedra', tipo: 'objeto', x: 78, y: 56, observacao: '"Eldervar, 3 dias." Alguém riscou o 3 e escreveu 2 por cima.' },
       // Cap. V: o cavaleiro que trouxe a carta
       { id: 'rhys-na-estrada', rotulo: 'Rhys', tipo: 'pessoa', x: 20, y: 60, condicao: { capitulo: { minimo: 5 } } },
+      // PE-11 (só Rota A): a Colina das Três Estacas, a um dia de Eldervar (só aparece com cena)
+      { id: 'colina-das-tres-estacas', rotulo: 'Colina das Três Estacas', tipo: 'lugar', x: 66, y: 28 },
     ],
   },
   {
@@ -179,6 +184,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'jardim-do-paco', rotulo: 'Jardim', tipo: 'lugar', x: 82, y: 58, observacao: 'Sebes, um muro baixo e uma árvore alta. Ninguém está sentado no muro agora.' },
       { id: 'galeria-do-paco', rotulo: 'Galeria', tipo: 'lugar', x: 20, y: 28 },
       { id: 'aposentos-do-rei', rotulo: 'Aposentos do rei', tipo: 'porta', x: 64, y: 44 },
+      // PE-09 (só Rota A): os aposentos da delegação de Nocthera, onde Evelyne trabalha (só aparece com cena)
+      { id: 'aposentos-de-nocthera', rotulo: 'Aposentos de Nocthera', tipo: 'porta', x: 8, y: 42, condicao: { rota: 'A' } },
       { id: 'patio-de-eldervar', rotulo: 'Pátio', tipo: 'lugar', x: 26, y: 78 },
       // IN-04 (só Rota A): o chafariz onde o secretário de Ingvar caiu (só aparece com cena)
       { id: 'chafariz-do-paco', rotulo: 'Chafariz', tipo: 'lugar', x: 90, y: 40, condicao: { rota: 'A' } },
@@ -210,6 +217,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'lanternas-do-lago', rotulo: 'Lanternas do lago', tipo: 'lugar', x: 56, y: 46, observacao: 'Bram troca o pavio de cada lanterna, uma por uma, sem pressa nenhuma.' },
       { id: 'casa-de-nerys', rotulo: 'Casa de Nerys', tipo: 'porta', x: 82, y: 64, observacao: 'Ervas secando na porta. Lá dentro, um cheiro de terra molhada e de remédio.' },
       { id: 'trilha-da-serra', rotulo: 'Trilha para o norte', tipo: 'lugar', x: 50, y: 18 },
+      // IN-01: a casa do pescador de lanternas que sumiu (só aparece com cena)
+      { id: 'casa-do-pescador', rotulo: 'Casa do pescador', tipo: 'porta', x: 80, y: 30 },
     ],
   },
   {
@@ -359,17 +368,17 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     ],
   },
   {
-    // Missões secundárias do rio (NA-01 no lote S2; depois EX-03, HC-03, NA-09 e PE-14): a bacia a leste, onde as famílias
-    // de barqueiros moram na água. Por enquanto só nos Caps. IV–VI (a janela do NA-01), no lugar que Eldraven ocupa a
-    // partir do IX; a posição volta a ser vista quando as outras missões do rio entrarem. Nome do SEC_*.md; posição e
+    // Missões secundárias do rio (NA-01 no lote S2; depois EX-03, HC-03, NA-09 e PE-14): a bacia rio abaixo, onde as
+    // famílias de barqueiros moram na água. Por enquanto só nos Caps. IV–VI (a janela do NA-01), perto do lugar que a
+    // Ponte de Avelorn ocupa a partir do IX; a posição volta a ser vista quando as outras missões do rio entrarem. Nome do SEC_*.md; posição e
     // textos: proposta, a confirmar.
     id: 'bacia-de-elaris',
     regiao: 'sul',
     nome: 'Bacia de Elaris',
     tipo: 'vila',
     descricao: 'Juncais, cais de tábua e barcas amarradas umas nas outras. Metade da aldeia mora na água e não pisa a margem.',
-    x: 86,
-    y: 62,
+    x: 56,
+    y: 34,
     fundo: 'rio',
     visivel: { ou: [{ rota: 'A' }, { rota: 'B' }], capitulo: { maximo: 6 } },
     pontos: [
@@ -386,13 +395,16 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 90,
     y: 58,
     fundo: 'cidade',
-    visivel: { capitulo: { minimo: 9 } },
-    aberta: { capitulo: { minimo: 9 } },
+    // IN-03 (lote S3): Piers chama o Guardião a Eldraven nos Caps. V–VIII, enquanto a missão não acaba; volta no IX
+    visivel: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 5, maximo: 8 }, relacao: { npc: 'piers', minimo: 10 }, naoVista: 'sec-in03-livro', ou: [{ rota: 'A' }, { rota: 'B' }] }] },
+    aberta: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 5, maximo: 8 }, relacao: { npc: 'piers', minimo: 10 }, naoVista: 'sec-in03-livro', ou: [{ rota: 'A' }, { rota: 'B' }] }] },
     trancada: 'O mercado de Eldraven ainda não está no seu caminho.',
     pontos: [
       { id: 'banca-de-piers', rotulo: 'Banca de Piers', tipo: 'pessoa', x: 30, y: 62 },
-      { id: 'tenda-de-ilse', rotulo: 'Tenda roxa', tipo: 'porta', x: 74, y: 56, observacao: 'A tenda está fechada. Do lado de dentro, alguém embaralha cartas.' },
-      { id: 'campo-dos-sem-pedra', rotulo: 'Campo dos Sem-Pedra', tipo: 'lugar', x: 52, y: 26, observacao: 'O cemitério dos que morreram sem família para pagar uma pedra. Montes de terra, sem nome nenhum.' },
+      { id: 'tenda-de-ilse', rotulo: 'Tenda roxa', tipo: 'porta', x: 74, y: 56, condicao: { capitulo: { minimo: 9 } }, observacao: 'A tenda está fechada. Do lado de dentro, alguém embaralha cartas.' },
+      { id: 'campo-dos-sem-pedra', rotulo: 'Campo dos Sem-Pedra', tipo: 'lugar', x: 52, y: 26, condicao: { capitulo: { minimo: 9 } }, observacao: 'O cemitério dos que morreram sem família para pagar uma pedra. Montes de terra, sem nome nenhum.' },
+      // IN-03: o escritório do escriturário morto (só aparece com cena)
+      { id: 'escritorio-do-escrivao', rotulo: 'Escritório do escriturário', tipo: 'porta', x: 16, y: 34 },
     ],
   },
 ];

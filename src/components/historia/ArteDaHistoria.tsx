@@ -276,6 +276,28 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <R x={0} y={76} w={160} h={14} c="#4a4236" />
     </>
   ),
+  escritorio: () => (
+    <>
+      <Parede cor="#3e342a" escura="#241d16" nivel={60} />
+      <R x={118} y={14} w={26} h={22} c="#5a4e40" />
+      <R x={120} y={16} w={22} h={18} c="#7a8a9a" />
+      <R x={130} y={16} w={2} h={18} c="#5a4e40" />
+      <R x={14} y={10} w={34} h={46} c="#4a3624" />
+      {[16, 27, 38, 49].map((y) => <R key={y} x={14} y={y} w={34} h={2} c="#2a1e12" />)}
+      {[[16, 18, '#7a3a2a'], [21, 18, '#5a5a3a'], [25, 18, '#3a4a5a'], [18, 29, '#6a5a3a'], [24, 29, '#7a3a2a'], [30, 40, '#3a4a5a'], [36, 40, '#5a5a3a']].map(([x, y, c]) => (
+        <R key={`${x}-${y}`} x={x as number} y={y as number} w={4} h={9} c={c as string} />
+      ))}
+      <R x={58} y={50} w={46} h={6} c="#6a4a2c" />
+      <R x={60} y={56} w={4} h={14} c="#3a2614" />
+      <R x={98} y={56} w={4} h={14} c="#3a2614" />
+      <R x={66} y={46} w={14} h={4} c="#d8ccb0" />
+      <R x={84} y={47} w={10} h={3} c="#c8bca0" />
+      <R x={96} y={44} w={2} h={6} c="#2a1e14" />
+      <R x={40} y={72} w={30} h={4} c="#5a4632" />
+      <R x={46} y={70} w={12} h={3} c="#c8bca0" />
+      <Brilho x={131} y={25} r={22} cor="#cfe0f0" forca={0.12} />
+    </>
+  ),
   jardim: () => (
     <>
       <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
@@ -473,6 +495,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   zofia: '#6a4a5a', teodor: '#5a5a5a', tomm: '#4a4a3a', pell: '#7a6a4a', thalvar: '#7a4a2a', danka: '#9aa6b4',
   sineira: '#8a8a9a', estalajadeiro: '#7a5a3a', credor: '#9ab0b8',
   copeira: '#8a6a5a', noiva: '#6a8a9a', noivo: '#5a6a4a', moleiro: '#9a8a6a', 'irma-do-moleiro': '#7a6a8a', menestrel: '#a87a3a',
+  ajudante: '#6a5a4a', 'mulher-do-pescador': '#5a7a6a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

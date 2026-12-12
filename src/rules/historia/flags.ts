@@ -232,6 +232,27 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'mill_stay', tipo: 'B', capitulo: 4 },
   { id: 'rhys_name', tipo: 'E', capitulo: 5, valores: ['killed', 'spared', 'borrowed'] },
   { id: 'rhys_known', tipo: 'B', capitulo: 5 },
+  // Lote S3: IN-03, IN-01, PE-09, PE-11 e PE-13; `namar_dragged` e `in01_nickname` são da implementação
+  { id: 'in03_clues', tipo: 'N', capitulo: 5, maximo: 4 },
+  { id: 'piers_exposed', tipo: 'B', capitulo: 5 },
+  { id: 'piers_covered', tipo: 'B', capitulo: 5 },
+  { id: 'piers_handed', tipo: 'B', capitulo: 5 },
+  { id: 'in01_clues', tipo: 'N', capitulo: 6, maximo: 4 },
+  { id: 'in01_nickname', tipo: 'B', capitulo: 6 },
+  { id: 'namar_called', tipo: 'B', capitulo: 6 },
+  { id: 'namar_lost', tipo: 'B', capitulo: 6 },
+  { id: 'namar_dragged', tipo: 'B', capitulo: 6 },
+  { id: 'lysenne_letter', tipo: 'E', capitulo: 4, valores: ['read', 'refused', 'lied'] },
+  { id: 'caelith_promise', tipo: 'B', capitulo: 4 },
+  { id: 'evelyne_told_truth', tipo: 'B', capitulo: 4 },
+  { id: 'evelyne_mill', tipo: 'B', capitulo: 4 },
+  { id: 'orlan_field', tipo: 'B', capitulo: 4 },
+  { id: 'orlan_glass', tipo: 'B', capitulo: 4 },
+  { id: 'orlan_notes', tipo: 'E', capitulo: 4, valores: ['evelyne', 'godric', 'none'] },
+  { id: 'tobias_ward', tipo: 'B', capitulo: 6 },
+  { id: 'tobias_book', tipo: 'B', capitulo: 6 },
+  { id: 'seen_by_church', tipo: 'B', capitulo: 6 },
+  { id: 'tobias_ward_stay', tipo: 'B', capitulo: 8 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

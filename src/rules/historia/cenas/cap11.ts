@@ -247,7 +247,13 @@ const LYSENNE: CenaDaHistoria = {
     { rotulo: 'pede', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'lysenne_bond' } }, ir: 'jardim' }], senao: 'pedido' },
     { rotulo: 'jardim', tipo: 'fala', quem: 'lysenne', texto: '(baixo) Você me ouviu uma vez, no jardim. Me ouve de novo.' },
     { rotulo: 'pedido', tipo: 'fala', quem: 'lysenne', texto: 'Minha mãe vai usar a guerra para me prender de vez. Eu não volto. (olha para Caelith) Nós não voltamos. Nos tira daqui.' },
+    // ecos do PE-09 (A Carta para Lysenne)
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'lysenne_letter', igual: 'lied' } }, ir: 'mentira' }], senao: 'promessa' },
+    { rotulo: 'mentira', tipo: 'fala', quem: 'lysenne', texto: '(um riso curto) Eu abri a carta, sabia? Depois. Ela não dizia que sentia a minha falta. (encolhe os ombros) Mas foi bom acreditar por uns meses.' },
+    { rotulo: 'promessa', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'caelith_promise' } }, ir: 'caelith' }], senao: 'escolha' },
+    { rotulo: 'caelith', tipo: 'fala', quem: 'caelith', texto: '(só para você) Você disse que protegia as duas. Agora é a hora de escolher como.' },
     {
+      rotulo: 'escolha',
       tipo: 'escolha',
       id: 'lysenne',
       pergunta: 'Lysenne pede que você a conduza.',
@@ -260,8 +266,17 @@ const LYSENNE: CenaDaHistoria = {
         },
         { id: 'b', texto: 'Persuadi-la a ficar e lutar.', efeitos: [{ tipo: 'flag', id: 'lysenne', valor: 'ficou' }, { tipo: 'tendencia', eixo: 'laco', n: 1 }], ir: 'ficar' },
         {
+          id: 'c-carta',
+          texto: 'Avisar Evelyne.',
+          condicao: { flag: { id: 'lysenne_letter', igual: 'read' } },
+          // eco do PE-09: quem leu a carta com ela pesa mais ao entregá-la
+          efeitos: [{ tipo: 'flag', id: 'lysenne', valor: 'avisou' }, { tipo: 'relacao', npc: 'lysenne', n: -4 }, { tipo: 'tendencia', eixo: 'poder', n: 1 }],
+          ir: 'avisar',
+        },
+        {
           id: 'c',
           texto: 'Avisar Evelyne.',
+          condicao: { ou: [{ flag: { id: 'lysenne_letter', igual: 'refused' } }, { flag: { id: 'lysenne_letter', igual: 'lied' } }, { naoVista: 'sec-pe09-jardim' }] },
           efeitos: [{ tipo: 'flag', id: 'lysenne', valor: 'avisou' }, { tipo: 'relacao', npc: 'lysenne', n: -3 }, { tipo: 'tendencia', eixo: 'poder', n: 1 }],
           ir: 'avisar',
         },

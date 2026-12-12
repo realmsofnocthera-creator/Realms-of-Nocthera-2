@@ -104,6 +104,65 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'Na taverna do Vau, em Salgueira, um menestrel canta a balada do Velho Cobre, o urso do Vau, e pergunta quem fará o próximo verso. Rhys ficou de pé.',
     conclusao: 'sec-pe07-toca',
   },
+  // Lote S3. PE-09 e PE-11 acontecem "durante o Conselho" (os documentos o põem nos Caps. IV–VI); no jogo, o Conselho é
+  // no Cap. IV, então as duas abrem ali, depois do encontro com Lysenne (PE-09) e com Orlan (PE-11). Proposta.
+  {
+    id: 'sec-pe-09',
+    codigo: 'PE-09',
+    titulo: 'As Cartas Devolvidas',
+    categoria: 'personagem',
+    abre: 4,
+    ate: 6,
+    condicao: { rota: 'A', vista: 'c04-e4-garden', ou: [{ flag: { id: 'lysenne_bond' } }, { relacao: { npc: 'lysenne', minimo: 10 } }] },
+    gancho: 'Evelyne quer que alguém leve uma carta à irmã. "Não é uma ordem", ela disse. "E não leia."',
+    conclusao: 'sec-pe09-evelyne',
+  },
+  {
+    id: 'sec-pe-11',
+    codigo: 'PE-11',
+    titulo: 'O Dia que Sangrou, de Perto',
+    categoria: 'personagem',
+    abre: 4,
+    ate: 9,
+    condicao: { rota: 'A', vista: 'c04-e4-orlan', vivo: 'orlan', relacao: { npc: 'orlan', minimo: 8 } },
+    gancho: 'Orlan Mereth, o velho arquimago, quer mostrar a alguém um campo a um dia de Eldervar. "Ninguém quer ouvir um velho."',
+    conclusao: 'sec-pe11-colina',
+  },
+  {
+    id: 'sec-in-03',
+    codigo: 'IN-03',
+    titulo: 'O Escriturário de Eldraven',
+    categoria: 'investigacao',
+    abre: 5,
+    ate: 8,
+    condicao: { relacao: { npc: 'piers', minimo: 10 } },
+    gancho: 'Em Eldraven, mataram um escriturário que contava grão para os depósitos imperiais. Piers Tallowmere quer saber por quê.',
+    conclusao: 'sec-in03-livro',
+  },
+  {
+    id: 'sec-in-01',
+    codigo: 'IN-01',
+    titulo: 'O Desaparecido de Namar',
+    categoria: 'investigacao',
+    abre: 6,
+    ate: 7,
+    // onde o Guardião entra em Namar: Rota B, ou Rota A com Edran levado a Namar (dobradiça 2A)
+    condicao: { ou: [{ rota: 'B' }, { rota: 'A', ou: [{ flag: { id: 'dobradica_2a', igual: 'namar' } }, { flag: { id: 'dobradica_2a', igual: 'todos' } }] }] },
+    gancho: 'Um pescador de lanternas de Namar sumiu há três noites. Deixou a lanterna acesa, a rede molhada e a mulher à espera.',
+    conclusao: 'sec-in01-limite',
+  },
+  {
+    id: 'sec-pe-13',
+    codigo: 'PE-13',
+    titulo: 'O Mago do Poço',
+    categoria: 'personagem',
+    abre: 6,
+    ate: 8,
+    // antes de Cassian chegar a Salgueira (Cap. VIII, dia 4); Tobias se apresenta aqui, se o Guardião ainda não o conhece
+    condicao: { vivo: 'tobias', relacao: { npc: 'tobias', minimo: 10 }, naoVista: 'c08-cassian' },
+    gancho: 'Alguém se esconde num sótão atrás do poço de Salgueira e deixou um bilhete na sua porta: "Preciso de ajuda para entrar e sair de um lugar. Sem magia."',
+    conclusao: 'sec-pe13-poco',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));
@@ -133,6 +192,12 @@ export const VERBETES_DA_HISTORIA: readonly Verbete[] = [
     titulo: 'A balada do Velho Cobre',
     texto:
       'O Velho Cobre era o urso do Vau de Salgueira, de pelo avermelhado, que roubava colmeias e assustava os moleiros havia mais de vinte anos. A balada cresce um verso a cada geração: cada caçador que o enfrentou ganhou o seu. O último verso depende de quem conta.',
+  },
+  {
+    id: 'tres-estacas',
+    titulo: 'A Colina das Três Estacas',
+    texto:
+      'Uma colina rala a um dia de Eldervar, onde Orlan Mereth jura ter visto, aos vinte anos, os demônios do Dia que Sangrou recuarem para dentro da terra "como quem tem endereço". Meio metro abaixo do capim há vidro negro em forma de anel. Ninguém sabe o que mais ficou lá embaixo.',
   },
 ];
 

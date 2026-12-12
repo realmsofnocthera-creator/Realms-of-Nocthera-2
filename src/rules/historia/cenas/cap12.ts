@@ -228,6 +228,18 @@ const FOGUEIRA: CenaDaHistoria = {
     ], 'lysenne'),
     ...se('lysenne', { flag: { id: 'lysenne', igual: 'fugiu' }, ou: [{ flag: { id: 'caminho', igual: 'pantano' } }], vivo: 'lysenne' }, [
       { tipo: 'fala', quem: 'lysenne', texto: '(sem levantar os olhos) {apelido:lysenne}. Porque você é.' },
+      // eco do PE-09 (A Carta para Lysenne)
+      {
+        tipo: 'ramo',
+        casos: [
+          { condicao: { flag: { id: 'lysenne_letter', igual: 'read' } }, ir: 'lysenne-lida' },
+          { condicao: { flag: { id: 'lysenne_letter', igual: 'lied' } }, ir: 'lysenne-mentira' },
+        ],
+        senao: 'nerys',
+      },
+      { rotulo: 'lysenne-lida', tipo: 'narracao', texto: 'Ela tira do bolso um papel dobrado em quatro, gasto nas dobras, e o devolve ao bolso sem abrir. Você sabe a linha de cor. Ela também.' },
+      { tipo: 'ir', ir: 'nerys' },
+      { rotulo: 'lysenne-mentira', tipo: 'narracao', texto: 'Ela tem um envelope fechado na mão, o selo intacto, e o vira entre os dedos como se fosse um amuleto. Nunca abriu.' },
     ], 'nerys'),
     ...se('nerys', { ou: [{ flag: { id: 'caminho', igual: 'dragoes' } }, { flag: { id: 'caminho', igual: 'aldeias' } }] }, [
       { tipo: 'fala', quem: 'nerys', texto: '{apelido:nerys}. Pisa no brejo sem afundar. Coisa rara.' },

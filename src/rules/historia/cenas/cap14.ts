@@ -312,7 +312,10 @@ const DECISAO: CenaDaHistoria = {
     { rotulo: 'laco', tipo: 'narracao', texto: 'Você começa pelo primeiro nome que sabe. Atrás de você, as vozes vivas repetem. Os rostos na resina se viram para ouvir.' },
     { tipo: 'ir', ir: 'golpe' },
     { rotulo: 'saber', tipo: 'fala', quem: 'godric', texto: '(abrindo o pote de resina com as mãos firmes) Fatos. Segure-o parado tempo bastante, e eu faço o resto.' },
-    { tipo: 'ir', ir: 'golpe' },
+    // eco do PE-11 (O Arquimago que Ninguém Ouve)
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'orlan_notes', igual: 'godric' } }, ir: 'orlan' }], senao: 'saber-golpe' },
+    { rotulo: 'orlan', tipo: 'narracao', texto: 'Do bolso do casaco, Godric tira um caderno de capa gasta e abre na página nove. A conta errada de Orlan está corrigida a lápis, na letra dele.' },
+    { rotulo: 'saber-golpe', tipo: 'ir', ir: 'golpe' },
     {
       rotulo: 'fuga',
       tipo: 'ramo',

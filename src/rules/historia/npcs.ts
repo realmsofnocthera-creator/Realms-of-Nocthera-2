@@ -67,12 +67,16 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'copeira', nome: 'Elsie Marrow', inicial: 10, apelido: 'senhor', cor: '#8a6a5a' },
   // NA-01: a noiva do rio (SEC-9) e o noivo barqueiro (SEC-10)
   { id: 'noiva', nome: 'Ysolde Varr', inicial: 10, apelido: 'forasteiro', cor: '#6a8a9a' },
-  { id: 'noivo', nome: 'Tam Corrow', inicial: 10, apelido: 'forasteiro', cor: '#5a6a4a' },
+  { id: 'noivo', nome: 'Tam Rendle', inicial: 10, apelido: 'forasteiro', cor: '#5a6a4a' },
   // NA-04: os irmãos do moinho de Trigalva (FIG-35 e FIG-36)
   { id: 'moleiro', nome: 'Bertil Haske', inicial: 10, apelido: 'freguês', cor: '#9a8a6a' },
   { id: 'irma-do-moleiro', nome: 'Nell Haske', inicial: 10, apelido: 'freguês', cor: '#7a6a8a' },
   // PE-07: o menestrel da taverna (SEC-5), que volta como voz da balada
   { id: 'menestrel', nome: 'Corin Bellweather', inicial: 10, apelido: 'amigo', cor: '#a87a3a' },
+  // IN-03: o ajudante do escriturário morto (FIG-14)
+  { id: 'ajudante', nome: 'Wat Ferrow', inicial: 10, apelido: 'senhor', cor: '#6a5a4a' },
+  // IN-01: a mulher do pescador desaparecido de Namar (FIG-9)
+  { id: 'mulher-do-pescador', nome: 'Mirri Mossop', inicial: 10, apelido: 'forasteiro', cor: '#5a7a6a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

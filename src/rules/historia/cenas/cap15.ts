@@ -302,6 +302,10 @@ const EPILOGOS: CenaDaHistoria = {
     ...carta('lysenne', [
       [{ morto: 'lysenne' }, 'Lysenne. Caelith guarda a capa dela e não fala do assunto.'],
       [{ flag: { id: 'partiu_com', igual: 'lysenne' } }, 'Lysenne e Caelith. Livres, na costa. Caelith aprendeu a pescar. Lysenne, a dormir.'],
+      // ecos do PE-09 (A Carta para Lysenne), no final Laço
+      [{ flag: { id: 'final', igual: 'laco' }, ou: [{ flag: { id: 'evelyne_mill' } }] }, 'Lysenne e Caelith. Em Nocthera. Evelyne bateu na porta da irmã uma noite e perguntou só: "O que você quer?". Ficaram acordadas até de manhã.'],
+      [{ flag: { id: 'final', igual: 'laco' }, ou: [{ flag: { id: 'lysenne_letter', igual: 'read' } }] }, 'Lysenne e Caelith. Em Nocthera. Lysenne escreveu de volta para a irmã. Também uma linha só. Também sem terminar.'],
+      [{ flag: { id: 'final', igual: 'laco' }, ou: [{ flag: { id: 'lysenne_letter', igual: 'lied' } }] }, 'Lysenne e Caelith. Em Nocthera. Lysenne guarda uma carta que não diz o que você disse que dizia. Ela nunca cobrou.'],
       [{ flag: { id: 'final', igual: 'poder' } }, 'Lysenne e Caelith. De volta a Nocthera, na linha de sucessão. Ninguém lá sabe que ela fugiu.'],
     ], 'Lysenne e Caelith. Em Nocthera, sob o olhar de Evelyne. Escrevem para você uma vez por mês.', 'nerys'),
     // Nerys e Bram
