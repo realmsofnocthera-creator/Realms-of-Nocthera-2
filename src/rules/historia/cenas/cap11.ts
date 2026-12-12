@@ -109,7 +109,20 @@ const EDRAN: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'fica', tipo: 'fala', quem: 'edran', texto: 'Alguém tem que ajudar essa gente a levantar parede. (pausa) O terreno espera. Ele é bom em esperar.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'edran_destino', valor: 'ficou' }] },
-    { rotulo: 'fim', tipo: 'narracao', texto: 'Lá fora, alguém começa a cortar madeira. O som segue o resto da manhã.' },
+    // NA-04 (A Herdeira do Moinho): a guerra chega à planície; o moinho fica de pé se alguém dos irmãos ficou
+    {
+      rotulo: 'fim',
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'mill_sold' } }, ir: 'moinho-queimado' },
+        { condicao: { ou: [{ flag: { id: 'mill_buyout' } }, { flag: { id: 'mill_year' } }, { flag: { id: 'mill_stay' } }] }, ir: 'moinho-de-pe' },
+      ],
+      senao: 'madeira',
+    },
+    { rotulo: 'moinho-queimado', tipo: 'narracao', texto: 'Pela estrada passam carroças de Trigalva, fugindo da planície. O carroceiro conta que o moinho dos Haske queimou: o dono novo fugiu na primeira noite, e ninguém ficou para apagar.' },
+    { tipo: 'ir', ir: 'madeira' },
+    { rotulo: 'moinho-de-pe', tipo: 'narracao', texto: 'Pela estrada passam carroças de Trigalva, fugindo da planície. O carroceiro conta que o moinho dos Haske ainda está de pé: Bertil não quis sair de perto das mós e passou a noite apagando faísca com farinha molhada.' },
+    { rotulo: 'madeira', tipo: 'narracao', texto: 'Lá fora, alguém começa a cortar madeira. O som segue o resto da manhã.' },
   ],
 };
 

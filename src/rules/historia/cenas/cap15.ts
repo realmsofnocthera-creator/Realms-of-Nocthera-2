@@ -315,6 +315,10 @@ const EPILOGOS: CenaDaHistoria = {
     ...carta('rhys', [
       [{ morto: 'rhys' }, 'Rhys. Morreu querendo ser lembrado. Há um marco com o nome dele no Anel.'],
       [{ flag: { id: 'final', igual: 'laco' }, vivo: 'rhys' }, 'Rhys. Vivo. Herói, nas canções das aldeias. Ele finge que não ouve.'],
+      // PE-07, Rota B: a balada do Velho Cobre, com o verso de Rhys ou sem
+      [{ rota: 'B', vivo: 'rhys', flag: { id: 'rhys_name', igual: 'killed' } }, 'Rhys. Vivo. Nas tavernas do Sul, a balada do Velho Cobre tem um verso a mais: "Rhys do Vau". Ele canta junto, mais baixo a cada ano.'],
+      [{ rota: 'B', vivo: 'rhys', flag: { id: 'rhys_name', igual: 'spared' } }, 'Rhys. Vivo. A balada do Velho Cobre termina com "o que soltou", sem nome. Rhys é o único que sabe de quem é o verso, e não conta.'],
+      [{ rota: 'B', vivo: 'rhys', flag: { id: 'rhys_name', igual: 'borrowed' } }, 'Rhys. Vivo. A balada do Velho Cobre canta "Rhys do Vau". É o único verso que ele nunca canta junto.'],
     ], 'Rhys. Vivo. Ainda conta a história de um jeito em que ele aparece um pouco mais.', 'zofia'),
     // Zofia e Konrad
     ...carta('zofia', [

@@ -63,6 +63,16 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   // NA-03: o estalajadeiro do Ganso Cego (FIG-34) e o fantasma credor (uma entidade da história: não morre por efeito)
   { id: 'estalajadeiro', nome: 'Hobb Fennick', inicial: 10, apelido: 'hóspede', cor: '#7a5a3a' },
   { id: 'credor', nome: 'O credor', inicial: 10, ancora: true, cor: '#9ab0b8' },
+  // IN-04: a copeira do paço (FIG-18)
+  { id: 'copeira', nome: 'Elsie Marrow', inicial: 10, apelido: 'senhor', cor: '#8a6a5a' },
+  // NA-01: a noiva do rio (SEC-9) e o noivo barqueiro (SEC-10)
+  { id: 'noiva', nome: 'Ysolde Varr', inicial: 10, apelido: 'forasteiro', cor: '#6a8a9a' },
+  { id: 'noivo', nome: 'Tam Corrow', inicial: 10, apelido: 'forasteiro', cor: '#5a6a4a' },
+  // NA-04: os irmãos do moinho de Trigalva (FIG-35 e FIG-36)
+  { id: 'moleiro', nome: 'Bertil Haske', inicial: 10, apelido: 'freguês', cor: '#9a8a6a' },
+  { id: 'irma-do-moleiro', nome: 'Nell Haske', inicial: 10, apelido: 'freguês', cor: '#7a6a8a' },
+  // PE-07: o menestrel da taverna (SEC-5), que volta como voz da balada
+  { id: 'menestrel', nome: 'Corin Bellweather', inicial: 10, apelido: 'amigo', cor: '#a87a3a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

@@ -108,6 +108,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'carvalho-de-edran', rotulo: 'Carvalho velho', tipo: 'objeto', x: 50, y: 22, condicao: { rota: 'A', vista: 'c05-a-estacao' }, observacao: 'Os pedaços da corda ainda estão ao pé do tronco. Ninguém teve coragem de recolher.' },
       // EX-01: a torre da Era de Ouro (só aparece com cena; a missão abre no Cap. IV e fecha no X)
       { id: 'torre-esquecida', rotulo: 'Torre na hera', tipo: 'lugar', x: 16, y: 26 },
+      // PE-07: a toca do Velho Cobre, rio acima do Vau de Salgueira (só aparece com cena)
+      { id: 'toca-do-velho-cobre', rotulo: 'Toca no barranco', tipo: 'lugar', x: 90, y: 46 },
       { id: 'fogueira-de-edran', rotulo: 'Fogueira de Edran', tipo: 'lugar', x: 84, y: 70, condicao: { rota: 'B', vista: 'c04-b-unexamined' }, observacao: 'Cinzas frias e um círculo de pedras. Edran apaga sempre o fogo antes de dormir.' },
     ],
   },
@@ -131,6 +133,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'leito-de-edran', rotulo: 'Edran', tipo: 'pessoa', x: 84, y: 72, condicao: { rota: 'A', vista: 'c05-a-aurelian' } },
       // NA-02: o campanário sem badalo (só aparece com cena)
       { id: 'campanario', rotulo: 'Campanário', tipo: 'lugar', x: 88, y: 30 },
+      // PE-07: a taverna do Vau, onde o menestrel canta o Velho Cobre (só aparece com cena)
+      { id: 'taverna-do-vau', rotulo: 'Taverna do Vau', tipo: 'porta', x: 10, y: 34 },
       // Cap. VIII: a praça, onde Cassian chega e a festa acontece
       { id: 'praca-de-salgueira', rotulo: 'Praça', tipo: 'lugar', x: 22, y: 80, condicao: { capitulo: { minimo: 8 } }, observacao: 'O salgueiro velho, o banco de pedra e o chão batido. Daqui se ouve a vila inteira.' },
     ],
@@ -176,6 +180,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'galeria-do-paco', rotulo: 'Galeria', tipo: 'lugar', x: 20, y: 28 },
       { id: 'aposentos-do-rei', rotulo: 'Aposentos do rei', tipo: 'porta', x: 64, y: 44 },
       { id: 'patio-de-eldervar', rotulo: 'Pátio', tipo: 'lugar', x: 26, y: 78 },
+      // IN-04 (só Rota A): o chafariz onde o secretário de Ingvar caiu (só aparece com cena)
+      { id: 'chafariz-do-paco', rotulo: 'Chafariz', tipo: 'lugar', x: 90, y: 40, condicao: { rota: 'A' } },
       { id: 'acampamento-de-konrad', rotulo: 'Acampamento imperial', tipo: 'lugar', x: 84, y: 88, condicao: { capitulo: { minimo: 11 } }, observacao: 'Tendas cinzentas em fileiras retas, fora do alcance das flechas.' },
       { id: 'muralha-de-eldervar', rotulo: 'Muralha', tipo: 'lugar', x: 66, y: 68, condicao: { capitulo: { minimo: 11 } }, observacao: 'Pedra velha, remendada às pressas. Do adarve se vê o acampamento inteiro.' },
     ],
@@ -325,11 +331,12 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 24,
     y: 74,
     fundo: 'vila',
-    visivel: { capitulo: { minimo: 9 } },
-    aberta: { capitulo: { minimo: 9 } },
+    // NA-04 (lote S2): o moinho abre Trigalva nos Caps. IV–VI, com a rota escolhida; volta no Cap. IX
+    visivel: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 4, maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }] },
+    aberta: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 4, maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }] },
     trancada: 'Trigalva fica longe do seu caminho agora.',
     pontos: [
-      { id: 'terreno-de-edran', rotulo: 'O terreno', tipo: 'lugar', x: 70, y: 64, observacao: 'Capim alto, um riacho e duas árvores tortas. Nenhum pássaro.' },
+      { id: 'terreno-de-edran', rotulo: 'O terreno', tipo: 'lugar', x: 70, y: 64, condicao: { capitulo: { minimo: 9 } }, observacao: 'Capim alto, um riacho e duas árvores tortas. Nenhum pássaro.' },
       { id: 'moinho-de-trigalva', rotulo: 'Moinho', tipo: 'objeto', x: 28, y: 46, observacao: 'As pás giram devagar. O moleiro diz que o vento anda soprando sempre para o norte.' },
     ],
   },
@@ -341,14 +348,33 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     nome: 'Estrada do Sul',
     tipo: 'vila',
     descricao: 'Uma vila de beira de estrada: hortas, um quadro de contratos e uma estalagem com a lareira acesa em pleno dia.',
-    x: 30,
-    y: 88,
+    x: 10,
+    y: 86,
     fundo: 'estrada',
     visivel: { ou: [{ rota: 'A' }, { rota: 'B' }], capitulo: { maximo: 6 } },
     pontos: [
       { id: 'quadro-de-contratos', rotulo: 'Quadro de contratos', tipo: 'objeto', x: 24, y: 56, observacao: 'Papéis velhos e pregos enferrujados. Nenhum pedido novo.' },
       { id: 'estalagem-ganso-cego', rotulo: 'Ganso Cego', tipo: 'porta', x: 70, y: 50, observacao: 'A estalagem do Ganso Cego. A lareira continua acesa, e o estalajadeiro, calado.' },
       { id: 'hortas-pisadas', rotulo: 'Hortas', tipo: 'lugar', x: 46, y: 76, observacao: 'Couves, nabos e uma cerca de estacas no fundo do terreno.' },
+    ],
+  },
+  {
+    // Missões secundárias do rio (NA-01 no lote S2; depois EX-03, HC-03, NA-09 e PE-14): a bacia a leste, onde as famílias
+    // de barqueiros moram na água. Por enquanto só nos Caps. IV–VI (a janela do NA-01), no lugar que Eldraven ocupa a
+    // partir do IX; a posição volta a ser vista quando as outras missões do rio entrarem. Nome do SEC_*.md; posição e
+    // textos: proposta, a confirmar.
+    id: 'bacia-de-elaris',
+    regiao: 'sul',
+    nome: 'Bacia de Elaris',
+    tipo: 'vila',
+    descricao: 'Juncais, cais de tábua e barcas amarradas umas nas outras. Metade da aldeia mora na água e não pisa a margem.',
+    x: 86,
+    y: 62,
+    fundo: 'rio',
+    visivel: { ou: [{ rota: 'A' }, { rota: 'B' }], capitulo: { maximo: 6 } },
+    pontos: [
+      { id: 'cais-da-barca', rotulo: 'Cais enfeitado', tipo: 'lugar', x: 34, y: 62 },
+      { id: 'margem-de-elaris', rotulo: 'Margem', tipo: 'lugar', x: 76, y: 74, observacao: 'O rio corre largo e barrento. Numa estaca, a marca da última cheia, mais alta que um homem.' },
     ],
   },
   {

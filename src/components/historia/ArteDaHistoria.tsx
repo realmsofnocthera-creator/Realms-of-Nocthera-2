@@ -409,6 +409,45 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <Brilho x={120} y={56} r={14} cor="#9ab0b8" forca={0.12} />
     </>
   ),
+  // NA-01: a Bacia de Elaris, rio largo e barrento, juncal, cais de tábua e a barca de casamento com flores no mastro
+  rio: () => (
+    <>
+      <Ceu de="#2a3a4a" para="#9a8a6a" chao="#3a3a26" nivel={48} />
+      <R x={0} y={46} w={160} h={6} c="#3a4226" />
+      <R x={0} y={52} w={160} h={38} c="#5a5236" />
+      {Array.from({ length: 6 }, (_, i) => <R key={i} x={(i * 37) % 140} y={58 + i * 5} w={18} h={1} c="#7a7048" />)}
+      {[4, 10, 16, 142, 150].map((x, i) => <R key={x} x={x} y={40 + (i % 2) * 3} w={1} h={14} c="#5a6a32" />)}
+      <R x={8} y={64} w={52} h={4} c="#6a4a2a" />
+      {[12, 30, 48].map((x) => <R key={x} x={x} y={68} w={2} h={10} c="#3a2412" />)}
+      <polygon points="74,66 128,66 122,74 80,74" fill="#4a3220" />
+      <R x={80} y={63} w={42} h={3} c="#6a4a2a" />
+      <R x={100} y={34} w={2} h={30} c="#3a2412" />
+      {[[96, 38], [103, 42], [97, 48], [104, 52]].map(([x, y]) => <R key={x * y} x={x} y={y} w={3} h={2} c="#c95a5a" />)}
+      <R x={112} y={56} w={4} h={7} c="#4a6a8a" />
+      <R x={112} y={53} w={4} h={3} c="#d8b89a" />
+      <Brilho x={124} y={60} r={8} cor="#fcd34d" forca={0.2} />
+      <R x={123} y={58} w={2} h={3} c="#fcd34d" />
+    </>
+  ),
+  // NA-04: o moinho de Trigalva na planície de trigo, com as pás em X
+  moinho: () => (
+    <>
+      <Ceu de="#3a4a6a" para="#c9a86a" chao="#8a7a3a" nivel={58} />
+      <R x={0} y={58} w={160} h={32} c="#9a8a42" />
+      {Array.from({ length: 5 }, (_, i) => <R key={i} x={0} y={62 + i * 6} w={160} h={1} c="#b09a4a" />)}
+      <polygon points="64,62 70,28 90,28 96,62" fill="#7a6a58" />
+      <polygon points="66,30 80,18 94,30" fill="#4a2a1a" />
+      <R x={76} y={48} w={8} h={14} c="#2a1e14" />
+      <R x={79} y={33} w={2} h={2} c="#1a120b" />
+      <polygon points="80,34 58,12 55,15 77,37" fill="#d8ccb0" />
+      <polygon points="80,34 102,12 105,15 83,37" fill="#d8ccb0" />
+      <polygon points="80,34 58,56 55,53 77,31" fill="#c8bca0" />
+      <polygon points="80,34 102,56 105,53 83,31" fill="#c8bca0" />
+      <R x={120} y={52} w={22} h={10} c="#6a5038" />
+      <polygon points="118,53 131,44 144,53" fill="#4a2a1a" />
+      {[[16, 56], [30, 54], [44, 57]].map(([x, y]) => <R key={x} x={x} y={y} w={1} h={5} c="#c9b25a" />)}
+    </>
+  ),
 };
 
 /** Os fundos que existem (o teste do conteúdo confere que toda cena e localidade usa um destes). */
@@ -433,6 +472,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   nerys: '#5a8a7a', bram: '#8a7a3a', rhys: '#6a8a5a', aurelian: '#d9c98a', corvin: '#5a4a3a', cassian: '#5a2a2a', tobias: '#4a6a8a', konrad: '#4a3a3a', odo: '#4a6a7a', piers: '#7a6a3a', ilse: '#6a3a6a',
   zofia: '#6a4a5a', teodor: '#5a5a5a', tomm: '#4a4a3a', pell: '#7a6a4a', thalvar: '#7a4a2a', danka: '#9aa6b4',
   sineira: '#8a8a9a', estalajadeiro: '#7a5a3a', credor: '#9ab0b8',
+  copeira: '#8a6a5a', noiva: '#6a8a9a', noivo: '#5a6a4a', moleiro: '#9a8a6a', 'irma-do-moleiro': '#7a6a8a', menestrel: '#a87a3a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

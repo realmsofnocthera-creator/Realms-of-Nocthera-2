@@ -237,7 +237,24 @@ const FOGUEIRA: CenaDaHistoria = {
     ], 'zofia'),
     ...se('zofia', { flag: { id: 'caminho', igual: 'imperial' } }, [
       { tipo: 'fala', quem: 'zofia', texto: 'No acampamento eles têm outro nome para você. (pausa) Eu prefiro não dizer.' },
-    ], 'vesemir'),
+    ], 'rhys'),
+    // PE-07 (O Nome que Quero Ter), Rota B: a voz de Rhys ecoa o desfecho da balada
+    {
+      rotulo: 'rhys',
+      tipo: 'ramo',
+      casos: [
+        { condicao: { rota: 'B', vivo: 'rhys', flag: { id: 'rhys_name', igual: 'killed' } }, ir: 'rhys-killed' },
+        { condicao: { rota: 'B', vivo: 'rhys', flag: { id: 'rhys_name', igual: 'spared' } }, ir: 'rhys-spared' },
+        { condicao: { rota: 'B', vivo: 'rhys', flag: { id: 'rhys_name', igual: 'borrowed' } }, ir: 'rhys-borrowed' },
+      ],
+      senao: 'vesemir',
+    },
+    { rotulo: 'rhys-killed', tipo: 'fala', quem: 'rhys', texto: '(alto, para todos ouvirem) {apelido:rhys}. Eu sou o do Vau, lembram? (mais baixo) Você é o veterano.' },
+    { tipo: 'ir', ir: 'vesemir' },
+    { rotulo: 'rhys-spared', tipo: 'fala', quem: 'rhys', texto: 'O que soltou o urso. (sorri) Era para ser o meu verso. Ficou sendo o seu.' },
+    { tipo: 'ir', ir: 'vesemir' },
+    { rotulo: 'rhys-borrowed', tipo: 'fala', quem: 'rhys', texto: '(só para você) Eles cantam o meu nome nas tavernas. Você sabe de quem ele é.' },
+    { tipo: 'ir', ir: 'vesemir' },
     { rotulo: 'vesemir', tipo: 'fala', quem: 'vesemir', texto: '(olhando o fogo, não você) {apelido:vesemir}.' },
     { tipo: 'narracao', texto: 'E lá fora, nas estradas, nas tavernas e nos cartazes, o mundo grita outro nome.' },
     // o nome público (CAP_XII.md 4.4), na ordem do capítulo

@@ -1310,7 +1310,8 @@ describe('Modo História: missões secundárias (SECUNDARIAS_PLANO.md, lote S1)'
     expect(diario(jogarLista(vazio(), ROTEIRO_COMUM))).toEqual([]);
     for (const rota of ['A', 'B'] as const) {
       const e = comRota(rota);
-      expect(diario(e).map((d) => [d.codigo, d.situacao])).toEqual([['EX-01', 'disponivel'], ['HC-01', 'disponivel'], ['NA-02', 'disponivel'], ['NA-03', 'disponivel']]);
+      // IN-04 espera a sessão do Conselho (Rota A); PE-07 espera conhecer Rhys (Cap. V)
+      expect(diario(e).map((d) => [d.codigo, d.situacao])).toEqual([['EX-01', 'disponivel'], ['HC-01', 'disponivel'], ['NA-02', 'disponivel'], ['NA-03', 'disponivel'], ['NA-01', 'disponivel'], ['NA-04', 'disponivel']]);
       const estrada = visaoDaHistoria(e).localidades.find((l) => l.id === 'estrada-do-sul')!;
       expect(estrada.pontos.find((p) => p.id === 'quadro-de-contratos')?.cena).toEqual({ id: 'sec-hc01-quadro', titulo: 'O quadro de contratos', principal: false, missao: true });
       expect(diario(e).find((d) => d.codigo === 'HC-01')?.onde).toBe('Estrada do Sul');
@@ -1382,5 +1383,109 @@ describe('Modo História: missões secundárias (SECUNDARIAS_PLANO.md, lote S1)'
     const fissura = jogar(golpe, 'c15-fissura', []);
     expect(textosDaCena({ ...fissura, flags: { ...fissura.flags, eco_spared: 1 } }, 'c15-epilogos', [])).toContain('Ver antes se não é mãe');
     expect(textosDaCena(fissura, 'c15-epilogos', [])).not.toContain('Ver antes se não é mãe');
+  });
+});
+
+describe('Modo História: missões secundárias (lote S2: IN-04, NA-01, NA-04, PE-07)', () => {
+  const comRota = (rota: 'A' | 'B') => jogarLista(vazio(), [...ROTEIRO_COMUM, rota === 'A' ? ROTEIRO_A[0] : ROTEIRO_B[0]]);
+  const diario = (e: EstadoDaHistoria) => visaoDaHistoria(e).diario;
+  const naSessao = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 10)]);
+
+  it('IN-04: só na Rota A, depois da sessão do Conselho, no chafariz do paço', () => {
+    expect(diario(comRota('A')).some((d) => d.codigo === 'IN-04')).toBe(false);
+    const e = naSessao();
+    expect(diario(e).find((d) => d.codigo === 'IN-04')).toMatchObject({ situacao: 'disponivel', onde: 'Eldervar' });
+    expect(cenaDisponivelNoMapa(e, 'sec-in04-chafariz')).toBe(true);
+    const b = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B]);
+    expect(diario(b).some((d) => d.codigo === 'IN-04')).toBe(false);
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-in04-chafariz'], b)).toBe(false);
+  });
+
+  it('IN-04: com as quatro pistas, a copeira confessa; Alaric decide (Laço +1 secundário) e o tom do Conselho não muda', () => {
+    const e = naSessao();
+    const fim = comSecundarias(e, ['sec-in04-chafariz', 'sec-in04-copeira']);
+    expect(fim.flags).toMatchObject({ in04_clues: 4, poison_alaric: true });
+    expect(fim.tendenciaSecundaria.laco).toBe(1);
+    expect(fim.tendencia.laco).toBe(e.tendencia.laco);
+    expect(valorDaRelacao(fim, 'alaric')).toBe(valorDaRelacao(e, 'alaric') + 1);
+    expect(diario(fim).find((d) => d.codigo === 'IN-04')?.situacao).toBe('concluida');
+  });
+
+  it('IN-04: com poucas pistas, um palpite errado vira briga (Brenna −1) e Ingvar chega ofendido à resolução', () => {
+    const e = jogarLista(naSessao(), [['sec-in04-chafariz', [['boca'], 'b', ['copeira']]]]);
+    expect(e.flags.in04_clues).toBeUndefined();
+    const errou = jogar(e, 'sec-in04-copeira', [['fita'], 'b']);
+    expect(errou.flags).toMatchObject({ poison_blame: true });
+    expect(valorDaRelacao(errou, 'brenna')).toBe(valorDaRelacao(e, 'brenna') - 1);
+    const antes = jogarLista(errou, ROTEIRO_A.slice(10, 13));
+    expect(textosDaCena(antes, 'c04-e4-resolution', [])).toContain('O Sul envenena os hóspedes');
+    expect(textosDaCena({ ...antes, flags: { ...antes.flags, poison_blame: false, poison_accident: true } }, 'c04-e4-resolution', [])).toContain('Vinho estragado');
+    expect(textosDaCena(jogarLista(naSessao(), ROTEIRO_A.slice(10, 13)), 'c04-e4-resolution', [])).not.toContain('Ingvar entra por último');
+  });
+
+  it('NA-01: a Bacia de Elaris nas duas rotas; a passarela volta no Cap. IX, e "deixar" não tem eco', () => {
+    for (const rota of ['A', 'B'] as const) {
+      const e = comRota(rota);
+      expect(visaoDaHistoria(e).localidades.some((l) => l.id === 'bacia-de-elaris')).toBe(true);
+      expect(cenaDisponivelNoMapa(e, 'sec-na01-barca')).toBe(true);
+    }
+    const fim = comSecundarias(comRota('B'), ['sec-na01-barca', 'sec-na01-familia']);
+    expect(fim.flags).toMatchObject({ river_bridge: true });
+    expect(fim.verbetes).toContain('noivas-do-rio');
+    expect(valorDaRelacao(fim, 'noiva')).toBe(12);
+    const cap9 = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6, ...ROTEIRO_A7, ...ROTEIRO_A8]);
+    expect(textosDaCena({ ...cap9, flags: { ...cap9.flags, river_bridge: true } }, 'c09-ponte', ['a'])).toContain('passarela de Elaris');
+    expect(textosDaCena({ ...cap9, flags: { ...cap9.flags, bride_landed: true } }, 'c09-ponte', ['a'])).toContain('criança no colo');
+    expect(textosDaCena(cap9, 'c09-ponte', ['a'])).not.toContain('Elaris');
+  });
+
+  it('NA-04: Trigalva abre nos Caps. IV–VI (sem o terreno de Edran) e o moinho queima no Cap. XI se foi vendido', () => {
+    const trigalva = (e: EstadoDaHistoria) => visaoDaHistoria(e).localidades.find((l) => l.id === 'trigalva');
+    const e = comRota('A');
+    expect(trigalva(e)?.pontos.map((p) => p.id)).not.toContain('terreno-de-edran');
+    expect(cenaDisponivelNoMapa(e, 'sec-na04-moinho')).toBe(true);
+    expect(trigalva(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6]))).toBeUndefined();
+    const fim = comSecundarias(e, ['sec-na04-moinho', 'sec-na04-mesa']);
+    expect(fim.flags).toMatchObject({ mill_year: true });
+    expect(fim.tendenciaSecundaria.laco).toBe(1);
+    const n = jogar(ateOCap11('A'), 'c11-nomes', ['b']);
+    const nomes = { ...n, flags: { ...n.flags, amigo_curado: true } };
+    expect(textosDaCena({ ...nomes, flags: { ...nomes.flags, mill_sold: true } }, 'c11-edran', [])).toContain('moinho dos Haske queimou');
+    expect(textosDaCena({ ...nomes, flags: { ...nomes.flags, mill_stay: true } }, 'c11-edran', [])).toContain('ainda está de pé');
+    expect(textosDaCena(nomes, 'c11-edran', [])).not.toContain('Haske');
+  });
+
+  it('PE-07: abre depois de conhecer Rhys (≥ 8); na Rota B, só até o Cap. VI', () => {
+    const a5 = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ROTEIRO_A5[0]]);
+    expect(diario(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A])).some((d) => d.codigo === 'PE-07')).toBe(false);
+    expect(diario(a5).find((d) => d.codigo === 'PE-07')?.situacao).toBe('disponivel');
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-pe07-taverna'], { ...a5, relacoes: { ...a5.relacoes, rhys: { valor: 7 } } })).toBe(false);
+    const b5 = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B, ...ROTEIRO_B5.slice(0, 2)]);
+    expect(diario(b5).find((d) => d.codigo === 'PE-07')?.situacao).toBe('disponivel');
+    const b7 = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B, ...ROTEIRO_B5, ...ROTEIRO_B6]);
+    expect(b7.capitulo).toBe(7);
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-pe07-taverna'], b7)).toBe(false);
+    // começada na Rota B e não terminada: "a situação mudou"
+    expect(diario({ ...b7, vistas: [...b7.vistas, 'sec-pe07-taverna'] }).find((d) => d.codigo === 'PE-07')?.situacao).toBe('perdida');
+  });
+
+  it('PE-07: matar ou emprestar o nome leva à arena com o Velho Cobre; soltar não', () => {
+    const a5 = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ROTEIRO_A5[0]]);
+    const e = jogar(a5, 'sec-pe07-taverna', ['a']);
+    expect(e.verbetes).toContain('velho-cobre');
+    for (const r of ['a', 'c']) expect(executarCena(CENAS_DA_HISTORIA_MAP['sec-pe07-toca'], e, [r]).passos.some((p) => p.tipo === 'luta' && p.inimigo === 'velho-cobre'), r).toBe(true);
+    expect(executarCena(CENAS_DA_HISTORIA_MAP['sec-pe07-toca'], e, ['b']).passos.some((p) => p.tipo === 'luta')).toBe(false);
+    const emprestou = jogar(e, 'sec-pe07-toca', ['c', 'lutou']);
+    expect(emprestou.flags).toMatchObject({ rhys_name: 'borrowed', rhys_known: true });
+    expect(valorDaRelacao(emprestou, 'rhys')).toBe(valorDaRelacao(e, 'rhys') + 3);
+  });
+
+  it('PE-07, ecos da Rota B: a fogueira do Cap. XII e a balada no epílogo', () => {
+    const b = ateOCap15('B');
+    const vivo = { ...b, mortos: b.mortos.filter((m) => m !== 'rhys') };
+    const comNome = (n: string) => ({ ...vivo, flags: { ...vivo.flags, rhys_name: n, final: 'saber' } });
+    expect(textosDaCena(comNome('spared'), 'c12-fogueira', [])).toContain('O que soltou o urso');
+    expect(textosDaCena(comNome('killed'), 'c15-epilogos', [])).toContain('verso a mais: "Rhys do Vau"');
+    expect(textosDaCena({ ...comNome('killed'), rota: 'A' }, 'c12-fogueira', [])).not.toContain('Eu sou o do Vau');
   });
 });

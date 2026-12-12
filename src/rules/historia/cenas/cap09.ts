@@ -26,7 +26,22 @@ const PONTE: CenaDaHistoria = {
   fundo: 'estrada',
   telas: [
     { tipo: 'narracao', texto: 'Dez dias depois da festa. Na Ponte de Avelorn, o rio está cheio de animais atravessando para o norte: cervos, javalis, raposas, lado a lado, em silêncio.' },
-    { tipo: 'fala', quem: 'odo', texto: '(empurrando a vara da balsa) Trinta anos neste rio, {apelido:odo}. Nunca vi raposa nadar junto com galinha. Elas nem se olham.' },
+    // NA-01 (A Noiva do Barqueiro): rio abaixo, a casa na água, a passarela ou a noiva na margem; sem eco no "deixado"
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'river_home' } }, ir: 'noiva-casa' },
+        { condicao: { flag: { id: 'river_bridge' } }, ir: 'noiva-passarela' },
+        { condicao: { flag: { id: 'bride_landed' } }, ir: 'noiva-margem' },
+      ],
+      senao: 'odo',
+    },
+    { rotulo: 'noiva-casa', tipo: 'narracao', texto: 'Rio abaixo, a balsa passa por uma barca amarrada no juncal de Elaris, com uma lamparina acesa na proa. A noiva do rio acena de dentro da casa que flutua.' },
+    { tipo: 'ir', ir: 'odo' },
+    { rotulo: 'noiva-passarela', tipo: 'narracao', texto: 'Rio abaixo, a balsa passa pela passarela de Elaris, ainda presa à margem. Há uma lamparina acesa na ponta, onde a noiva costuma sentar.' },
+    { tipo: 'ir', ir: 'odo' },
+    { rotulo: 'noiva-margem', tipo: 'narracao', texto: 'Na margem de Elaris, uma mulher de vestido azul de rio olha a travessia com uma criança no colo. É a noiva. Ela pisa a terra como quem já se acostumou.' },
+    { rotulo: 'odo', tipo: 'fala', quem: 'odo', texto: '(empurrando a vara da balsa) Trinta anos neste rio, {apelido:odo}. Nunca vi raposa nadar junto com galinha. Elas nem se olham.' },
     { tipo: 'narracao', texto: 'Uma sombra passa sobre a água. Depois outra. Depois uma terceira. Três dragões ancestrais, altos, devagar, rumo ao norte.' },
     { tipo: 'narracao', texto: 'O pânico corre pela ponte. Carroças viram, crianças gritam, alguém joga uma trouxa no rio.' },
     {

@@ -390,7 +390,13 @@ const RESOLUCAO: CenaDaHistoria = {
   fundo: 'salao',
   telas: [
     { tipo: 'narracao', texto: 'Amanhecer. O Salão das Coroas está cheio de novo. Alaric se levanta antes que alguém possa falar.' },
+    // IN-04 (O Veneno do Jardim): o envenenamento da véspera muda o humor de Ingvar
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'poison_blame' } }, ir: 'veneno-briga' }, { condicao: { flag: { id: 'poison_accident' } }, ir: 'veneno-acidente' }], senao: 'decisao' },
+    { rotulo: 'veneno-briga', tipo: 'narracao', texto: 'Ingvar entra por último e não se senta. "O Sul envenena os hóspedes e chama isso de conselho." Ninguém responde.' },
+    { tipo: 'ir', ir: 'decisao' },
+    { rotulo: 'veneno-acidente', tipo: 'narracao', texto: 'Ingvar entra por último. "Vinho estragado", ele diz, seco, e se senta. Depois da noite que passou, o salão está mais calmo do que na véspera.' },
     {
+      rotulo: 'decisao',
       tipo: 'ramo',
       // SISTEMAS.md 3.1: H − C ≥ 2 → R1; C − H ≥ 2 → R2; senão R3
       casos: [

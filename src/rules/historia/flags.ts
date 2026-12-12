@@ -218,6 +218,20 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'ghost_gone', tipo: 'B', capitulo: 4 },
   { id: 'ghost_guest', tipo: 'B', capitulo: 4 },
   { id: 'na03_recibo', tipo: 'B', capitulo: 4 },
+  // Lote S2: IN-04 (só Rota A), NA-01, NA-04 e PE-07
+  { id: 'in04_clues', tipo: 'N', capitulo: 4, maximo: 4 },
+  { id: 'poison_alaric', tipo: 'B', capitulo: 4 },
+  { id: 'poison_accident', tipo: 'B', capitulo: 4 },
+  { id: 'poison_blame', tipo: 'B', capitulo: 4 },
+  { id: 'river_home', tipo: 'B', capitulo: 4 },
+  { id: 'river_bridge', tipo: 'B', capitulo: 4 },
+  { id: 'bride_landed', tipo: 'B', capitulo: 4 },
+  { id: 'mill_buyout', tipo: 'B', capitulo: 4 },
+  { id: 'mill_year', tipo: 'B', capitulo: 4 },
+  { id: 'mill_sold', tipo: 'B', capitulo: 4 },
+  { id: 'mill_stay', tipo: 'B', capitulo: 4 },
+  { id: 'rhys_name', tipo: 'E', capitulo: 5, valores: ['killed', 'spared', 'borrowed'] },
+  { id: 'rhys_known', tipo: 'B', capitulo: 5 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));
