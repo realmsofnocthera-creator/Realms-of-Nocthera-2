@@ -1630,3 +1630,142 @@ describe('Modo História: missões secundárias (lote S3: PE-09, PE-11, IN-03, I
     expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-pe13-pedido'], jogar(c8, 'c08-cassian', ['a']))).toBe(false);
   });
 });
+
+describe('Modo História: missões secundárias (lote S4: PE-02, PE-03, PE-05, PE-06, PE-08, IN-08)', () => {
+  const diario = (e: EstadoDaHistoria) => visaoDaHistoria(e).diario;
+  const texto = (e: EstadoDaHistoria, id: string, r: (string | string[])[]) => textosDaCena(e, id, r);
+  const rel = (e: EstadoDaHistoria, r: Record<string, number>): EstadoDaHistoria => ({
+    ...e,
+    relacoes: { ...e.relacoes, ...Object.fromEntries(Object.entries(r).map(([npc, valor]) => [npc, { valor }])) },
+  });
+  const ate = (rota: 'A' | 'B', id: string) => {
+    const r = rota === 'A' ? ROTEIRO_A8 : ROTEIRO_B8;
+    return jogarLista(ateOCap8(rota), r.slice(0, r.findIndex(([c]) => c === id)));
+  };
+  const regresso = (rota: 'A' | 'B') => rel(ate(rota, 'c08-lago'), { godric: 25, maren: 15, vesemir: 25, dunstan: 15, nerys: 15 });
+  const situacao = (e: EstadoDaHistoria, codigo: string) => diario(e).find((d) => d.codigo === codigo)?.situacao;
+
+  it('as seis abrem no regresso da serra (Cap. VIII), com as condições de cada uma', () => {
+    const antes = rel(ateOCap8('A'), { godric: 25, maren: 15, vesemir: 25, dunstan: 15, nerys: 15 });
+    for (const c of ['PE-02', 'PE-03', 'PE-05', 'PE-06', 'PE-08', 'IN-08']) expect(situacao(antes, c), c).toBeUndefined();
+    const a = regresso('A');
+    for (const c of ['PE-02', 'PE-03', 'PE-05', 'PE-06', 'PE-08', 'IN-08']) expect(situacao(a, c), c).toBe('disponivel');
+    const b = regresso('B');
+    expect(situacao(b, 'PE-03')).toBeUndefined();
+    expect(situacao(b, 'PE-06')).toBeUndefined();
+    for (const c of ['PE-02', 'PE-05', 'PE-08', 'IN-08']) expect(situacao(b, c), c).toBe('disponivel');
+    expect(situacao(rel(a, { maren: 9 }), 'PE-02')).toBeUndefined();
+    expect(situacao(rel(a, { godric: 19 }), 'PE-03')).toBeUndefined();
+    expect(situacao(rel(a, { dunstan: 9 }), 'PE-08')).toBeUndefined();
+    // os pontos novos aparecem só com cena
+    expect(cenaDisponivelNoMapa(a, 'sec-pe02-mesa')).toBe(true);
+    expect(cenaDisponivelNoMapa(a, 'sec-pe06-pedido')).toBe(true);
+    expect(cenaDisponivelNoMapa(a, 'sec-in08-loja')).toBe(true);
+  });
+
+  it('PE-02: o jantar depende do recado e de Godric; a mentira descoberta pesa com Maren', () => {
+    const e = comSecundarias(regresso('A'), ['sec-pe02-mesa']);
+    const verdade = jogar(e, 'sec-pe02-recado', ['b']);
+    const veio = jogar(verdade, 'sec-pe02-jantar', ['a']);
+    expect(veio.flags).toMatchObject({ godric_came: true, maren_chair: 'kept' });
+    const fraco = jogar(rel(e, { godric: 10 }), 'sec-pe02-recado', ['b']);
+    expect(jogar(fraco, 'sec-pe02-jantar', ['a']).flags).toMatchObject({ godric_came_late: true, maren_chair: 'kept' });
+    const mentira = jogar(e, 'sec-pe02-recado', ['c']);
+    const fim = jogar(mentira, 'sec-pe02-jantar', ['a']);
+    expect(fim.flags).toMatchObject({ maren_lied_to: true, maren_chair: 'ended' });
+    expect(fim.flags.godric_came).toBeUndefined();
+    expect(valorDaRelacao(fim, 'maren')).toBe(valorDaRelacao(e, 'maren') + 2 + 1 - 3);
+    expect(situacao(veio, 'PE-02')).toBe('concluida');
+  });
+
+  it('PE-03: ler as cartas juntos dá Saber +1 e ecoa no Cap. XI e no Saber do Cap. XIV; queimar dá Laço', () => {
+    const e = jogar(regresso('A'), 'sec-pe03-caixa', ['a']);
+    const leu = jogar(e, 'sec-pe03-cartas', ['a']);
+    expect(leu.flags.loric_letters_shared).toBe(true);
+    expect(leu.tendenciaSecundaria.saber).toBe(1);
+    const queimou = jogar(e, 'sec-pe03-cartas', ['c']);
+    expect(queimou.flags.loric_letters_burned).toBe(true);
+    expect(queimou.tendenciaSecundaria.laco).toBe(1);
+    const c11 = jogarLista(ateOCap11('A'), ROTEIRO_A11.slice(0, ROTEIRO_A11.findIndex(([id]) => id === 'c11-godric')));
+    const resp = ROTEIRO_A11.find(([id]) => id === 'c11-godric')![1];
+    expect(texto({ ...c11, flags: { ...c11.flags, loric_letters_shared: true, godric_came: true } }, 'c11-godric', resp)).toContain('Eu jantei. Uma vez.');
+    expect(texto({ ...c11, flags: { ...c11.flags, loric_letters_shared: true } }, 'c11-godric', resp)).toContain('não se faz isso sozinho');
+    expect(texto(c11, 'c11-godric', resp)).not.toContain('Eu jantei');
+    const c14 = jogarLista(ateOCap14('A'), ROTEIRO_A14.slice(0, 4));
+    const aberto = { ...c14, mortos: c14.mortos.filter((m) => m !== 'godric'), flags: { ...c14.flags, godric_destino: 'amparado', resina_colhida: true, demon_nameable: true } };
+    expect(texto({ ...aberto, flags: { ...aberto.flags, loric_letters_shared: true } }, 'c14-decisao', ['saber'])).toContain('procure acompanhado');
+    expect(texto(aberto, 'c14-decisao', ['saber'])).not.toContain('procure acompanhado');
+  });
+
+  it('PE-05: Danka ganha pedra e nome; o nome abre uma saída nova na Bacia (Cap. XIII) e o pássaro do Cap. XI lembra o campo', () => {
+    const a = regresso('A');
+    expect(cenaDisponivelNoMapa(a, 'sec-pe05-pedido')).toBe(true);
+    const fim = comSecundarias(a, ['sec-pe05-pedido', 'sec-pe05-registro', 'sec-pe05-campo']);
+    expect(fim.flags).toMatchObject({ danka_grave: true, danka_stone: 'pago', danka_named: true });
+    const c13 = jogarLista(ateOCap13('A'), ROTEIRO_A13.slice(0, ROTEIRO_A13.findIndex(([id]) => id === 'c13-danka')));
+    expect(() => jogar(c13, 'c13-danka', ['d'])).toThrow();
+    const nomeou = jogar({ ...c13, flags: { ...c13.flags, danka_named: true } }, 'c13-danka', ['d']);
+    expect(nomeou.flags.danka).toBe('nomeou');
+    expect(texto({ ...c13, flags: { ...c13.flags, danka_named: true } }, 'c13-danka', ['d'])).toContain('com nome e pedra');
+    const c11 = jogarLista(ateOCap11('A'), []);
+    const resp = ROTEIRO_A11.find(([id]) => id === 'c11-nomes')![1];
+    expect(texto({ ...c11, vistas: [...c11.vistas, 'sec-pe05-campo'] }, 'c11-nomes', resp)).toContain('num campo de Eldraven');
+    expect(texto(c11, 'c11-nomes', resp)).not.toContain('num campo de Eldraven');
+  });
+
+  it('PE-06: só na Rota A, antes do ritual; as três lembranças mudam o chamado do Cap. VIII; a jarra volta no epílogo', () => {
+    const a = regresso('A');
+    const fim = comSecundarias(a, ['sec-pe06-pedido', 'sec-pe06-viuva', 'sec-pe06-wren', 'sec-pe06-dunstan', 'sec-pe06-nerys']);
+    expect(fim.flags).toMatchObject({ edran_known: 3, widow_jar: true, edran_told_jar: true });
+    expect(situacao(fim, 'PE-06')).toBe('concluida');
+    const voz = jogarLista(fim, [['c08-lago', ['c']]]);
+    expect(texto(voz, 'c08-voz', ['b'])).toContain('Siga de volta ao começo');
+    expect(valorDaRelacao(jogar(voz, 'c08-voz', ['b']), 'edran')).toBe(valorDaRelacao(jogar(ate('A', 'c08-voz'), 'c08-voz', ['b']), 'edran') + valorDaRelacao(voz, 'edran') - valorDaRelacao(ate('A', 'c08-voz'), 'edran') + 2);
+    expect(texto(ate('A', 'c08-voz'), 'c08-voz', ['b'])).not.toContain('Siga de volta');
+    // depois do ritual, a missão fecha
+    expect(cenaDisponivel(CENAS_DA_HISTORIA_MAP['sec-pe06-pedido'], jogar(ate('A', 'c08-voz'), 'c08-voz', ['b']))).toBe(false);
+    const b = ateOCap15('A');
+    const partiu = { ...b, flags: { ...b.flags, final: 'laco', partiu_com: 'edran' } };
+    expect(texto({ ...partiu, flags: { ...partiu.flags, widow_jar: true } }, 'c15-epilogos', [])).toContain('jarra de mel');
+    expect(texto(partiu, 'c15-epilogos', [])).not.toContain('jarra de mel');
+  });
+
+  it('PE-08: a mentira, a meia-verdade ou a obediência; o eco no fogo do Cap. X', () => {
+    const e = jogar(regresso('B'), 'sec-pe08-telhado', []);
+    expect(texto(regresso('B'), 'sec-pe08-telhado', [])).toContain('Ainda reza para o que não responde');
+    expect(texto(regresso('A'), 'sec-pe08-telhado', [])).not.toContain('Ainda reza');
+    const mentiu = jogar(e, 'sec-pe08-visitante', ['a', 'a']);
+    expect(mentiu.flags.dunstan_lied).toBe(true);
+    expect(mentiu.tendenciaSecundaria.laco).toBe(1);
+    expect(valorDaRelacao(mentiu, 'dunstan')).toBe(valorDaRelacao(e, 'dunstan') + 4);
+    const obedeceu = jogar(e, 'sec-pe08-visitante', ['c', 'b']);
+    expect(obedeceu.flags.dunstan_obeyed).toBe(true);
+    const c10 = jogarLista(ateOCap10('A'), ROTEIRO_A10.slice(0, ROTEIRO_A10.findIndex(([id]) => id === 'c10-brasa')));
+    const resp = ROTEIRO_A10.find(([id]) => id === 'c10-brasa')![1];
+    expect(texto({ ...c10, flags: { ...c10.flags, dunstan_obeyed: true } }, 'c10-brasa', resp)).toContain('Eu dei os nomes');
+    expect(texto({ ...c10, flags: { ...c10.flags, dunstan_lied: true } }, 'c10-brasa', resp)).toContain('A rachadura já estava ali');
+    expect(texto(c10, 'c10-brasa', resp)).toContain('Luta assim mesmo');
+    const cinzas = jogarLista(c10, ROTEIRO_A10.slice(1, 2));
+    const r2 = ROTEIRO_A10.find(([id]) => id === 'c10-cinzas')![1];
+    expect(texto({ ...cinzas, flags: { ...cinzas.flags, dunstan_obeyed: true } }, 'c10-cinzas', r2)).toContain('Eu os abençoei');
+  });
+
+  it('IN-08: três pistas, a guilda e o destino do mapa; só a cópia a Godric na Rota A dá Saber; o eco no conselho do Cap. IX', () => {
+    const a = regresso('A');
+    const loja = jogar(a, 'sec-in08-loja', [['rotas', 'data']]);
+    expect(loja.flags.in08_clues).toBe(2);
+    expect(() => jogar(loja, 'sec-in08-prensa', ['b', 'a'])).toThrow();
+    expect(jogar(loja, 'sec-in08-prensa', ['a', 'a']).flags).toMatchObject({ in08_clues: 3, map_restored: true });
+    const godricA = jogar(loja, 'sec-in08-prensa', ['c', 'c']);
+    expect(godricA.flags.map_private).toBe(true);
+    expect(godricA.tendenciaSecundaria.saber).toBe(1);
+    expect(() => jogar(loja, 'sec-in08-prensa', ['c', 'c-b'])).toThrow();
+    const lojaB = jogar(regresso('B'), 'sec-in08-loja', [['rotas', 'tinta']]);
+    const godricB = jogar(lojaB, 'sec-in08-prensa', ['c', 'c-b']);
+    expect(godricB.flags.map_private).toBe(true);
+    expect(godricB.tendenciaSecundaria.saber ?? 0).toBe(0);
+    const c9 = jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([id]) => id === 'c09-equipe')));
+    expect(texto({ ...c9, flags: { ...c9.flags, map_restored: true } }, 'c09-equipe', ['c'])).toContain('o corredor do leste fecha o desenho');
+    expect(texto(c9, 'c09-equipe', ['c'])).toContain('este mapa mente');
+  });
+});

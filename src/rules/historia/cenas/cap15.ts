@@ -284,6 +284,7 @@ const EPILOGOS: CenaDaHistoria = {
     // Edran
     ...carta('edran', [
       [{ morto: 'edran' }, 'Edran. O terreno perto de Trigalva ficou sem dono. Alguém planta ali mesmo assim, toda primavera.'],
+      [{ flag: { id: 'partiu_com', igual: 'edran' }, ou: [{ flag: { id: 'widow_jar' } }] }, 'Edran. Vive no terreno com você. Na primeira primavera, a viúva Hedda Lark mandou de Salgueira uma jarra de mel. Está na janela, cheia de flores do campo.'],
       [{ flag: { id: 'partiu_com', igual: 'edran' } }, 'Edran. Vive no terreno com você. Plantou alguma coisa que ainda não deu, e fala dela todo dia.'],
       [{ flag: { id: 'final', igual: 'poder' } }, 'Edran. Recusou o fogo e foi embora antes de você voltar. Mandou dizer que o terreno continua lá.'],
     ], 'Edran. Voltou para o terreno. Diz que deu certo, e que agora a gente planta alguma coisa.', 'godric'),

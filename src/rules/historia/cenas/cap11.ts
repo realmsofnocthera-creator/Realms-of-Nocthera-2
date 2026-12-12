@@ -59,6 +59,9 @@ const NOMES: CenaDaHistoria = {
     { rotulo: 'passaro', tipo: 'narracao', texto: 'Vesemir se ajoelha na terra nova e deixa ali um pássaro de madeira, pequeno, gasto nas asas. Era da irmã dele.' },
     { tipo: 'fala', quem: 'vesemir', texto: '(para a cova, não para você) Alguém precisa guardar os que não têm mais quem os guarde.' },
     { tipo: 'narracao', texto: 'Pela primeira vez, ele fala com a morta em vez de fugir de uma criança.' },
+    // eco da PE-05 (A Irmã de Vesemir)
+    { tipo: 'ramo', casos: [{ condicao: { vista: 'sec-pe05-campo' }, ir: 'danka' }], senao: 'fim' },
+    { rotulo: 'danka', tipo: 'narracao', texto: 'Ele sabe fazer isso agora. Já fez uma vez, num campo de Eldraven, diante de um nome novo numa pedra.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'O vento passa pelos galhos queimados do salgueiro e faz o mesmo barulho de sempre.' },
   ],
 };
@@ -135,9 +138,17 @@ const GODRIC: CenaDaHistoria = {
   condicao: { vista: 'c11-edran' },
   fundo: 'sala-godric',
   telas: [
+    // ecos da PE-02 (O Jantar de Godric) e da PE-03 (As Cartas de Loric)
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'godric_came' } }, ir: 'jantou' }], senao: 'cadeira' },
+    { rotulo: 'jantou', tipo: 'fala', quem: 'godric', texto: '(sem tirar os olhos dos papéis) Eu jantei. Uma vez. (pausa) Maren fez o ensopado de cevada. Eu devia ter ido mais.' },
+    { rotulo: 'cadeira', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'maren_chair', igual: 'ended' } }, ir: 'sem-cadeira' }], senao: 'cartas' },
+    { rotulo: 'sem-cadeira', tipo: 'narracao', texto: 'Você lembra da cozinha dos Hawkins. A terceira cadeira já não está mais na mesa.' },
+    { rotulo: 'cartas', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'loric_letters_shared' } }, ir: 'loric' }], senao: 'destino' },
+    { rotulo: 'loric', tipo: 'fala', quem: 'godric', texto: 'Loric escreveu sete cartas e eu li todas com você. (quase sorri) Ele estava certo numa coisa: não se faz isso sozinho.' },
     // regra proposta no CAP_XI.md: amparado (35 ou mais e ficou com ele no Cap. X); corrompido (guardou o parasita ou
     // foi deixado sozinho para seguir a vanguarda); obcecado no resto
     {
+      rotulo: 'destino',
       tipo: 'ramo',
       casos: [
         { condicao: { flag: { id: 'godric_amparado' } }, ir: 'amparado' },

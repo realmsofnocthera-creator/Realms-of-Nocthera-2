@@ -277,7 +277,12 @@ const EQUIPE: CenaDaHistoria = {
   telas: [
     { tipo: 'narracao', texto: 'Godric pregou o mapa do Sul na parede, cheio de linhas a carvão: as rotas das migrações, uma por semana.' },
     { tipo: 'fala', quem: 'godric', texto: 'Todas convergem. Aqui. (bate o dedo no alto do mapa) As Montanhas Geladas de Althor. Os parasitas que saíram dos doentes rastejavam para lá também.' },
-    ramoDoProtetor('sabe', 'errada'),
+    // eco da IN-08 (O Mapa Adulterado): o corredor do leste está inteiro, ou falta
+    { tipo: 'ramo', casos: [{ condicao: { ou: [{ flag: { id: 'map_restored' } }, { flag: { id: 'map_private' } }] }, ir: 'leste-inteiro' }], senao: 'leste-falta' },
+    { rotulo: 'leste-inteiro', tipo: 'narracao', texto: 'Ao lado, a cópia de Bastian Orme com as rotas do leste. Godric liga as linhas com carvão: o corredor do leste fecha o desenho. Não sobra dúvida.' },
+    { tipo: 'ir', ir: 'convergem' },
+    { rotulo: 'leste-falta', tipo: 'fala', quem: 'godric', texto: '(franzindo a testa para o canto direito) Estranho. O leste está vazio demais. Ou os bichos evitam o leste, ou este mapa mente.' },
+    { rotulo: 'convergem', ...ramoDoProtetor('sabe', 'errada') },
     { rotulo: 'errada', tipo: 'fala', quem: 'godric', texto: '(tirando os óculos) O dragão morreu e o fenômeno continua. A hipótese estava errada. (olha para você) A nossa. A minha.' },
     { tipo: 'narracao', texto: 'Ninguém fala. Todos olham para você. O peso volta inteiro para as suas mãos.' },
     { tipo: 'ir', ir: 'cada' },

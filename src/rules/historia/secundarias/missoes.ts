@@ -163,6 +163,78 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'Alguém se esconde num sótão atrás do poço de Salgueira e deixou um bilhete na sua porta: "Preciso de ajuda para entrar e sair de um lugar. Sem magia."',
     conclusao: 'sec-pe13-poco',
   },
+  // ---------------------------------------------------------------- lote S4
+  // O plano abre estas no Cap. VII, mas no jogo o Cap. VII inteiro é na serra: abrem com o regresso a Salgueira
+  // (Cap. VIII, dia 1), e a janela fica a do plano (proposta, a confirmar).
+  {
+    id: 'sec-pe-02',
+    codigo: 'PE-02',
+    titulo: 'A Cadeira Vazia',
+    categoria: 'personagem',
+    abre: 8,
+    ate: 9,
+    // "perdida se o Guardião a magoou antes": Maren abaixo de 10 (proposta, no lugar de "≥ 8 e < 10 ao fim do VII")
+    condicao: { vista: 'c08-regresso', vivo: 'godric', relacao: { npc: 'maren', minimo: 10 } },
+    gancho: 'Maren põe a mesa para Godric toda noite. Pediu uma coisa: que o marido venha jantar, ou que ela possa parar de esperar.',
+    conclusao: 'sec-pe02-jantar',
+  },
+  {
+    id: 'sec-pe-03',
+    codigo: 'PE-03',
+    titulo: 'As Cartas de Loric',
+    categoria: 'personagem',
+    abre: 8,
+    ate: 9,
+    // Godric ≥ 20 é o limiar em que ele conta de Loric (Cap. VI)
+    condicao: { rota: 'A', vista: 'c08-regresso', vivo: 'godric', relacao: { npc: 'godric', minimo: 20 } },
+    gancho: 'Godric guarda uma caixa fechada do pai, Loric, há décadas. Pediu que você esteja presente quando ele a abrir.',
+    conclusao: 'sec-pe03-cartas',
+  },
+  {
+    id: 'sec-pe-05',
+    codigo: 'PE-05',
+    titulo: 'A Irmã Sem Túmulo',
+    categoria: 'personagem',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso', vivo: 'vesemir', relacao: { npc: 'vesemir', minimo: 20 } },
+    gancho: 'Vesemir quer saber onde a irmã foi enterrada. "Não preciso que você fale. Preciso de alguém que veja."',
+    conclusao: 'sec-pe05-campo',
+  },
+  {
+    id: 'sec-pe-06',
+    codigo: 'PE-06',
+    titulo: 'Quem Conhece o Doente',
+    categoria: 'personagem',
+    abre: 8,
+    ate: 8,
+    // só antes do ritual da cura (Cap. VIII, dia 3)
+    condicao: { rota: 'A', vista: 'c08-regresso', naoVista: 'c08-voz', relacao: { npc: 'nerys', minimo: 10 } },
+    gancho: 'Nerys avisa que a voz da cura só segura quem conhece o doente. "O que Edran faz quando acha que ninguém está olhando?"',
+    conclusao: 'sec-pe06-nerys',
+  },
+  {
+    id: 'sec-pe-08',
+    codigo: 'PE-08',
+    titulo: 'O Santuário de Dunstan',
+    categoria: 'personagem',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso', vivo: 'dunstan', relacao: { npc: 'dunstan', minimo: 10 } },
+    gancho: 'Dunstan quer reerguer o telhado do santuário do Sol, na Estação, e pediu uma mão.',
+    conclusao: 'sec-pe08-visitante',
+  },
+  {
+    id: 'sec-in-08',
+    codigo: 'IN-08',
+    titulo: 'O Mapa Adulterado',
+    categoria: 'investigacao',
+    abre: 8,
+    ate: 8,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'Um cartógrafo de Eldraven estranha o próprio trabalho: "Meu mapa mudou. Eu não o mudei."',
+    conclusao: 'sec-in08-prensa',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));

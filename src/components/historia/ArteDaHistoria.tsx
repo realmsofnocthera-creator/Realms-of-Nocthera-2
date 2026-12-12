@@ -298,6 +298,42 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <Brilho x={131} y={25} r={22} cor="#cfe0f0" forca={0.12} />
     </>
   ),
+  cozinha: () => (
+    <>
+      <Parede cor="#4a3a2a" escura="#2a1f14" nivel={60} />
+      <R x={110} y={12} w={36} h={34} c="#2a1e14" />
+      <R x={114} y={30} w={28} h={16} c="#1a120a" />
+      <Brilho x={128} y={40} r={18} cor="#f0a050" forca={0.18} />
+      <R x={120} y={38} w={16} h={6} c="#c8682a" />
+      <R x={16} y={14} w={40} h={3} c="#5a4632" />
+      {[18, 28, 38, 48].map((x) => <R key={x} x={x} y={8} w={6} h={6} c="#8a7a6a" />)}
+      <R x={30} y={52} w={74} h={6} c="#6a4a2c" />
+      <R x={34} y={58} w={4} h={14} c="#3a2614" />
+      <R x={96} y={58} w={4} h={14} c="#3a2614" />
+      {[40, 62, 84].map((x) => <R key={x} x={x} y={49} w={12} h={3} c="#d8ccb0" />)}
+      <R x={66} y={42} w={2} h={7} c="#e8e0c8" />
+      <R x={66} y={40} w={2} h={2} c="#fcd34d" />
+      <Brilho x={67} y={41} r={16} cor="#fcd34d" forca={0.16} />
+      <R x={12} y={62} w={12} h={4} c="#5a4632" />
+      <R x={12} y={66} w={3} h={10} c="#3a2614" />
+    </>
+  ),
+  campo: () => (
+    <>
+      <Ceu de="#2a2f3a" para="#6a6a6a" chao="#3a4a2e" nivel={46} />
+      <R x={0} y={40} w={160} h={6} c="#4a5a3a" />
+      {[[14, 58, 22], [44, 64, 26], [80, 56, 20], [112, 66, 24], [136, 54, 18], [26, 74, 28], [92, 76, 26]].map(([x, y, w]) => (
+        <g key={`${x}-${y}`}>
+          <R x={x} y={y} w={w} h={4} c="#4e5e3a" />
+          <R x={x + 2} y={y - 2} w={w - 4} h={2} c="#5e6e46" />
+        </g>
+      ))}
+      <R x={60} y={34} w={2} h={12} c="#3a2a1a" />
+      <R x={56} y={36} w={10} h={2} c="#3a2a1a" />
+      <R x={128} y={30} w={3} h={16} c="#2a2a2a" />
+      <Brilho x={80} y={10} r={40} cor="#c8c8c8" forca={0.08} />
+    </>
+  ),
   jardim: () => (
     <>
       <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
@@ -496,6 +532,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   sineira: '#8a8a9a', estalajadeiro: '#7a5a3a', credor: '#9ab0b8',
   copeira: '#8a6a5a', noiva: '#6a8a9a', noivo: '#5a6a4a', moleiro: '#9a8a6a', 'irma-do-moleiro': '#7a6a8a', menestrel: '#a87a3a',
   ajudante: '#6a5a4a', 'mulher-do-pescador': '#5a7a6a',
+  escrivao: '#5a5a7a', viuva: '#7a5a5a', 'clerigo-itinerante': '#b8a878', cartografo: '#4a6a5a', impressora: '#6a4a6a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

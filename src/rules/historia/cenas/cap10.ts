@@ -121,8 +121,23 @@ const BRASA: CenaDaHistoria = {
     { rotulo: 'sairam', tipo: 'narracao', texto: 'Metade da vila já está na trilha da floresta. As carroças de Dunstan voltam vazias, uma vez, duas, para buscar mais.' },
     { rotulo: 'dunstan', tipo: 'narracao', texto: 'Dunstan Stroud vê o fogo nascer debaixo do estandarte da Igreja. Algo nele se parte, devagar, como uma viga.' },
     { tipo: 'fala', quem: 'dunstan', texto: '(arrancando uma forquilha da cerca) Eu rezei a vida inteira para essa gente.' },
-    { tipo: 'narracao', texto: 'Ele luta pela vila. Não é soldado. Luta assim mesmo.' },
-    { tipo: 'narracao', texto: 'Wren sabe onde as crianças menores se escondem quando têm medo: no sótão da escola. Sempre soube. Ela corre para lá, contra a fumaça.' },
+    // eco da PE-08 (O Santuário de Dunstan): a fé se parte de um jeito ou de outro
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'dunstan_obeyed' } }, ir: 'dunstan-deu' },
+        { condicao: { flag: { id: 'dunstan_lied' } }, ir: 'dunstan-mentiu' },
+      ],
+      senao: 'dunstan-luta',
+    },
+    { rotulo: 'dunstan-deu', tipo: 'narracao', texto: 'No meio da rua, ele vê o irmão Mathis Oren entre os homens do estandarte, com o livro de capa de couro aberto. A forquilha cai da mão de Dunstan.' },
+    { tipo: 'fala', quem: 'dunstan', texto: '(sem voz) Eu dei os nomes.' },
+    { tipo: 'narracao', texto: 'Ele fica parado no meio da fumaça até um vizinho puxá-lo pelo braço. Não luta. Não consegue.' },
+    { tipo: 'ir', ir: 'wren' },
+    { rotulo: 'dunstan-mentiu', tipo: 'narracao', texto: 'A rachadura já estava ali desde a manhã do santuário. Agora ela só termina de abrir. Ele luta pela vila sem rezar, com os dentes cerrados.' },
+    { tipo: 'ir', ir: 'wren' },
+    { rotulo: 'dunstan-luta', tipo: 'narracao', texto: 'Ele luta pela vila. Não é soldado. Luta assim mesmo.' },
+    { rotulo: 'wren', tipo: 'narracao', texto: 'Wren sabe onde as crianças menores se escondem quando têm medo: no sótão da escola. Sempre soube. Ela corre para lá, contra a fumaça.' },
     {
       tipo: 'ramo',
       casos: [{ condicao: { flag: { id: 'wren_lessons', minimo: 3 } }, ir: 'licoes' }],
@@ -198,6 +213,9 @@ const CINZAS: CenaDaHistoria = {
     { rotulo: 'mapa', tipo: 'narracao', texto: 'Dobrado no meio, o mapa do norte que vocês desenharam na varanda. Os nomes que ela inventou. No canto, a anotação: "Para quando formos."' },
     { rotulo: 'dunstan', tipo: 'narracao', texto: 'Dunstan está sentado ao lado do portão queimado, com um braço enfaixado e a forquilha quebrada no colo. Está vivo. Não parece saber disso.' },
     { tipo: 'fala', quem: 'dunstan', texto: '(sem levantar os olhos) Eu vi quem acendeu. (pausa) Eu batizei os filhos dele.' },
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'dunstan_obeyed' } }, ir: 'abencoei' }], senao: 'fim-portao' },
+    { rotulo: 'abencoei', tipo: 'fala', quem: 'dunstan', texto: 'O irmão Mathis prometeu que ia abençoar quem ouviu o som. (olha para as casas queimadas) Eu dei os nomes. Eu os abençoei.' },
+    { rotulo: 'fim-portao', tipo: 'narracao', texto: 'O disco de cobre do santuário da Estação, longe dali, continua no lugar. Ele não pergunta por ele.' },
   ],
 };
 

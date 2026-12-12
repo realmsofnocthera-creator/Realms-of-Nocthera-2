@@ -77,6 +77,15 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'ajudante', nome: 'Wat Ferrow', inicial: 10, apelido: 'senhor', cor: '#6a5a4a' },
   // IN-01: a mulher do pescador desaparecido de Namar (FIG-9)
   { id: 'mulher-do-pescador', nome: 'Mirri Mossop', inicial: 10, apelido: 'forasteiro', cor: '#5a7a6a' },
+  // PE-05: o escrivão da paróquia de Eldraven (SEC-3)
+  { id: 'escrivao', nome: 'Silas Brook', inicial: 10, apelido: 'senhor', cor: '#5a5a7a' },
+  // PE-06: a viúva do antigo companheiro de Edran (SEC-4)
+  { id: 'viuva', nome: 'Hedda Lark', inicial: 10, apelido: 'moço', cor: '#7a5a5a' },
+  // PE-08: o clérigo itinerante, sincero, que coleta os nomes (SEC-6)
+  { id: 'clerigo-itinerante', nome: 'Irmão Mathis Oren', inicial: 10, apelido: 'irmão', cor: '#b8a878' },
+  // IN-08: o cartógrafo e a impressora de Eldraven (FIG-23 e FIG-24)
+  { id: 'cartografo', nome: 'Bastian Orme', inicial: 10, apelido: 'senhor', cor: '#4a6a5a' },
+  { id: 'impressora', nome: 'Ida Fell', inicial: 10, apelido: 'freguês', cor: '#6a4a6a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

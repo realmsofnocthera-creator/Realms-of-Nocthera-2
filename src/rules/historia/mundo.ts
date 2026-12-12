@@ -68,6 +68,9 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'quadro-de-avisos', rotulo: 'Quadro de avisos', tipo: 'objeto', x: 64, y: 30, observacao: 'Escala de vigias, uma lista de animais avistados fora do território e, embaixo, a letra de Wren: "os pássaros pararam".' },
       // Cap. V (Rota A): a volta à Estação
       { id: 'patio-da-estacao', rotulo: 'Pátio', tipo: 'lugar', x: 32, y: 70, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'O pátio está cheio de gente de fora. Dunstan conta as barracas como quem conta goteiras.' },
+      // PE-03: o quarto dos fundos, com a caixa de Loric; PE-08: o santuário do Sol que Dunstan reforma (só com cena)
+      { id: 'quarto-de-godric', rotulo: 'Quarto dos fundos', tipo: 'porta', x: 8, y: 22 },
+      { id: 'santuario-do-sol', rotulo: 'Santuário do Sol', tipo: 'lugar', x: 86, y: 64 },
     ],
   },
   {
@@ -136,6 +139,9 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // PE-13: o sótão atrás do poço, onde Tobias se esconde, e o caminho de Brejo-Alto (só aparecem com cena)
       { id: 'sotao-atras-do-poco', rotulo: 'Sótão atrás do poço', tipo: 'porta', x: 36, y: 62 },
       { id: 'caminho-de-brejo-alto', rotulo: 'Caminho de Brejo-Alto', tipo: 'lugar', x: 8, y: 66 },
+      // PE-02: a cozinha dos Hawkins, com a cadeira de Godric; PE-06: a casa da viúva (só aparecem com cena)
+      { id: 'cozinha-dos-hawkins', rotulo: 'Cozinha dos Hawkins', tipo: 'porta', x: 74, y: 78 },
+      { id: 'casa-da-viuva', rotulo: 'Casa da viúva', tipo: 'porta', x: 88, y: 62 },
       // PE-07: a taverna do Vau, onde o menestrel canta o Velho Cobre (só aparece com cena)
       { id: 'taverna-do-vau', rotulo: 'Taverna do Vau', tipo: 'porta', x: 10, y: 34 },
       // Cap. VIII: a praça, onde Cassian chega e a festa acontece
@@ -219,6 +225,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'trilha-da-serra', rotulo: 'Trilha para o norte', tipo: 'lugar', x: 50, y: 18 },
       // IN-01: a casa do pescador de lanternas que sumiu (só aparece com cena)
       { id: 'casa-do-pescador', rotulo: 'Casa do pescador', tipo: 'porta', x: 80, y: 30 },
+      // PE-06: a horta de Nerys, onde ela pede as três memórias (só aparece com cena)
+      { id: 'horta-de-nerys', rotulo: 'Horta de Nerys', tipo: 'lugar', x: 60, y: 82 },
     ],
   },
   {
@@ -395,16 +403,22 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 90,
     y: 58,
     fundo: 'cidade',
-    // IN-03 (lote S3): Piers chama o Guardião a Eldraven nos Caps. V–VIII, enquanto a missão não acaba; volta no IX
-    visivel: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 5, maximo: 8 }, relacao: { npc: 'piers', minimo: 10 }, naoVista: 'sec-in03-livro', ou: [{ rota: 'A' }, { rota: 'B' }] }] },
-    aberta: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 5, maximo: 8 }, relacao: { npc: 'piers', minimo: 10 }, naoVista: 'sec-in03-livro', ou: [{ rota: 'A' }, { rota: 'B' }] }] },
+    // IN-03 (lote S3): Piers chama o Guardião a Eldraven nos Caps. V–VII, enquanto a missão não acaba; a partir do VIII
+    // fica aberta para todos (lote S4: PE-05 e IN-08, no regresso da serra)
+    visivel: { ou: [{ capitulo: { minimo: 8 } }, { capitulo: { minimo: 5, maximo: 7 }, relacao: { npc: 'piers', minimo: 10 }, naoVista: 'sec-in03-livro', ou: [{ rota: 'A' }, { rota: 'B' }] }] },
+    aberta: { ou: [{ capitulo: { minimo: 8 } }, { capitulo: { minimo: 5, maximo: 7 }, relacao: { npc: 'piers', minimo: 10 }, naoVista: 'sec-in03-livro', ou: [{ rota: 'A' }, { rota: 'B' }] }] },
     trancada: 'O mercado de Eldraven ainda não está no seu caminho.',
     pontos: [
       { id: 'banca-de-piers', rotulo: 'Banca de Piers', tipo: 'pessoa', x: 30, y: 62 },
       { id: 'tenda-de-ilse', rotulo: 'Tenda roxa', tipo: 'porta', x: 74, y: 56, condicao: { capitulo: { minimo: 9 } }, observacao: 'A tenda está fechada. Do lado de dentro, alguém embaralha cartas.' },
-      { id: 'campo-dos-sem-pedra', rotulo: 'Campo dos Sem-Pedra', tipo: 'lugar', x: 52, y: 26, condicao: { capitulo: { minimo: 9 } }, observacao: 'O cemitério dos que morreram sem família para pagar uma pedra. Montes de terra, sem nome nenhum.' },
+      // PE-05 abre o campo antes do Cap. IX, depois do registro da paróquia
+      { id: 'campo-dos-sem-pedra', rotulo: 'Campo dos Sem-Pedra', tipo: 'lugar', x: 52, y: 26, condicao: { ou: [{ capitulo: { minimo: 9 } }, { vista: 'sec-pe05-registro' }] }, observacao: 'O cemitério dos que morreram sem família para pagar uma pedra. Montes de terra, sem nome nenhum.' },
       // IN-03: o escritório do escriturário morto (só aparece com cena)
       { id: 'escritorio-do-escrivao', rotulo: 'Escritório do escriturário', tipo: 'porta', x: 16, y: 34 },
+      // PE-05: o registro da paróquia; IN-08: a loja do cartógrafo e a prensa (só aparecem com cena)
+      { id: 'registro-da-paroquia', rotulo: 'Registro da paróquia', tipo: 'porta', x: 86, y: 30 },
+      { id: 'loja-do-cartografo', rotulo: 'Loja do cartógrafo', tipo: 'porta', x: 14, y: 76 },
+      { id: 'prensa-de-eldraven', rotulo: 'Prensa', tipo: 'porta', x: 62, y: 80 },
     ],
   },
 ];

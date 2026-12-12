@@ -177,7 +177,8 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'ansel', tipo: 'E', capitulo: 13, valores: ['livre', 'morto'] },
   { id: 'quem_chamou_ansel', tipo: 'E', capitulo: 13, valores: ['godric', 'dunstan', 'rhys', 'vesemir'] },
   { id: 'diario_de_ansel', tipo: 'B', capitulo: 13 },
-  { id: 'danka', tipo: 'E', capitulo: 13, valores: ['segurou', 'ouviu', 'perguntou'] },
+  // 'nomeou' vem do eco do PE-05 (A Irmã Sem Túmulo): com `danka_named`, Vesemir resiste sozinho (proposta)
+  { id: 'danka', tipo: 'E', capitulo: 13, valores: ['segurou', 'ouviu', 'perguntou', 'nomeou'] },
   { id: 'vesemir_esvaziado', tipo: 'N', capitulo: 13, maximo: 3 },
   { id: 'primeira_chama', tipo: 'B', capitulo: 13 },
 
@@ -253,6 +254,26 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'tobias_book', tipo: 'B', capitulo: 6 },
   { id: 'seen_by_church', tipo: 'B', capitulo: 6 },
   { id: 'tobias_ward_stay', tipo: 'B', capitulo: 8 },
+  // lote S4 (missões do Cap. VIII; o Cap. VII inteiro é na serra)
+  { id: 'pe02_recado', tipo: 'E', capitulo: 8, valores: ['seco', 'verdade', 'mentira'] },
+  { id: 'godric_came', tipo: 'B', capitulo: 8 },
+  { id: 'godric_came_late', tipo: 'B', capitulo: 8 },
+  { id: 'maren_chair', tipo: 'E', capitulo: 8, valores: ['kept', 'ended'] },
+  { id: 'maren_lied_to', tipo: 'B', capitulo: 8 },
+  { id: 'loric_letters_shared', tipo: 'B', capitulo: 8 },
+  { id: 'loric_letters_burned', tipo: 'B', capitulo: 8 },
+  { id: 'danka_grave', tipo: 'B', capitulo: 8 },
+  { id: 'danka_named', tipo: 'B', capitulo: 8 },
+  { id: 'danka_stone', tipo: 'E', capitulo: 8, valores: ['pago', 'esculpido', 'nada'] },
+  { id: 'edran_known', tipo: 'N', capitulo: 8, maximo: 3 },
+  { id: 'widow_jar', tipo: 'B', capitulo: 8 },
+  { id: 'edran_told_jar', tipo: 'B', capitulo: 8 },
+  { id: 'dunstan_lied', tipo: 'B', capitulo: 8 },
+  { id: 'dunstan_obeyed', tipo: 'B', capitulo: 8 },
+  { id: 'in08_clues', tipo: 'N', capitulo: 8, maximo: 3 },
+  { id: 'map_restored', tipo: 'B', capitulo: 8 },
+  { id: 'map_hidden', tipo: 'B', capitulo: 8 },
+  { id: 'map_private', tipo: 'B', capitulo: 8 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));
