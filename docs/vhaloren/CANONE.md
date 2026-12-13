@@ -79,6 +79,13 @@ Nomes, níveis e sistema de regras **[EM ABERTO]**.
 - **Objetivo intermediário:** explorar outras regiões, ganhar força e recursos, e um dia enfrentar Maria.
 - **Percurso já feito:** chegada → Cidade Baixa → região comercial → um NPC avisou que o Centro exige uma chave → descobriram que a chave está na Torre do Relógio.
 
+## 6b. Progresso da mesa depois da derrota **[ESTABELECIDO]**
+
+- **O Antigo Aqueduto foi concluído.** No puzzle final (o relógio) os caçadores ganharam **a Garra de Besta** (uma arma) e **a Chave do Jardim**. Desenho da área em `ANTIGO_AQUEDUTO.md`.
+- **O Jardim** (Cidade Alta, ao lado da Igreja e da Torre do Relógio, sem saída, com um futuro NPC) agora **tem chave** nas mãos dos caçadores.
+- **Próxima área:** o **Cemitério do Último Sino** (Periferia, sem saída).
+- **A chave do Centro** continua com Lady Maria.
+
 ## 7. Geografia **[ESTABELECIDO]**
 
 Mapa semiaberto, de progressão horizontal.

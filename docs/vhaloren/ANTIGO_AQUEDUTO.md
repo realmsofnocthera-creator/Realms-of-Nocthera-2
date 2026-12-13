@@ -1,6 +1,6 @@
 # VHALOREN — O ANTIGO AQUEDUTO (versão enxuta)
 
-**Status:** **[PROPOSTA]** para aprovação do mestre. Nada aqui fecha a verdade da calamidade.
+**Status:** **[ESTABELECIDO]** como jogado: o Aqueduto foi **concluído** na mesa, e o final dele é a Garra de Besta e a Chave do Jardim. O resto do documento é o desenho da área. Nada aqui fecha a verdade da calamidade.
 
 **Formato:** só o que **pode acontecer**, os **itens**, os **inimigos** e os **testes**. Os **puzzles** ficam todos na **última área (A3)** e são os dos jogos *Silent Hill* e *Resident Evil*, com a mecânica igual e só a estética e os textos trocados.
 
@@ -169,7 +169,10 @@ Os três vêm dos jogos. **A lógica é a do original**; mudam só os textos e a
 - **Se algum jogador conhece o jogo,** troque o horário e as setas (a lógica não muda).
 - **Adereço:** desenhar o mostrador num papel e uma folha com as três setas.
 
-**O item final (a escolher):** *Lente Pálida*, um disco de cristal frio, **gelado ao toque**. Quem **olha através dela** vê **o que está oculto** (marcas, rastros, seres que a vista comum não alcança) e **ganha Lucidez**; o preço é que **o que está oculto também o vê**. Encaixa no **olho do teto de A2** (efeito para o mestre definir). Alternativas: (a) uma **arma de caçador** especial, mais forte que as comuns; (b) a **Chave do Cemitério do Último Sino**, que liga este ramo à outra região sem saída; (c) um **Selo da prefeitura** que abre portas de serviço da cidade.
+**O item final [ESTABELECIDO na mesa]:** dentro do relógio, o mestre entregou aos jogadores **a Garra de Besta** (uma **arma**) e **a Chave do Jardim**.
+- **Garra de Besta:** a ficha da arma (tipo, dano, o que faz) ainda não está escrita; depende do sistema de regras.
+- **Chave do Jardim:** abre o **Jardim** da Cidade Alta (ramo sem saída, ao lado da Igreja e da Torre do Relógio; ver o `CANONE.md`).
+- **Ideia reserva, não usada:** a *Lente Pálida*, um cristal que revela o oculto e dá Lucidez (quem olha através dela também é visto). Pode servir em outra área.
 
 ---
 
@@ -186,7 +189,6 @@ Os três vêm dos jogos. **A lógica é a do original**; mudam só os textos e a
 ## Decisões para o mestre
 
 1. **O sistema de regras e o nível dos caçadores,** para converter inimigos e testes em números.
-2. **O item final** (Lente Pálida, Chave do Cemitério ou Selo da prefeitura).
 3. **O horário do relógio:** o original (9:10:15) ou um novo.
 4. **Lady Maria no Aqueduto:** quer uma pista dela aqui? (Eu tirei a marca de lâmina; posso recolocá-la.)
 5. **Os Lampadeiros** como trabalhadores deformados (sobrenatural leve) ou um mecanismo comum.
