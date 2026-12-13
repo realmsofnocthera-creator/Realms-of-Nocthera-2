@@ -334,6 +334,57 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <Brilho x={80} y={10} r={40} cor="#c8c8c8" forca={0.08} />
     </>
   ),
+  cascos: () => (
+    <>
+      <Ceu de="#2a2a36" para="#8a7a6a" chao="#4a3e2e" nivel={44} />
+      <R x={0} y={40} w={160} h={4} c="#5a4e3a" />
+      <polygon points="8,64 20,48 58,46 64,62" fill="#3a2a1c" />
+      {[16, 24, 32, 40, 48].map((x) => <R key={x} x={x} y={44} w={2} h={10} c="#2a1e12" />)}
+      <R x={34} y={20} w={2} h={28} c="#2a1e12" />
+      <R x={28} y={26} w={14} h={2} c="#2a1e12" />
+      <polygon points="88,70 96,52 140,50 150,68" fill="#4a3624" />
+      <R x={112} y={30} w={2} h={22} c="#2a1e12" />
+      <polygon points="114,30 126,38 114,44" fill="#6a5a4a" />
+      <polygon points="66,58 74,50 84,52 82,60" fill="#3a2a1c" />
+      <R x={0} y={72} w={160} h={18} c="#3a3022" />
+      {[[10, 76], [50, 80], [96, 78], [134, 82]].map(([x, y]) => <R key={`${x}-${y}`} x={x} y={y} w={14} h={2} c="#4e4230" />)}
+      <R x={70} y={66} w={8} h={2} c="#6a6a7a" />
+    </>
+  ),
+  hospital: () => (
+    <>
+      <Parede cor="#7a7468" escura="#4a463e" nivel={58} />
+      <R x={70} y={8} w={20} h={24} c="#5a5448" />
+      <R x={72} y={10} w={16} h={20} c="#c8d0d8" />
+      <Brilho x={80} y={20} r={26} cor="#e8eef4" forca={0.14} />
+      {[8, 40, 98, 130].map((x) => (
+        <g key={x}>
+          <R x={x} y={50} w={24} h={8} c="#e0dccc" />
+          <R x={x} y={48} w={6} h={4} c="#f0ece0" />
+          <R x={x} y={58} w={2} h={8} c="#3a3228" />
+          <R x={x + 22} y={58} w={2} h={8} c="#3a3228" />
+        </g>
+      ))}
+      <R x={76} y={46} w={8} h={20} c="#c8c0a8" />
+      <R x={77} y={40} w={6} h={6} c="#c9a886" />
+      <R x={0} y={74} w={160} h={16} c="#5a544a" />
+    </>
+  ),
+  cela: () => (
+    <>
+      <Parede cor="#3a3834" escura="#1e1c1a" nivel={62} />
+      {[10, 26, 42, 58, 74, 90, 106, 122, 138].map((x, i) => <R key={x} x={x} y={14 + (i % 2) * 14} w={14} h={1} c="#2a2826" />)}
+      <R x={110} y={12} w={14} h={10} c="#1a1a1e" />
+      {[112, 116, 120].map((x) => <R key={x} x={x} y={12} w={1} h={10} c="#5a5a5a" />)}
+      <Brilho x={117} y={16} r={14} cor="#8a9aaa" forca={0.12} />
+      <R x={0} y={62} w={160} h={28} c="#4a4232" />
+      {[[24, 68], [40, 70], [56, 68]].map(([x, y]) => <R key={`${x}-${y}`} x={x} y={y} w={8} h={3} c="#3a3226" />)}
+      <R x={86} y={66} w={6} h={2} c="#e8e0c8" />
+      <R x={88} y={62} w={2} h={4} c="#e8e0c8" />
+      <Brilho x={89} y={64} r={10} cor="#fcd34d" forca={0.12} />
+      {[20, 36, 52, 68].map((x) => <R key={x} x={x} y={0} w={3} h={90} c="#1a1816" />)}
+    </>
+  ),
   jardim: () => (
     <>
       <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
@@ -533,6 +584,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   copeira: '#8a6a5a', noiva: '#6a8a9a', noivo: '#5a6a4a', moleiro: '#9a8a6a', 'irma-do-moleiro': '#7a6a8a', menestrel: '#a87a3a',
   ajudante: '#6a5a4a', 'mulher-do-pescador': '#5a7a6a',
   escrivao: '#5a5a7a', viuva: '#7a5a5a', 'clerigo-itinerante': '#b8a878', cartografo: '#4a6a5a', impressora: '#6a4a6a',
+  neta: '#8a7a6a', 'primo-de-odo': '#5a7a8a', mascarado: '#d8d0c0', 'irma-de-enfermaria': '#c8c0a8', carcereiro: '#5a4a3a', prefeito: '#7a6a5a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

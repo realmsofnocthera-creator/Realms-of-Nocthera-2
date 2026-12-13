@@ -274,6 +274,22 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'map_restored', tipo: 'B', capitulo: 8 },
   { id: 'map_hidden', tipo: 'B', capitulo: 8 },
   { id: 'map_private', tipo: 'B', capitulo: 8 },
+  // lote S5 (as missões da Bacia de Elaris, também no regresso da serra)
+  { id: 'ex03_found', tipo: 'N', capitulo: 8, maximo: 3 },
+  { id: 'ships_letters', tipo: 'B', capitulo: 8 },
+  { id: 'ships_diary', tipo: 'B', capitulo: 8 },
+  { id: 'hc03_clues', tipo: 'N', capitulo: 8, maximo: 2 },
+  { id: 'siluro_killed', tipo: 'B', capitulo: 8 },
+  { id: 'siluro_moved', tipo: 'B', capitulo: 8 },
+  { id: 'siluro_waited', tipo: 'B', capitulo: 8 },
+  { id: 'dice_exposed', tipo: 'B', capitulo: 8 },
+  { id: 'dice_won', tipo: 'B', capitulo: 8 },
+  { id: 'dice_paid', tipo: 'B', capitulo: 8 },
+  { id: 'hospital_names', tipo: 'N', capitulo: 8, maximo: 11 },
+  { id: 'hospital_truth', tipo: 'E', capitulo: 8, valores: ['truth', 'lie', 'ask'] },
+  { id: 'aurelian_told_cure', tipo: 'B', capitulo: 8 },
+  { id: 'in02_clues', tipo: 'N', capitulo: 8, maximo: 3 },
+  { id: 'condemned_report', tipo: 'E', capitulo: 8, valores: ['cassian', 'aurelian', 'town', 'none'] },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

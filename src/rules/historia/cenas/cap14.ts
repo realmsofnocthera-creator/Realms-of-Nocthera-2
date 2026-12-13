@@ -95,6 +95,10 @@ const PIRA: CenaDaHistoria = {
       { tipo: 'narracao', texto: 'Aurelian passa pelos clérigos e se põe entre Cassian e o fogo, de braços abertos.' },
       { tipo: 'fala', quem: 'aurelian', texto: 'Cassian, basta.' },
       { tipo: 'fala', quem: 'cassian', texto: 'Enquanto houver quem abra a porta, nunca basta.' },
+    ], 'aurelian-onze'),
+    // eco do PE-14 (O Hospital Sem Nomes)
+    ...se('aurelian-onze', { flag: { id: 'aurelian_ally' }, vista: 'sec-pe14-chamada' }, [
+      { tipo: 'narracao', texto: 'Aurelian não reza. Começa a dizer nomes, um por um, como em Elaris: os onze do hospital e depois os da caravana. Alguns clérigos repetem com ele.' },
     ], 'teodor'),
     ...se('teodor', { flag: { id: 'teodor_witness' }, vivo: 'teodor' }, [
       { tipo: 'narracao', texto: 'O irmão Teodor sobe numa pedra e conta, alto, o que viu em Salgueira. Uns poucos clérigos baixam os turíbulos.' },

@@ -86,6 +86,14 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   // IN-08: o cartógrafo e a impressora de Eldraven (FIG-23 e FIG-24)
   { id: 'cartografo', nome: 'Bastian Orme', inicial: 10, apelido: 'senhor', cor: '#4a6a5a' },
   { id: 'impressora', nome: 'Ida Fell', inicial: 10, apelido: 'freguês', cor: '#6a4a6a' },
+  // lote S5, Bacia de Elaris: a neta que recebe a carta (FIG-27, EX-03), o primo de Odo e o mascarado (FIG-1 e FIG-2,
+  // NA-09), a irmã de enfermaria de Aurelian (SEC-7, PE-14), o carcereiro e o prefeito (FIG-10 e figurante, IN-02)
+  { id: 'neta', nome: 'Tilde Marsh', inicial: 10, apelido: 'moço', cor: '#8a7a6a' },
+  { id: 'primo-de-odo', nome: 'Pip Wickham', inicial: 10, apelido: 'amigo', cor: '#5a7a8a' },
+  { id: 'mascarado', nome: 'O mascarado', inicial: 5, apelido: 'freguês', cor: '#d8d0c0' },
+  { id: 'irma-de-enfermaria', nome: 'Irmã Brígida Hale', inicial: 10, apelido: 'Guardião', cor: '#c8c0a8' },
+  { id: 'carcereiro', nome: 'Hamm Coll', inicial: 10, apelido: 'senhor', cor: '#5a4a3a' },
+  { id: 'prefeito', nome: 'Osric Venn', inicial: 10, apelido: 'Guardião', cor: '#7a6a5a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

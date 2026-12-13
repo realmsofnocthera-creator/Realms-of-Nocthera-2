@@ -112,6 +112,10 @@ const CASSIAN: CenaDaHistoria = {
       { tipo: 'narracao', texto: 'A cortina da tenda se abre. Aurelian Vael, coberto de poeira da estrada, olha para o velho amigo.' },
       { tipo: 'fala', quem: 'aurelian', texto: 'Quarenta anos, Cassian. Eu rezei ao seu lado quarenta anos. (pausa) Benzer o fogo.' },
       { tipo: 'narracao', texto: 'Cassian não responde. Os dois ficam se olhando até a vela se apagar.' },
+    ], 'aurelian-onze'),
+    // eco do PE-14 (O Hospital Sem Nomes): a dissidência de Aurelian cita os onze nomes
+    ...se('aurelian-onze', { flag: { id: 'aurelian_ally' }, vista: 'sec-pe14-chamada' }, [
+      { tipo: 'fala', quem: 'aurelian', texto: '(antes de sair, sem se virar) Em Elaris eu disse onze nomes em voz alta, Cassian. Brennan. Fenn. A moça das cocheiras. Você sabe quantos nomes você já disse antes do fogo?' },
     ], 'fim'),
     { rotulo: 'fim', tipo: 'narracao', texto: 'Ao norte, as colunas da Grande Caça brilham na estrada, como uma procissão.' },
   ],

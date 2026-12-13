@@ -36,6 +36,9 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   { id: 'velho-cobre', nome: 'O Velho Cobre', categoriaCorporal: 'feral', vida: 1.1, ataque: 0.8 },
   // IN-01: o pescador chamado, quando o Guardião tenta tirá-lo da água à força (proposta)
   { id: 'pescador-chamado', nome: 'O pescador chamado', categoriaCorporal: 'organicoDesprotegido', vida: 0.8, ataque: 0.6 },
+  // HC-03: o siluro de Elaris, a velha cega presa nas raízes do cais, quando o Guardião escolhe matá-la (proposta:
+  // muita vida, quase nenhum ataque; ela mal se defende)
+  { id: 'siluro', nome: 'O siluro de Elaris', categoriaCorporal: 'organicoDesprotegido', vida: 1.3, ataque: 0.5 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

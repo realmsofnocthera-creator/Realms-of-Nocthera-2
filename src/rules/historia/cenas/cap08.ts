@@ -209,7 +209,19 @@ const CASSIAN: CenaDaHistoria = {
     { tipo: 'fala', quem: 'cassian', texto: 'Cassian Torvell, inquisidor da Igreja do Sol. (olha para você) O Sem-Nome. Ouvi falar.' },
     { tipo: 'fala', quem: 'cassian', texto: 'Não vim queimar ninguém que não queira se salvar. Quem confessa, a Igreja protege. Quem não confessa... o fogo também protege. Os outros.' },
     { tipo: 'fala', quem: 'cassian', texto: '(como quem comenta o tempo) Dizem que há uma bruxa no brejo. E um mago escondido por aqui. Pessoas falam muito em vilas pequenas.' },
-    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'aurelian_secret' } }, ir: 'aurelian' }], senao: 'mago' },
+    // eco do IN-02 (Os Condenados que Sumiram), se o relatório chegou antes de Cassian
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'condemned_report', igual: 'cassian' } }, ir: 'fugitivos' },
+        { condicao: { flag: { id: 'condemned_report', igual: 'aurelian' }, vivo: 'aurelian' }, ir: 'cuidado' },
+      ],
+      senao: 'segredo',
+    },
+    { rotulo: 'fugitivos', tipo: 'fala', quem: 'cassian', texto: '(olhando os telhados, um por um) E três condenados fugiram de Elaris. Um relatório honesto me contou. (para você) Fugitivos procuram quem esconde. Vou olhar cada sótão.' },
+    { tipo: 'ir', ir: 'segredo' },
+    { rotulo: 'cuidado', tipo: 'narracao', texto: 'Entre os clérigos, Aurelian cruza o olhar com o seu e mexe a cabeça, de leve. Mais tarde, passando por você, só diz: "Cuidado. Ele vê tudo o que eu não vejo."' },
+    { rotulo: 'segredo', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'aurelian_secret' } }, ir: 'aurelian' }], senao: 'mago' },
     { rotulo: 'aurelian', tipo: 'narracao', texto: 'Da caravana branca, Aurelian Vael se aproxima e para diante do inquisidor, perto demais.' },
     { tipo: 'fala', quem: 'aurelian', texto: 'Cassian. Esta gente está doente, não possuída. Eu respondo por ela.' },
     { tipo: 'fala', quem: 'cassian', texto: '(um sorriso cansado, quase carinhoso) Você responde por todo mundo, velho amigo. Um dia alguém vai cobrar.' },

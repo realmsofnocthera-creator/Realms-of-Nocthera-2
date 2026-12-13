@@ -1769,3 +1769,105 @@ describe('Modo História: missões secundárias (lote S4: PE-02, PE-03, PE-05, P
     expect(texto(c9, 'c09-equipe', ['c'])).toContain('este mapa mente');
   });
 });
+
+describe('Modo História: missões secundárias (lote S5: EX-03, HC-03, NA-09, PE-14, IN-02)', () => {
+  const diario = (e: EstadoDaHistoria) => visaoDaHistoria(e).diario;
+  const texto = (e: EstadoDaHistoria, id: string, r: (string | string[])[]) => textosDaCena(e, id, r);
+  const situacao = (e: EstadoDaHistoria, codigo: string) => diario(e).find((d) => d.codigo === codigo)?.situacao;
+  const ate = (rota: 'A' | 'B', id: string) => {
+    const r = rota === 'A' ? ROTEIRO_A8 : ROTEIRO_B8;
+    return jogarLista(ateOCap8(rota), r.slice(0, r.findIndex(([c]) => c === id)));
+  };
+  const regresso = (rota: 'A' | 'B') => ate(rota, 'c08-lago');
+  const bacia = (e: EstadoDaHistoria) => visaoDaHistoria(e).localidades.find((l) => l.id === 'bacia-de-elaris');
+
+  it('as cinco abrem no regresso da serra, nas duas rotas; a Bacia de Elaris volta nos Caps. VIII e IX', () => {
+    expect(bacia(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6]))).toBeUndefined();
+    for (const rota of ['A', 'B'] as const) {
+      const e = regresso(rota);
+      expect(bacia(e), rota).toBeDefined();
+      for (const c of ['EX-03', 'HC-03', 'NA-09', 'PE-14', 'IN-02']) expect(situacao(e, c), `${rota} ${c}`).toBe('disponivel');
+    }
+    const e = regresso('A');
+    expect(situacao({ ...e, relacoes: { ...e.relacoes, odo: { valor: 13 } } }, 'NA-09')).toBeUndefined();
+    expect(situacao({ ...e, relacoes: { ...e.relacoes, aurelian: { valor: 14 } } }, 'PE-14')).toBeUndefined();
+    expect(situacao({ ...e, mortos: [...e.mortos, 'odo'] }, 'HC-03')).toBeUndefined();
+    for (const id of ['sec-ex03-leito', 'sec-hc03-cabo', 'sec-pe14-ala', 'sec-in02-cela']) expect(cenaDisponivelNoMapa(e, id), id).toBe(true);
+    expect(bacia(ateOCap10('A'))).toBeUndefined();
+  });
+
+  it('EX-03: três descobertas e o verbete; entregar as cartas dá Laço +1 uma vez só', () => {
+    const e = jogar(regresso('A'), 'sec-ex03-leito', ['c', 'a']);
+    expect(e.flags.ex03_found).toBe(2);
+    expect(e.verbetes).toContain('rio-que-foi-embora');
+    const cartas = jogar(e, 'sec-ex03-proa', ['a']);
+    expect(cartas.flags).toMatchObject({ ex03_found: 3, ships_letters: true });
+    expect(cartas.tendenciaSecundaria.laco).toBe(1);
+    expect(texto(e, 'sec-ex03-proa', ['a'])).toContain('Eu era o menino da carta');
+    expect(jogar(e, 'sec-ex03-proa', ['b']).flags.ships_diary).toBe(true);
+    expect(situacao(cartas, 'EX-03')).toBe('concluida');
+  });
+
+  it('HC-03: matar o siluro é luta na arena; poupar soma no epílogo; Odo comenta na ponte do Cap. IX', () => {
+    const e = jogar(regresso('B'), 'sec-hc03-cabo', ['c']);
+    expect(e.flags.hc03_clues).toBe(2);
+    expect(e.verbetes).toContain('siluro');
+    const luta = executarCena(CENAS_DA_HISTORIA_MAP['sec-hc03-noite'], e, ['a']);
+    expect(luta.passos.some((p) => p.tipo === 'luta' && p.inimigo === 'siluro')).toBe(true);
+    expect(jogar(e, 'sec-hc03-noite', ['a', 'lutou']).flags.siluro_killed).toBe(true);
+    const mudou = jogar(e, 'sec-hc03-noite', ['b']);
+    expect(mudou.flags).toMatchObject({ siluro_moved: true });
+    expect(mudou.flags.eco_spared).toBe((e.flags.eco_spared as number | undefined ?? 0) + 1);
+    expect(mudou.tendenciaSecundaria.laco).toBe(1);
+    const c9 = ateOCap9('A');
+    const resp = ROTEIRO_A9.find(([id]) => id === 'c09-ponte')![1];
+    expect(texto({ ...c9, flags: { ...c9.flags, siluro_moved: true } }, 'c09-ponte', resp)).toContain('Os filhotes da velha');
+    expect(texto({ ...c9, flags: { ...c9.flags, siluro_killed: true } }, 'c09-ponte', resp)).toContain('nunca mais vi peixe grande');
+    expect(texto(c9, 'c09-ponte', resp)).not.toContain('filhotes');
+  });
+
+  it('NA-09: os dados pesados; expor, ganhar ou pagar; a frase do mascarado fica', () => {
+    const e = jogar(regresso('A'), 'sec-na09-primo', []);
+    expect(jogar(e, 'sec-na09-cais', ['a', 'a']).flags.dice_exposed).toBe(true);
+    expect(jogar(e, 'sec-na09-cais', ['b', 'b']).flags.dice_won).toBe(true);
+    const pago = jogar(e, 'sec-na09-cais', ['c', 'c']);
+    expect(pago.flags.dice_paid).toBe(true);
+    expect(texto(e, 'sec-na09-cais', ['c', 'c'])).toContain('Eu só vendia o que já estava contado');
+    expect(situacao(pago, 'NA-09')).toBe('concluida');
+  });
+
+  it('PE-14: os onze nomes; a verdade ou perguntar dá Laço; o método facilita Aurelian no Cap. IX e ele cita os nomes nos Caps. XII e XIV', () => {
+    const e = jogar(regresso('A'), 'sec-pe14-ala', ['a']);
+    const pergunta = jogar(e, 'sec-pe14-nomes', [['ferradura', 'dente'], 'c', 'a']);
+    expect(pergunta.flags).toMatchObject({ hospital_names: 11, hospital_truth: 'ask', aurelian_told_cure: true });
+    expect(pergunta.tendenciaSecundaria.laco).toBe(1);
+    const febre = jogar(e, 'sec-pe14-nomes', [['fecho', 'dente'], 'b', 'b']);
+    expect(febre.flags.hospital_truth).toBe('lie');
+    expect(febre.tendenciaSecundaria.laco ?? 0).toBe(0);
+    expect(valorDaRelacao(febre, 'aurelian')).toBe(valorDaRelacao(e, 'aurelian') + 2);
+    const c9 = jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([id]) => id === 'c09-equipe')));
+    expect(texto({ ...c9, flags: { ...c9.flags, aurelian_told_cure: true } }, 'c09-equipe', ['d'])).toContain('Só me diga onde');
+    expect(texto({ ...c9, flags: { ...c9.flags, hospital_truth: 'lie' } }, 'c09-equipe', ['d'])).toContain('duvidar é o começo');
+    const c12 = jogarLista(ateOCap12('A'), ROTEIRO_A12.slice(0, 1));
+    const imperial = { ...c12, flags: { ...c12.flags, caminho: 'imperial', aurelian_ally: true } };
+    expect(texto({ ...imperial, vistas: [...imperial.vistas, 'sec-pe14-chamada'] }, 'c12-cassian', ['c'])).toContain('onze nomes em voz alta');
+    expect(texto(imperial, 'c12-cassian', ['c'])).not.toContain('onze nomes');
+  });
+
+  it('IN-02: três pistas sem culpado; o caderno de Tobias se você o conhece; o relatório a Cassian ecoa na chegada dele', () => {
+    const e = jogar(regresso('A'), 'sec-in02-cela', [['cera', 'joelhos'], 'c']);
+    expect(e.flags.in02_clues).toBe(2);
+    expect(texto(e, 'sec-in02-livro', ['d'])).not.toContain('Tobias empresta');
+    const comTobias = { ...e, vistas: [...e.vistas, 'sec-pe13-pedido'] };
+    expect(texto(comTobias, 'sec-in02-livro', ['d'])).toContain('Tobias empresta');
+    const cassian = jogar(e, 'sec-in02-livro', ['a']);
+    expect(cassian.flags).toMatchObject({ in02_clues: 3, condemned_report: 'cassian' });
+    expect(jogar(e, 'sec-in02-livro', ['c']).flags.condemned_report).toBe('town');
+    expect(() => jogar({ ...e, mortos: [...e.mortos, 'aurelian'] }, 'sec-in02-livro', ['b'])).toThrow();
+    const c8 = ate('A', 'c08-cassian');
+    const resp = ROTEIRO_A8.find(([id]) => id === 'c08-cassian')![1];
+    expect(texto({ ...c8, flags: { ...c8.flags, condemned_report: 'cassian' } }, 'c08-cassian', resp)).toContain('três condenados fugiram de Elaris');
+    expect(texto({ ...c8, flags: { ...c8.flags, condemned_report: 'aurelian' } }, 'c08-cassian', resp)).toContain('Ele vê tudo o que eu não vejo');
+    expect(texto(c8, 'c08-cassian', resp)).not.toContain('Elaris');
+  });
+});

@@ -42,7 +42,19 @@ const PONTE: CenaDaHistoria = {
     { tipo: 'ir', ir: 'odo' },
     { rotulo: 'noiva-margem', tipo: 'narracao', texto: 'Na margem de Elaris, uma mulher de vestido azul de rio olha a travessia com uma criança no colo. É a noiva. Ela pisa a terra como quem já se acostumou.' },
     { rotulo: 'odo', tipo: 'fala', quem: 'odo', texto: '(empurrando a vara da balsa) Trinta anos neste rio, {apelido:odo}. Nunca vi raposa nadar junto com galinha. Elas nem se olham.' },
-    { tipo: 'narracao', texto: 'Uma sombra passa sobre a água. Depois outra. Depois uma terceira. Três dragões ancestrais, altos, devagar, rumo ao norte.' },
+    // eco do HC-03 (O Siluro de Elaris)
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'siluro_killed' } }, ir: 'siluro-morto' },
+        { condicao: { ou: [{ flag: { id: 'siluro_moved' } }, { flag: { id: 'siluro_waited' } }] }, ir: 'siluro-vivo' },
+      ],
+      senao: 'dragoes',
+    },
+    { rotulo: 'siluro-morto', tipo: 'fala', quem: 'odo', texto: '(olhando a água) O cabo nunca mais prendeu. (pausa) Também nunca mais vi peixe grande. Nenhum.' },
+    { tipo: 'ir', ir: 'dragoes' },
+    { rotulo: 'siluro-vivo', tipo: 'fala', quem: 'odo', texto: '(apontando com o queixo um redemoinho perto da margem) Os filhotes da velha. Já estão do tamanho de um braço. (quase sorri) Vão me dar trabalho um dia.' },
+    { rotulo: 'dragoes', tipo: 'narracao', texto: 'Uma sombra passa sobre a água. Depois outra. Depois uma terceira. Três dragões ancestrais, altos, devagar, rumo ao norte.' },
     { tipo: 'narracao', texto: 'O pânico corre pela ponte. Carroças viram, crianças gritam, alguém joga uma trouxa no rio.' },
     {
       tipo: 'ramo',
@@ -358,7 +370,11 @@ const EQUIPE: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Seis dias de ida. Você olha o mapa de Godric e conta: Salgueira fica para trás, longe de tudo.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'aurelian', tipo: 'narracao', texto: 'Aurelian recebe você em Trigalva, num quarto sem incenso. Escuta tudo sem interromper.' },
-    { tipo: 'fala', quem: 'aurelian', texto: 'Há outros na Igreja que duvidam. Poucos. Mas duvidar é o começo de enxergar. (pausa) Eu falo com eles.' },
+    // eco do PE-14 (O Hospital Sem Nomes): o método contado ou a verdade às famílias abrem a porta mais fácil
+    { tipo: 'ramo', casos: [{ condicao: { ou: [{ flag: { id: 'aurelian_told_cure' } }, { flag: { id: 'hospital_truth', igual: 'truth' } }, { flag: { id: 'hospital_truth', igual: 'ask' } }] }, ir: 'aurelian-onze' }], senao: 'aurelian-duvida' },
+    { rotulo: 'aurelian-onze', tipo: 'fala', quem: 'aurelian', texto: 'Você ficou do meu lado quando eu disse os onze nomes. (pausa) Não precisa me convencer de nada, {apelido:aurelian}. Só me diga onde.' },
+    { tipo: 'ir', ir: 'fim' },
+    { rotulo: 'aurelian-duvida', tipo: 'fala', quem: 'aurelian', texto: 'Há outros na Igreja que duvidam. Poucos. Mas duvidar é o começo de enxergar. (pausa) Eu falo com eles.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'salgueira', tipo: 'narracao', texto: 'Você e Dunstan passam três dias desenhando rotas de fuga: carroças, cestos, quem leva os velhos, onde o rio dá vau.' },
     { tipo: 'fala', quem: 'dunstan', texto: 'Se vier, a gente sai em meia hora. (pausa) Quase todo mundo.' },

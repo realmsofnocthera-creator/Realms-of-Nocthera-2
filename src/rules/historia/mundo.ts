@@ -388,9 +388,15 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 56,
     y: 34,
     fundo: 'rio',
-    visivel: { ou: [{ rota: 'A' }, { rota: 'B' }], capitulo: { maximo: 6 } },
+    // NA-01 (lote S2) nos Caps. IV–VI; as missões do lote S5 (EX-03, HC-03, NA-09, PE-14, IN-02) nos Caps. VIII e IX
+    visivel: { ou: [{ capitulo: { maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }, { capitulo: { minimo: 8, maximo: 9 } }] },
     pontos: [
       { id: 'cais-da-barca', rotulo: 'Cais enfeitado', tipo: 'lugar', x: 34, y: 62 },
+      { id: 'hospital-de-elaris', rotulo: 'Hospital', tipo: 'porta', x: 14, y: 30 },
+      { id: 'cadeia-de-elaris', rotulo: 'Cadeia', tipo: 'porta', x: 40, y: 26 },
+      { id: 'balsa-de-elaris', rotulo: 'Balsa', tipo: 'lugar', x: 60, y: 48 },
+      { id: 'leito-seco', rotulo: 'Leito seco', tipo: 'lugar', x: 86, y: 34 },
+      { id: 'cais-dos-dados', rotulo: 'Cais de tábua', tipo: 'lugar', x: 14, y: 72 },
       { id: 'margem-de-elaris', rotulo: 'Margem', tipo: 'lugar', x: 76, y: 74, observacao: 'O rio corre largo e barrento. Numa estaca, a marca da última cheia, mais alta que um homem.' },
     ],
   },

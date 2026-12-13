@@ -235,6 +235,62 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'Um cartógrafo de Eldraven estranha o próprio trabalho: "Meu mapa mudou. Eu não o mudei."',
     conclusao: 'sec-in08-prensa',
   },
+  // lote S5: as da Bacia de Elaris (SECUNDARIAS_PLANO.md: abrem no Cap. VII; aqui, no regresso da serra, como as do S4)
+  {
+    id: 'sec-ex-03',
+    codigo: 'EX-03',
+    titulo: 'O Cemitério de Navios',
+    categoria: 'exploracao',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'Na margem leste da Bacia de Elaris, cascos de navio que ninguém tira: "O rio foi embora e os navios ficaram."',
+    conclusao: 'sec-ex03-proa',
+  },
+  {
+    id: 'sec-hc-03',
+    codigo: 'HC-03',
+    titulo: 'O Siluro de Elaris',
+    categoria: 'contrato',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso', vivo: 'odo' },
+    gancho: 'Contrato do barqueiro Odo: um peixe do tamanho de uma balsa prende o cabo da travessia. Vinte coroas e uma travessia grátis.',
+    conclusao: 'sec-hc03-noite',
+  },
+  {
+    id: 'sec-na-09',
+    codigo: 'NA-09',
+    titulo: 'O Jogo de Dados com a Morte',
+    categoria: 'narrativa',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso', vivo: 'odo', relacao: { npc: 'odo', minimo: 14 } },
+    gancho: 'O primo de Odo apostou três anos de vida num jogo de dados, no cais, na noite sem lua. Agora definha.',
+    conclusao: 'sec-na09-cais',
+  },
+  {
+    id: 'sec-pe-14',
+    codigo: 'PE-14',
+    titulo: 'O Hospital Sem Nomes',
+    categoria: 'personagem',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso', vivo: 'aurelian', relacao: { npc: 'aurelian', minimo: 15 } },
+    gancho: 'Aurelian Vael tem onze mortos sem nome no hospital de Elaris: "Nunca enterrei um que não tivesse."',
+    conclusao: 'sec-pe14-chamada',
+  },
+  {
+    id: 'sec-in-02',
+    codigo: 'IN-02',
+    titulo: 'Os Condenados que Sumiram',
+    categoria: 'investigacao',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'Três condenados sumiram de uma cela trancada em Elaris, na véspera da pira. O prefeito quer saber "se foi fuga, suborno ou milagre".',
+    conclusao: 'sec-in02-livro',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));
@@ -270,6 +326,18 @@ export const VERBETES_DA_HISTORIA: readonly Verbete[] = [
     titulo: 'A Colina das Três Estacas',
     texto:
       'Uma colina rala a um dia de Eldervar, onde Orlan Mereth jura ter visto, aos vinte anos, os demônios do Dia que Sangrou recuarem para dentro da terra "como quem tem endereço". Meio metro abaixo do capim há vidro negro em forma de anel. Ninguém sabe o que mais ficou lá embaixo.',
+  },
+  {
+    id: 'rio-que-foi-embora',
+    titulo: 'O Rio que Foi Embora',
+    texto:
+      'Antes do Dia que Sangrou, o rio da Bacia de Elaris era largo o bastante para navios de mastro. Depois, recuou "como quem tem medo", e os cascos ficaram na lama da margem leste, onde ainda estão. Os pescadores não tiram madeira deles. Dizem que dá azar, e que um barco ainda espera a maré voltar.',
+  },
+  {
+    id: 'siluro',
+    titulo: 'O Siluro de Elaris',
+    texto:
+      'O maior peixe da Bacia: uma fêmea velha, cega de um olho, do tamanho de uma balsa. Desova entre as raízes do cais desde antes de Odo nascer. Com o rio mais raso e o fundo coberto pelos cascos antigos, as raízes do cais são o último lugar fundo do trecho.',
   },
 ];
 
