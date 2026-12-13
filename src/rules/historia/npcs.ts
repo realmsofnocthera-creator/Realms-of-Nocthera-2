@@ -103,6 +103,19 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'viuva-do-cao', nome: 'Hester Moss', inicial: 10, apelido: 'juiz', cor: '#6a5a6a' },
   { id: 'chefe-de-trigalva', nome: 'Garrick Holt', inicial: 10, apelido: 'forasteiro', cor: '#8a6a3a' },
   { id: 'lavrador', nome: 'Oswin Barrow', inicial: 10, apelido: 'rapaz', cor: '#9a8a4a' },
+  // lote S7: o contrabandista (FIG-21, IN-06), a pintora (SEC-12, NA-05), a diretora (SEC-14, NA-08), a viúva do moleiro
+  // (SEC-1, PE-01), a dona do terreno (SEC-2, PE-04), o chefe da aldeia de fronteira (FIG-30, PE-10), o caçador e o
+  // mercador de escamas (FIG-25 e FIG-26, IN-11), o mestre-de-porto e a criança marcada (FIG-33 e SEC-8, PE-15)
+  { id: 'contrabandista', nome: 'Corr Vasko', inicial: 10, apelido: 'freguês', cor: '#5a5a3a' },
+  { id: 'pintora', nome: 'Odile Varenne', inicial: 10, apelido: 'modelo', cor: '#8a5a7a' },
+  { id: 'diretora', nome: 'Mabel Thorne', inicial: 10, apelido: 'testemunha', cor: '#9a4a3a' },
+  { id: 'viuva-do-moleiro', nome: 'Ada Fenwick', inicial: 10, apelido: 'filho', cor: '#7a6a7a' },
+  { id: 'dona-do-terreno', nome: 'Wilma Thorpe', inicial: 10, apelido: 'moço', cor: '#8a7a5a' },
+  { id: 'chefe-da-fronteira', nome: 'Bors Kettle', inicial: 10, apelido: 'primo', cor: '#6a5a3a' },
+  { id: 'cacador-de-escamas', nome: 'Rolf Harrow', inicial: 10, apelido: 'amigo', cor: '#4a5a3a' },
+  { id: 'mercador-de-escamas', nome: 'Simeon Gilt', inicial: 10, apelido: 'senhor', cor: '#a08a4a' },
+  { id: 'mestre-de-porto', nome: 'Ulric Brand', inicial: 10, apelido: 'estrangeiro', cor: '#3a4a5a' },
+  { id: 'crianca-marcada', nome: 'Lia', inicial: 10, apelido: 'senhor', cor: '#c8a8a8' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

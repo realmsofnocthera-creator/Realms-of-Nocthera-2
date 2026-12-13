@@ -200,8 +200,11 @@ const ALDEIAS: CenaDaHistoria = {
     { tipo: 'fala', quem: 'bram', texto: '(acendendo as lanternas na beira do lago) Para que eles saibam por onde vocês foram.' },
     { tipo: 'fala', quem: 'odo', texto: 'A balsa é de vocês. (pausa) Não cobro de quem vai buscar os nossos.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'voices', valor: 'muitas' }] },
+    // eco do PE-15 (O Barco Sem Bandeira): a família das Ilhas em Namar
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'mage_families_namar' } }, ir: 'lia' }], senao: 'oswin?' },
+    { rotulo: 'lia', tipo: 'narracao', texto: 'Em Namar, entre as vozes da caravana, uma menina com uma luva numa mão só diz o nome da avó que ficou nas Ilhas. Lia. Ela acena para você com a mão boa.' },
     // eco da NA-07 (A Última Colheita): o trigo de Oswin, ou ele mesmo, na caravana
-    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'farmer_left' } }, ir: 'oswin' }, { condicao: { flag: { id: 'farmer_grain' } }, ir: 'trigo' }], senao: 'maren' },
+    { rotulo: 'oswin?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'farmer_left' } }, ir: 'oswin' }, { condicao: { flag: { id: 'farmer_grain' } }, ir: 'trigo' }], senao: 'maren' },
     { rotulo: 'oswin', tipo: 'narracao', texto: 'Em Trigalva, um velho de cabelo branco sobe na caravana com uma foice embrulhada num pano. Oswin Barrow. Ele acena para você com a cabeça, como no campo.' },
     { tipo: 'fala', quem: 'lavrador', texto: '{apelido:lavrador}. (ajeitando a foice no colo) Se o Tobin estiver lá em cima, quero que ele veja o pai chegando.' },
     { tipo: 'ir', ir: 'maren' },
@@ -304,7 +307,14 @@ const FOGUEIRA: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'sem-nome', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'public_name', valor: 'sem_nome' }] },
     { tipo: 'narracao', texto: 'O Sem-Nome.' },
-    { rotulo: 'fim', tipo: 'narracao', texto: 'Você não escolheu nenhum deles. Todos são seus.' },
+    // ecos do NA-05 (o retrato) e do NA-08 (a peça): o rosto e a lenda que acompanham o nome
+    { rotulo: 'fim', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'portrait_face' } }, ir: 'rosto' }, { condicao: { flag: { id: 'portrait_faceless' } }, ir: 'vulto' }], senao: 'lenda?' },
+    { rotulo: 'rosto', tipo: 'narracao', texto: 'Nos cartazes, junto do nome, um rosto: copiado do quadro de uma pintora de Salgueira. O seu.' },
+    { tipo: 'ir', ir: 'lenda?' },
+    { rotulo: 'vulto', tipo: 'narracao', texto: 'Nos cartazes, junto do nome, um vulto de costas e uma luz no lugar da cabeça. Ninguém sabe o rosto.' },
+    { rotulo: 'lenda?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'legend_heroic' } }, ir: 'lenda' }], senao: 'seus' },
+    { rotulo: 'lenda', tipo: 'narracao', texto: 'Nas tavernas, cantam a peça da festa: o herói de capa vermelha e o monstro. Ninguém canta o resto.' },
+    { rotulo: 'seus', tipo: 'narracao', texto: 'Você não escolheu nenhum deles. Todos são seus.' },
   ],
 };
 
@@ -321,9 +331,23 @@ const PORTAO: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'A trilha dos chamados. Pegadas que não voltam. Mochilas largadas. E, ao longo do caminho, dezenas de corpos ressecados, como a cria da Estação.' },
     { tipo: 'narracao', texto: 'Num deles, umas botas que você conhece. As de Ansel. Seguem mais adiante na neve, sem ele.' },
     { tipo: 'narracao', texto: 'Nas cristas, dos dois lados, os dragões ancestrais. Imóveis. Os vigias.' },
-    ...se('ferido', { flag: { id: 'dragon_shot' } }, [
-      { tipo: 'narracao', texto: 'Um deles tem uma flecha antiga cravada no ombro, a asa caída. Mesmo assim, não sai do lugar.' },
-    ], 'kaldrun'),
+    // eco do IN-11 (O Dragão Caído): o dragão da ponte curado, morto em paz, ou ferido e de pé
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'dragon_healed' } }, ir: 'curado' },
+        { condicao: { flag: { id: 'dragon_mercy' } }, ir: 'misericordia' },
+        { condicao: { flag: { id: 'dragon_shot' } }, ir: 'ferido' },
+      ],
+      senao: 'kaldrun',
+    },
+    { rotulo: 'curado', tipo: 'narracao', texto: 'Um deles chega atrasado, voando baixo, com a asa ainda enfaixada em lona de carroça. Pousa na crista vazia que esperava por ele. Um vigia a mais.' },
+    { tipo: 'ramo', casos: [{ condicao: { vivo: 'thalvar' }, ir: 'thalvar-curado' }], senao: 'kaldrun' },
+    { rotulo: 'thalvar-curado', tipo: 'fala', quem: 'thalvar', texto: '(olhando para cima, sem disfarçar o sorriso) Velho teimoso. Chegou.' },
+    { tipo: 'ir', ir: 'kaldrun' },
+    { rotulo: 'misericordia', tipo: 'narracao', texto: 'Numa das cristas, um lugar vazio entre dois vigias. Ninguém veio ocupar.' },
+    { tipo: 'ir', ir: 'kaldrun' },
+    { rotulo: 'ferido', tipo: 'narracao', texto: 'Um deles tem uma flecha antiga cravada no ombro, a asa caída. Mesmo assim, não sai do lugar.' },
     {
       rotulo: 'kaldrun',
       tipo: 'ramo',

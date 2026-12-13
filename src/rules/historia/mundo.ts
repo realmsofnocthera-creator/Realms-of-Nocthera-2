@@ -145,6 +145,12 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // PE-07: a taverna do Vau, onde o menestrel canta o Velho Cobre (só aparece com cena)
       { id: 'taverna-do-vau', rotulo: 'Taverna do Vau', tipo: 'porta', x: 10, y: 34 },
       // Cap. VIII: a praça, onde Cassian chega e a festa acontece
+      // lote S7 (só aparecem com cena): o palco da companhia (NA-08), o cavalete da pintora (NA-05), o morro do lampião e
+      // a Pedra da Coruja (PE-01)
+      { id: 'palco-da-companhia', rotulo: 'Palco de carroça', tipo: 'lugar', x: 42, y: 90 },
+      { id: 'cavalete-da-pintora', rotulo: 'Cavalete', tipo: 'objeto', x: 90, y: 62 },
+      { id: 'morro-do-lampiao', rotulo: 'Morro do lampião', tipo: 'lugar', x: 62, y: 12 },
+      { id: 'pedra-da-coruja', rotulo: 'Pedra da Coruja', tipo: 'lugar', x: 22, y: 14 },
       { id: 'praca-de-salgueira', rotulo: 'Praça', tipo: 'lugar', x: 22, y: 80, condicao: { capitulo: { minimo: 8 } }, observacao: 'O salgueiro velho, o banco de pedra e o chão batido. Daqui se ouve a vila inteira.' },
     ],
   },
@@ -338,6 +344,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     trancada: 'A ponte ainda não está no seu caminho.',
     pontos: [
       { id: 'balsa-de-odo', rotulo: 'Balsa de Odo', tipo: 'pessoa', x: 30, y: 70 },
+      // IN-11 (lote S7): a colina onde caiu o dragão atingido na ponte (só aparece com cena)
+      { id: 'colina-do-dragao', rotulo: 'Colina fumegante', tipo: 'lugar', x: 82, y: 20 },
       { id: 'cabeceira-da-ponte', rotulo: 'Cabeceira da ponte', tipo: 'lugar', x: 72, y: 50, observacao: 'Marcas de bota e penas de flecha no chão. Os arqueiros esperaram aqui muito tempo.' },
     ],
   },
@@ -356,7 +364,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     aberta: { ou: [{ capitulo: { minimo: 8 } }, { capitulo: { minimo: 4, maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }] },
     trancada: 'Trigalva fica longe do seu caminho agora.',
     pontos: [
-      { id: 'terreno-de-edran', rotulo: 'O terreno', tipo: 'lugar', x: 70, y: 64, condicao: { capitulo: { minimo: 9 } }, observacao: 'Capim alto, um riacho e duas árvores tortas. Nenhum pássaro.' },
+      // PE-04 (lote S7): o terreno aparece no Cap. VIII para quem aceitou o convite de Edran
+      { id: 'terreno-de-edran', rotulo: 'O terreno', tipo: 'lugar', x: 70, y: 64, condicao: { ou: [{ capitulo: { minimo: 9 } }, { flag: { id: 'edran_land_invite' } }] }, observacao: 'Capim alto, um riacho e duas árvores tortas. Nenhum pássaro.' },
       { id: 'moinho-de-trigalva', rotulo: 'Moinho', tipo: 'objeto', x: 28, y: 46, observacao: 'As pás giram devagar. O moleiro diz que o vento anda soprando sempre para o norte.' },
       // lote S6 (só aparecem com cena): o redil da matilha (HC-02), a aldeia muda (IN-05), a praça do julgamento (NA-06)
       // e a capela no vale (EX-05)
@@ -424,7 +433,26 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     pontos: [
       { id: 'marcos-de-arvend', rotulo: 'Marcos de pedra', tipo: 'objeto', x: 30, y: 40 },
       { id: 'campo-do-lavrador', rotulo: 'Campo de trigo', tipo: 'lugar', x: 66, y: 62 },
+      // IN-06 (lote S7): a barraca do contrabandista, na fronteira (só aparece com cena)
+      { id: 'barraca-do-contrabandista', rotulo: 'Barraca na fronteira', tipo: 'porta', x: 14, y: 74 },
       { id: 'estrada-de-reth', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 84, y: 20, observacao: 'Uma coluna fina de fumaça sobe do Posto de Reth, no horizonte. Enquanto ela subir, está tudo bem.' },
+    ],
+  },
+  {
+    // Lote S7 (PE-15): Dornavel, o porto da costa sul onde Sölva desembarca as famílias das Ilhas, nos Caps. IX a XI.
+    // Nome do SEC_PERSONAGEM_2.md (proposta); posição e textos: proposta, a confirmar.
+    id: 'dornavel',
+    regiao: 'sul',
+    nome: 'Dornavel',
+    tipo: 'cidade',
+    descricao: 'Um porto de pedra escura na costa sul. Barcos de pesca, um farol apagado e um mestre-de-porto que inspeciona tudo.',
+    x: 88,
+    y: 90,
+    fundo: 'porto',
+    visivel: { capitulo: { minimo: 9, maximo: 11 }, vivo: 'solva', relacao: { npc: 'solva', minimo: 10 }, semFlag: 'pe15_refused' },
+    pontos: [
+      { id: 'doca-de-dornavel', rotulo: 'Doca', tipo: 'lugar', x: 40, y: 62 },
+      { id: 'farol-de-dornavel', rotulo: 'Farol', tipo: 'objeto', x: 82, y: 22, observacao: 'O farol está apagado desde o Dia que Sangrou. Ninguém lembra quem tinha a chave.' },
     ],
   },
   {

@@ -1999,3 +1999,158 @@ describe('Modo História: missões secundárias (lote S6: EX-02, EX-04, EX-05, H
     expect(texto(aldeias, 'c12-aldeias', [])).not.toContain('Oswin');
   });
 });
+
+describe('Modo História: missões secundárias (lote S7: IN-06, NA-05, NA-08, PE-01, PE-04, PE-10, IN-11, PE-15)', () => {
+  const diario = (e: EstadoDaHistoria) => visaoDaHistoria(e).diario;
+  const texto = (e: EstadoDaHistoria, id: string, r: (string | string[])[]) => textosDaCena(e, id, r);
+  const situacao = (e: EstadoDaHistoria, codigo: string) => diario(e).find((d) => d.codigo === codigo)?.situacao;
+  const ate = (rota: 'A' | 'B', id: string) => {
+    const r = rota === 'A' ? ROTEIRO_A8 : ROTEIRO_B8;
+    return jogarLista(ateOCap8(rota), r.slice(0, r.findIndex(([c]) => c === id)));
+  };
+  const regresso = (rota: 'A' | 'B') => ate(rota, 'c08-lago');
+  const festa = (rota: 'A' | 'B') => ate(rota, 'c08-festa');
+  const comFlags = (e: EstadoDaHistoria, flags: Record<string, string | number | boolean>) => ({ ...e, flags: { ...e.flags, ...flags } });
+  const ate9 = (id: string) => jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([c]) => c === id)));
+  const depoisDaPonte = (rota: 'A' | 'B') => jogarLista(ateOCap9(rota), (rota === 'A' ? ROTEIRO_A9 : ROTEIRO_B9).slice(0, 1));
+
+  it('as do Cap. VIII abrem cada uma na sua porta; NA-08 só até o fim do Cap. VIII; IN-11 e PE-15 abrem depois da ponte', () => {
+    const e = regresso('A');
+    expect(situacao(e, 'IN-06')).toBeUndefined();
+    expect(situacao({ ...e, vistas: [...e.vistas, 'sec-in03-escritorio'] }, 'IN-06')).toBe('disponivel');
+    expect(situacao(e, 'NA-05')).toBeUndefined();
+    for (const rota of ['A', 'B'] as const) {
+      for (const c of ['NA-05', 'NA-08']) expect(situacao(festa(rota), c), `${rota} ${c}`).toBe('disponivel');
+    }
+    expect(situacao(ateOCap9('A'), 'NA-08')).not.toBe('disponivel');
+    const semPromessa = comFlags(e, { promise_wren_teach: false, promise_wren_north: false });
+    expect(situacao(semPromessa, 'PE-01')).toBeUndefined();
+    expect(situacao(comFlags(semPromessa, { promise_wren_north: true }), 'PE-01')).toBe('disponivel');
+    expect(situacao(comFlags(festa('B'), { edran_land_invite: true }), 'PE-04')).toBe('disponivel');
+    expect(cenaDisponivelNoMapa(comFlags(festa('B'), { edran_land_invite: true }), 'sec-pe04-terreno')).toBe(true);
+    expect(situacao(e, 'PE-10')).toBe('disponivel');
+    expect(situacao(regresso('B'), 'PE-10')).toBeUndefined();
+    const ponte = depoisDaPonte('A');
+    expect(situacao(ponte, 'IN-11')).toBeUndefined();
+    expect(situacao(comFlags(ponte, { dragon_shot: true }), 'IN-11')).toBe('disponivel');
+    expect(situacao(depoisDaPonte('B'), 'PE-15')).toBe('disponivel');
+    expect(visaoDaHistoria(depoisDaPonte('B')).localidades.find((l) => l.id === 'dornavel')).toBeDefined();
+    expect(visaoDaHistoria(regresso('B')).localidades.find((l) => l.id === 'dornavel')).toBeUndefined();
+  });
+
+  it('IN-06: três pistas; contar a Brenna dá Poder +1 e o alerta de Reth chega uma hora antes', () => {
+    const e = { ...regresso('A'), vistas: [...regresso('A').vistas, 'sec-in03-escritorio'] };
+    expect(() => jogar(e, 'sec-in06-livro', ['a'])).toThrow();
+    const livro = jogar(e, 'sec-in06-livro', ['c']);
+    expect(valorDaRelacao(livro, 'contrabandista')).toBe(8);
+    const brenna = jogar(livro, 'sec-in06-leitura', ['a']);
+    expect(brenna.flags).toMatchObject({ in06_clues: 3, depots_brenna: true });
+    expect(brenna.tendenciaSecundaria.poder).toBe(1);
+    expect(jogar(livro, 'sec-in06-leitura', ['c']).flags.depots_rumor).toBe(true);
+    expect(situacao(brenna, 'IN-06')).toBe('concluida');
+    const c9 = ate9('c09-reth');
+    expect(texto(comFlags(c9, { depots_brenna: true }), 'c09-reth', [])).toContain('uma hora antes');
+    expect(texto(c9, 'c09-reth', [])).not.toContain('uma hora antes');
+  });
+
+  it('NA-05: o rosto vai para os cartazes do Cap. XII; sem rosto, um vulto; ir junto dá Laço +1', () => {
+    const e = jogar(festa('A'), 'sec-na05-pedido', ['a']);
+    expect(valorDaRelacao(e, 'pintora')).toBe(12);
+    const rosto = jogar(e, 'sec-na05-quadro', ['a', 'a']);
+    expect(rosto.flags.portrait_face).toBe(true);
+    expect(rosto.tendenciaSecundaria.laco).toBe(1);
+    expect(texto(e, 'sec-na05-quadro', ['a', 'a'])).toContain('Eu reparo em mãos');
+    expect(jogar(e, 'sec-na05-quadro', ['b', 'c']).flags.portrait_none).toBe(true);
+    const c12 = jogarLista(ateOCap12('A'), ROTEIRO_A12.slice(0, 2));
+    expect(texto(comFlags(c12, { portrait_face: true }), 'c12-fogueira', [])).toContain('O seu.');
+    expect(texto(comFlags(c12, { portrait_faceless: true }), 'c12-fogueira', [])).toContain('vulto de costas');
+    expect(texto(c12, 'c12-fogueira', [])).not.toContain('cartazes, junto do nome');
+  });
+
+  it('NA-08: a peça segue o desfecho do protetor; o herói da peça vira a lenda do Cap. XII', () => {
+    const f = festa('A');
+    const morreu = texto(comFlags(f, { protetor: 'P1' }), 'sec-na08-peca', ['a']);
+    expect(morreu).toContain('o dragão cai no último ato');
+    expect(texto(comFlags(f, { protetor: 'P4' }), 'sec-na08-peca', ['a'])).toContain('nuvem de farinha');
+    expect(jogar(f, 'sec-na08-peca', ['b']).flags.legend_heroic).toBe(true);
+    expect(jogar(f, 'sec-na08-peca', ['c']).flags.legend_soft).toBe(true);
+    const c12 = jogarLista(ateOCap12('A'), ROTEIRO_A12.slice(0, 2));
+    expect(texto(comFlags(c12, { legend_heroic: true }), 'c12-fogueira', [])).toContain('herói de capa vermelha');
+  });
+
+  it('PE-01: recusar perde a missão; o código de luzes ecoa em Reth e no caderno do Cap. X, com a linha da esperança', () => {
+    const e = comFlags(regresso('A'), { promise_wren_teach: false, promise_wren_north: true });
+    const recusou = jogar(e, 'sec-pe01-telhado', ['c']);
+    expect(situacao(recusou, 'PE-01')).not.toBe('disponivel');
+    expect(cenaDisponivelNoMapa(recusou, 'sec-pe01-pedra')).toBe(false);
+    const telhado = jogar(e, 'sec-pe01-telhado', ['a', 'b']);
+    expect(telhado.flags).toMatchObject({ wren_mirantes: 2, light_code: true });
+    const pedra = jogar(telhado, 'sec-pe01-pedra', ['a']);
+    expect(pedra.flags).toMatchObject({ wren_mirantes: 3, wren_hope: true });
+    expect(texto(telhado, 'sec-pe01-pedra', ['a'])).toContain('Você não me deixa em casa');
+    expect(situacao(pedra, 'PE-01')).toBe('concluida');
+    expect(texto(comFlags(ate9('c09-reth'), { light_code: true }), 'c09-reth', [])).toContain('Eu chamei alguém');
+    const c10 = jogarLista(ateOCap10('A'), ROTEIRO_A10.slice(0, ROTEIRO_A10.findIndex(([c]) => c === 'c10-cinzas')));
+    const cinzas = texto(comFlags(c10, { light_code: true, wren_hope: true }), 'c10-cinzas', [['capa']]);
+    expect(cinzas).toContain('Os três mirantes');
+    expect(cinzas).toContain('Ele disse que não me deixava');
+    expect(texto(c10, 'c10-cinzas', [['capa']])).not.toContain('mirantes');
+  });
+
+  it('PE-04: a escritura em nome dos dois só com Edran 25 ou mais; as quatro casas no terreno do Cap. IX', () => {
+    const e = comFlags(festa('A'), { edran_land_invite: true });
+    const terreno = jogar(e, 'sec-pe04-terreno', ['c']);
+    expect(valorDaRelacao(terreno, 'edran')).toBe(valorDaRelacao(e, 'edran') + 2);
+    const so = jogar({ ...terreno, relacoes: { ...terreno.relacoes, edran: { valor: 20 } } }, 'sec-pe04-escritura', ['a']);
+    expect(so.flags.edran_deed).toBe(true);
+    expect(so.flags.edran_deed_shared).toBeUndefined();
+    const juntos = jogar({ ...terreno, relacoes: { ...terreno.relacoes, edran: { valor: 25 } } }, 'sec-pe04-escritura', ['a']);
+    expect(juntos.flags.edran_deed_shared).toBe(true);
+    const c9 = jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, 1));
+    expect(texto({ ...c9, vistas: [...c9.vistas, 'sec-pe04-terreno'] }, 'c09-terreno', [])).toContain('Quatro casas. Nenhuma ocupada.');
+  });
+
+  it('PE-10: contar a Brenna encerra; anotar dá a lista e soma no Sul; a lista aparece no cerco do Cap. XI', () => {
+    const e = regresso('A');
+    const traiu = jogar(e, 'sec-pe10-primo', ['b']);
+    expect(valorDaRelacao(traiu, 'ilaria')).toBe(valorDaRelacao(e, 'ilaria') - 3);
+    expect(situacao(traiu, 'PE-10')).not.toBe('disponivel');
+    const primo = jogar(e, 'sec-pe10-primo', ['a']);
+    const lista = jogar(primo, 'sec-pe10-aldeia', ['c', 'b']);
+    expect(lista.flags).toMatchObject({ ilaria_visit: 'noted', ilaria_list: true, south_ready: (e.flags.south_ready as number | undefined ?? 0) + 1 });
+    expect(jogar(primo, 'sec-pe10-aldeia', ['a', 'a']).flags.ilaria_visit).toBe('exposed');
+    const c11 = jogarLista(ateOCap11('A'), ROTEIRO_A11.slice(0, 5));
+    expect(texto(comFlags(c11, { ilaria_list: true }), 'c11-cerco', ['lutou'])).toContain('Ilaria entregou a Brenna');
+    expect(texto(c11, 'c11-cerco', ['lutou'])).not.toContain('Ilaria entregou');
+  });
+
+  it('IN-11: duas pistas; culpar a autoridade só se ela atirou; curado, o dragão chega a Althor no Cap. XII', () => {
+    const e = comFlags(depoisDaPonte('A'), { dragon_shot: true, ponte: 'povo' });
+    const sulco = jogar(e, 'sec-in11-sulco', ['a']);
+    expect(sulco.flags.in11_clues).toBe(2);
+    expect(() => jogar(sulco, 'sec-in11-dragao', ['c', 'a'])).toThrow();
+    const curado = jogar(sulco, 'sec-in11-dragao', ['a', 'a']);
+    expect(curado.flags.dragon_healed).toBe(true);
+    expect(curado.tendenciaSecundaria.laco).toBe(1);
+    expect(jogar(comFlags(sulco, { ponte: 'autoridade' }), 'sec-in11-dragao', ['c', 'b']).flags.dragon_mercy).toBe(true);
+    const c12 = jogarLista(ateOCap12('A'), ROTEIRO_A12.slice(0, 3));
+    expect(texto(comFlags(c12, { dragon_shot: true, dragon_healed: true }), 'c12-portao', [])).toContain('Um vigia a mais');
+    expect(texto(comFlags(c12, { dragon_shot: true, dragon_mercy: true }), 'c12-portao', [])).toContain('Ninguém veio ocupar');
+    expect(texto(comFlags(c12, { dragon_shot: true }), 'c12-portao', [])).toContain('flecha antiga');
+  });
+
+  it('PE-15: Dornavel; intervir de frente deixa as notas de Ingvar; Namar dá Laço e as famílias voltam na caravana do Cap. XII', () => {
+    const e = depoisDaPonte('B');
+    expect(situacao(jogar(e, 'sec-pe15-doca', ['c']), 'PE-15')).not.toBe('disponivel');
+    const doca = jogar(e, 'sec-pe15-doca', ['b']);
+    const frente = jogar(doca, 'sec-pe15-noite', ['c', 'a']);
+    expect(frente.flags).toMatchObject({ solva_smuggle: 'seen', ingvar_notes: true, mage_families_namar: true });
+    expect(frente.tendenciaSecundaria.laco).toBe(1);
+    expect(jogar(doca, 'sec-pe15-noite', ['a', 'b']).flags.solva_smuggle).toBe('done');
+    expect(() => jogar({ ...doca, capitulo: 10 }, 'sec-pe15-noite', ['a', 'b'])).toThrow();
+    const c12 = jogarLista(ateOCap12('A'), ROTEIRO_A12.slice(0, 1));
+    const aldeias = comFlags(c12, { caminho: 'aldeias' });
+    expect(texto(comFlags(aldeias, { mage_families_namar: true }), 'c12-aldeias', [])).toContain('Lia');
+    expect(texto(aldeias, 'c12-aldeias', [])).not.toContain('Lia');
+  });
+});

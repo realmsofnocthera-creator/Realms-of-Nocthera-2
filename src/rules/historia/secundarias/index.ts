@@ -8,6 +8,14 @@ import { CENAS_DE_HC02 } from './hc02';
 import { CENAS_DE_IN05 } from './in05';
 import { CENAS_DE_NA06 } from './na06';
 import { CENAS_DE_NA07 } from './na07';
+import { CENAS_DE_IN06 } from './in06';
+import { CENAS_DE_NA05 } from './na05';
+import { CENAS_DE_NA08 } from './na08';
+import { CENAS_DE_PE01 } from './pe01';
+import { CENAS_DE_PE04 } from './pe04';
+import { CENAS_DE_PE10 } from './pe10';
+import { CENAS_DE_IN11 } from './in11';
+import { CENAS_DE_PE15 } from './pe15';
 import { CENAS_DE_HC01 } from './hc01';
 import { CENAS_DE_HC03 } from './hc03';
 import { CENAS_DE_IN02 } from './in02';
@@ -33,7 +41,7 @@ import { CENAS_DE_PE14 } from './pe14';
 
 export * from './missoes';
 
-/** As cenas das missões secundárias já no jogo (lote S1: as do Cap. IV nas duas rotas; S2: IN-04, NA-01, NA-04, PE-07; S3: IN-03, PE-09, PE-11, IN-01, PE-13; S4: PE-06, PE-02, PE-03, PE-05, PE-08, IN-08; S5: IN-02, PE-14, HC-03, NA-09, EX-03; S6: NA-06, IN-05, HC-02, EX-05, EX-02, EX-04, NA-07).
+/** As cenas das missões secundárias já no jogo (lote S1: as do Cap. IV nas duas rotas; S2: IN-04, NA-01, NA-04, PE-07; S3: IN-03, PE-09, PE-11, IN-01, PE-13; S4: PE-06, PE-02, PE-03, PE-05, PE-08, IN-08; S5: IN-02, PE-14, HC-03, NA-09, EX-03; S6: NA-06, IN-05, HC-02, EX-05, EX-02, EX-04, NA-07; S7: NA-08, NA-05, PE-01, PE-04, PE-10, IN-06, IN-11, PE-15).
  * A ordem decide qual cena aparece primeiro quando duas dividem o ponto: a PE-06 vem cedo porque fecha no fim do Cap. VIII. */
 export const CENAS_DAS_SECUNDARIAS: readonly CenaDaHistoria[] = [
   ...CENAS_DE_EX01,
@@ -67,4 +75,12 @@ export const CENAS_DAS_SECUNDARIAS: readonly CenaDaHistoria[] = [
   ...CENAS_DE_EX02,
   ...CENAS_DE_EX04,
   ...CENAS_DE_NA07,
+  ...CENAS_DE_NA08,
+  ...CENAS_DE_NA05,
+  ...CENAS_DE_PE01,
+  ...CENAS_DE_PE04,
+  ...CENAS_DE_PE10,
+  ...CENAS_DE_IN06,
+  ...CENAS_DE_IN11,
+  ...CENAS_DE_PE15,
 ];

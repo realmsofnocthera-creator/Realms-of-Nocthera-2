@@ -320,9 +320,12 @@ const CERCO: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Ao amanhecer, as escadas imperiais batem na muralha. Você está no adarve, ao lado de Brenna.' },
     { tipo: 'luta', id: 'muralha', inimigo: 'oficial-imperial', texto: 'Um oficial imperial chega ao topo da escada antes dos outros.' },
     { tipo: 'narracao', texto: 'Ele cai. Outros sobem. A manhã inteira é isso: escadas, pedras, gritos, e o som dos tambores que não para.' },
+    // eco do PE-10 (O Plano de Ilaria): a lista de quem vendia grão na fronteira (só no texto, proposta)
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'ilaria_list' } }, ir: 'lista' }], senao: 'placar' },
+    { rotulo: 'lista', tipo: 'narracao', texto: 'Na véspera, Ilaria entregou a Brenna um caderno pequeno: nomes, preços, estradas. Um dos homens do portão norte estava na lista. Esta manhã, ele não está no portão.' },
     // SISTEMAS.md 3.3, com base 1 para o placar não ficar negativo: resiste com 4 ou mais (3 na regra), rendição com 2
     // ou 3 (1 ou 2), cai com 1 ou menos (0 ou menos)
-    { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'cerco_pontos', valor: 1 }] },
+    { rotulo: 'placar', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'cerco_pontos', valor: 1 }] },
     ...pontoDoCerco('sul', { flag: { id: 'south_ready', minimo: 1 } }, 1, 'nocthera'),
     ...pontoDoCerco('nocthera', { flag: { id: 'nocthera_ally' } }, 1, 'voltado'),
     ...pontoDoCerco('voltado', { flag: { id: 'konrad', igual: 'voltado' } }, 2, 'depositos'),

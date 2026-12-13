@@ -442,6 +442,38 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <Brilho x={110} y={30} r={40} cor="#f0c070" forca={0.12} />
     </>
   ),
+  // lote S7: a colina do dragão caído (IN-11) e o porto de Dornavel (PE-15)
+  colina: () => (
+    <>
+      <Ceu de="#2a2a3a" para="#7a6a5a" chao="#3a4a2a" nivel={42} />
+      <polygon points="0,52 40,38 90,46 130,34 160,42 160,90 0,90" fill="#3e4e2e" />
+      <polygon points="20,80 70,58 120,54 126,58 76,64 28,86" fill="#1e1a14" />
+      <polygon points="96,60 126,48 150,56 144,66 110,68" fill="#5a2a22" />
+      <polygon points="104,52 124,30 132,50" fill="#6a3a2a" />
+      <R x={140} y={54} w={8} h={5} c="#4a2018" />
+      <R x={143} y={55} w={2} h={2} c="#e0b050" />
+      {[[40, 70], [58, 64], [74, 62], [88, 60]].map(([x, y]) => <R key={`${x}-${y}`} x={x} y={y} w={4} h={3} c="#7a3a2a" />)}
+      {[0, 1, 2].map((i) => <R key={i} x={112 + i * 6} y={20 - i * 6} w={4} h={6} c="#6a6a6a" />)}
+      <Brilho x={120} y={20} r={20} cor="#9a9a9a" forca={0.1} />
+    </>
+  ),
+  porto: () => (
+    <>
+      <Ceu de="#05070d" para="#14203a" chao="#0e1626" nivel={50} />
+      {[18, 44, 70, 104, 130, 150].map((x, i) => <R key={x} x={x} y={6 + (i % 3) * 5} w={1} h={1} c="#c8c0a4" />)}
+      <R x={126} y={14} w={8} h={34} c="#3a3a44" />
+      <R x={124} y={10} w={12} h={6} c="#2a2a32" />
+      <R x={0} y={50} w={160} h={40} c="#0e1828" />
+      {[0, 1, 2, 3, 4].map((i) => <R key={i} x={6 + i * 32} y={58 + (i % 2) * 8} w={18} h={1} c="#2a3e5a" />)}
+      <R x={0} y={66} w={96} h={8} c="#3a2e22" />
+      {[8, 30, 52, 74, 92].map((x) => <R key={x} x={x} y={74} w={3} h={14} c="#2a1e14" />)}
+      <polygon points="104,70 146,70 140,78 110,78" fill="#2a1e14" />
+      <R x={124} y={46} w={2} h={24} c="#2a1e14" />
+      <polygon points="126,48 140,64 126,64" fill="#4a4a52" />
+      <R x={60} y={60} w={3} h={6} c="#e8c878" />
+      <Brilho x={61} y={62} r={14} cor="#f0c060" forca={0.2} />
+    </>
+  ),
   jardim: () => (
     <>
       <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
@@ -643,6 +675,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   escrivao: '#5a5a7a', viuva: '#7a5a5a', 'clerigo-itinerante': '#b8a878', cartografo: '#4a6a5a', impressora: '#6a4a6a',
   neta: '#8a7a6a', 'primo-de-odo': '#5a7a8a', mascarado: '#d8d0c0', 'irma-de-enfermaria': '#c8c0a8', carcereiro: '#5a4a3a', prefeito: '#7a6a5a',
   carroceiro: '#7a6040', 'menina-da-la': '#c8b898', professor: '#4a4a5a', pastor: '#6a7a4a', 'viuva-do-cao': '#6a5a6a', 'chefe-de-trigalva': '#8a6a3a', lavrador: '#9a8a4a',
+  contrabandista: '#5a5a3a', pintora: '#8a5a7a', diretora: '#9a4a3a', 'viuva-do-moleiro': '#7a6a7a', 'dona-do-terreno': '#8a7a5a', 'chefe-da-fronteira': '#6a5a3a', 'cacador-de-escamas': '#4a5a3a', 'mercador-de-escamas': '#a08a4a', 'mestre-de-porto': '#3a4a5a', 'crianca-marcada': '#c8a8a8',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

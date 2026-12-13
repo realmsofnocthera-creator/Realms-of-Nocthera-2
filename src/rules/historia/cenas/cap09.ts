@@ -122,8 +122,12 @@ const TERRENO: CenaDaHistoria = {
     { tipo: 'fala', quem: 'edran', texto: '(abrindo os braços) É aqui. A casa ali, a horta ali. E você reclamando da casa, ali.' },
     { tipo: 'narracao', texto: 'O vento passa pelo capim. O riacho corre. Mais nada. Nenhum pássaro, nem longe.' },
     { tipo: 'fala', quem: 'edran', texto: '(baixo, depois de um tempo) Eu tinha pensado que ia ouvir os pássaros daqui.' },
+    // eco do PE-04 (Casas de Passarinho): as quatro casas no terreno
+    { tipo: 'ramo', casos: [{ condicao: { vista: 'sec-pe04-terreno' }, ir: 'casas' }], senao: 'aldeia?' },
+    { rotulo: 'casas', tipo: 'fala', quem: 'edran', texto: '(apontando as varas com o queixo) Quatro casas. Nenhuma ocupada.' },
     // eco do IN-05 (A Aldeia que Parou de Falar): Edran reconhece o silêncio
     {
+      rotulo: 'aldeia?',
       tipo: 'ramo',
       casos: [{ condicao: { ou: [{ flag: { id: 'in05_wool' } }, { flag: { id: 'in05_names' } }, { flag: { id: 'in05_move' } }] }, ir: 'aldeia' }],
       senao: 'baixar',
@@ -411,10 +415,17 @@ const RETH: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Alaric escreveu três cartas ao imperador Severan. Nenhuma voltou.' },
     { tipo: 'narracao', texto: 'Nas Planícies de Arvend, o Posto de Vigia de Reth deixa de sinalizar. Um dia sem fumaça de aviso. Dois.' },
     { tipo: 'narracao', texto: 'Na terceira noite, há fumaça no horizonte. Não a do posto. Muito mais.' },
-    { tipo: 'narracao', texto: 'Um cavaleiro de Eldervar atravessa Salgueira sem parar, gritando a mensagem de Brenna para quem quiser ouvir.' },
+    // eco do IN-06 (O Livro dos Depósitos): Brenna dobrou os vigias, e o alerta chega uma hora antes
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'depots_brenna' } }, ir: 'alerta' }], senao: 'cavaleiro' },
+    { rotulo: 'alerta', tipo: 'narracao', texto: 'Os vigias dobrados por Brenna veem as tochas na estrada uma hora antes. Uma hora. É o que dá para salvar: as carroças de Reth saem com as crianças antes do fogo chegar. O posto cai do mesmo jeito.' },
+    { rotulo: 'cavaleiro', tipo: 'narracao', texto: 'Um cavaleiro de Eldervar atravessa Salgueira sem parar, gritando a mensagem de Brenna para quem quiser ouvir.' },
     { tipo: 'fala', quem: 'brenna', texto: '(a mensagem, na voz do cavaleiro) O Império cruzou a fronteira.' },
     { tipo: 'narracao', texto: 'No telhado dos Hawkins, Wren se encolhe no cobertor e olha para a orla da floresta.' },
-    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'wren_tracks' } }, ir: 'escoteiros' }], senao: 'fim' },
+    // eco do PE-01 (Os Três Mirantes): com o código de luzes, Wren reconhece a luz coberta e chama alguém
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'light_code' } }, ir: 'codigo' }, { condicao: { flag: { id: 'wren_tracks' } }, ir: 'escoteiros' }], senao: 'fim' },
+    { rotulo: 'codigo', tipo: 'narracao', texto: 'Na orla, uma luz baixa, coberta, sem balanço. Wren desce do telhado correndo e acorda Maren e você.' },
+    { tipo: 'fala', quem: 'wren', texto: '(sem fôlego) Luz coberta. Eu não olhei de novo. (agarra a sua mão) Eu chamei alguém.' },
+    { tipo: 'ir', ir: 'fim' },
     { rotulo: 'escoteiros', tipo: 'fala', quem: 'wren', texto: '(baixinho) As luzes pequenas. E as ferraduras. (aperta o caderno) Eram eles. Eu vi e não sabia.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'O norte não responde. Agora, ele vem.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'capitulo', n: 10 }] },
