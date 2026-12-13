@@ -16,6 +16,20 @@ Registro vivo da campanha de RPG de mesa ambientada em Vhaloren. Última atualiz
 
 ---
 
+## 0. Gênero e tom
+
+- **[ESTABELECIDO]** A campanha é um **RPG inspirado totalmente em *Bloodborne*** e em **horror cósmico**: uma cidade doente, uma caçada, sangue, bestas, uma Igreja que cura e esconde, e forças maiores que não se explicam.
+- **[PROPOSTA] Pilares de tom** (para o mestre aprovar):
+  1. **Ignorância.** O jogador sabe pouco e entende menos. Cada resposta abre duas perguntas.
+  2. **O cosmos não se importa.** Os grandes seres (o Eminente e o que cresce no subsolo) não são vilões com plano: são fenômenos. Nada de "derrotar o mal e salvar a cidade".
+  3. **A Caçada.** O caçador é parte do que a cidade se tornou. Matar é o ofício, e o preço aparece na mente.
+  4. **Sangue.** Cura, evolução e corrupção passam pelo sangue.
+  5. **Moral cinza.** A Igreja cura de verdade e esconde coisas. Nenhum lado é limpo.
+- **[PROPOSTA] Lucidez** (o *Insight* do jogo-base): um recurso que **sobe ao ver o que não se devia ver** (revelações, seres cósmicos, textos proibidos). Com mais Lucidez o caçador **percebe o oculto** (inimigos invisíveis, mensagens, passagens) e **sofre mais** (pesadelos, alucinações, o ambiente muda). O Aqueduto usa **testes de Lucidez** como parte da exploração.
+- **[PROPOSTA] Regra de redação:** o horror vem **do que não é dito**. As descrições para a mesa descrevem o que se vê, e nunca explicam.
+
+---
+
 ## 1. A cidade
 
 - **[ESTABELECIDO]** Vhaloren é uma cidade de atmosfera gótica, marcada pela influência da **Igreja do Sangue Eterno**.

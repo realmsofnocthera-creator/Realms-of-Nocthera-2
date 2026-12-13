@@ -4,7 +4,11 @@
 
 **Formato:** só o que **pode acontecer**, os **itens**, os **inimigos** e os **testes**. Os **puzzles** ficam todos na **última área (A3)** e são os dos jogos *Silent Hill* e *Resident Evil*, com a mecânica igual e só a estética e os textos trocados.
 
+**Tom:** *Bloodborne* com horror cósmico. O Aqueduto é **a garganta da cidade**: um lugar de **serviço** que ficou **doente**. O horror vem **do que se vê de relance** e **não se explica**.
+
 **Sistema de regras: não definido.** Os inimigos vêm por ameaça (leve, média, alta) e os testes por dificuldade (fácil, média, difícil), sem números.
+
+**Lucidez (proposta):** alguns testes são de **Lucidez**. Quem **passa** ganha um **vislumbre** (uma pista a mais, algo oculto) e **sobe a Lucidez**; quem **falha** é **perturbado** (um pesadelo, um efeito de medo, uma alucinação curta). A **Lucidez sobe** sempre que se vê o que se devia ver, passando ou não.
 
 ## Visão geral
 
@@ -33,6 +37,7 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 - Uma **Mão do Poço** agarra quem se encosta no parapeito do anel interno.
 - Os **ratos inchados** estouram e soltam um fluido turvo.
 - Quem observa o ciclo dos Lampadeiros vê que o **terceiro leva uma chave** de manutenção.
+- O **vazio do poço** devolve o reflexo dos lampiões, mas **com um lampião a mais** do que existe. *(Lucidez)*
 
 | Inimigos | Ameaça | Onde |
 |---|---|---|
@@ -42,7 +47,7 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 
 | Itens | Onde |
 |---|---|
-| Frascos de sangue (3) | Baú do nicho |
+| Frascos de sangue (3) e balas de mercúrio (5) | Baú do nicho |
 | **Chave de manutenção** | Com o terceiro Lampadeiro |
 | Gancho de manutenção (arma improvisada, bom contra espinhos) | Lampadeiros |
 | Frasco de óleo | Perto dos lampiões |
@@ -55,6 +60,7 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 | Ouvir o arrasto antes da emboscada da Mão | Média |
 | Passar entre os blocos caídos até o nicho | Fácil |
 | Pular no vazio e aterrissar na plataforma | Difícil |
+| **Lucidez:** sustentar o olhar no reflexo do poço | Média |
 
 ---
 
@@ -67,6 +73,7 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 - Os **cabrestantes** puxam as ilhas de pedra e formam a ponte. As **três correntes do teto** abrem a abertura de luz por alguns minutos.
 - **A Besta Cravejada** (a carcaça de espinhos ao sul) acorda quando alguém pisa na ilha central ou mexe nela.
 - A **mesa** tem uma refeição interrompida: alguém parou de comer de repente.
+- A **abertura do teto** é um círculo perfeito de luz pálida. **Quem a encara tempo demais sente que ela olha de volta.** *(Lucidez)*
 
 | Inimigos | Ameaça | Onde |
 |---|---|---|
@@ -82,7 +89,8 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 | **Coração de Espinhos** (material raro) | Com a Besta |
 | Diário do aqueduto (de um trabalhador anônimo) | Na mesa |
 | Foice de manutenção (arma boa contra espinhos) | Corpo caído (lateral) |
-| Baú sob a luz: frascos de sangue, munição, uma peça de equipamento | Norte |
+| Baú sob a luz: frascos de sangue, balas de mercúrio, uma peça de equipamento | Norte |
+| **Ecos de sangue** (a moeda de evolução): médios no salão, **grandes** com a Besta | Salão e miniboss |
 
 | Testes | Dificuldade |
 |---|---|
@@ -91,6 +99,7 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 | Abrir as correntes do teto antes que a luz se feche | Média |
 | Ler o diário (escrita apressada) | Fácil |
 | Reconhecer o motivo do **olho** no círculo de luz (Estudante) | Média |
+| **Lucidez:** sustentar o olhar na abertura do teto | Média |
 
 **Pistas** (cada uma serve a mais de uma verdade): a água ficou turva e morna; mandaram benzer a cisterna; pagaram o dobro pelo turno da noite; disseram para não beber; a Besta foi um **humano** antes.
 
@@ -126,6 +135,7 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 | Sobreviver à investida das sentinelas de pedra (falha no puzzle 2) | Difícil |
 | Examinar a caixa sem disparar a trava | Média |
 | Ver, do abismo, as luzes na Floresta Proibida | Fácil |
+| **Lucidez:** perceber que as luzes na Floresta **se movem em fila**, como uma procissão | Média |
 
 ### Os puzzles da Casa de Manobra
 
@@ -154,7 +164,7 @@ Os três vêm dos jogos. **A lógica é a do original**; mudam só os textos e a
 - **Texto (proposto):** *"A luz acorda o que o sangue guarda."* Gire a caixa e aperte as duas metades do coração.
 - **Adereço:** uma caixinha de verdade, se o mestre quiser.
 
-**O item final (a escolher):** *Lente Pálida*, um disco de cristal frio; encaixa no **olho do teto de A2** e **mostra** (ao ser olhada) marcas e rastros invisíveis a olho nu (efeito para o mestre definir). Alternativas: (a) a **Chave do Cemitério do Último Sino**, que liga este ramo à outra região sem saída; (b) um **Selo da prefeitura** que abre portas de serviço da cidade.
+**O item final (a escolher):** *Lente Pálida*, um disco de cristal frio, **gelado ao toque**. Quem **olha através dela** vê **o que está oculto** (marcas, rastros, seres que a vista comum não alcança) e **ganha Lucidez**; o preço é que **o que está oculto também o vê**. Encaixa no **olho do teto de A2** (efeito para o mestre definir). Alternativas: (a) a **Chave do Cemitério do Último Sino**, que liga este ramo à outra região sem saída; (b) um **Selo da prefeitura** que abre portas de serviço da cidade.
 
 ---
 
