@@ -85,7 +85,6 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 
 | Itens | Onde |
 |---|---|
-| **Chave do mostrador** (para o relógio de A3) | No cinto de ferramentas da Besta |
 | **Coração de Espinhos** (material raro) | Com a Besta |
 | Diário do aqueduto (de um trabalhador anônimo) | Na mesa |
 | Foice de manutenção (arma boa contra espinhos) | Corpo caído (lateral) |
@@ -121,56 +120,56 @@ Periferia 2 ──► A1 A Descida ──► A2 O Salão dos Espinhos ──► 
 | Cães farejadores (2 ou 3) | Leve | Dia |
 | Os Afogados (grupo, lentos) | Média | Noite |
 | O Vigia da Margem | Média | Sempre, só reage à comporta |
-| **Sentinelas de pedra** (2, só se o puzzle 2 falhar) | Média a alta | Casa de Manobra |
+| **Sentinelas de pedra** (2, só se o puzzle 1 falhar) | Média a alta | Casa de Manobra |
 
 | Itens | Onde |
 |---|---|
-| **Coleira com medalha benzida** (para o puzzle 2) | Nos cães farejadores |
+| **Coleira com medalha benzida** (para o puzzle 1) | Nos cães farejadores |
 | Baú da Casa de Manobra: frascos de sangue e materiais | Dentro |
-| **Item final** (puzzle 3) | Caixa do relicário |
+| **Chave do mostrador** (para o puzzle 3) | Dentro da caixa de relicário (puzzle 2) |
+| **Item final** | Dentro do relógio (puzzle 3) |
 
 | Testes | Dificuldade |
 |---|---|
 | Entrar na Casa de Manobra no escuro (precisa de lanterna) | Fácil |
-| Sobreviver à investida das sentinelas de pedra (falha no puzzle 2) | Difícil |
+| Sobreviver à investida das sentinelas de pedra (falha no puzzle 1) | Difícil |
 | Examinar a caixa sem disparar a trava | Média |
 | Ver, do abismo, as luzes na Floresta Proibida | Fácil |
 | **Lucidez:** perceber que as luzes na Floresta **se movem em fila**, como uma procissão | Média |
 
 ### Os puzzles da Casa de Manobra
 
-Os três vêm dos jogos. **A lógica é a do original**; mudam só os textos e a estética (igreja, aqueduto, sangue). Eles se encadeiam: o 1 abre a sala, o 2 entrega a chave, o 3 entrega o item.
+Os três vêm dos jogos. **A lógica é a do original**; mudam só os textos e a estética (igreja, aqueduto, sangue). Eles se encadeiam e **o relógio é o final da área**: o 1 entrega a Chave Mestra, o 2 entrega a chave do mostrador e o 3 (o relógio) entrega o **item final**.
 
-#### Puzzle 1 — O Relógio dos Três Mantos
+#### Puzzle 1 — A Chave que Vigia
+*Origem:* **Resident Evil**, o *Armor Key Puzzle* (a chave da armadura, no casarão).
+- **Como é no original:** a **chave verdadeira** está num pedestal. Ao pegá-la, **duas estátuas de cavaleiro** se ativam: uma por trás, com escudo, e outra pela frente, com uma lâmina giratória. A solução é **trocar a chave por uma imitação**, que se obtém de um **cão** (da coleira, uma moeda que se transforma em chave falsa).
+- **Aqui:** no pedestal do salão da Casa de Manobra está a **Chave Mestra do Aqueduto**. Pegá-la ativa **duas Sentinelas de pedra** (uma com escudo, atrás; uma com a lâmina, na frente). A **imitação** vem da **medalha benzida** na coleira dos cães farejadores de A3: examinada, ela se abre e vira uma chave falsa. Colocá-la no pedestal **desliga as sentinelas**.
+- **Sem a imitação:** as Sentinelas atacam (teste difícil para escapar).
+- **Texto (proposto):** na base do pedestal, *"O que protege não devolve o que leva."*
+
+#### Puzzle 2 — A Caixa do Coração
+*Origem:* **Resident Evil**, o *Jewelry Box Puzzle* (a caixa de joias).
+- **Como é no original:** examinar a caixa até ver a imagem de um **Sol** e uma **Lua**; aparece a mensagem *"Sunlight will awaken me."*; é preciso **girar a caixa** e **apertar dois botões** em forma de **metades de coração**.
+- **Aqui:** a **Chave Mestra** abre um **relicário** na parede do salão; dentro está uma **caixa de relicário** gravada com **Sol e Lua** e duas **metades de coração**.
+- **Texto (proposto):** *"A luz acorda o que o sangue guarda."* Gire a caixa e aperte as duas metades do coração.
+- **O que há dentro:** a **chave do mostrador**, para o relógio.
+- **Adereço:** uma caixinha de verdade, se o mestre quiser.
+
+#### Puzzle 3 — O Relógio dos Três Mantos (o final da área)
 *Origem:* **Silent Hill 2**, o *Clock Puzzle* (Wood Side Apartments).
 - **Como é no original:** é preciso uma **chave** (para abrir o vidro do relógio) e uma **lanterna**. Um **memorando** em verso diz qual ponteiro é qual. Na parede há **três arranhões em forma de seta**, cada um com um nome. Acertar a hora destrava a passagem.
-- **Aqui:** um **relógio de manobra** atrás de um vidro, com três ponteiros (hora, minuto e segundo). Abre-se com a **chave do mostrador** (a da Besta, em A2) e exige luz.
-- **Texto (proposto):** *"Três mantos cobrem o altar. O Hábito é grosso e lento; o Manto é longo; o Sudário é fino e não descansa."* Na parede, três setas marcadas **HÁBITO**, **MANTO** e **SUDÁRIO** (a inicial dá a dica: **H**ora, **M**inuto, **S**egundo). As setas apontam para os números do mostrador.
-- **Solução (a do original):** **9 h, 10 min, 15 s.** Um clique alto destrava o relógio, que pode ser empurrado e revela a **Câmara de Manobra**.
+- **Aqui:** um **relógio de manobra** na parede do fundo do salão, atrás de um vidro trancado, com três ponteiros (hora, minuto e segundo). Abre-se com a **chave do mostrador** (a da caixa de relicário) e exige luz.
 - **Textos completos (propostos):**
   - **Bilhete, versão fácil:** *"Três mantos cobrem o altar. O Hábito é curto e lentíssimo. O Manto é longo e vai de passo medido. O Sudário não para nunca."*
   - **Bilhete, versão normal:** *"Três agulhas de três larguras: a grossa, a longa e a fina. Do lento ao veloz, caminham para a direita. O Sudário não repousa no três, mas no quinze."*
   - **Na parede, três setas riscadas, de cima para baixo:** **HÁBITO** (aponta o 9), **MANTO** (aponta o 2) e **SUDÁRIO** (aponta o 3).
   - **Gravado ao lado do relógio:** *"O que o Sudário riscou na pedra solta o ferrolho que prende a hora."*
-  - **Ao acertar:** um **clique alto** de ferrolho, e o relógio cede ao empurrão.
+- **Solução (a do original):** **9 h, 10 min, 15 s.** Um **clique alto** de ferrolho e o mostrador **gira**, revelando um **compartimento no pé do relógio**, onde está o **item final**. *(No original o relógio é empurrado; aqui ele se abre.)*
 - **Se algum jogador conhece o jogo,** troque o horário e as setas (a lógica não muda).
 - **Adereço:** desenhar o mostrador num papel e uma folha com as três setas.
 
-#### Puzzle 2 — A Chave que Vigia
-*Origem:* **Resident Evil**, o *Armor Key Puzzle* (a chave da armadura, no casarão).
-- **Como é no original:** a **chave verdadeira** está num pedestal. Ao pegá-la, **duas estátuas de cavaleiro** se ativam: uma por trás, com escudo, e outra pela frente, com uma lâmina giratória. A solução é **trocar a chave por uma imitação**, que se obtém de um **cão** (da coleira, uma moeda que se transforma em chave falsa).
-- **Aqui:** no pedestal da Câmara de Manobra está a **Chave Mestra do Aqueduto**. Pegá-la ativa **duas Sentinelas de pedra** (uma com escudo, atrás; uma com a lâmina, na frente). A **imitação** vem da **medalha benzida** na coleira dos cães farejadores de A3: examinada, ela se abre e vira uma chave falsa. Colocá-la no pedestal **desliga as sentinelas**.
-- **Sem a imitação:** as Sentinelas atacam (teste difícil para escapar).
-- **Texto (proposto):** na base do pedestal, *"O que protege não devolve o que leva."*
-
-#### Puzzle 3 — A Caixa do Coração
-*Origem:* **Resident Evil**, o *Jewelry Box Puzzle* (a caixa de joias).
-- **Como é no original:** examinar a caixa até ver a imagem de um **Sol** e uma **Lua**; aparece a mensagem *"Sunlight will awaken me."*; é preciso **girar a caixa** e **apertar dois botões** em forma de **metades de coração**.
-- **Aqui:** a **Chave Mestra** abre um **relicário** na parede; dentro está uma **caixa de relicário** gravada com **Sol e Lua** e duas **metades de coração**.
-- **Texto (proposto):** *"A luz acorda o que o sangue guarda."* Gire a caixa e aperte as duas metades do coração.
-- **Adereço:** uma caixinha de verdade, se o mestre quiser.
-
-**O item final (a escolher):** *Lente Pálida*, um disco de cristal frio, **gelado ao toque**. Quem **olha através dela** vê **o que está oculto** (marcas, rastros, seres que a vista comum não alcança) e **ganha Lucidez**; o preço é que **o que está oculto também o vê**. Encaixa no **olho do teto de A2** (efeito para o mestre definir). Alternativas: (a) a **Chave do Cemitério do Último Sino**, que liga este ramo à outra região sem saída; (b) um **Selo da prefeitura** que abre portas de serviço da cidade.
+**O item final (a escolher):** *Lente Pálida*, um disco de cristal frio, **gelado ao toque**. Quem **olha através dela** vê **o que está oculto** (marcas, rastros, seres que a vista comum não alcança) e **ganha Lucidez**; o preço é que **o que está oculto também o vê**. Encaixa no **olho do teto de A2** (efeito para o mestre definir). Alternativas: (a) uma **arma de caçador** especial, mais forte que as comuns; (b) a **Chave do Cemitério do Último Sino**, que liga este ramo à outra região sem saída; (c) um **Selo da prefeitura** que abre portas de serviço da cidade.
 
 ---
 
