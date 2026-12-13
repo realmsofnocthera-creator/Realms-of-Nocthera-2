@@ -30,8 +30,11 @@ const NOMES: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'É um costume que o povoado tomou de Namar: cada nome dos mortos é chamado em voz alta, três vezes, para que a terra saiba quem recebe.' },
     { tipo: 'narracao', texto: 'Um nome. Outro. O ferreiro chama o filho e a voz falha na terceira vez.' },
     // NA-02: se a sineira morreu no campanário
-    { tipo: 'ramo', casos: [{ condicao: { morto: 'sineira' }, ir: 'sineira' }], senao: 'olham' },
+    { tipo: 'ramo', casos: [{ condicao: { morto: 'sineira' }, ir: 'sineira' }], senao: 'lavrador?' },
     { rotulo: 'sineira', tipo: 'narracao', texto: 'Chamam Agnes Tolley, três vezes. Do fundo, alguém bate na tampa de um balde: três e uma.' },
+    // eco da NA-07 (A Última Colheita): o lavrador ficou em Arvend quando Reth caiu
+    { rotulo: 'lavrador?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'farmer_left' } }, ir: 'olham' }, { condicao: { vista: 'sec-na07-poente' }, ir: 'lavrador' }], senao: 'olham' },
+    { rotulo: 'lavrador', tipo: 'narracao', texto: 'Um refugiado de Arvend chama Oswin Barrow, três vezes. Você chama junto, na terceira. E diz, baixo, para quem estiver perto: o trigo foi cortado.' },
     { rotulo: 'olham', tipo: 'narracao', texto: 'Depois, todos olham para você.' },
     { tipo: 'fala', quem: 'dunstan', texto: '(baixo) Ela ia querer que fosse você.' },
     {

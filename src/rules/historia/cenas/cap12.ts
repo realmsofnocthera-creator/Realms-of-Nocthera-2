@@ -200,6 +200,12 @@ const ALDEIAS: CenaDaHistoria = {
     { tipo: 'fala', quem: 'bram', texto: '(acendendo as lanternas na beira do lago) Para que eles saibam por onde vocês foram.' },
     { tipo: 'fala', quem: 'odo', texto: 'A balsa é de vocês. (pausa) Não cobro de quem vai buscar os nossos.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'voices', valor: 'muitas' }] },
+    // eco da NA-07 (A Última Colheita): o trigo de Oswin, ou ele mesmo, na caravana
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'farmer_left' } }, ir: 'oswin' }, { condicao: { flag: { id: 'farmer_grain' } }, ir: 'trigo' }], senao: 'maren' },
+    { rotulo: 'oswin', tipo: 'narracao', texto: 'Em Trigalva, um velho de cabelo branco sobe na caravana com uma foice embrulhada num pano. Oswin Barrow. Ele acena para você com a cabeça, como no campo.' },
+    { tipo: 'fala', quem: 'lavrador', texto: '{apelido:lavrador}. (ajeitando a foice no colo) Se o Tobin estiver lá em cima, quero que ele veja o pai chegando.' },
+    { tipo: 'ir', ir: 'maren' },
+    { rotulo: 'trigo', tipo: 'narracao', texto: 'Na saída de Arvend, uma carroça de sacos espera a caravana na estrada, sem dono. Na lona, a carvão: "Trigo cortado. Para quem for ao norte."' },
     ...se('maren', { flag: { id: 'named_wren' } }, [
       { tipo: 'narracao', texto: 'Na última aldeia, alguém alcança a caravana a pé, com uma sacola no ombro. Maren.' },
       { tipo: 'fala', quem: 'maren', texto: 'Quero ver o que levou minha filha.' },

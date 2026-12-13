@@ -122,7 +122,15 @@ const TERRENO: CenaDaHistoria = {
     { tipo: 'fala', quem: 'edran', texto: '(abrindo os braços) É aqui. A casa ali, a horta ali. E você reclamando da casa, ali.' },
     { tipo: 'narracao', texto: 'O vento passa pelo capim. O riacho corre. Mais nada. Nenhum pássaro, nem longe.' },
     { tipo: 'fala', quem: 'edran', texto: '(baixo, depois de um tempo) Eu tinha pensado que ia ouvir os pássaros daqui.' },
-    { tipo: 'narracao', texto: 'Vocês ficam ali, em silêncio, até o sol baixar.' },
+    // eco do IN-05 (A Aldeia que Parou de Falar): Edran reconhece o silêncio
+    {
+      tipo: 'ramo',
+      casos: [{ condicao: { ou: [{ flag: { id: 'in05_wool' } }, { flag: { id: 'in05_names' } }, { flag: { id: 'in05_move' } }] }, ir: 'aldeia' }],
+      senao: 'baixar',
+    },
+    { rotulo: 'aldeia', tipo: 'narracao', texto: 'Você conta da aldeia ao norte: quarenta pessoas de pé, viradas para o norte, escutando uma coisa que ninguém mais ouvia. E de como voltaram.' },
+    { tipo: 'fala', quem: 'edran', texto: '(olhando o capim parado) Isso eu já vi. Aqui, agora, sem pássaro nenhum. (pausa) Mas eles voltaram, você disse. Então tem volta.' },
+    { rotulo: 'baixar', tipo: 'narracao', texto: 'Vocês ficam ali, em silêncio, até o sol baixar.' },
   ],
 };
 
@@ -292,8 +300,17 @@ const EQUIPE: CenaDaHistoria = {
     // eco da IN-08 (O Mapa Adulterado): o corredor do leste está inteiro, ou falta
     { tipo: 'ramo', casos: [{ condicao: { ou: [{ flag: { id: 'map_restored' } }, { flag: { id: 'map_private' } }] }, ir: 'leste-inteiro' }], senao: 'leste-falta' },
     { rotulo: 'leste-inteiro', tipo: 'narracao', texto: 'Ao lado, a cópia de Bastian Orme com as rotas do leste. Godric liga as linhas com carvão: o corredor do leste fecha o desenho. Não sobra dúvida.' },
-    { tipo: 'ir', ir: 'convergem' },
+    { tipo: 'ir', ir: 'marcos?' },
     { rotulo: 'leste-falta', tipo: 'fala', quem: 'godric', texto: '(franzindo a testa para o canto direito) Estranho. O leste está vazio demais. Ou os bichos evitam o leste, ou este mapa mente.' },
+    // eco do EX-04 (Os Marcos de Arvend): a cópia dos marcos com Godric
+    { rotulo: 'marcos?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'marks_godric' } }, ir: 'marcos' }], senao: 'lobos?' },
+    { rotulo: 'marcos', tipo: 'fala', quem: 'godric', texto: '(prendendo a sua cópia dos marcos de Arvend ao lado do mapa) As datas da Era de Prata seguem as mesmas linhas. (pausa) Esses corredores são antigos. Muito mais antigos que nós.' },
+    // eco do HC-02 (A Matilha Muda): quem seguiu os lobos
+    { rotulo: 'lobos?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'wolves_followed' } }, ir: 'lobos' }], senao: 'convergem' },
+    { rotulo: 'lobos', tipo: 'ramo', casos: [{ condicao: { vivo: 'nerys' }, ir: 'lobos-nerys' }], senao: 'lobos-vesemir' },
+    { rotulo: 'lobos-nerys', tipo: 'fala', quem: 'nerys', texto: '(olhando a linha que você traçou atrás da matilha de Trigalva) Os lobos também. (baixo) Os animais também ouvem.' },
+    { tipo: 'ir', ir: 'convergem' },
+    { rotulo: 'lobos-vesemir', tipo: 'fala', quem: 'vesemir', texto: '(olhando a linha que você traçou atrás da matilha de Trigalva) Os lobos também. (baixo) Os animais também ouvem.' },
     { rotulo: 'convergem', ...ramoDoProtetor('sabe', 'errada') },
     { rotulo: 'errada', tipo: 'fala', quem: 'godric', texto: '(tirando os óculos) O dragão morreu e o fenômeno continua. A hipótese estava errada. (olha para você) A nossa. A minha.' },
     { tipo: 'narracao', texto: 'Ninguém fala. Todos olham para você. O peso volta inteiro para as suas mãos.' },

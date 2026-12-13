@@ -1871,3 +1871,131 @@ describe('Modo História: missões secundárias (lote S5: EX-03, HC-03, NA-09, P
     expect(texto(c8, 'c08-cassian', resp)).not.toContain('Elaris');
   });
 });
+
+describe('Modo História: missões secundárias (lote S6: EX-02, EX-04, EX-05, HC-02, IN-05, NA-06, NA-07)', () => {
+  const diario = (e: EstadoDaHistoria) => visaoDaHistoria(e).diario;
+  const texto = (e: EstadoDaHistoria, id: string, r: (string | string[])[]) => textosDaCena(e, id, r);
+  const situacao = (e: EstadoDaHistoria, codigo: string) => diario(e).find((d) => d.codigo === codigo)?.situacao;
+  const ate = (rota: 'A' | 'B', id: string) => {
+    const r = rota === 'A' ? ROTEIRO_A8 : ROTEIRO_B8;
+    return jogarLista(ateOCap8(rota), r.slice(0, r.findIndex(([c]) => c === id)));
+  };
+  const regresso = (rota: 'A' | 'B') => ate(rota, 'c08-lago');
+  const local = (e: EstadoDaHistoria, id: string) => visaoDaHistoria(e).localidades.find((l) => l.id === id);
+  const antesDoConselho = () => jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([id]) => id === 'c09-equipe')));
+
+  it('as sete abrem no regresso da serra, nas duas rotas; Trigalva volta no Cap. VIII e Arvend só existe nos Caps. VIII e IX', () => {
+    for (const rota of ['A', 'B'] as const) {
+      const e = regresso(rota);
+      expect(local(e, 'planicies-de-arvend'), rota).toBeDefined();
+      expect(local(e, 'trigalva'), rota).toBeDefined();
+      for (const c of ['EX-02', 'EX-04', 'EX-05', 'HC-02', 'IN-05', 'NA-06', 'NA-07']) expect(situacao(e, c), `${rota} ${c}`).toBe('disponivel');
+    }
+    const e = regresso('A');
+    for (const id of ['sec-ex02-gruta', 'sec-ex04-marcos', 'sec-ex05-capela', 'sec-hc02-pastor', 'sec-in05-aldeia', 'sec-na06-julgamento', 'sec-na07-colheita']) {
+      expect(cenaDisponivelNoMapa(e, id), id).toBe(true);
+    }
+    expect(situacao({ ...e, relacoes: { ...e.relacoes, bram: { valor: 11 } } }, 'EX-02')).toBeUndefined();
+    expect(situacao({ ...e, mortos: [...e.mortos, 'nerys', 'godric'] }, 'EX-05')).toBeUndefined();
+    expect(local(ateOCap10('A'), 'planicies-de-arvend')).toBeUndefined();
+    expect(local(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6]), 'planicies-de-arvend')).toBeUndefined();
+  });
+
+  it('EX-02: três descobertas e o verbete; escrever um nome na lanterna em branco dá Laço +1', () => {
+    const e = jogar(regresso('B'), 'sec-ex02-gruta', ['c', ['lanternas', 'paredes'], 'c']);
+    expect(e.flags).toMatchObject({ ex02_found: 3, gruta_named: true });
+    expect(e.tendenciaSecundaria.laco).toBe(1);
+    expect(e.verbetes).toContain('gruta-das-lanternas');
+    expect(jogar(regresso('B'), 'sec-ex02-gruta', ['a', ['agua', 'lanternas'], 'a']).flags).toMatchObject({ ex02_found: 2, gruta_lantern: true });
+    expect(situacao(e, 'EX-02')).toBe('concluida');
+  });
+
+  it('EX-04: a cópia para Godric só na Rota A (Saber +1) e ecoa no conselho do Cap. IX; para Thalvar, +2', () => {
+    const godric = jogar(regresso('A'), 'sec-ex04-marcos', ['b', ['datas', 'garra', 'simbolo'], 'a']);
+    expect(godric.flags).toMatchObject({ ex04_found: 3, marks_godric: true });
+    expect(godric.tendenciaSecundaria.saber).toBe(1);
+    expect(godric.verbetes).toContain('marcos-de-arvend');
+    expect(() => jogar(regresso('B'), 'sec-ex04-marcos', ['a', ['datas', 'garra'], 'a'])).toThrow();
+    const b = regresso('B');
+    const thalvar = jogar(b, 'sec-ex04-marcos', ['c', ['datas', 'garra'], 'b']);
+    expect(thalvar.flags.marks_thalvar).toBe(true);
+    expect(valorDaRelacao(thalvar, 'thalvar')).toBe(valorDaRelacao(b, 'thalvar') + 3);
+    const c9 = antesDoConselho();
+    expect(texto({ ...c9, flags: { ...c9.flags, marks_godric: true } }, 'c09-equipe', ['c'])).toContain('Esses corredores são antigos');
+    expect(texto(c9, 'c09-equipe', ['c'])).not.toContain('corredores são antigos');
+  });
+
+  it('EX-05: o selo, o mural raspado e o morto; copiar para Godric só na Rota A', () => {
+    const e = jogar(regresso('A'), 'sec-ex05-capela', ['a', ['selo', 'mural', 'esqueleto'], 'a']);
+    expect(e.flags).toMatchObject({ ex05_found: 3, chapel_copied: true });
+    expect(e.tendenciaSecundaria.saber).toBe(1);
+    expect(e.verbetes).toContain('capela-selada');
+    expect(jogar(regresso('B'), 'sec-ex05-capela', ['b', ['selo', 'mural'], 'b']).flags.chapel_buried).toBe(true);
+    expect(() => jogar(regresso('B'), 'sec-ex05-capela', ['b', ['selo', 'mural'], 'a'])).toThrow();
+  });
+
+  it('HC-02: matar o líder é luta na arena; guardar ou seguir soma no epílogo; quem seguiu ouve "os animais também ouvem" no Cap. IX', () => {
+    const e = jogar(regresso('A'), 'sec-hc02-pastor', [['rastros', 'ovelha'], 'a']);
+    expect(e.flags.hc02_clues).toBe(2);
+    expect(e.verbetes).toContain('matilha-muda');
+    const luta = executarCena(CENAS_DA_HISTORIA_MAP['sec-hc02-noite'], e, ['a']);
+    expect(luta.passos.some((p) => p.tipo === 'luta' && p.inimigo === 'lobo-lider')).toBe(true);
+    expect(jogar(e, 'sec-hc02-noite', ['a', 'lutou']).flags.wolves_killed).toBe(true);
+    const seguiu = jogar(e, 'sec-hc02-noite', ['c']);
+    expect(seguiu.flags.wolves_followed).toBe(true);
+    expect(seguiu.flags.eco_spared).toBe((e.flags.eco_spared as number | undefined ?? 0) + 1);
+    expect(seguiu.tendenciaSecundaria.saber).toBe(1);
+    const b = jogar(regresso('B'), 'sec-hc02-pastor', [['rastros', 'cerca'], 'a']);
+    expect(jogar(b, 'sec-hc02-noite', ['c']).tendenciaSecundaria.saber ?? 0).toBe(0);
+    const c9 = antesDoConselho();
+    expect(texto({ ...c9, flags: { ...c9.flags, wolves_followed: true } }, 'c09-equipe', ['c'])).toContain('Os animais também ouvem');
+  });
+
+  it('IN-05: quatro pistas; dizer os nomes pede Nerys ou a Rota B e dá Laço; Edran reconhece o silêncio no terreno do Cap. IX', () => {
+    const e = jogar(regresso('A'), 'sec-in05-aldeia', [['menina', 'la', 'casas', 'caderno']]);
+    expect(e.flags.in05_clues).toBe(4);
+    const nomes = jogar(e, 'sec-in05-noite', ['b']);
+    expect(nomes.flags.in05_names).toBe(true);
+    expect(nomes.tendenciaSecundaria.laco).toBe(1);
+    expect(texto(e, 'sec-in05-noite', ['b'])).toContain('É o meu');
+    expect(() => jogar({ ...e, mortos: [...e.mortos, 'nerys'] }, 'sec-in05-noite', ['b'])).toThrow();
+    expect(jogar(e, 'sec-in05-noite', ['c']).flags.in05_move).toBe(true);
+    const c9 = jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, 1));
+    expect(texto({ ...c9, flags: { ...c9.flags, in05_wool: true } }, 'c09-terreno', [])).toContain('Isso eu já vi');
+    expect(texto(c9, 'c09-terreno', [])).not.toContain('Isso eu já vi');
+  });
+
+  it('NA-06: o corte de faca; expor ou absolver em silêncio dá Laço +1; condenar custa a viúva', () => {
+    const e = regresso('A');
+    const expor = jogar(e, 'sec-na06-julgamento', [['ovelha', 'vizinhos'], 'a']);
+    expect(expor.flags.dog_cleared).toBe(true);
+    expect(expor.tendenciaSecundaria.laco).toBe(1);
+    expect(valorDaRelacao(expor, 'chefe-de-trigalva')).toBe(8);
+    const condenar = jogar(e, 'sec-na06-julgamento', [['cao', 'ovelha'], 'c']);
+    expect(condenar.flags.dog_condemned).toBe(true);
+    expect(condenar.tendenciaSecundaria.laco ?? 0).toBe(0);
+    expect(valorDaRelacao(condenar, 'viuva-do-cao')).toBe(7);
+    expect(situacao(expor, 'NA-06')).toBe('concluida');
+  });
+
+  it('NA-07: partir só antes de Reth cair; o nome dele na chamada do Cap. XI se ficou; o trigo ou ele na caravana do Cap. XII', () => {
+    const e = jogar(regresso('A'), 'sec-na07-colheita', ['a']);
+    expect(valorDaRelacao(e, 'lavrador')).toBe(12);
+    const trigo = jogar(e, 'sec-na07-poente', ['a']);
+    expect(trigo.flags.farmer_grain).toBe(true);
+    expect(trigo.tendenciaSecundaria.laco).toBe(1);
+    expect(texto(e, 'sec-na07-poente', ['c'])).toContain('o trigo foi cortado');
+    expect(jogar(e, 'sec-na07-poente', ['b']).flags.farmer_left).toBe(true);
+    expect(() => jogar({ ...e, vistas: [...e.vistas, 'c09-reth'] }, 'sec-na07-poente', ['b'])).toThrow();
+    const c11 = ateOCap11('A');
+    const resp = ROTEIRO_A11[0][1];
+    const ficou = { ...c11, vistas: [...c11.vistas, 'sec-na07-poente'], flags: { ...c11.flags, farmer_grain: true } };
+    expect(texto(ficou, 'c11-nomes', resp)).toContain('Oswin Barrow');
+    expect(texto({ ...ficou, flags: { ...ficou.flags, farmer_left: true } }, 'c11-nomes', resp)).not.toContain('Oswin');
+    const c12 = jogarLista(ateOCap12('A'), ROTEIRO_A12.slice(0, 1));
+    const aldeias = { ...c12, flags: { ...c12.flags, caminho: 'aldeias' } };
+    expect(texto({ ...aldeias, flags: { ...aldeias.flags, farmer_grain: true } }, 'c12-aldeias', [])).toContain('Trigo cortado');
+    expect(texto({ ...aldeias, flags: { ...aldeias.flags, farmer_left: true } }, 'c12-aldeias', [])).toContain('Oswin Barrow');
+    expect(texto(aldeias, 'c12-aldeias', [])).not.toContain('Oswin');
+  });
+});

@@ -291,6 +291,84 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'Três condenados sumiram de uma cela trancada em Elaris, na véspera da pira. O prefeito quer saber "se foi fuga, suborno ou milagre".',
     conclusao: 'sec-in02-livro',
   },
+  // lote S6: as outras missões que o plano abre no Cap. VII, também no regresso da serra (Caps. VIII e IX)
+  {
+    id: 'sec-ex-02',
+    codigo: 'EX-02',
+    titulo: 'A Gruta das Lanternas',
+    categoria: 'exploracao',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso', vivo: 'bram', relacao: { npc: 'bram', minimo: 12 } },
+    gancho: 'Bram conta de uma gruta na margem do lago que só aparece na maré mais baixa do ano: "Tem lanternas lá dentro que ninguém acendeu."',
+    conclusao: 'sec-ex02-gruta',
+  },
+  {
+    id: 'sec-ex-04',
+    codigo: 'EX-04',
+    titulo: 'Os Marcos de Arvend',
+    categoria: 'exploracao',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'Nas Planícies de Arvend, pedras velhas que os lavradores contornam com o arado há gerações. Ninguém sabe quem as pôs ali.',
+    conclusao: 'sec-ex04-marcos',
+  },
+  {
+    id: 'sec-ex-05',
+    codigo: 'EX-05',
+    titulo: 'A Capela Selada',
+    categoria: 'exploracao',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso', ou: [{ vivo: 'nerys' }, { vivo: 'godric' }] },
+    gancho: 'Num vale perto de Trigalva, uma capela com a porta selada a chumbo. Os pastores não deixam as ovelhas pastarem perto.',
+    conclusao: 'sec-ex05-capela',
+  },
+  {
+    id: 'sec-hc-02',
+    codigo: 'HC-02',
+    titulo: 'A Matilha Muda',
+    categoria: 'contrato',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'Um pastor de Trigalva oferece trinta coroas: lobos levam as ovelhas, uma por noite, e não uivam.',
+    conclusao: 'sec-hc02-noite',
+  },
+  {
+    id: 'sec-in-05',
+    codigo: 'IN-05',
+    titulo: 'A Aldeia que Parou de Falar',
+    categoria: 'investigacao',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'Um carroceiro em Trigalva jura que a aldeia ao norte "parou de falar": quarenta pessoas, de pé, viradas para o norte.',
+    conclusao: 'sec-in05-noite',
+  },
+  {
+    id: 'sec-na-06',
+    codigo: 'NA-06',
+    titulo: 'O Julgamento do Cão',
+    categoria: 'narrativa',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'A praça de Trigalva vai julgar um cão acusado de matar ovelhas. Querem um juiz de fora, e o único forasteiro é você.',
+    conclusao: 'sec-na06-julgamento',
+  },
+  {
+    id: 'sec-na-07',
+    codigo: 'NA-07',
+    titulo: 'A Última Colheita',
+    categoria: 'narrativa',
+    abre: 8,
+    ate: 9,
+    condicao: { vista: 'c08-regresso' },
+    gancho: 'Nas Planícies de Arvend, perto de Reth, um lavrador de sessenta anos colhe sozinho dois campos de trigo, com oito foices penduradas no galpão.',
+    conclusao: 'sec-na07-poente',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));
@@ -332,6 +410,30 @@ export const VERBETES_DA_HISTORIA: readonly Verbete[] = [
     titulo: 'O Rio que Foi Embora',
     texto:
       'Antes do Dia que Sangrou, o rio da Bacia de Elaris era largo o bastante para navios de mastro. Depois, recuou "como quem tem medo", e os cascos ficaram na lama da margem leste, onde ainda estão. Os pescadores não tiram madeira deles. Dizem que dá azar, e que um barco ainda espera a maré voltar.',
+  },
+  {
+    id: 'gruta-das-lanternas',
+    titulo: 'A Gruta das Lanternas',
+    texto:
+      'Uma gruta na margem dos Charcos de Namar que só a maré mais baixa do ano descobre. Lá dentro, lanternas que acendem quando alguém diz um nome que não é o seu, e paredes cobertas de nomes do Dia que Sangrou. Uma lanterna tem a etiqueta em branco: "para quem o lago ainda não trouxe".',
+  },
+  {
+    id: 'marcos-de-arvend',
+    titulo: 'Os Marcos de Arvend',
+    texto:
+      'Pedras de marco espalhadas pelas Planícies de Arvend, com datas da Era de Prata e um símbolo que se repete: um olho aberto sobre uma raiz. Uma delas tem uma marca de garra funda demais para qualquer bicho de hoje. Postas em fila, apontam todas para o norte.',
+  },
+  {
+    id: 'capela-selada',
+    titulo: 'A Capela Selada',
+    texto:
+      'Uma capela num vale perto de Trigalva, selada a chumbo por fora, com o sol de três raios de uma ordem que perdeu uma disputa antiga e desapareceu. No mural, três sóis; um deles foi raspado por quem estava do lado de dentro. Ninguém sabe o que ele mostrava.',
+  },
+  {
+    id: 'matilha-muda',
+    titulo: 'A Matilha Muda',
+    texto:
+      'Uma matilha de lobos que não uiva e não come o que leva. Os rastros vão em linha reta, sem farejar. As ovelhas somem uma por noite e aparecem, vivas, longe do redil, sempre do lado norte.',
   },
   {
     id: 'siluro',

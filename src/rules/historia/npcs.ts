@@ -94,6 +94,15 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'irma-de-enfermaria', nome: 'Irmã Brígida Hale', inicial: 10, apelido: 'Guardião', cor: '#c8c0a8' },
   { id: 'carcereiro', nome: 'Hamm Coll', inicial: 10, apelido: 'senhor', cor: '#5a4a3a' },
   { id: 'prefeito', nome: 'Osric Venn', inicial: 10, apelido: 'Guardião', cor: '#7a6a5a' },
+  // lote S6, Trigalva e Arvend: o carroceiro (IN-05), a menina da lã e o professor (FIG-19 e FIG-20), o pastor (HC-02),
+  // a viúva do cão e o chefe do povoado (FIG-37 e figurante, NA-06) e o lavrador de Arvend (SEC-13, NA-07)
+  { id: 'carroceiro', nome: 'Tad Rook', inicial: 10, apelido: 'amigo', cor: '#7a6040' },
+  { id: 'menina-da-la', nome: 'Mira Dell', inicial: 10, apelido: 'moço', cor: '#c8b898' },
+  { id: 'professor', nome: 'Aldous Crane', inicial: 10, apelido: 'senhor', cor: '#4a4a5a' },
+  { id: 'pastor', nome: 'Ned Furrow', inicial: 10, apelido: 'caçador', cor: '#6a7a4a' },
+  { id: 'viuva-do-cao', nome: 'Hester Moss', inicial: 10, apelido: 'juiz', cor: '#6a5a6a' },
+  { id: 'chefe-de-trigalva', nome: 'Garrick Holt', inicial: 10, apelido: 'forasteiro', cor: '#8a6a3a' },
+  { id: 'lavrador', nome: 'Oswin Barrow', inicial: 10, apelido: 'rapaz', cor: '#9a8a4a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

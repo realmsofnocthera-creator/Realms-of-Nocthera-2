@@ -227,6 +227,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'casa-do-pescador', rotulo: 'Casa do pescador', tipo: 'porta', x: 80, y: 30 },
       // PE-06: a horta de Nerys, onde ela pede as três memórias (só aparece com cena)
       { id: 'horta-de-nerys', rotulo: 'Horta de Nerys', tipo: 'lugar', x: 60, y: 82 },
+      // EX-02: a gruta que a maré baixa abre (só aparece com cena)
+      { id: 'gruta-das-lanternas', rotulo: 'Gruta na margem', tipo: 'lugar', x: 30, y: 30 },
     ],
   },
   {
@@ -348,13 +350,20 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 24,
     y: 74,
     fundo: 'vila',
-    // NA-04 (lote S2): o moinho abre Trigalva nos Caps. IV–VI, com a rota escolhida; volta no Cap. IX
-    visivel: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 4, maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }] },
-    aberta: { ou: [{ capitulo: { minimo: 9 } }, { capitulo: { minimo: 4, maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }] },
+    // NA-04 (lote S2): o moinho abre Trigalva nos Caps. IV–VI, com a rota escolhida; volta no Cap. VIII, no regresso da
+    // serra (lote S6: HC-02, IN-05, NA-06 e EX-05)
+    visivel: { ou: [{ capitulo: { minimo: 8 } }, { capitulo: { minimo: 4, maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }] },
+    aberta: { ou: [{ capitulo: { minimo: 8 } }, { capitulo: { minimo: 4, maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }] },
     trancada: 'Trigalva fica longe do seu caminho agora.',
     pontos: [
       { id: 'terreno-de-edran', rotulo: 'O terreno', tipo: 'lugar', x: 70, y: 64, condicao: { capitulo: { minimo: 9 } }, observacao: 'Capim alto, um riacho e duas árvores tortas. Nenhum pássaro.' },
       { id: 'moinho-de-trigalva', rotulo: 'Moinho', tipo: 'objeto', x: 28, y: 46, observacao: 'As pás giram devagar. O moleiro diz que o vento anda soprando sempre para o norte.' },
+      // lote S6 (só aparecem com cena): o redil da matilha (HC-02), a aldeia muda (IN-05), a praça do julgamento (NA-06)
+      // e a capela no vale (EX-05)
+      { id: 'redil-de-trigalva', rotulo: 'Redil', tipo: 'lugar', x: 48, y: 82 },
+      { id: 'estrada-da-aldeia', rotulo: 'Aldeia ao norte', tipo: 'lugar', x: 54, y: 18 },
+      { id: 'praca-de-trigalva', rotulo: 'Praça', tipo: 'lugar', x: 12, y: 70 },
+      { id: 'capela-selada', rotulo: 'Capela no vale', tipo: 'porta', x: 88, y: 30 },
     ],
   },
   {
@@ -398,6 +407,24 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'leito-seco', rotulo: 'Leito seco', tipo: 'lugar', x: 86, y: 34 },
       { id: 'cais-dos-dados', rotulo: 'Cais de tábua', tipo: 'lugar', x: 14, y: 72 },
       { id: 'margem-de-elaris', rotulo: 'Margem', tipo: 'lugar', x: 76, y: 74, observacao: 'O rio corre largo e barrento. Numa estaca, a marca da última cheia, mais alta que um homem.' },
+    ],
+  },
+  {
+    // Lote S6 (EX-04 e NA-07): as planícies de trigo ao norte, perto do Posto de Vigia de Reth, só no regresso da serra
+    // (Caps. VIII e IX). Posição e textos: proposta, a confirmar.
+    id: 'planicies-de-arvend',
+    regiao: 'sul',
+    nome: 'Planícies de Arvend',
+    tipo: 'estrada',
+    descricao: 'Trigo até onde a vista alcança, pedras antigas no meio do campo e, no horizonte, a fumaça de aviso do Posto de Reth.',
+    x: 46,
+    y: 18,
+    fundo: 'trigal',
+    visivel: { capitulo: { minimo: 8, maximo: 9 } },
+    pontos: [
+      { id: 'marcos-de-arvend', rotulo: 'Marcos de pedra', tipo: 'objeto', x: 30, y: 40 },
+      { id: 'campo-do-lavrador', rotulo: 'Campo de trigo', tipo: 'lugar', x: 66, y: 62 },
+      { id: 'estrada-de-reth', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 84, y: 20, observacao: 'Uma coluna fina de fumaça sobe do Posto de Reth, no horizonte. Enquanto ela subir, está tudo bem.' },
     ],
   },
   {

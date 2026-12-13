@@ -39,6 +39,8 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   // HC-03: o siluro de Elaris, a velha cega presa nas raízes do cais, quando o Guardião escolhe matá-la (proposta:
   // muita vida, quase nenhum ataque; ela mal se defende)
   { id: 'siluro', nome: 'O siluro de Elaris', categoriaCorporal: 'organicoDesprotegido', vida: 1.3, ataque: 0.5 },
+  // HC-02: o líder da matilha muda, quando o Guardião escolhe matá-lo (proposta: um lobo velho que luta de verdade)
+  { id: 'lobo-lider', nome: 'O líder da matilha muda', categoriaCorporal: 'feral', vida: 1.0, ataque: 0.9 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

@@ -385,6 +385,63 @@ const CENAS: Record<string, () => React.ReactElement> = {
       {[20, 36, 52, 68].map((x) => <R key={x} x={x} y={0} w={3} h={90} c="#1a1816" />)}
     </>
   ),
+  // lote S6: a gruta das lanternas (EX-02), a capela selada (EX-05) e o trigal de Arvend (EX-04, NA-07)
+  gruta: () => (
+    <>
+      <R x={0} y={0} w={160} h={90} c="#0a0c10" />
+      <polygon points="0,0 160,0 160,20 130,30 100,22 70,32 40,24 0,34" fill="#1a1e24" />
+      <polygon points="0,90 0,60 30,54 60,60 100,56 130,62 160,58 160,90" fill="#14181c" />
+      <R x={0} y={66} w={160} h={10} c="#1a2a30" />
+      {[0, 1, 2, 3, 4, 5].map((i) => <R key={i} x={8 + i * 26} y={70} w={10} h={1} c="#3a5a6a" />)}
+      {[[18, 40], [42, 36], [66, 44], [96, 38], [124, 42], [146, 36]].map(([x, y], i) => (
+        <g key={`${x}-${y}`}>
+          <R x={x} y={y - 8} w={1} h={8} c="#3a3a3a" />
+          <R x={x - 2} y={y} w={5} h={6} c={i === 3 ? '#4a4a4a' : '#6a5a3a'} />
+          {i !== 3 && <R x={x - 1} y={y + 1} w={3} h={4} c="#f0c060" />}
+          {i !== 3 && <Brilho x={x} y={y + 3} r={10} cor="#f0c060" forca={0.2} />}
+        </g>
+      ))}
+      {[24, 38, 52, 110, 138].map((x) => <R key={x} x={x} y={50} w={6} h={1} c="#4a4a52" />)}
+    </>
+  ),
+  capela: () => (
+    <>
+      <Parede cor="#4a4440" escura="#2a2624" nivel={62} />
+      <R x={56} y={8} w={48} h={40} c="#3a3430" />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <R x={62 + i * 14} y={18} w={8} h={8} c={i === 1 ? '#3a3430' : '#a08a4a'} />
+          {i !== 1 && <Brilho x={66 + i * 14} y={22} r={8} cor="#e0c070" forca={0.14} />}
+          {i === 1 && [0, 2, 4, 6].map((d) => <R key={d} x={76 + d} y={18 + d} w={1} h={2} c="#5a5048" />)}
+        </g>
+      ))}
+      <R x={60} y={32} w={40} h={1} c="#5a5048" />
+      <R x={70} y={4} w={20} h={2} c="#6a6460" />
+      <Brilho x={20} y={20} r={30} cor="#c8c0b0" forca={0.08} />
+      <R x={0} y={62} w={160} h={28} c="#3a3430" />
+      <R x={100} y={70} w={30} h={4} c="#d8d0c0" />
+      <R x={96} y={68} w={6} h={6} c="#e0d8c8" />
+      <R x={16} y={66} w={20} h={10} c="#4a4440" />
+    </>
+  ),
+  trigal: () => (
+    <>
+      <Ceu de="#3a4a6a" para="#c8a060" chao="#8a6a2a" nivel={44} />
+      <R x={0} y={40} w={160} h={6} c="#a07a30" />
+      {Array.from({ length: 20 }, (_, i) => i).map((i) => (
+        <R key={i} x={i * 8 + (i % 2) * 3} y={48 + (i % 3) * 8} w={1} h={6} c="#c89a40" />
+      ))}
+      {Array.from({ length: 16 }, (_, i) => i).map((i) => (
+        <R key={`b${i}`} x={i * 10 + 4} y={72 + (i % 2) * 6} w={1} h={8} c="#d8aa48" />
+      ))}
+      <R x={30} y={32} w={4} h={12} c="#6a6460" />
+      <R x={40} y={34} w={3} h={10} c="#5a5450" />
+      <R x={136} y={14} w={2} h={26} c="#4a4a4a" />
+      <R x={134} y={10} w={6} h={4} c="#4a4a4a" />
+      <R x={136} y={2} w={2} h={8} c="#8a8a8a" />
+      <Brilho x={110} y={30} r={40} cor="#f0c070" forca={0.12} />
+    </>
+  ),
   jardim: () => (
     <>
       <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
@@ -585,6 +642,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   ajudante: '#6a5a4a', 'mulher-do-pescador': '#5a7a6a',
   escrivao: '#5a5a7a', viuva: '#7a5a5a', 'clerigo-itinerante': '#b8a878', cartografo: '#4a6a5a', impressora: '#6a4a6a',
   neta: '#8a7a6a', 'primo-de-odo': '#5a7a8a', mascarado: '#d8d0c0', 'irma-de-enfermaria': '#c8c0a8', carcereiro: '#5a4a3a', prefeito: '#7a6a5a',
+  carroceiro: '#7a6040', 'menina-da-la': '#c8b898', professor: '#4a4a5a', pastor: '#6a7a4a', 'viuva-do-cao': '#6a5a6a', 'chefe-de-trigalva': '#8a6a3a', lavrador: '#9a8a4a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */
