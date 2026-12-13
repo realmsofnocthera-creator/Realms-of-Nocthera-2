@@ -147,7 +147,13 @@ Os três vêm dos jogos. **A lógica é a do original**; mudam só os textos e a
 - **Aqui:** um **relógio de manobra** atrás de um vidro, com três ponteiros (hora, minuto e segundo). Abre-se com a **chave do mostrador** (a da Besta, em A2) e exige luz.
 - **Texto (proposto):** *"Três mantos cobrem o altar. O Hábito é grosso e lento; o Manto é longo; o Sudário é fino e não descansa."* Na parede, três setas marcadas **HÁBITO**, **MANTO** e **SUDÁRIO** (a inicial dá a dica: **H**ora, **M**inuto, **S**egundo). As setas apontam para os números do mostrador.
 - **Solução (a do original):** **9 h, 10 min, 15 s.** Um clique alto destrava o relógio, que pode ser empurrado e revela a **Câmara de Manobra**.
-- **Se algum jogador conhece o jogo,** troque o horário (a lógica não muda).
+- **Textos completos (propostos):**
+  - **Bilhete, versão fácil:** *"Três mantos cobrem o altar. O Hábito é curto e lentíssimo. O Manto é longo e vai de passo medido. O Sudário não para nunca."*
+  - **Bilhete, versão normal:** *"Três agulhas de três larguras: a grossa, a longa e a fina. Do lento ao veloz, caminham para a direita. O Sudário não repousa no três, mas no quinze."*
+  - **Na parede, três setas riscadas, de cima para baixo:** **HÁBITO** (aponta o 9), **MANTO** (aponta o 2) e **SUDÁRIO** (aponta o 3).
+  - **Gravado ao lado do relógio:** *"O que o Sudário riscou na pedra solta o ferrolho que prende a hora."*
+  - **Ao acertar:** um **clique alto** de ferrolho, e o relógio cede ao empurrão.
+- **Se algum jogador conhece o jogo,** troque o horário e as setas (a lógica não muda).
 - **Adereço:** desenhar o mostrador num papel e uma folha com as três setas.
 
 #### Puzzle 2 — A Chave que Vigia
