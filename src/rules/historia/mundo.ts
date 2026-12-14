@@ -277,11 +277,12 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 13,
     y: 12,
     fundo: 'costelas',
+    // os pontos seguem a arte em papel (14/12/2026)
     // lote S9 (EX-06): os Altos abrem do Dia da Brasa ao fim do Cap. XII
     aberta: { capitulo: { minimo: 10, maximo: 12 }, vista: 'c10-cinzas' },
     trancada: 'Nada leva você às terras altas, por enquanto.',
     pontos: [
-      { id: 'arco-de-costelas', rotulo: 'Arco de costelas', tipo: 'lugar', x: 50, y: 40, observacao: 'Costelas enormes saindo do capim, como os arcos de uma igreja sem teto. Fumaça de fogueira entre elas.' },
+      { id: 'arco-de-costelas', rotulo: 'Arco de costelas', tipo: 'lugar', x: 54, y: 56, observacao: 'Costelas enormes saindo do capim, como os arcos de uma igreja sem teto. Fumaça de fogueira entre elas.' },
     ],
   },
   // ---- Cap. XII: o caminho ao norte (o ponto da estrada escolhida, o último acampamento e o Portão de Neve) ----
@@ -427,16 +428,17 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 56,
     y: 34,
     fundo: 'rio',
+    // os pontos seguem a arte em papel (14/12/2026)
     // NA-01 (lote S2) nos Caps. IV–VI; as missões do lote S5 (EX-03, HC-03, NA-09, PE-14, IN-02) nos Caps. VIII e IX
     visivel: { ou: [{ capitulo: { maximo: 6 }, ou: [{ rota: 'A' }, { rota: 'B' }] }, { capitulo: { minimo: 8, maximo: 9 } }] },
     pontos: [
-      { id: 'cais-da-barca', rotulo: 'Cais enfeitado', tipo: 'lugar', x: 34, y: 62 },
-      { id: 'hospital-de-elaris', rotulo: 'Hospital', tipo: 'porta', x: 14, y: 30 },
-      { id: 'cadeia-de-elaris', rotulo: 'Cadeia', tipo: 'porta', x: 40, y: 26 },
-      { id: 'balsa-de-elaris', rotulo: 'Balsa', tipo: 'lugar', x: 60, y: 48 },
-      { id: 'leito-seco', rotulo: 'Leito seco', tipo: 'lugar', x: 86, y: 34 },
-      { id: 'cais-dos-dados', rotulo: 'Cais de tábua', tipo: 'lugar', x: 14, y: 72 },
-      { id: 'margem-de-elaris', rotulo: 'Margem', tipo: 'lugar', x: 76, y: 74, observacao: 'O rio corre largo e barrento. Numa estaca, a marca da última cheia, mais alta que um homem.' },
+      { id: 'cais-da-barca', rotulo: 'Cais enfeitado', tipo: 'lugar', x: 37, y: 27 },
+      { id: 'hospital-de-elaris', rotulo: 'Hospital', tipo: 'porta', x: 19, y: 10 },
+      { id: 'cadeia-de-elaris', rotulo: 'Cadeia', tipo: 'porta', x: 53, y: 3 },
+      { id: 'balsa-de-elaris', rotulo: 'Balsa', tipo: 'lugar', x: 69, y: 53 },
+      { id: 'leito-seco', rotulo: 'Leito seco', tipo: 'lugar', x: 90, y: 20 },
+      { id: 'cais-dos-dados', rotulo: 'Cais de tábua', tipo: 'lugar', x: 17, y: 63 },
+      { id: 'margem-de-elaris', rotulo: 'Margem', tipo: 'lugar', x: 87, y: 76, observacao: 'O rio corre largo e barrento. Numa estaca, a marca da última cheia, mais alta que um homem.' },
     ],
   },
   {
@@ -450,21 +452,22 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 46,
     y: 18,
     fundo: 'trigal',
+    // os pontos seguem a arte em papel (14/12/2026)
     visivel: { capitulo: { minimo: 8, maximo: 12 } },
     pontos: [
-      { id: 'marcos-de-arvend', rotulo: 'Marcos de pedra', tipo: 'objeto', x: 30, y: 40 },
-      { id: 'campo-do-lavrador', rotulo: 'Campo de trigo', tipo: 'lugar', x: 66, y: 62 },
+      { id: 'marcos-de-arvend', rotulo: 'Marcos de pedra', tipo: 'objeto', x: 19, y: 19 },
+      { id: 'campo-do-lavrador', rotulo: 'Campo de trigo', tipo: 'lugar', x: 88, y: 44 },
       // IN-06 (lote S7): a barraca do contrabandista, na fronteira (só aparece com cena)
-      { id: 'barraca-do-contrabandista', rotulo: 'Barraca na fronteira', tipo: 'porta', x: 14, y: 74 },
-      { id: 'estrada-de-reth', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 84, y: 20, condicao: { capitulo: { maximo: 9 } }, observacao: 'Uma coluna fina de fumaça sobe do Posto de Reth, no horizonte. Enquanto ela subir, está tudo bem.' },
-      { id: 'posto-silencioso', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 84, y: 20, condicao: { capitulo: { minimo: 10 } }, observacao: 'Nenhuma fumaça sobe de Reth. Pela estrada, os refugiados vêm no sentido contrário, sem olhar para trás.' },
+      { id: 'barraca-do-contrabandista', rotulo: 'Barraca na fronteira', tipo: 'porta', x: 16, y: 75 },
+      { id: 'estrada-de-reth', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 90, y: 4, condicao: { capitulo: { maximo: 9 } }, observacao: 'Uma coluna fina de fumaça sobe do Posto de Reth, no horizonte. Enquanto ela subir, está tudo bem.' },
+      { id: 'posto-silencioso', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 90, y: 4, condicao: { capitulo: { minimo: 10 } }, observacao: 'Nenhuma fumaça sobe de Reth. Pela estrada, os refugiados vêm no sentido contrário, sem olhar para trás.' },
       // lote S8 (Cap. X; só aparecem com cena): o celeiro de Zofia (PE-12), o celeiro da família (NA-10), o abrigo de
       // refugiados (IN-07), as carroças viradas (HC-04) e a clareira do urso (HC-05)
-      { id: 'celeiro-abandonado', rotulo: 'Celeiro abandonado', tipo: 'porta', x: 50, y: 22 },
-      { id: 'celeiro-barrado', rotulo: 'Celeiro de porta barrada', tipo: 'porta', x: 46, y: 84 },
-      { id: 'abrigo-de-refugiados', rotulo: 'Abrigo de refugiados', tipo: 'lugar', x: 28, y: 62 },
-      { id: 'carrocas-viradas', rotulo: 'Carroças viradas', tipo: 'objeto', x: 84, y: 76 },
-      { id: 'clareira-do-urso', rotulo: 'Clareira de Pedra-Funda', tipo: 'lugar', x: 20, y: 30 },
+      { id: 'celeiro-abandonado', rotulo: 'Celeiro abandonado', tipo: 'porta', x: 61, y: 11 },
+      { id: 'celeiro-barrado', rotulo: 'Celeiro de porta barrada', tipo: 'porta', x: 49, y: 61 },
+      { id: 'abrigo-de-refugiados', rotulo: 'Abrigo de refugiados', tipo: 'lugar', x: 16, y: 44 },
+      { id: 'carrocas-viradas', rotulo: 'Carroças viradas', tipo: 'objeto', x: 88, y: 77 },
+      { id: 'clareira-do-urso', rotulo: 'Clareira de Pedra-Funda', tipo: 'lugar', x: 18, y: 3 },
     ],
   },
   {
@@ -478,10 +481,11 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 88,
     y: 90,
     fundo: 'porto',
+    // os pontos seguem a arte em papel (14/12/2026)
     visivel: { capitulo: { minimo: 9, maximo: 11 }, vivo: 'solva', relacao: { npc: 'solva', minimo: 10 }, semFlag: 'pe15_refused' },
     pontos: [
-      { id: 'doca-de-dornavel', rotulo: 'Doca', tipo: 'lugar', x: 40, y: 62 },
-      { id: 'farol-de-dornavel', rotulo: 'Farol', tipo: 'objeto', x: 82, y: 22, observacao: 'O farol está apagado desde o Dia que Sangrou. Ninguém lembra quem tinha a chave.' },
+      { id: 'doca-de-dornavel', rotulo: 'Doca', tipo: 'lugar', x: 42, y: 72 },
+      { id: 'farol-de-dornavel', rotulo: 'Farol', tipo: 'objeto', x: 90, y: 5, observacao: 'O farol está apagado desde o Dia que Sangrou. Ninguém lembra quem tinha a chave.' },
     ],
   },
   {

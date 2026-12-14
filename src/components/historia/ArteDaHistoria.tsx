@@ -852,6 +852,11 @@ export const IMAGEM_DO_FUNDO: Record<string, string> = {
   caravana: '/images/historia/fundo-caravana-v1.webp',
   caverna: '/images/historia/fundo-caverna-v1.webp',
   serra: '/images/historia/fundo-serra-v1.webp',
+  // Capítulos VI a X (14/12/2026): as localidades que abrem nesses capítulos
+  costelas: '/images/historia/fundo-costelas-v1.webp',
+  rio: '/images/historia/fundo-rio-v1.webp',
+  trigal: '/images/historia/fundo-trigal-v1.webp',
+  porto: '/images/historia/fundo-porto-v1.webp',
 };
 /** Retratos por expressão; a que falta cai no neutro. */
 export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>> & { neutro: string }> = {
@@ -878,6 +883,15 @@ export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>
   rhys: porExpressao('rhys', 1),
   aurelian: porExpressao('aurelian', 1),
   corvin: porExpressao('corvin', 1),
+  // Capítulos VI a X (14/12/2026)
+  teodor: porExpressao('teodor', 1),
+  thalvar: porExpressao('thalvar', 1),
+  cassian: porExpressao('cassian', 1),
+  tobias: porExpressao('tobias', 1),
+  piers: porExpressao('piers', 1),
+  ilse: porExpressao('ilse', 1),
+  odo: porExpressao('odo', 1),
+  zofia: porExpressao('zofia', 1),
 };
 
 /** Os retratos que têm as 6 expressões, com o nome que `scripts/arte/historia/recortar-expressoes.py` grava. */

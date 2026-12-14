@@ -66,7 +66,7 @@ const MANHA: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Conselho de guerra numa tenda abafada. Mapas da serra presos com facas, e ninguém dormiu.' },
     ramoDaResolucao('r1', 'r2', 'r3'),
     { rotulo: 'r1', tipo: 'narracao', texto: 'O capitão imperial bate na mesa. Ao lado dele, Corvin Hask afia uma lança e não levanta os olhos.' },
-    { tipo: 'fala', quem: 'corvin', texto: 'Entra todo mundo, com fogo e ferro. Bicho velho não aguenta uma manhã inteira.' },
+    { tipo: 'fala', quem: 'corvin', expressao: 'raiva', texto: 'Entra todo mundo, com fogo e ferro. Bicho velho não aguenta uma manhã inteira.' },
     { tipo: 'ir', ir: 'olham' },
     { rotulo: 'r2', tipo: 'narracao', texto: 'O oficial da comissão de Orlan alisa um pergaminho com o selo de Tamsyn.' },
     { tipo: 'narracao', texto: '"Ninguém mata o que ainda não foi estudado. A comissão quer saber o que é aquilo antes de decidir."' },
@@ -95,7 +95,7 @@ const MANHA: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'forca', tipo: 'narracao', texto: 'Os soldados comemoram. Godric fecha o caderno sem dizer nada, e você ouve o barulho das lâminas sendo afiadas até o fim da manhã.' },
     { tipo: 'ir', ir: 'fim' },
-    { rotulo: 'dois', tipo: 'fala', quem: 'godric', texto: 'Metade olha, metade espera. (pausa) E a metade que espera vai ficar nervosa.' },
+    { rotulo: 'dois', tipo: 'fala', quem: 'godric', expressao: 'medo', texto: 'Metade olha, metade espera. (pausa) E a metade que espera vai ficar nervosa.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Partem ao meio-dia.' },
   ],
 };
@@ -142,7 +142,7 @@ const FERREIRO: CenaDaHistoria = {
     { rotulo: 'confianca-zero', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'camp_trust', valor: 0 }] },
     { tipo: 'ir', ir: 'defendeu' },
     { rotulo: 'confianca-menos', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'camp_trust', valor: -1 }] },
-    { rotulo: 'defendeu', tipo: 'fala', quem: 'thalvar', texto: 'Não precisava. (vira a peça no fogo) Mas obrigado.' },
+    { rotulo: 'defendeu', tipo: 'fala', quem: 'thalvar', expressao: 'feliz', texto: 'Não precisava. (vira a peça no fogo) Mas obrigado.' },
     { tipo: 'fala', quem: 'thalvar', texto: 'Vocês querem o nome do velho. O nome é de quem o conhece. Eu subo junto, se for para ler as paredes.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'ignorar', tipo: 'narracao', texto: 'Atrás de você, o martelo volta a bater. Os soldados riem mais alto.' },
@@ -191,7 +191,7 @@ const RUNAS: CenaDaHistoria = {
   fundo: 'caverna',
   telas: [
     { tipo: 'narracao', texto: 'Sulcos fundos na rocha, gastos pelo tempo, em linhas que sobem e descem como raízes.' },
-    { tipo: 'fala', quem: 'vesemir', texto: '(passa os dedos) Draconiano arcaico. Eu reconheço a escrita. Não sei ler uma palavra.' },
+    { tipo: 'fala', quem: 'vesemir', expressao: 'surpresa', texto: '(passa os dedos) Draconiano arcaico. Eu reconheço a escrita. Não sei ler uma palavra.' },
     {
       tipo: 'investigar',
       id: 'paredes',
@@ -210,10 +210,10 @@ const RUNAS: CenaDaHistoria = {
       senao: 'nao-le',
     },
     { rotulo: 'le', tipo: 'narracao', texto: 'Thalvar ergue a tocha e lê devagar, apontando cada sulco.' },
-    { tipo: 'fala', quem: 'thalvar', texto: 'Isto não é uma toca. É um posto de vigia da minha gente. Debaixo dele há uma rachadura nas raízes do mundo.' },
+    { tipo: 'fala', quem: 'thalvar', expressao: 'medo', texto: 'Isto não é uma toca. É um posto de vigia da minha gente. Debaixo dele há uma rachadura nas raízes do mundo.' },
     { tipo: 'fala', quem: 'thalvar', texto: '"Aqui vigia quem vigia o que sobe das raízes."' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'runas_lidas', valor: true }] },
-    { tipo: 'fala', quem: 'godric', texto: '(anota tudo, a mão tremendo) Então o animal não chama ninguém. Ele está de guarda.' },
+    { tipo: 'fala', quem: 'godric', expressao: 'medo', texto: '(anota tudo, a mão tremendo) Então o animal não chama ninguém. Ele está de guarda.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'nao-le', tipo: 'narracao', texto: 'Ninguém sabe o que as paredes dizem. Godric copia os sulcos no caderno, um por um, sem entender nenhum.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Um sopro quente sobe do fundo da caverna.' },
@@ -232,7 +232,7 @@ const O_QUE_ELE_GUARDA: CenaDaHistoria = {
   telas: [
     { tipo: 'narracao', texto: 'No fundo, onde a caverna se estreita, ele está deitado diante de uma parede de fogo velho, baixo e azulado.' },
     { tipo: 'narracao', texto: 'Kaldrun ergue a cabeça. Olha os outros, um por um. Depois olha só para você, e afasta a asa da passagem.' },
-    { tipo: 'fala', quem: 'vesemir', texto: '(num sussurro) Ele quer que você vá. Só você.' },
+    { tipo: 'fala', quem: 'vesemir', expressao: 'surpresa', texto: '(num sussurro) Ele quer que você vá. Só você.' },
     { tipo: 'narracao', texto: 'O fogo não queima quando você atravessa. Do outro lado, presa em resina e chama, há uma coisa pequena, errada, ainda mal formada.' },
     { tipo: 'narracao', texto: 'Ela pulsa. E, a cada pulso, você sente o puxão: o mesmo da Noite dos Nomes. Ela está chamando.' },
     { tipo: 'narracao', texto: 'As cicatrizes no peito de Kaldrun são de mantê-la assim. Ano após ano. Fogo após fogo.' },
@@ -261,7 +261,7 @@ const CONFRONTO: CenaDaHistoria = {
     { rotulo: 'r3', tipo: 'narracao', texto: 'O tenente de Brenna chega com a coluna. "O prazo acabou. Saiam da frente."' },
     { rotulo: 'anciao', tipo: 'narracao', texto: 'Kaldrun se levanta entre eles e o fundo da caverna. Não ruge. Só fica.' },
     ramoDoNome('com-nome', 'sem-nome'),
-    { rotulo: 'com-nome', tipo: 'fala', quem: 'thalvar', texto: '(atrás de você, quase sem voz) Por favor.' },
+    { rotulo: 'com-nome', tipo: 'fala', quem: 'thalvar', expressao: 'choro', texto: '(atrás de você, quase sem voz) Por favor.' },
     { tipo: 'ir', ir: 'escolha' },
     { rotulo: 'sem-nome', tipo: 'narracao', texto: 'O ancião olha para você. Só para você.' },
     {
@@ -308,7 +308,7 @@ const CONFRONTO: CenaDaHistoria = {
     { tipo: 'ramo', casos: [{ condicao: { rota: 'B' }, ir: 'edran-confronta' }], senao: 'fim-das-mortes' },
     // a árvore: na Rota B, Edran o confronta
     { rotulo: 'edran-confronta', tipo: 'efeito', efeitos: [{ tipo: 'relacao', npc: 'edran', n: -2 }] },
-    { tipo: 'fala', quem: 'edran', texto: 'Você ficou olhando. (a voz quebra) Você, de todo mundo. Ficou olhando.' },
+    { tipo: 'fala', quem: 'edran', expressao: 'raiva', texto: 'Você ficou olhando. (a voz quebra) Você, de todo mundo. Ficou olhando.' },
     { tipo: 'ir', ir: 'fim-das-mortes' },
 
     // ---- P3 ou P4: o nome
@@ -325,14 +325,14 @@ const CONFRONTO: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Kaldrun abre as asas sobre vocês e solta a última chama que tem: um muro de fogo entre o grupo e os caçadores. "Saiam", dizem os olhos dele.' },
     { tipo: 'narracao', texto: 'Vocês saem. Ele cai de pé, entre o fogo e o fundo.' },
     { tipo: 'narracao', texto: 'A coisa escura rompe o teto, mas sobe torta, devagar, ferida pela chama dele.' },
-    { tipo: 'fala', quem: 'godric', texto: '(do lado de fora, sujo de fuligem) Nós sabemos o que ele era. Ninguém mais vai saber.' },
+    { tipo: 'fala', quem: 'godric', expressao: 'choro', texto: '(do lado de fora, sujo de fuligem) Nós sabemos o que ele era. Ninguém mais vai saber.' },
     { tipo: 'ir', ir: 'thalvar-fim' },
     { rotulo: 'p4', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'protetor', valor: 'P4' }, { tipo: 'tendencia', eixo: 'laco', n: 2 }] },
     { tipo: 'narracao', texto: 'E a autoridade recua. Um passo, depois outro. Ninguém quer ser o primeiro a atacar um dragão que alguém chamou pelo nome.' },
     { tipo: 'ir', ir: 'vive' },
 
     // ---- convencer com os fatos
-    { rotulo: 'fatos', tipo: 'fala', quem: 'godric', texto: 'Antes de alguém morrer aqui, leiam isto. (abre o caderno) Thalvar leu as paredes. Isto é um posto de vigia. Ele está de guarda.' },
+    { rotulo: 'fatos', tipo: 'fala', quem: 'godric', expressao: 'raiva', texto: 'Antes de alguém morrer aqui, leiam isto. (abre o caderno) Thalvar leu as paredes. Isto é um posto de vigia. Ele está de guarda.' },
     {
       tipo: 'ramo',
       // proposta: os fatos convencem com hostilidade até 4 (com a base, até 9), um ponto mais brandos que o nome
@@ -354,7 +354,7 @@ const CONFRONTO: CenaDaHistoria = {
     { rotulo: 'vive', tipo: 'narracao', texto: 'Kaldrun se deita outra vez diante do fogo velho, cansado. O fogo está mais baixo do que antes. Não vai durar para sempre.' },
     { tipo: 'narracao', texto: 'Na saída, Irmão Teodor anota alguma coisa num papel com o selo da Igreja. Ele não olha para você.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'relacao', npc: 'thalvar', n: 3 }] },
-    { tipo: 'fala', quem: 'thalvar', texto: '(com a mão no peito) Ele está vivo. Você não sabe o que isso quer dizer para a minha gente.' },
+    { tipo: 'fala', quem: 'thalvar', expressao: 'feliz', texto: '(com a mão no peito) Ele está vivo. Você não sabe o que isso quer dizer para a minha gente.' },
     { tipo: 'ir', ir: 'fim' },
 
     // ---- os fins com morte
@@ -378,18 +378,18 @@ const FALSA_CALMA: CenaDaHistoria = {
     { rotulo: 'cessa', tipo: 'narracao', texto: 'Naquela noite, nenhum cão uiva. Ninguém se levanta descalço. A Chamada parou.' },
     { tipo: 'ramo', casos: [{ condicao: { rota: 'A' }, ir: 'edran' }], senao: 'rhys' },
     { rotulo: 'edran', tipo: 'narracao', texto: 'Edran acorda sem a febre alta, pela primeira vez em semanas, e pede comida.' },
-    { tipo: 'fala', quem: 'edran', texto: '(com a boca cheia) Acabou, {apelido:edran}? Diz que acabou.' },
+    { tipo: 'fala', quem: 'edran', expressao: 'feliz', texto: '(com a boca cheia) Acabou, {apelido:edran}? Diz que acabou.' },
     { tipo: 'ir', ir: 'festa' },
     { rotulo: 'rhys', tipo: 'narracao', texto: 'Rhys acorda sem a febre alta e pergunta por que todo mundo está olhando para ele.' },
-    { tipo: 'fala', quem: 'edran', texto: '(rindo, os olhos molhados) Porque você é feio, moleque. Come.' },
+    { tipo: 'fala', quem: 'edran', expressao: 'feliz', texto: '(rindo, os olhos molhados) Porque você é feio, moleque. Come.' },
     { rotulo: 'festa', tipo: 'narracao', texto: 'O acampamento comemora. Há vinho, música, e um caçador conta a luta pela décima vez, cada vez maior.' },
     { tipo: 'narracao', texto: 'Nerys não bebe. Ela segura a lanterna perto do rosto do doente e franze a testa.' },
-    { tipo: 'fala', quem: 'nerys', texto: 'Ele foi embora. O que chamava. (baixo, só para você) Mas o que mora dentro deles ficou. Sem a cura, vai levá-los do mesmo jeito. Só mais devagar.' },
-    { tipo: 'fala', quem: 'nerys', texto: 'A calma é a parte perigosa. É quando todo mundo para de procurar a flor.' },
+    { tipo: 'fala', quem: 'nerys', expressao: 'medo', texto: 'Ele foi embora. O que chamava. (baixo, só para você) Mas o que mora dentro deles ficou. Sem a cura, vai levá-los do mesmo jeito. Só mais devagar.' },
+    { tipo: 'fala', quem: 'nerys', expressao: 'medo', texto: 'A calma é a parte perigosa. É quando todo mundo para de procurar a flor.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'continua', tipo: 'narracao', texto: 'Naquela noite, um cão uiva. Só um, e pouco. A Chamada continua, mais fraca, porque o fogo do ancião ainda segura a coisa lá embaixo.' },
     { tipo: 'fala', quem: 'nerys', texto: 'Ele ganhou tempo para nós. Não muito. (aperta a lanterna) A flor, a resina e a voz. Não dá para esperar.' },
-    { tipo: 'fala', quem: 'godric', texto: 'E a Igreja vai querer saber por que um dragão continua vivo. Vai querer saber de você.' },
+    { tipo: 'fala', quem: 'godric', expressao: 'medo', texto: 'E a Igreja vai querer saber por que um dragão continua vivo. Vai querer saber de você.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Ao norte, uma coisa escura voa para longe. Ninguém no acampamento a vê. Ainda.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'capitulo', n: 8 }] },
   ],

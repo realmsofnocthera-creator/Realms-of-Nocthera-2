@@ -856,6 +856,41 @@ Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada im
 - **Expressões:** 61 das 89 falas do Cap. V foram marcadas (as outras ficam no neutro).
 - O Cap. V está com toda a arte. O próximo é o Cap. VI.
 
+**Capítulos VI a X (14/12/2026; aparências em proposta, a confirmar):**
+
+- **Cenas:** nenhum fundo novo. As cenas dos Caps. VI a X só usam lugares que já tinham arte (acampamento, caravana, caverna,
+  pântano, serra, floresta, lanternas, vila, cidade, estação, estrada e a sala de Godric).
+- **4 fundos novos, para as localidades que abrem nesses capítulos:**
+  - `costelas` (Altos de Kharven): o capim dourado ao entardecer, as costelas enormes de uma fera morta curvadas como os arcos
+    de uma igreja sem teto, a fogueira entre elas, a nascente do rio e as pedras velhas no alto.
+  - `rio` (Bacia de Elaris): o rio barrento atravessando a aldeia, o cais enfeitado com as barcas amarradas, o hospital, a
+    cadeia, a balsa de corda, o leito seco rachado à direita e a margem com o poste da última cheia.
+  - `trigal` (Planícies de Arvend): o trigo, o círculo de pedras antigas, o celeiro abandonado, o campo com as medas, o abrigo de
+    lonas, a barraca da fronteira, o celeiro de porta barrada, as carroças viradas e a estrada que sobe até a torre de Reth.
+  - `porto` (Dornavel): o porto de pedra escura, a doca com os barcos de pesca e as redes, as casas de ardósia e o farol apagado
+    na ponta de pedra.
+  - Os pontos das quatro localidades foram ajustados à arte.
+- **8 personagens novos com as 6 expressões:**
+  - **Irmão Teodor Ames:** clérigo jovem, de uns 24 anos, tonsura, batina cinza-clara com capuz, turíbulo de latão e um sol de
+    madeira no peito.
+  - **Thalvar Kess:** o ferreiro draconiano, de escamas verde-bronze, chifres curtos para trás, olhos âmbar, avental de couro
+    chamuscado e uma argola de ferro no chifre. Calmo e digno, nada de monstro.
+  - **Cassian Torvell:** o Arcebispo Inquisidor, de uns 55 anos, cabelo e barba grisalhos e curtos, vestes carmim e pretas com
+    gola alta, manto preto e um sol de prata. Severo e sincero, sem pista nenhuma.
+  - **Tobias Quillon:** o mago refugiado, de uns 35 anos, cabelo loiro-escuro desgrenhado, óculos redondos, capa azul gasta e
+    remendada, dedos manchados de tinta.
+  - **Piers Tallowmere:** o mercador de Eldraven, de uns 40 anos, barba castanha, chapéu de feltro com pena, gibão de veludo
+    verde, capa de pele e a corrente da guilda.
+  - **Ilse Corrow:** a cartomante, de uns 60 anos, tranças grisalhas com contas, olhos pálidos, xale roxo com capuz e o leque de
+    cartas na mão.
+  - **Odo Wickham:** o barqueiro, de uns 50 anos, bigodão, calvo, chapéu de palha surrado, túnica mostarda remendada e um rolo
+    de corda no ombro.
+  - **Zofia Karst:** a desertora, de uns 33 anos, coque apertado, cicatriz no queixo, gibão acolchoado vermelho-escuro sem a
+    insígnia e o estojo de couro do livro de contas.
+- **Expressões:** 110 das 182 falas dos Caps. VI a X foram marcadas (VI: 30 de 47; VII: 17 de 27; VIII: 28 de 50; IX: 26 de
+  45; X: 9 de 13); as outras ficam no neutro.
+- Os Caps. VI a X estão com toda a arte das cenas e dos rostos. O próximo é o Cap. XI.
+
 **Nunca gerar vídeo no ElevenLabs.**
 
 - **Mapa do continente** de Vhaldoria (as cinco áreas, com a costa e os mares).
