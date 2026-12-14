@@ -48,7 +48,7 @@ const TELHADO: CenaDaHistoria = {
         { id: 'b', texto: 'Perguntar o que fazer diante de uma luz coberta.', ir: 'coberta' },
       ],
     },
-    { rotulo: 'marido', tipo: 'fala', quem: 'viuva-do-moleiro', texto: '(sorrindo para o fogo) Pelo meu Abel. Saiu para o moinho de Trigalva uma noite e não voltou. Faz vinte anos. (pausa) Se ele voltar, que ache o caminho aceso.' },
+    { rotulo: 'marido', tipo: 'fala', quem: 'viuva-do-moleiro', expressao: 'feliz', texto: '(sorrindo para o fogo) Pelo meu Abel. Saiu para o moinho de Trigalva uma noite e não voltou. Faz vinte anos. (pausa) Se ele voltar, que ache o caminho aceso.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'coberta', tipo: 'fala', quem: 'viuva-do-moleiro', texto: '(sem hesitar) Não olhe de novo. Chame alguém.' },
     { tipo: 'narracao', texto: 'Wren repete baixinho, duas vezes, e sublinha no caderno: "Não olhe de novo. Chame alguém."' },
@@ -67,7 +67,7 @@ const PEDRA: CenaDaHistoria = {
   telas: [
     { tipo: 'narracao', texto: 'De madrugada, no alto da Pedra da Coruja. Silêncio total. Nem grilos.' },
     { tipo: 'narracao', texto: 'Na orla da floresta, uma luz fixa e alta se afasta devagar. Um caçador. Outra luz, mais baixa, se apaga de repente.' },
-    { tipo: 'fala', quem: 'wren', texto: '(desenhando rápido) Caçador. E essa... essa foi diferente. (ri, orgulhosa) O código funciona!' },
+    { tipo: 'fala', quem: 'wren', expressao: 'feliz', texto: '(desenhando rápido) Caçador. E essa... essa foi diferente. (ri, orgulhosa) O código funciona!' },
     { tipo: 'efeito', efeitos: [{ tipo: 'somar', id: 'wren_mirantes', n: 1 }] },
     { tipo: 'narracao', texto: 'Ela fecha o caderno no colo e fica olhando o escuro. Depois pergunta, sem olhar para você.' },
     { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'promise_wren_teach' } }, ir: 'ensina' }], senao: 'norte' },

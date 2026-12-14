@@ -52,7 +52,7 @@ const VIUVA: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'guardar', tipo: 'fala', quem: 'viuva', texto: '(guardando a jarra de volta) Obrigada. Um dia eu mesma entrego, com laço de fita e tudo.' },
     { tipo: 'ir', ir: 'fim' },
-    { rotulo: 'ela', tipo: 'fala', quem: 'viuva', texto: '(ri) Quando ele sarar. Doente, ele ia brigar comigo de deitado.' },
+    { rotulo: 'ela', tipo: 'fala', quem: 'viuva', expressao: 'feliz', texto: '(ri) Quando ele sarar. Doente, ele ia brigar comigo de deitado.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Uma memória: Edran paga, há anos, uma dívida que ninguém cobrou.' },
   ],
 };

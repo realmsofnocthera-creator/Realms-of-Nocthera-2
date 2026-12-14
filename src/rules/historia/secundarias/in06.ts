@@ -33,7 +33,7 @@ const CONTRABANDISTA: CenaDaHistoria = {
     },
     { rotulo: 'pagar', tipo: 'narracao', texto: 'Uma bolsa com o selo de Piers cai na mesa. Vasko conta as moedas duas vezes e empurra o livro de volta.' },
     { tipo: 'ir', ir: 'fim' },
-    { rotulo: 'favor', tipo: 'fala', quem: 'contrabandista', texto: '(estendendo uma carta lacrada) Para a viúva do ferreiro, em Trigalva. Sem ler. (sorri pela primeira vez) E você nunca esteve aqui.' },
+    { rotulo: 'favor', tipo: 'fala', quem: 'contrabandista', expressao: 'feliz', texto: '(estendendo uma carta lacrada) Para a viúva do ferreiro, em Trigalva. Sem ler. (sorri pela primeira vez) E você nunca esteve aqui.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'roubar', tipo: 'narracao', texto: 'Você põe o livro debaixo do braço. Vasko não se mexe. Só olha para você do jeito de quem guarda um rosto.' },
     { tipo: 'fala', quem: 'contrabandista', texto: '(baixo) Na fronteira, todo mundo volta um dia, {apelido:contrabandista}.' },

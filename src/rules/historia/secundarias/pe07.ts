@@ -19,7 +19,7 @@ const TAVERNA: CenaDaHistoria = {
   fundo: 'estalagem',
   telas: [
     { tipo: 'narracao', texto: 'A taverna do Vau está cheia de barqueiros e lenhadores. Num canto, um menestrel de chapéu amassado afina o alaúde.' },
-    { tipo: 'fala', quem: 'menestrel', texto: 'E agora, a do Velho Cobre! O urso do Vau, pelo de cobre, vinte anos roubando as colmeias de Salgueira!' },
+    { tipo: 'fala', quem: 'menestrel', expressao: 'raiva', texto: 'E agora, a do Velho Cobre! O urso do Vau, pelo de cobre, vinte anos roubando as colmeias de Salgueira!' },
     { tipo: 'narracao', texto: 'Ele canta os versos de cada caçador que tentou: o que perdeu a bota, o que perdeu o cão, o que perdeu a coragem. No fim, para e olha a sala.' },
     { tipo: 'fala', quem: 'menestrel', texto: 'Falta um verso, amigos. Quem vai fazer o próximo?' },
     { tipo: 'narracao', texto: 'Rhys se levanta antes que você possa segurá-lo.' },
@@ -63,7 +63,7 @@ const TOCA: CenaDaHistoria = {
   telas: [
     { tipo: 'narracao', texto: 'O Velho Cobre está na boca da toca. É menor do que na balada: um urso velho e magro, de pelo desbotado, com um olho branco.' },
     { tipo: 'narracao', texto: 'A pata de trás está presa numa armadilha de ferro tão antiga que a ferrugem colou a corrente na raiz de um carvalho. Ele não tenta fugir. Só respira.' },
-    { tipo: 'fala', quem: 'rhys', texto: '(erguendo a lança, as mãos tremendo) Se eu matar ele, o menestrel canta. Eu viro um verso. Eu viro alguém.' },
+    { tipo: 'fala', quem: 'rhys', expressao: 'medo', texto: '(erguendo a lança, as mãos tremendo) Se eu matar ele, o menestrel canta. Eu viro um verso. Eu viro alguém.' },
     {
       tipo: 'escolha',
       id: 'urso',

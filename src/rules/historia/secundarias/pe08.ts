@@ -53,7 +53,7 @@ const VISITANTE: CenaDaHistoria = {
     { tipo: 'ir', ir: 'noite' },
     { rotulo: 'parcial', tipo: 'narracao', texto: 'Dunstan dita três nomes: dois aldeões já curados por Nerys e uma velha que morreu no inverno. O clérigo anota com letra bonita e parte contente.' },
     { tipo: 'ir', ir: 'noite' },
-    { rotulo: 'obedecer', tipo: 'fala', quem: 'dunstan', texto: '(aliviado, quase feliz) Você tem razão. É a Igreja. (dita devagar) Wren Hawkins. Maren Hawkins. E os Tolley, da rua de baixo.' },
+    { rotulo: 'obedecer', tipo: 'fala', quem: 'dunstan', expressao: 'feliz', texto: '(aliviado, quase feliz) Você tem razão. É a Igreja. (dita devagar) Wren Hawkins. Maren Hawkins. E os Tolley, da rua de baixo.' },
     { tipo: 'narracao', texto: 'O irmão Mathis anota cada nome com cuidado e reza por cada um, ali mesmo. Depois vai embora. Você não sabe para onde vai o livro.' },
     { rotulo: 'noite', tipo: 'narracao', texto: 'De noite, a luz de uma vela no santuário. Dunstan está sozinho diante do disco, de joelhos, sem rezar.' },
     {

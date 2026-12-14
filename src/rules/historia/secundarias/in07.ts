@@ -44,7 +44,7 @@ const ESCRIBA: CenaDaHistoria = {
   fundo: 'acampamento',
   telas: [
     { tipo: 'narracao', texto: 'O cereiro do "H" fechou a loja e fugiu com a guerra. Mas um dos fregueses dele dorme no mesmo abrigo, numa esteira no canto: um homem magro de dedos manchados de azul.' },
-    { tipo: 'fala', quem: 'escriba', texto: '(antes de você dizer qualquer coisa) Lothar Fenn. Eu sei por que o senhor veio. (as mãos tremem) Eu sabia que alguém ia vir.' },
+    { tipo: 'fala', quem: 'escriba', expressao: 'medo', texto: '(antes de você dizer qualquer coisa) Lothar Fenn. Eu sei por que o senhor veio. (as mãos tremem) Eu sabia que alguém ia vir.' },
     { tipo: 'fala', quem: 'escriba', texto: 'Um capitão me pagou. Doze coroas de prata para copiar uma carta com o selo do rei do Sul. (engole) Eu copiei três dias depois de Reth cair. Depois, senhor. Para explicar a marcha.' },
     { tipo: 'fala', quem: 'escriba', texto: 'Ele não disse o nome. Eu não perguntei. Num ofício como o meu, quem pergunta não envelhece.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'somar', id: 'in07_clues', n: 1 }] },

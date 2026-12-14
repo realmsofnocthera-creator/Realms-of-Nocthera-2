@@ -20,7 +20,7 @@ const SULCO: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'No fim do sulco, o dragão. Deitado de lado, a asa quebrada por cima do corpo como uma tenda caída. O peito sobe. Devagar. Desce.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'somar', id: 'in11_clues', n: 1 }] },
     { tipo: 'narracao', texto: 'Dois homens já estão ali. Um com um arco e uma faca de esfolar; outro com uma carroça e sacos de couro, arrancando escamas soltas.' },
-    { tipo: 'fala', quem: 'mercador-de-escamas', texto: 'Simeon Gilt, comerciante. (sem parar de trabalhar) Escama de dragão ancestral, {apelido:mercador-de-escamas}. A Igreja paga em ouro para os relicários. O Império paga em prata para as couraças. (sorri) Tem para todo mundo.' },
+    { tipo: 'fala', quem: 'mercador-de-escamas', expressao: 'feliz', texto: 'Simeon Gilt, comerciante. (sem parar de trabalhar) Escama de dragão ancestral, {apelido:mercador-de-escamas}. A Igreja paga em ouro para os relicários. O Império paga em prata para as couraças. (sorri) Tem para todo mundo.' },
     { tipo: 'fala', quem: 'cacador-de-escamas', texto: 'Rolf Harrow. (passando a faca na pedra) Quando ele parar de respirar, o couro sai inteiro. A gente espera.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'somar', id: 'in11_clues', n: 1 }] },
     {
@@ -67,7 +67,7 @@ const DRAGAO: CenaDaHistoria = {
     { tipo: 'ir', ir: 'decisao' },
     { rotulo: 'calar', tipo: 'narracao', texto: 'Você não diz nada. Thalvar entende o silêncio do jeito que quiser. Não pergunta de novo.' },
     { tipo: 'ir', ir: 'decisao' },
-    { rotulo: 'autoridade', tipo: 'fala', quem: 'thalvar', texto: '(cuspindo no capim) Homens com estandarte. Sempre os homens com estandarte.' },
+    { rotulo: 'autoridade', tipo: 'fala', quem: 'thalvar', expressao: 'raiva', texto: '(cuspindo no capim) Homens com estandarte. Sempre os homens com estandarte.' },
     { rotulo: 'decisao', tipo: 'narracao', texto: 'O dragão abre um olho dourado, embaçado, e olha para vocês dois. Respira, chiando.' },
     {
       tipo: 'escolha',

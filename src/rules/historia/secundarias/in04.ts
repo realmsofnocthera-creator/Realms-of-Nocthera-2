@@ -101,7 +101,7 @@ const COPEIRA: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'acertou', tipo: 'narracao', texto: 'Você diz o nome dela em voz alta. Ela larga o pano.' },
     { rotulo: 'sabe', tipo: 'fala', quem: 'copeira', texto: 'Meu irmão remava num barco de pesca. Os das Ilhas vieram numa noite sem lua. Acharam o barco. Não acharam ele.' },
-    { tipo: 'fala', quem: 'copeira', texto: 'Eu só queria que um deles passasse mal. Que vomitasse a noite inteira na casa do nosso rei. (a voz quebra) Eu não sei pesar erva, {apelido:copeira}. Nunca soube.' },
+    { tipo: 'fala', quem: 'copeira', expressao: 'choro', texto: 'Eu só queria que um deles passasse mal. Que vomitasse a noite inteira na casa do nosso rei. (a voz quebra) Eu não sei pesar erva, {apelido:copeira}. Nunca soube.' },
     {
       tipo: 'escolha',
       id: 'veneno',

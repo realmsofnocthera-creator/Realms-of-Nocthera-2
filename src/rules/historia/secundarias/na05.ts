@@ -16,7 +16,7 @@ const PEDIDO: CenaDaHistoria = {
   fundo: 'vila',
   telas: [
     { tipo: 'narracao', texto: 'Um cavalete na ponta da praça. Uma mulher de uns quarenta anos, com tinta até os cotovelos, pinta a festa sem olhar para a tela.' },
-    { tipo: 'fala', quem: 'pintora', texto: 'Odile Varenne. (aponta o pincel para você) Você. Faz meia hora que eu tento te pôr no quadro e você nunca está em lugar nenhum. (sorri) Eu assino cada retrato. Qual é o seu nome?' },
+    { tipo: 'fala', quem: 'pintora', expressao: 'feliz', texto: 'Odile Varenne. (aponta o pincel para você) Você. Faz meia hora que eu tento te pôr no quadro e você nunca está em lugar nenhum. (sorri) Eu assino cada retrato. Qual é o seu nome?' },
     {
       tipo: 'escolha',
       id: 'nome',

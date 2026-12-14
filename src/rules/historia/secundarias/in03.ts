@@ -54,7 +54,7 @@ const LIVRO: CenaDaHistoria = {
   fundo: 'escritorio',
   telas: [
     { tipo: 'narracao', texto: 'De noite, o ajudante bate na sua porta, sem fôlego.' },
-    { tipo: 'fala', quem: 'ajudante', texto: 'Eu só copiava, {apelido:ajudante}. Copiava o que me davam. Quem me dava era o Gil Marrock. (engole em seco) O Gil é homem do seu Piers.' },
+    { tipo: 'fala', quem: 'ajudante', expressao: 'medo', texto: 'Eu só copiava, {apelido:ajudante}. Copiava o que me davam. Quem me dava era o Gil Marrock. (engole em seco) O Gil é homem do seu Piers.' },
     { tipo: 'narracao', texto: 'A casa de Piers fica atrás do mercado. Ele não está. A criada deixa você esperar no escritório dele.' },
     {
       tipo: 'investigar',
@@ -86,7 +86,7 @@ const LIVRO: CenaDaHistoria = {
       ],
     },
     { rotulo: 'expor', tipo: 'narracao', texto: 'Você leva os dois livros à guilda. Em uma semana, a banca de Piers está fechada com tábuas, e ele, na cadeia da guilda, esperando os juízes de Eldervar. Gil Marrock some antes de ser preso.' },
-    { tipo: 'fala', quem: 'piers', texto: '(atrás das grades, sem raiva) Justo. Mas quem vai vender grão para as aldeias agora, {apelido:piers}?' },
+    { tipo: 'fala', quem: 'piers', expressao: 'raiva', texto: '(atrás das grades, sem raiva) Justo. Mas quem vai vender grão para as aldeias agora, {apelido:piers}?' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'acobertar', tipo: 'narracao', texto: 'Você devolve o livro à gaveta. Piers solta o ar e, sem que você peça, abre um mapa de carroceiro.' },
     { tipo: 'fala', quem: 'piers', texto: 'Depósitos. Imperiais. Três, na fronteira. (marca com o polegar) Isso é de graça. A gente tem um morto em comum agora.' },

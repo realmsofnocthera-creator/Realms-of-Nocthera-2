@@ -18,7 +18,7 @@ const CONTRATOS: CenaDaHistoria = {
   fundo: 'floresta',
   telas: [
     { tipo: 'ramo', casos: [{ condicao: { vivo: 'corvin' }, ir: 'corvin' }], senao: 'capitao' },
-    { rotulo: 'corvin', tipo: 'fala', quem: 'corvin', texto: '(abanando dois papéis) Olha só, {apelido:corvin}. Dois contratos para o mesmo animal. Um paga em ouro, o outro em pão. (sorri torto) Eu fico com a comissão de qualquer um.' },
+    { rotulo: 'corvin', tipo: 'fala', quem: 'corvin', expressao: 'feliz', texto: '(abanando dois papéis) Olha só, {apelido:corvin}. Dois contratos para o mesmo animal. Um paga em ouro, o outro em pão. (sorri torto) Eu fico com a comissão de qualquer um.' },
     { tipo: 'ir', ir: 'contratos' },
     { rotulo: 'capitao', tipo: 'fala', quem: 'capitao-de-eldervar', texto: 'Capitão Harlan Reed, de Eldervar. (estende um papel) Tem um urso rondando a aldeia de Pedra-Funda. E tem um intendente imperial querendo o mesmo urso. Eu prefiro que seja você.' },
     { rotulo: 'contratos', tipo: 'narracao', texto: 'Contrato de Valdren: cinquenta coroas pelo couro inteiro de um urso-de-ferro. Contrato de Eldervar: trinta coroas e o perdão da dívida de grão de Pedra-Funda com o celeiro do rei.' },

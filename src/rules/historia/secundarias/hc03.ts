@@ -38,7 +38,7 @@ const CABO: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'contar', tipo: 'fala', quem: 'odo', texto: '(escuta tudo, coçando a barba) Em cima das ovas. Cega. (suspira) Eu não sabia que ela ainda botava.' },
     { tipo: 'ir', ir: 'fim' },
-    { rotulo: 'dele', tipo: 'fala', quem: 'odo', texto: '(surpreso, quase ofendido) Minha? (olha o rio inteiro, devagar) Ninguém nunca me perguntou isso. Deixa eu pensar até de noite.' },
+    { rotulo: 'dele', tipo: 'fala', quem: 'odo', expressao: 'surpresa', texto: '(surpreso, quase ofendido) Minha? (olha o rio inteiro, devagar) Ninguém nunca me perguntou isso. Deixa eu pensar até de noite.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'O cabo continua se agitando. Na margem, três famílias esperam a travessia, sentadas nas trouxas.' },
   ],
 };

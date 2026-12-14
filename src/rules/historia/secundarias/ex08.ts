@@ -56,7 +56,7 @@ const ROTA: CenaDaHistoria = {
     { rotulo: 'caravana', tipo: 'narracao', texto: 'Os quatro carregam sacos com você até a estrada. Ivo vai na frente, apontando as pedras soltas como se a trilha fosse dele. E é.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'levar', tipo: 'narracao', texto: 'Você carrega tudo. A família olha da porta do depósito. A mulher diz: "Que chegue a quem precisa." Não é uma bênção. Também não é uma praga.' },
-    { rotulo: 'fim', tipo: 'fala', quem: 'piers', texto: '(de volta a Eldraven, pesando um saco na mão) Sal da trilha velha. (sorri) Não conta para ninguém de onde veio, {apelido:piers}. Nem para mim.' },
+    { rotulo: 'fim', tipo: 'fala', quem: 'piers', expressao: 'feliz', texto: '(de volta a Eldraven, pesando um saco na mão) Sal da trilha velha. (sorri) Não conta para ninguém de onde veio, {apelido:piers}. Nem para mim.' },
   ],
 };
 

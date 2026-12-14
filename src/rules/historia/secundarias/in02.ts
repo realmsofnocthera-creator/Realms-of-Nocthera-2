@@ -29,7 +29,7 @@ const CELA: CenaDaHistoria = {
         { id: 'janela', rotulo: 'A janela', x: 74, y: 30, texto: 'Pequena demais até para uma criança. As grades estão inteiras, com a ferrugem intacta.' },
       ],
     },
-    { tipo: 'fala', quem: 'carcereiro', texto: 'Hamm Coll, carcereiro há doze anos. (as mãos tremem) Ninguém entrou, senhor. Eu juro pelo Sol. Ninguém.' },
+    { tipo: 'fala', quem: 'carcereiro', expressao: 'medo', texto: 'Hamm Coll, carcereiro há doze anos. (as mãos tremem) Ninguém entrou, senhor. Eu juro pelo Sol. Ninguém.' },
     { tipo: 'narracao', texto: 'Você pergunta de novo, mais devagar, hora por hora. Na terceira vez, ele lembra.' },
     { tipo: 'fala', quem: 'carcereiro', texto: '(baixo) Três irmãos de branco. À tarde. Vieram dar a última bênção, com uma padiola coberta. Eu abri, claro. É a Igreja. (pausa) Eu não vi eles saírem. Achei que tinham saído pelos fundos.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'somar', id: 'in02_clues', n: 1 }] },

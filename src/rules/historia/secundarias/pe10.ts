@@ -28,7 +28,7 @@ const PRIMO: CenaDaHistoria = {
         { id: 'c', texto: 'Recusar.', efeitos: [{ tipo: 'flag', id: 'pe10_refused', valor: true }], ir: 'recusar' },
       ],
     },
-    { rotulo: 'aceitar', tipo: 'fala', quem: 'ilaria', texto: '(sorri como criança) Então anda torto, primo. E não me chama de "senhora" na frente de ninguém.' },
+    { rotulo: 'aceitar', tipo: 'fala', quem: 'ilaria', expressao: 'feliz', texto: '(sorri como criança) Então anda torto, primo. E não me chama de "senhora" na frente de ninguém.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'brenna', tipo: 'narracao', texto: 'Brenna escuta você até o fim e manda dois guardas aos portões. Ilaria volta ao paço entre eles, de capuz abaixado.' },
     { tipo: 'fala', quem: 'ilaria', texto: '(ao passar por você, sem parar) Você me trairia. (pausa) Já traiu. Bom saber.' },

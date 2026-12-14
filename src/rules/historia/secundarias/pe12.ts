@@ -59,7 +59,7 @@ const CELEIRO: CenaDaHistoria = {
     { tipo: 'fala', quem: 'zofia', texto: 'Agora ninguém tem prova de nada. (quase ri) Nem eu.' },
     { tipo: 'ir', ir: 'despedida' },
     { rotulo: 'guardar', tipo: 'narracao', texto: 'Você amarra os papéis de novo e os põe no fundo da sua bolsa. Pesam mais do que deviam.' },
-    { tipo: 'fala', quem: 'zofia', texto: '(aliviada e envergonhada de estar aliviada) Então agora são seus. (pausa) Cuidado com quem você mostra.' },
+    { tipo: 'fala', quem: 'zofia', expressao: 'feliz', texto: '(aliviada e envergonhada de estar aliviada) Então agora são seus. (pausa) Cuidado com quem você mostra.' },
     {
       rotulo: 'despedida',
       tipo: 'fala',

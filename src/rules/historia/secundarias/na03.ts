@@ -31,7 +31,7 @@ const MEIA_NOITE: CenaDaHistoria = {
         { id: 'c', texto: 'Não opinar.', ir: 'calar' },
       ],
     },
-    { rotulo: 'fantasma', tipo: 'fala', quem: 'estalajadeiro', texto: '(surpreso) Ninguém nunca acreditou nele. Nem em mim, para dizer a verdade. (ri) Engraçado, isso me alivia.' },
+    { rotulo: 'fantasma', tipo: 'fala', quem: 'estalajadeiro', expressao: 'surpresa', texto: '(surpreso) Ninguém nunca acreditou nele. Nem em mim, para dizer a verdade. (ri) Engraçado, isso me alivia.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'hobb', tipo: 'narracao', texto: 'O fantasma não discute. Só fica mais calado, e as moedas no balcão parecem mais frias.' },
     { tipo: 'ir', ir: 'fim' },

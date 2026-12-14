@@ -30,7 +30,7 @@ const PEDIDO: CenaDaHistoria = {
         { id: 'c', texto: 'Perguntar o que aconteceu.', ir: 'aconteceu' },
       ],
     },
-    { rotulo: 'como', tipo: 'fala', quem: 'vesemir', texto: '(demora, e então quase sorri) Barulhenta. Subia em tudo. Dava nome a todos os pássaros do moinho, e os nomes eram horríveis. (pausa) Esse aqui se chama Batata.' },
+    { rotulo: 'como', tipo: 'fala', quem: 'vesemir', expressao: 'feliz', texto: '(demora, e então quase sorri) Barulhenta. Subia em tudo. Dava nome a todos os pássaros do moinho, e os nomes eram horríveis. (pausa) Esse aqui se chama Batata.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'calado', tipo: 'narracao', texto: 'Vocês andam lado a lado sem dizer nada. Na hora do almoço, ele divide o pão em dois sem perguntar se você quer.' },
     { tipo: 'ir', ir: 'fim' },
@@ -82,7 +82,7 @@ const CAMPO: CenaDaHistoria = {
   telas: [
     { tipo: 'narracao', texto: 'Um pasto sem marcos. Montes baixos de terra, cobertos de capim, todos iguais. O escrivão anda contando passos em voz baixa e para no meio da sétima fileira.' },
     { tipo: 'narracao', texto: 'Vesemir se ajoelha. Fica muito tempo assim. Depois fala, para a terra.' },
-    { tipo: 'fala', quem: 'vesemir', texto: 'Ela subiu no muro do moinho. Eu estava segurando a mão dela. Eu disse que ia te segurar. (a voz quebra) Ela me chamava de Vesi.' },
+    { tipo: 'fala', quem: 'vesemir', expressao: 'choro', texto: 'Ela subiu no muro do moinho. Eu estava segurando a mão dela. Eu disse que ia te segurar. (a voz quebra) Ela me chamava de Vesi.' },
     { tipo: 'fala', quem: 'vesemir', texto: '(sem se virar) Não diga nada. Por favor.' },
     {
       tipo: 'escolha',

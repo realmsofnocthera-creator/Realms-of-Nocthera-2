@@ -30,9 +30,9 @@ const PEDIDO: CenaDaHistoria = {
     },
     { rotulo: 'viu', tipo: 'fala', quem: 'orlan', texto: '(anota tudo num caderno de capa gasta, devagar) Obrigado. Faz anos que ninguém me conta o que viu. Só o que acha.' },
     { tipo: 'ir', ir: 'fim' },
-    { rotulo: 'acha', tipo: 'fala', quem: 'orlan', texto: '(sorri) Todo mundo acha alguma coisa. Venha ver o campo, e depois a gente acha junto.' },
+    { rotulo: 'acha', tipo: 'fala', quem: 'orlan', expressao: 'feliz', texto: '(sorri) Todo mundo acha alguma coisa. Venha ver o campo, e depois a gente acha junto.' },
     { tipo: 'ir', ir: 'fim' },
-    { rotulo: 'calado', tipo: 'fala', quem: 'orlan', texto: '(ri baixo) Um ouvinte. Raro como ouro. Então ouça isto: amanhã, ao nascer do sol, na estrada do Leste.' },
+    { rotulo: 'calado', tipo: 'fala', quem: 'orlan', expressao: 'feliz', texto: '(ri baixo) Um ouvinte. Raro como ouro. Então ouça isto: amanhã, ao nascer do sol, na estrada do Leste.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Ele enrola o mapa com mãos que tremem um pouco, e não é de frio.' },
   ],
 };
