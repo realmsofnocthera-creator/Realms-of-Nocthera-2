@@ -52,6 +52,7 @@ skills de engine ficaram de fora. Use primeiro o `router`; as mais usadas aqui:
 | Arte e assets em família (planejar, validar) | `create-game-assets` |
 | Desenhar pixel art (ícones, itens, sprites) | `pxl-pixel-art` (o jogo renderiza com `node .claude/skills/pxl-pixel-art/bin/pxl.js build arquivo.px.js`); a skill `codixel` vale quando há imagem de referência para pixelar e animar |
 | GDD, documentos de sistema | `game-docs` |
+| Arte em colagem de papel (pop-up papercraft): fundos, retratos, monstros, telas | `papercraft` (cópia do commit 30e9aaf do repositório [papercraft](https://github.com/realmsofnocthera-creator/papercraft), MIT; o estilo das artes finais, pedido do Yuri em 14/12/2026) |
 | Desempenho (bundle, imagens, leituras no Firestore) | `performance-optimization` |
 
 ### Perspectiva e fluxo da arte dos monstros
