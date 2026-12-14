@@ -54,7 +54,7 @@ const GOLPE: CenaDaHistoria = {
   ponto: 'o-anel',
   principal: true,
   condicao: { vista: 'c14-decisao', capitulo: { minimo: 15 } },
-  fundo: 'serra',
+  fundo: 'anel',
   telas: [
     { tipo: 'narracao', texto: 'A resina rachada brilha. O Devorador de Essência se ergue de novo, mais lento, e os rostos dentro dele gritam sem som.' },
     {
@@ -70,7 +70,7 @@ const GOLPE: CenaDaHistoria = {
 
     // ---- Laço: chamar pelos nomes (devolver) ----
     { rotulo: 'laco', tipo: 'luta', id: 'ultimo-golpe', inimigo: 'devorador-ferido', texto: 'O Devorador avança para calar quem chama. Alguém precisa segurá-lo enquanto os nomes são ditos.' },
-    { tipo: 'fala', quem: 'guardiao', texto: 'Wren.' },
+    { tipo: 'fala', quem: 'guardiao', expressao: 'choro', texto: 'Wren.' },
     { tipo: 'narracao', texto: 'Os chamados libertos dizem os seus mortos. A caravana repete. Um nome puxa outro, e outro.' },
     { tipo: 'ramo', casos: [{ condicao: P4, ir: 'laco-c' }, { condicao: P3, ir: 'laco-b' }], senao: 'laco-a' },
     // Variante A: os vigias lembram Kaldrun e não cantam; o chamado custa uma vida (menos com o demônio fraco)
@@ -196,7 +196,7 @@ const FISSURA: CenaDaHistoria = {
   ponto: 'a-fissura',
   principal: true,
   condicao: { vista: 'c15-golpe' },
-  fundo: 'serra',
+  fundo: 'anel',
   telas: [
     { tipo: 'narracao', texto: 'Quando ele morre, o ar acima do Anel se abre. Do tamanho de uma mão. Sai dali uma luz fria, que não ilumina nada.' },
     { tipo: 'narracao', texto: 'E uma voz.' },
@@ -402,7 +402,7 @@ const POS_CREDITOS: CenaDaHistoria = {
   ponto: 'porao-de-arvend',
   principal: true,
   condicao: { vista: 'c15-epilogos' },
-  fundo: 'caverna',
+  fundo: 'porao',
   telas: [
     { tipo: 'narracao', texto: 'Meses depois. Planícies de Arvend. Um coveiro desce ao porão de uma casa vazia para buscar cal.' },
     { tipo: 'narracao', texto: 'No canto, no escuro, alguma coisa dorme. Não tem marca de ataque. Não tem cheiro. Respira devagar, como quem tem tempo.' },

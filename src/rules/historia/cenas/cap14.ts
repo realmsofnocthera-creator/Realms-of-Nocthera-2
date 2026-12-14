@@ -58,7 +58,7 @@ const PIRA: CenaDaHistoria = {
   ponto: 'pira-dos-chamados',
   principal: true,
   condicao: { vista: 'c13-coluna', capitulo: { minimo: 14 } },
-  fundo: 'serra',
+  fundo: 'althor',
   telas: [
     { tipo: 'narracao', texto: 'O fogo anda pela bacia devagar, de um chamado para o outro. Ninguém grita. Ninguém se vira.' },
     ...se('menos', { flag: { id: 'congregacao', igual: 'todos' } }, [
@@ -93,7 +93,7 @@ const PIRA: CenaDaHistoria = {
     { rotulo: 'chamar-poucas', tipo: 'narracao', texto: 'Você grita os nomes que sabe. Poucos. Dois acordam, e gritam, e você os arrasta para longe do fogo.' },
     ...se('aurelian', { flag: { id: 'aurelian_ally' } }, [
       { tipo: 'narracao', texto: 'Aurelian passa pelos clérigos e se põe entre Cassian e o fogo, de braços abertos.' },
-      { tipo: 'fala', quem: 'aurelian', texto: 'Cassian, basta.' },
+      { tipo: 'fala', quem: 'aurelian', expressao: 'raiva', texto: 'Cassian, basta.' },
       { tipo: 'fala', quem: 'cassian', texto: 'Enquanto houver quem abra a porta, nunca basta.' },
     ], 'aurelian-onze'),
     // eco do PE-14 (O Hospital Sem Nomes)
@@ -120,17 +120,17 @@ const PALAVRAS: CenaDaHistoria = {
   ponto: 'antes-do-anel',
   principal: true,
   condicao: { vista: 'c14-pira' },
-  fundo: 'serra',
+  fundo: 'desfiladeiro',
   telas: [
     { tipo: 'narracao', texto: 'A última subida. Quem veio com você para, um de cada vez, e diz alguma coisa curta.' },
     ...se('edran', EDRAN_PRESENTE, [
-      { tipo: 'fala', quem: 'edran', texto: 'O terreno é seu se der errado. Se der certo, a gente planta alguma coisa.' },
+      { tipo: 'fala', quem: 'edran', expressao: 'feliz', texto: 'O terreno é seu se der errado. Se der certo, a gente planta alguma coisa.' },
     ], 'lysenne'),
     ...se('lysenne', LYSENNE_E_CAELITH, [
       { tipo: 'fala', quem: 'lysenne', texto: 'Eu escolhi estar aqui. Lembre disso.' },
     ], 'nerys'),
     ...se('nerys', NERYS_PRESENTE, [
-      { tipo: 'fala', quem: 'nerys', texto: 'Se eu falhar na cura, fale o nome deles bem alto.' },
+      { tipo: 'fala', quem: 'nerys', expressao: 'medo', texto: 'Se eu falhar na cura, fale o nome deles bem alto.' },
     ], 'godric'),
     ...se('godric', GODRIC_PRESENTE, [
       { tipo: 'fala', quem: 'godric', texto: 'Fatos. E volte.' },
@@ -142,7 +142,7 @@ const PALAVRAS: CenaDaHistoria = {
       { tipo: 'fala', quem: 'zofia', texto: 'Ainda não sei se sou desertora ou testemunha.' },
     ], 'rhys'),
     ...se('rhys', { flag: { id: 'caminho', igual: 'pantano' }, vivo: 'rhys' }, [
-      { tipo: 'fala', quem: 'rhys', texto: 'Eu quero ser lembrado.' },
+      { tipo: 'fala', quem: 'rhys', expressao: 'medo', texto: 'Eu quero ser lembrado.' },
     ], 'cabra'),
     // ecos do lote S11 (HC-07, EX-09, EX-10): a cabra, as raízes e a torre de sinais
     ...se('cabra', { flag: { id: 'caminho', igual: 'dragoes' }, ou: [{ flag: { id: 'goat_driven' } }, { flag: { id: 'goat_hidden' } }] }, [
@@ -161,7 +161,7 @@ const PALAVRAS: CenaDaHistoria = {
       { tipo: 'narracao', texto: 'O Norte não respondeu. Lá embaixo, na torre apagada, alguém disse isso antes de você: "Eu mandei o aviso. Ninguém respondeu."' },
     ], 'sinaleiro'),
     ...se('sinaleiro', { flag: { id: 'tower_kept' } }, [
-      { tipo: 'fala', quem: 'sinaleiro', texto: '(com as mãos ainda azuis) Desta vez alguém vai responder. Eu fico olhando daqui.' },
+      { tipo: 'fala', quem: 'sinaleiro', expressao: 'feliz', texto: '(com as mãos ainda azuis) Desta vez alguém vai responder. Eu fico olhando daqui.' },
     ], 'vesemir'),
     { rotulo: 'vesemir', tipo: 'narracao', texto: 'Vesemir não diz nada. Anda na frente, mais rápido do que precisa.' },
   ],
@@ -174,7 +174,7 @@ const ANEL: CenaDaHistoria = {
   ponto: 'anel-dos-vigias',
   principal: true,
   condicao: { vista: 'c14-palavras' },
-  fundo: 'serra',
+  fundo: 'anel',
   telas: [
     { tipo: 'narracao', texto: 'Uma bacia de gelo cercada de pilares de pedra. Em cada pilar, um dragão ancestral, imóvel. O Anel dos Vigias.' },
     { tipo: 'narracao', texto: 'No centro, o Devorador de Essência. Maior que Kaldrun e muito mais errado. A pele é como resina, e dentro dela se movem rostos.' },
@@ -246,7 +246,7 @@ const VESEMIR: CenaDaHistoria = {
   ponto: 'centro-do-anel',
   principal: true,
   condicao: { vista: 'c14-anel' },
-  fundo: 'serra',
+  fundo: 'anel',
   telas: [
     { tipo: 'fala', quem: 'danka', texto: 'Vesi. Agora. Você prometeu.' },
     { tipo: 'narracao', texto: 'Vesemir anda para o centro. Não corre. Não hesita.' },
@@ -264,24 +264,24 @@ const VESEMIR: CenaDaHistoria = {
         { id: 'b', texto: 'Deixá-lo ir.', efeitos: [{ tipo: 'flag', id: 'vesemir', valor: 'ficou' }], ir: 'ir' },
       ],
     },
-    { rotulo: 'ritual', tipo: 'fala', quem: 'guardiao', texto: 'Vesemir!' },
+    { rotulo: 'ritual', tipo: 'fala', quem: 'guardiao', expressao: 'medo', texto: 'Vesemir!' },
     // SISTEMAS.md e CAP_XIV.md: salvo e esvaziado só com 30 ou mais e a flor reservada de Nerys
     { tipo: 'ramo', casos: [{ condicao: { relacao: { npc: 'vesemir', minimo: 30 }, flag: { id: 'cure_for_all' } }, ir: 'salvo' }], senao: 'tomado' },
     { rotulo: 'salvo', tipo: 'narracao', texto: 'Ele para. Nerys queima a flor reservada debaixo do nariz dele e diz o nome dele junto com você, três vezes.' },
     { tipo: 'narracao', texto: 'Vesemir pisca. Olha a menina como quem olha uma estranha. Depois olha para você, e chora, sem saber por quê.' },
-    { tipo: 'fala', quem: 'vesemir', texto: '(calmo, enxugando o rosto) Desculpe. Não sei o que me deu.' },
+    { tipo: 'fala', quem: 'vesemir', expressao: 'surpresa', texto: '(calmo, enxugando o rosto) Desculpe. Não sei o que me deu.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'vesemir', valor: 'salvo' }, { tipo: 'somar', id: 'vesemir_esvaziado', n: 3 }] },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'tomado', tipo: 'narracao', texto: 'Ele para. Vira-se para você. E sorri com um sorriso que não é dele.' },
-    { tipo: 'fala', quem: 'vesemir', texto: '(com a voz de uma menina) Ele está comigo agora. Eu seguro ele. Desta vez eu seguro.' },
+    { tipo: 'fala', quem: 'vesemir', expressao: 'feliz', texto: '(com a voz de uma menina) Ele está comigo agora. Eu seguro ele. Desta vez eu seguro.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'vesemir', valor: 'tomado' }] },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'ir', tipo: 'narracao', texto: 'Você não diz o nome dele. Ele se ajoelha diante da menina e segura a mão dela.' },
     { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'danka_truth' } }, ir: 'sabendo' }], senao: 'sem-saber' },
-    { rotulo: 'sabendo', tipo: 'fala', quem: 'vesemir', texto: '(sem se virar) Eu sei que não é ela. (pausa) É a única voz que me chama por um nome que eu amo.' },
+    { rotulo: 'sabendo', tipo: 'fala', quem: 'vesemir', expressao: 'choro', texto: '(sem se virar) Eu sei que não é ela. (pausa) É a única voz que me chama por um nome que eu amo.' },
     { tipo: 'narracao', texto: 'Ele fecha os olhos. Morre em paz, ajoelhado no gelo, segurando uma mão que não é de ninguém.' },
     { tipo: 'ir', ir: 'morte' },
-    { rotulo: 'sem-saber', tipo: 'fala', quem: 'vesemir', texto: '(baixinho) É a única voz que me chama por um nome que eu amo.' },
+    { rotulo: 'sem-saber', tipo: 'fala', quem: 'vesemir', expressao: 'choro', texto: '(baixinho) É a única voz que me chama por um nome que eu amo.' },
     { tipo: 'narracao', texto: 'Ele se levanta e fica de pé ao lado dela, de frente para a montanha. Como os outros. Não responde mais.' },
     { rotulo: 'morte', tipo: 'efeito', efeitos: [{ tipo: 'morte', npc: 'vesemir' }] },
     { rotulo: 'fim', tipo: 'narracao', texto: 'O Devorador de Essência abre os olhos. Estão todos em você.' },
@@ -295,7 +295,7 @@ const DECISAO: CenaDaHistoria = {
   ponto: 'devorador',
   principal: true,
   condicao: { vista: 'c14-vesemir' },
-  fundo: 'serra',
+  fundo: 'anel',
   telas: [
     { tipo: 'narracao', texto: 'O Anel atrás de você. A coluna na borda da bacia. E, na sua frente, o que comeu tudo isso.' },
     { tipo: 'narracao', texto: 'Ele vai morrer esta noite: os vigias não deixam outra saída. O que falta decidir é para onde vai o que ele devorou.' },
@@ -357,7 +357,7 @@ const DECISAO: CenaDaHistoria = {
     { rotulo: 'orlan', tipo: 'narracao', texto: 'Do bolso do casaco, Godric tira um caderno de capa gasta e abre na página nove. A conta errada de Orlan está corrigida a lápis, na letra dele.' },
     // eco da PE-03 (As Cartas de Loric)
     { rotulo: 'saber-cartas', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'loric_letters_shared' } }, ir: 'loric' }], senao: 'saber-golpe' },
-    { rotulo: 'loric', tipo: 'fala', quem: 'godric', texto: '(sem tirar os olhos do pote) Sétima carta de Loric: "Procure, Godric. Mas procure acompanhado." (pausa) Estou acompanhado.' },
+    { rotulo: 'loric', tipo: 'fala', quem: 'godric', expressao: 'choro', texto: '(sem tirar os olhos do pote) Sétima carta de Loric: "Procure, Godric. Mas procure acompanhado." (pausa) Estou acompanhado.' },
     { rotulo: 'saber-golpe', tipo: 'ir', ir: 'golpe' },
     {
       rotulo: 'fuga',
@@ -377,7 +377,7 @@ const DECISAO: CenaDaHistoria = {
       casos: [{ condicao: LYSENNE_E_CAELITH, ir: 'quieto-lysenne' }, { condicao: { morto: 'wren' }, ir: 'quieto-wren' }],
       senao: 'quieto',
     },
-    { rotulo: 'quieto-lysenne', tipo: 'fala', quem: 'lysenne', texto: 'Quieto.' },
+    { rotulo: 'quieto-lysenne', tipo: 'fala', quem: 'lysenne', expressao: 'raiva', texto: 'Quieto.' },
     { tipo: 'ir', ir: 'responde' },
     { rotulo: 'quieto-wren', tipo: 'narracao', texto: '"Quieto." É a voz de Wren. Não vem do Devorador. Vem de trás de você.' },
     { tipo: 'ir', ir: 'responde' },

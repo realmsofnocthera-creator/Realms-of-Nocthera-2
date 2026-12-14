@@ -822,6 +822,12 @@ const CENAS: Record<string, () => React.ReactElement> = {
       {[[16, 56], [30, 54], [44, 57]].map(([x, y]) => <R key={x} x={x} y={y} w={1} h={5} c="#c9b25a" />)}
     </>
   ),
+  // Caps. XI a XV (14/12/2026): os fundos novos têm arte em papel; enquanto a imagem carrega, usam o desenho mais parecido
+  caminho: () => CENAS.serra(),
+  desfiladeiro: () => CENAS.serra(),
+  althor: () => CENAS.serra(),
+  anel: () => CENAS.serra(),
+  porao: () => CENAS.caverna(),
 };
 
 /** Os fundos que existem (o teste do conteúdo confere que toda cena e localidade usa um destes). */
@@ -857,6 +863,12 @@ export const IMAGEM_DO_FUNDO: Record<string, string> = {
   rio: '/images/historia/fundo-rio-v1.webp',
   trigal: '/images/historia/fundo-trigal-v1.webp',
   porto: '/images/historia/fundo-porto-v1.webp',
+  // Capítulos XI a XV (14/12/2026): o caminho ao norte, a neve de Althor, o Anel e o porão do pós-créditos
+  caminho: '/images/historia/fundo-caminho-v1.webp',
+  desfiladeiro: '/images/historia/fundo-desfiladeiro-v1.webp',
+  althor: '/images/historia/fundo-althor-v1.webp',
+  anel: '/images/historia/fundo-anel-v1.webp',
+  porao: '/images/historia/fundo-porao-v1.webp',
 };
 /** Retratos por expressão; a que falta cai no neutro. */
 export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>> & { neutro: string }> = {
@@ -892,6 +904,15 @@ export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>
   ilse: porExpressao('ilse', 1),
   odo: porExpressao('odo', 1),
   zofia: porExpressao('zofia', 1),
+  // Capítulos XI a XV (14/12/2026)
+  konrad: porExpressao('konrad', 1),
+  caelith: porExpressao('caelith', 1),
+  orruveth: porExpressao('orruveth', 1),
+  morvarias: porExpressao('morvarias', 1),
+  lavrador: porExpressao('lavrador', 1),
+  ansel: porExpressao('ansel', 1),
+  danka: porExpressao('danka', 1),
+  sinaleiro: porExpressao('sinaleiro', 1),
 };
 
 /** Os retratos que têm as 6 expressões, com o nome que `scripts/arte/historia/recortar-expressoes.py` grava. */

@@ -843,8 +843,8 @@ Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada im
   - `caravana`: a praça de Salgueira tomada pelas tendas brancas da caravana de cura, com macas, carroças cobertas e o poço.
   - `caverna`: o interior da Caverna Muda, com o casulo pálido preso à parede.
   - `serra`: a encosta da Serra da Caverna Muda ao entardecer, com a trilha, a pedra do vigia, a fenda no alto à direita e o
-    acampamento. Os pontos da Serra foram ajustados à arte. O mesmo fundo ainda serve ao Caminho ao Norte (Cap. XII) e às
-    Montanhas de Althor (Caps. XIII e XIV) até esses capítulos ganharem arte própria.
+    acampamento. Os pontos da Serra foram ajustados à arte. O Caminho ao Norte e as Montanhas de Althor, que usavam o mesmo
+    fundo, ganharam arte própria com os Caps. XI a XV.
   - Os outros lugares do Cap. V (estrada, estação, acampamento, floresta, lanternas e pântano) já tinham arte.
 - **3 personagens novos com as 6 expressões:**
   - **Rhys:** 19 anos, sardas, cabelo castanho bagunçado, gibão de couro, capa verde grande demais com o broche do cervo da
@@ -890,6 +890,42 @@ Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada im
 - **Expressões:** 110 das 182 falas dos Caps. VI a X foram marcadas (VI: 30 de 47; VII: 17 de 27; VIII: 28 de 50; IX: 26 de
   45; X: 9 de 13); as outras ficam no neutro.
 - Os Caps. VI a X estão com toda a arte das cenas e dos rostos. O próximo é o Cap. XI.
+
+#### Capítulos XI a XV (14/12/2026; aparências em proposta, a confirmar)
+
+- **5 fundos novos.** Até aqui, o norte nevado usava a encosta da Serra (`serra`), e o porão do pós-créditos usava a Caverna Muda.
+  - `caminho` (O Caminho ao Norte): a estrada de terra subindo para as montanhas no fim do outono, com a primeira neve no alto.
+    Aparecem a estalagem com a janela acesa, o Portão de Neve entre os penhascos, a encruzilhada com a placa, o trecho alagado,
+    a caravana parada e o último acampamento com a fogueira. Também serve à cena da fogueira dos nomes (Cap. XII).
+  - `desfiladeiro`: a passagem estreita e nevada entre os penhascos, com uma trilha de pegadas que só sobe e mochilas, lanterna,
+    cajado e cachecol meio enterrados. Serve ao Portão de Neve e às subidas dos Caps. XII a XIV.
+  - `althor` (Montanhas Geladas de Althor): a bacia de neve. Em volta dela ficam a crista com os dragões adormecidos cobertos de
+    neve, o anel de pilares e a torre de sinais no alto, as raízes rompendo a neve, a fonte quente, a fumaça na encosta e o
+    último vilarejo de pedra.
+  - `anel` (o Anel dos Vigias, Caps. XIV e XV): a bacia de gelo azul cercada de pilares, cada um com um dragão antigo imóvel e
+    coberto de geada, e a rachadura escura no centro com uma luz pálida.
+  - `porao` (o pós-créditos do Cap. XV): o porão de uma casa de fazenda vazia à noite, com a escada, o alçapão aberto e um fio
+    de luar. No canto escuro há uma forma enrolada, dormindo, só silhueta.
+  - Os pontos do Caminho ao Norte e das Montanhas de Althor foram ajustados à arte.
+- **8 personagens novos com as 6 expressões:**
+  - **Marechal Konrad Vorsk:** de uns 55 anos, honrado e cansado. Bigode grisalho, uma cicatriz antiga na sobrancelha,
+    ombreiras de aço, sobreveste vermelha com a ave negra do Império e a faixa dourada de marechal.
+  - **Caelith Ravenor:** a guarda das sombras de Nocthera, de uns 28 anos. Cabelo preto curto com uma mecha prateada, casaco
+    de couro carvão com forro violeta e o broche de lua crescente.
+  - **Orruveth:** a matriarca draconiana dos picos, muito velha, da mesma espécie de Thalvar. Chifres longos com anéis de cobre,
+    escamas marfim e cobre, manto cinza de lã com pele e colares de osso e cobre. Severa e digna, nada de monstro.
+  - **Ansel Pryce:** o estudioso de uns 30 anos que a maldição secou. Rosto magro de pele fina, olhos cinzentos ainda vivos e
+    casaco castanho com geada. É estranho, mas dá pena; não há nada sangrento.
+  - **Danka:** a menina de uns oito anos de vestido azul-claro de verão na neve, com flocos no cabelo cor de palha e uma calma
+    estranha. O rosto é o de uma criança comum.
+  - **Oswin Barrow (o lavrador):** de uns 45 anos, barba castanha, colete de lã, boné de pano e o cabo da foice no ombro.
+  - **Aldo Krenn (o sinaleiro):** de uns 50 anos, gorro de lã com abas, casacos de lã sobrepostos e a trompa de latão.
+  - **As Morvárias:** as três aparecem juntas, cobertas por véus verde-musgo e cinza. **O rosto delas nunca aparece**, nem os
+    olhos; só os véus, mechas brancas e as mãos velhas com anéis de prata. A emoção fica na postura e nas mãos: cabeças
+    inclinadas, curvadas de luto, punhos cerrados, mãos erguidas, encolhidas umas nas outras.
+- **Expressões:** 70 das 114 falas dos Caps. XI a XV foram marcadas (XI: 20 de 33; XII: 22 de 36; XIII: 15 de 21; XIV: 12 de
+  23; XV: 1 de 1). As outras ficam no neutro.
+- Os Caps. IV a XV estão com toda a arte das cenas e dos rostos: a campanha principal inteira em papel.
 
 **Nunca gerar vídeo no ElevenLabs.**
 

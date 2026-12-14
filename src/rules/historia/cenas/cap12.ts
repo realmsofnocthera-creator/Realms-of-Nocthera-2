@@ -28,7 +28,7 @@ const PARTIDA: CenaDaHistoria = {
   fundo: 'vila',
   telas: [
     { tipo: 'narracao', texto: 'O Sul fica para trás em pedaços. Na porta do que foi a casa dos Hawkins, Maren espera com uma folha dobrada na mão.' },
-    { tipo: 'fala', quem: 'maren', texto: 'Estava no caderno dela. Ela desenhou no dia em que o Inquisidor chegou.' },
+    { tipo: 'fala', quem: 'maren', expressao: 'choro', texto: 'Estava no caderno dela. Ela desenhou no dia em que o Inquisidor chegou.' },
     { tipo: 'narracao', texto: 'Um homem de capa, com um sol de brasa no peito, desenhado a carvão. Embaixo, na letra redonda de Wren: "Esse não ri."' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'desenho_de_wren', valor: true }] },
     // P4: o ancião viveu; na noite da partida a rachadura cede e o demônio escapa
@@ -36,7 +36,7 @@ const PARTIDA: CenaDaHistoria = {
       { tipo: 'narracao', texto: 'Naquela noite, a Chamada volta. Não como sussurro: inteira, de uma vez, do norte. Todas as lanternas do povoado se apagam juntas.' },
       { tipo: 'narracao', texto: 'Muito alto, contra as nuvens, uma sombra enorme passa voando, ferida, batendo as asas devagar. O ancião. Kaldrun. Indo atrás do que escapou.' },
       { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'demonio_escapou', valor: true }] },
-      { tipo: 'fala', quem: 'vesemir', texto: '(olhando o céu) O tempo acabou.' },
+      { tipo: 'fala', quem: 'vesemir', expressao: 'medo', texto: '(olhando o céu) O tempo acabou.' },
     ], 'caminho'),
     { rotulo: 'caminho', tipo: 'narracao', texto: 'São quatro estradas para o norte. Cada uma leva gente diferente, e cada uma diz quem você quer ser quando chegar. Vesemir vai em qualquer uma.' },
     {
@@ -106,16 +106,16 @@ const CASSIAN: CenaDaHistoria = {
     { rotulo: 'a-parte', tipo: 'fala', quem: 'cassian', texto: '(sem raiva, limpando a boca) Então o encontrarei lá.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'desenho', tipo: 'narracao', texto: 'Você desdobra o desenho na mesa. Cassian o estuda por muito tempo. O homem com o sol de brasa. "Esse não ri."' },
-    { tipo: 'fala', quem: 'cassian', texto: '(baixo) Ela era boa.' },
+    { tipo: 'fala', quem: 'cassian', expressao: 'choro', texto: '(baixo) Ela era boa.' },
     { tipo: 'narracao', texto: 'Ele devolve o desenho com as duas mãos. Não muda nada no que diz. Mas alguma coisa nele se rompe, e você vê.' },
     ...se('aurelian', { flag: { id: 'aurelian_ally' } }, [
       { tipo: 'narracao', texto: 'A cortina da tenda se abre. Aurelian Vael, coberto de poeira da estrada, olha para o velho amigo.' },
-      { tipo: 'fala', quem: 'aurelian', texto: 'Quarenta anos, Cassian. Eu rezei ao seu lado quarenta anos. (pausa) Benzer o fogo.' },
+      { tipo: 'fala', quem: 'aurelian', expressao: 'raiva', texto: 'Quarenta anos, Cassian. Eu rezei ao seu lado quarenta anos. (pausa) Benzer o fogo.' },
       { tipo: 'narracao', texto: 'Cassian não responde. Os dois ficam se olhando até a vela se apagar.' },
     ], 'aurelian-onze'),
     // eco do PE-14 (O Hospital Sem Nomes): a dissidência de Aurelian cita os onze nomes
     ...se('aurelian-onze', { flag: { id: 'aurelian_ally' }, vista: 'sec-pe14-chamada' }, [
-      { tipo: 'fala', quem: 'aurelian', texto: '(antes de sair, sem se virar) Em Elaris eu disse onze nomes em voz alta, Cassian. Brennan. Fenn. A moça das cocheiras. Você sabe quantos nomes você já disse antes do fogo?' },
+      { tipo: 'fala', quem: 'aurelian', expressao: 'choro', texto: '(antes de sair, sem se virar) Em Elaris eu disse onze nomes em voz alta, Cassian. Brennan. Fenn. A moça das cocheiras. Você sabe quantos nomes você já disse antes do fogo?' },
     ], 'fim'),
     { rotulo: 'fim', tipo: 'narracao', texto: 'Ao norte, as colunas da Grande Caça brilham na estrada, como uma procissão.' },
   ],
@@ -128,7 +128,7 @@ const ORRUVETH: CenaDaHistoria = {
   ponto: 'ninho-de-orruveth',
   principal: true,
   condicao: { vista: 'c12-partida', flag: { id: 'caminho', igual: 'dragoes' } },
-  fundo: 'serra',
+  fundo: 'desfiladeiro',
   telas: [
     { tipo: 'narracao', texto: 'Dias de trilha fria. Nos Picos, o vento corta as palavras ao meio antes que cheguem ao outro.' },
     ...se('thalvar', { relacao: { npc: 'thalvar', minimo: 25 } }, [
@@ -165,7 +165,7 @@ const ORRUVETH: CenaDaHistoria = {
     },
     { rotulo: 'aceitar', tipo: 'narracao', texto: 'Ela fala a noite inteira. O que aquilo foi antes de ser nada. Quando ela termina, você sabe que poderá nomeá-lo. E sabe o que isso custa.' },
     { tipo: 'ir', ir: 'fim' },
-    { rotulo: 'recusar', tipo: 'fala', quem: 'orruveth', texto: '(quase sorrindo) Inocência também é uma arma. Pequena.' },
+    { rotulo: 'recusar', tipo: 'fala', quem: 'orruveth', expressao: 'feliz', texto: '(quase sorrindo) Inocência também é uma arma. Pequena.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Nas cristas acima do ninho, os dragões ancestrais estão imóveis, virados para o norte.' },
   ],
 };
@@ -184,7 +184,7 @@ const MORVARIAS: CenaDaHistoria = {
     ], 'veu'),
     { rotulo: 'veu', tipo: 'narracao', texto: 'Atrás do véu de brumas, três vultos que não são exatamente vistos. As Morvárias falam ao mesmo tempo, numa voz só.' },
     // eco do HC-06 (O Gigante de Lama): uma linha só, e só se ele morreu
-    ...se('gigante', { flag: { id: 'giant_killed' } }, [{ tipo: 'fala', quem: 'morvarias', texto: 'Ele era nosso.' }], 'quem'),
+    ...se('gigante', { flag: { id: 'giant_killed' } }, [{ tipo: 'fala', quem: 'morvarias', expressao: 'raiva', texto: 'Ele era nosso.' }], 'quem'),
     { rotulo: 'quem', tipo: 'fala', quem: 'morvarias', texto: 'Quem te chama?' },
     { tipo: 'narracao', texto: 'Você diz os nomes que lhe deram. Todos. Guarda, Parceiro, Pé-Leve, o Sem-Nome. A lista é longa.' },
     { tipo: 'fala', quem: 'morvarias', texto: 'Muitos nomes. Nenhum seu. (pausa) O Ausente.' },
@@ -208,7 +208,7 @@ const ALDEIAS: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Salgueira. Trigalva. Namar. Em cada povoado, a caravana para, e cada sobrevivente conta o nome de um morto.' },
     { tipo: 'narracao', texto: 'Você aprende todos. Repete cada um em voz baixa até saber de cor. Quando sai de um povoado, alguém sempre vem junto.' },
     { tipo: 'fala', quem: 'bram', texto: '(acendendo as lanternas na beira do lago) Para que eles saibam por onde vocês foram.' },
-    { tipo: 'fala', quem: 'odo', texto: 'A balsa é de vocês. (pausa) Não cobro de quem vai buscar os nossos.' },
+    { tipo: 'fala', quem: 'odo', expressao: 'feliz', texto: 'A balsa é de vocês. (pausa) Não cobro de quem vai buscar os nossos.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'voices', valor: 'muitas' }] },
     // eco do PE-15 (O Barco Sem Bandeira): a família das Ilhas em Namar
     { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'mage_families_namar' } }, ir: 'lia' }], senao: 'oswin?' },
@@ -216,7 +216,7 @@ const ALDEIAS: CenaDaHistoria = {
     // eco da NA-07 (A Última Colheita): o trigo de Oswin, ou ele mesmo, na caravana
     { rotulo: 'oswin?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'farmer_left' } }, ir: 'oswin' }, { condicao: { flag: { id: 'farmer_grain' } }, ir: 'trigo' }], senao: 'sal?' },
     { rotulo: 'oswin', tipo: 'narracao', texto: 'Em Trigalva, um velho de cabelo branco sobe na caravana com uma foice embrulhada num pano. Oswin Barrow. Ele acena para você com a cabeça, como no campo.' },
-    { tipo: 'fala', quem: 'lavrador', texto: '{apelido:lavrador}. (ajeitando a foice no colo) Se o Tobin estiver lá em cima, quero que ele veja o pai chegando.' },
+    { tipo: 'fala', quem: 'lavrador', expressao: 'choro', texto: '{apelido:lavrador}. (ajeitando a foice no colo) Se o Tobin estiver lá em cima, quero que ele veja o pai chegando.' },
     { tipo: 'ir', ir: 'sal?' },
     { rotulo: 'trigo', tipo: 'narracao', texto: 'Na saída de Arvend, uma carroça de sacos espera a caravana na estrada, sem dono. Na lona, a carvão: "Trigo cortado. Para quem for ao norte."' },
     // ecos da EX-08 (A Rota do Sal): o sal dos depósitos e a família de Ivo
@@ -234,7 +234,7 @@ const ALDEIAS: CenaDaHistoria = {
     ], 'maren'),
     ...se('maren', { flag: { id: 'named_wren' } }, [
       { tipo: 'narracao', texto: 'Na última aldeia, alguém alcança a caravana a pé, com uma sacola no ombro. Maren.' },
-      { tipo: 'fala', quem: 'maren', texto: 'Quero ver o que levou minha filha.' },
+      { tipo: 'fala', quem: 'maren', expressao: 'raiva', texto: 'Quero ver o que levou minha filha.' },
       { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'maren_acompanha', valor: true }] },
     ], 'fim'),
     { rotulo: 'fim', tipo: 'narracao', texto: 'A caravana já é maior que uma aldeia. Ninguém nela tem medo de dizer um nome em voz alta.' },
@@ -250,7 +250,7 @@ const FOGUEIRA: CenaDaHistoria = {
   condicao: {
     ou: [{ vista: 'c12-cassian' }, { vista: 'c12-orruveth' }, { vista: 'c12-morvarias' }, { vista: 'c12-aldeias' }],
   },
-  fundo: 'serra',
+  fundo: 'caminho',
   telas: [
     // proposta: sem a lanterna e sem a caravana, as vozes são poucas (SISTEMAS.md 3.5)
     // lote S10 (proposta): as vozes das secundárias (o último nome do funeral, o menino do sino) tiram das "poucas"
@@ -269,10 +269,10 @@ const FOGUEIRA: CenaDaHistoria = {
     { rotulo: 'acampamento', tipo: 'narracao', texto: 'O último acampamento antes da neve. Uma fogueira só, e todo mundo em volta dela, perto demais, por causa do frio.' },
     { tipo: 'narracao', texto: 'Alguém começa uma brincadeira: cada um diz como chama você. Ninguém diz o mesmo nome.' },
     ...se('edran', { vivo: 'edran', ou: [{ flag: { id: 'edran_destino', igual: 'norte' } }, { flag: { id: 'caminho', igual: 'aldeias' } }] }, [
-      { tipo: 'fala', quem: 'edran', texto: '(esticando as pernas para o fogo) {apelido:edran}. Sempre foi.' },
+      { tipo: 'fala', quem: 'edran', expressao: 'feliz', texto: '(esticando as pernas para o fogo) {apelido:edran}. Sempre foi.' },
     ], 'lysenne'),
     ...se('lysenne', { flag: { id: 'lysenne', igual: 'fugiu' }, ou: [{ flag: { id: 'caminho', igual: 'pantano' } }], vivo: 'lysenne' }, [
-      { tipo: 'fala', quem: 'lysenne', texto: '(sem levantar os olhos) {apelido:lysenne}. Porque você é.' },
+      { tipo: 'fala', quem: 'lysenne', expressao: 'feliz', texto: '(sem levantar os olhos) {apelido:lysenne}. Porque você é.' },
       // eco do PE-09 (A Carta para Lysenne)
       {
         tipo: 'ramo',
@@ -287,13 +287,13 @@ const FOGUEIRA: CenaDaHistoria = {
       { rotulo: 'lysenne-mentira', tipo: 'narracao', texto: 'Ela tem um envelope fechado na mão, o selo intacto, e o vira entre os dedos como se fosse um amuleto. Nunca abriu.' },
     ], 'nerys'),
     ...se('nerys', { ou: [{ flag: { id: 'caminho', igual: 'dragoes' } }, { flag: { id: 'caminho', igual: 'aldeias' } }] }, [
-      { tipo: 'fala', quem: 'nerys', texto: '{apelido:nerys}. Pisa no brejo sem afundar. Coisa rara.' },
+      { tipo: 'fala', quem: 'nerys', expressao: 'feliz', texto: '{apelido:nerys}. Pisa no brejo sem afundar. Coisa rara.' },
     ], 'thalvar'),
     ...se('thalvar', { flag: { id: 'caminho', igual: 'dragoes' }, relacao: { npc: 'thalvar', minimo: 25 } }, [
-      { tipo: 'fala', quem: 'thalvar', texto: '(depois de um tempo longo) {apelido:thalvar}.' },
+      { tipo: 'fala', quem: 'thalvar', expressao: 'feliz', texto: '(depois de um tempo longo) {apelido:thalvar}.' },
     ], 'zofia'),
     ...se('zofia', { flag: { id: 'caminho', igual: 'imperial' } }, [
-      { tipo: 'fala', quem: 'zofia', texto: 'No acampamento eles têm outro nome para você. (pausa) Eu prefiro não dizer.' },
+      { tipo: 'fala', quem: 'zofia', expressao: 'medo', texto: 'No acampamento eles têm outro nome para você. (pausa) Eu prefiro não dizer.' },
     ], 'rhys'),
     // PE-07 (O Nome que Quero Ter), Rota B: a voz de Rhys ecoa o desfecho da balada
     {
@@ -306,9 +306,9 @@ const FOGUEIRA: CenaDaHistoria = {
       ],
       senao: 'vesemir',
     },
-    { rotulo: 'rhys-killed', tipo: 'fala', quem: 'rhys', texto: '(alto, para todos ouvirem) {apelido:rhys}. Eu sou o do Vau, lembram? (mais baixo) Você é o veterano.' },
+    { rotulo: 'rhys-killed', tipo: 'fala', quem: 'rhys', expressao: 'feliz', texto: '(alto, para todos ouvirem) {apelido:rhys}. Eu sou o do Vau, lembram? (mais baixo) Você é o veterano.' },
     { tipo: 'ir', ir: 'vesemir' },
-    { rotulo: 'rhys-spared', tipo: 'fala', quem: 'rhys', texto: 'O que soltou o urso. (sorri) Era para ser o meu verso. Ficou sendo o seu.' },
+    { rotulo: 'rhys-spared', tipo: 'fala', quem: 'rhys', expressao: 'feliz', texto: 'O que soltou o urso. (sorri) Era para ser o meu verso. Ficou sendo o seu.' },
     { tipo: 'ir', ir: 'vesemir' },
     { rotulo: 'rhys-borrowed', tipo: 'fala', quem: 'rhys', texto: '(só para você) Eles cantam o meu nome nas tavernas. Você sabe de quem ele é.' },
     { tipo: 'ir', ir: 'vesemir' },
@@ -322,9 +322,9 @@ const FOGUEIRA: CenaDaHistoria = {
       ],
       senao: 'tam?',
     },
-    { rotulo: 'guarda-maren', tipo: 'fala', quem: 'maren', texto: '(do outro lado do fogo, baixinho) Seu Guarda. (pausa) Passei pelo penhasco de Trigalva. O nome dela está lá, do lado do seu. Obrigada.' },
+    { rotulo: 'guarda-maren', tipo: 'fala', quem: 'maren', expressao: 'choro', texto: '(do outro lado do fogo, baixinho) Seu Guarda. (pausa) Passei pelo penhasco de Trigalva. O nome dela está lá, do lado do seu. Obrigada.' },
     { tipo: 'ir', ir: 'tam?' },
-    { rotulo: 'guarda-vesemir', tipo: 'fala', quem: 'vesemir', texto: '(depois de um tempo) Em Trigalva me falaram de um penhasco. (pausa) Seu Guarda. Também é um nome.' },
+    { rotulo: 'guarda-vesemir', tipo: 'fala', quem: 'vesemir', expressao: 'choro', texto: '(depois de um tempo) Em Trigalva me falaram de um penhasco. (pausa) Seu Guarda. Também é um nome.' },
     // eco da NA-13 (O Menino do Sino): Tam, ancorado pelo nome, fala na fogueira
     ...se('tam?', { flag: { id: 'bellboy_anchored' } }, [
       { tipo: 'narracao', texto: 'Tam, enrolado num cobertor grande demais, levanta a mão como na escola. "Eu chamo de Aqui. Porque toda noite você diz Tam, e eu digo Aqui."' },
@@ -373,7 +373,7 @@ const PORTAO: CenaDaHistoria = {
   ponto: 'portao-de-neve',
   principal: true,
   condicao: { vista: 'c12-fogueira' },
-  fundo: 'serra',
+  fundo: 'desfiladeiro',
   telas: [
     { tipo: 'narracao', texto: 'O desfiladeiro que leva às Montanhas Geladas de Althor. A neve cai sem vento, reta, como se alguém a deixasse cair.' },
     { tipo: 'narracao', texto: 'A trilha dos chamados. Pegadas que não voltam. Mochilas largadas. E, ao longo do caminho, dezenas de corpos ressecados, como a cria da Estação.' },
@@ -391,7 +391,7 @@ const PORTAO: CenaDaHistoria = {
     },
     { rotulo: 'curado', tipo: 'narracao', texto: 'Um deles chega atrasado, voando baixo, com a asa ainda enfaixada em lona de carroça. Pousa na crista vazia que esperava por ele. Um vigia a mais.' },
     { tipo: 'ramo', casos: [{ condicao: { vivo: 'thalvar' }, ir: 'thalvar-curado' }], senao: 'kaldrun' },
-    { rotulo: 'thalvar-curado', tipo: 'fala', quem: 'thalvar', texto: '(olhando para cima, sem disfarçar o sorriso) Velho teimoso. Chegou.' },
+    { rotulo: 'thalvar-curado', tipo: 'fala', quem: 'thalvar', expressao: 'feliz', texto: '(olhando para cima, sem disfarçar o sorriso) Velho teimoso. Chegou.' },
     { tipo: 'ir', ir: 'kaldrun' },
     { rotulo: 'misericordia', tipo: 'narracao', texto: 'Numa das cristas, um lugar vazio entre dois vigias. Ninguém veio ocupar.' },
     { tipo: 'ir', ir: 'kaldrun' },
@@ -411,9 +411,9 @@ const PORTAO: CenaDaHistoria = {
     { rotulo: 'vesemir', tipo: 'narracao', texto: 'Vesemir para de andar. Inclina a cabeça, como quem escuta alguém chamar da outra margem de um rio.' },
     { tipo: 'narracao', texto: 'Do fundo do desfiladeiro, muito baixo, uma voz de menina diz o nome dele.' },
     { tipo: 'narracao', texto: 'Ele dá um passo. Depois outro, na direção da voz.' },
-    { tipo: 'fala', quem: 'guardiao', texto: 'Vesemir.' },
+    { tipo: 'fala', quem: 'guardiao', expressao: 'surpresa', texto: 'Vesemir.' },
     { tipo: 'narracao', texto: 'Ele para. Se vira. Responde ao seu chamado. E chora, ali mesmo, na neve.' },
-    { tipo: 'fala', quem: 'vesemir', texto: 'Eu ouvi ela. (a voz quebrada) Eu ouvi ela.' },
+    { tipo: 'fala', quem: 'vesemir', expressao: 'choro', texto: 'Eu ouvi ela. (a voz quebrada) Eu ouvi ela.' },
     { tipo: 'narracao', texto: 'Fim do Ato IV.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'capitulo', n: 13 }] },
   ],
