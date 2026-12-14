@@ -112,8 +112,12 @@ const CONGREGACAO: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Centenas. De pé, na neve, de frente para a montanha. Aldeões, soldados, caçadores, clérigos de capa queimada.' },
     { tipo: 'narracao', texto: 'Respiram. Não falam. A neve se acumula nos ombros deles e ninguém a sacode.' },
     { tipo: 'narracao', texto: 'Entre eles, rostos que você reconhece: de estradas, de tavernas, das aldeias por onde passou. Um deles ainda usa o avental de ferreiro.' },
+    // eco do IN-10 (A Caravana Sem Condutor): quem seguiu a trilha os alcança antes da subida
+    ...se('caravana', { flag: { id: 'caravan_followed' } }, [
+      { tipo: 'narracao', texto: 'Na beira da bacia, os últimos a chegar: a gente da caravana parada, ainda com a neve da estrada nos ombros. Você seguiu a trilha deles. Desta vez, chega antes que subam.' },
+    ], 'chamado'),
+    { rotulo: 'chamado', tipo: 'narracao', texto: 'Quando você dá o primeiro passo para dentro da bacia, um deles se vira. Só um. O rosto ressecado como o da cria da Estação, os olhos vazios. Ele vem.' },
     // proposta: o que se alimenta deles defende o que é seu (a luta na arena)
-    { tipo: 'narracao', texto: 'Quando você dá o primeiro passo para dentro da bacia, um deles se vira. Só um. O rosto ressecado como o da cria da Estação, os olhos vazios. Ele vem.' },
     { tipo: 'luta', id: 'bacia', inimigo: 'chamado-esvaziado', texto: 'Um chamado, vazio demais para ser salvo, se põe entre você e os outros.' },
     { tipo: 'narracao', texto: 'Ele cai na neve sem um som. Os outros não se viram. Continuam olhando a montanha.' },
     {
@@ -138,6 +142,8 @@ const CONGREGACAO: CenaDaHistoria = {
       opcoes: [
         { id: 'a', texto: 'Libertar todos os que for possível, a noite toda.', efeitos: [{ tipo: 'flag', id: 'congregacao', valor: 'todos' }, { tipo: 'tendencia', eixo: 'laco', n: 2 }, { tipo: 'somar', id: 'demon_weaker', n: 1 }], ir: 'todos' },
         { id: 'b', texto: 'Libertar só os que alguém conhece.', efeitos: [{ tipo: 'flag', id: 'congregacao', valor: 'conhecidos' }, { tipo: 'tendencia', eixo: 'saber', n: 1 }, { tipo: 'tendencia', eixo: 'laco', n: 1 }], ir: 'conhecidos' },
+        // eco do IN-10: os trinta e um nomes do livro de contas (proposta: vale como "os que alguém conhece")
+        { id: 'd', texto: 'Chamar os trinta e um nomes do livro da caravana, e depois os que alguém conhece.', condicao: { flag: { id: 'caravan_names' } }, efeitos: [{ tipo: 'flag', id: 'congregacao', valor: 'conhecidos' }, { tipo: 'tendencia', eixo: 'saber', n: 1 }, { tipo: 'tendencia', eixo: 'laco', n: 1 }], ir: 'livro' },
         { id: 'c', texto: 'Subir sem parar.', efeitos: [{ tipo: 'flag', id: 'congregacao', valor: 'subiu' }, { tipo: 'tendencia', eixo: 'fuga', n: 1 }, { tipo: 'somar', id: 'demon_stronger', n: 1 }], ir: 'subir' },
       ],
     },
@@ -146,6 +152,8 @@ const CONGREGACAO: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'conhecidos', tipo: 'narracao', texto: 'Vocês chamam só os rostos que alguém reconhece. Um pescador acorda e pergunta pela mulher. Os outros continuam de pé, olhando a montanha.' },
     { tipo: 'ir', ir: 'fim' },
+    { rotulo: 'livro', tipo: 'narracao', texto: 'Você abre o papel e lê em voz alta: Ulla. Bertram. Os gêmeos Haas. Marta. Uma mulher de xale se vira na neve, pisca e procura as duas filhas pelo nome. Elas respondem.' },
+    { tipo: 'ir', ir: 'conhecidos' },
     { rotulo: 'subir', tipo: 'narracao', texto: 'Você atravessa a bacia sem parar. Às suas costas, de vez em quando, um deles cai na neve e não levanta mais.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Na primeira fila, a mais perto da montanha, um homem magro de casaco de pesquisador. Descalço.' },
   ],

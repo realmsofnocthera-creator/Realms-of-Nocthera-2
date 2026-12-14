@@ -372,6 +372,12 @@ const EPILOGOS: CenaDaHistoria = {
     // os contratos de caça: as criaturas poupadas (`eco_spared`) só aparecem aqui (SEC_CONTRATOS.md)
     ...carta('poupados', [
       [{ flag: { id: 'eco_spared', minimo: 1 } }, 'Nas estradas do Sul, os caçadores contam de um Guardião que deixava certos bichos passarem. Alguns quadros de contratos ganharam uma linha nova, a carvão: "Ver antes se não é mãe."'],
+    ], null, 'estalagem'),
+    // eco da NA-15 (A Estalagem dos Nomes Trocados): o livro da estalagem
+    ...carta('estalagem', [
+      [{ flag: { id: 'inn_name' } }, 'Na estalagem da estrada do norte, o livro trancado guarda a sua linha, com um dos nomes que lhe deram. Hilde Brask a mostra a quem pergunta.'],
+      [{ flag: { id: 'inn_blank' } }, 'Na estalagem da estrada do norte, o livro trancado guarda uma linha em branco. Hilde Brask não deixa ninguém escrever nela.'],
+      [{ flag: { id: 'inn_chosen' } }, 'Na estalagem da estrada do norte, o livro trancado guarda o nome que Hilde Brask escolheu para você. Ela nunca mostrou a ninguém.'],
     ], null, 'selo'),
     // O selo
     ...carta('selo', [

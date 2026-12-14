@@ -183,7 +183,9 @@ const MORVARIAS: CenaDaHistoria = {
       { tipo: 'narracao', texto: 'Na entrada do pântano, Lysenne e Caelith esperam, como combinado. Ela não diz nada. Só começa a andar ao seu lado.' },
     ], 'veu'),
     { rotulo: 'veu', tipo: 'narracao', texto: 'Atrás do véu de brumas, três vultos que não são exatamente vistos. As Morvárias falam ao mesmo tempo, numa voz só.' },
-    { tipo: 'fala', quem: 'morvarias', texto: 'Quem te chama?' },
+    // eco do HC-06 (O Gigante de Lama): uma linha só, e só se ele morreu
+    ...se('gigante', { flag: { id: 'giant_killed' } }, [{ tipo: 'fala', quem: 'morvarias', texto: 'Ele era nosso.' }], 'quem'),
+    { rotulo: 'quem', tipo: 'fala', quem: 'morvarias', texto: 'Quem te chama?' },
     { tipo: 'narracao', texto: 'Você diz os nomes que lhe deram. Todos. Guarda, Parceiro, Pé-Leve, o Sem-Nome. A lista é longa.' },
     { tipo: 'fala', quem: 'morvarias', texto: 'Muitos nomes. Nenhum seu. (pausa) O Ausente.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'apelido', quem: 'morvarias', nome: 'o Ausente' }] },
@@ -222,10 +224,14 @@ const ALDEIAS: CenaDaHistoria = {
       rotulo: 'sal?',
       tipo: 'ramo',
       casos: [{ condicao: { flag: { id: 'salt_caravan' } }, ir: 'ivo' }, { condicao: { flag: { id: 'salt_caches', minimo: 3 } }, ir: 'sal' }],
-      senao: 'maren',
+      senao: 'brejo',
     },
     { rotulo: 'ivo', tipo: 'narracao', texto: 'Ivo e a família andam junto da carroça do sal. O menino conta os sacos toda manhã, como quem cuida de um rebanho.' },
     { rotulo: 'sal', tipo: 'narracao', texto: 'O sal da trilha velha conserva a carne e o peixe. A caravana cresce a cada aldeia, e ninguém nela passa fome.' },
+    // eco da NA-12 (O Funeral Sem Corpo): os de Brejo-Alto se juntam à caravana
+    ...se('brejo', { flag: { id: 'funeral_voice' } }, [
+      { tipo: 'narracao', texto: 'Em Brejo-Alto, o carpinteiro e a mulher de Namar esperam na beira da estrada, com mais seis. Sobem na caravana sem perguntar nada. Sabem trinta e um nomes de cor, e o último foi você quem disse.' },
+    ], 'maren'),
     ...se('maren', { flag: { id: 'named_wren' } }, [
       { tipo: 'narracao', texto: 'Na última aldeia, alguém alcança a caravana a pé, com uma sacola no ombro. Maren.' },
       { tipo: 'fala', quem: 'maren', texto: 'Quero ver o que levou minha filha.' },
@@ -247,7 +253,16 @@ const FOGUEIRA: CenaDaHistoria = {
   fundo: 'serra',
   telas: [
     // proposta: sem a lanterna e sem a caravana, as vozes são poucas (SISTEMAS.md 3.5)
-    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'lanterna_das_morvarias' } }, ir: 'algumas' }, { condicao: { flag: { id: 'voices' } }, ir: 'acampamento' }], senao: 'poucas' },
+    // lote S10 (proposta): as vozes das secundárias (o último nome do funeral, o menino do sino) tiram das "poucas"
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'lanterna_das_morvarias' } }, ir: 'algumas' },
+        { condicao: { flag: { id: 'voices' } }, ir: 'acampamento' },
+        { condicao: { ou: [{ flag: { id: 'funeral_voice' } }, { flag: { id: 'bellboy_anchored' } }] }, ir: 'algumas' },
+      ],
+      senao: 'poucas',
+    },
     { rotulo: 'algumas', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'voices', valor: 'algumas' }] },
     { tipo: 'ir', ir: 'acampamento' },
     { rotulo: 'poucas', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'voices', valor: 'poucas' }] },
@@ -305,11 +320,15 @@ const FOGUEIRA: CenaDaHistoria = {
         { condicao: { vivo: 'maren', flag: { id: 'ex07_wren_name', igual: 'signed' }, ou: [{ flag: { id: 'maren_acompanha' } }] }, ir: 'guarda-maren' },
         { condicao: { flag: { id: 'ex07_wren_name' } }, ir: 'guarda-vesemir' },
       ],
-      senao: 'mundo',
+      senao: 'tam?',
     },
     { rotulo: 'guarda-maren', tipo: 'fala', quem: 'maren', texto: '(do outro lado do fogo, baixinho) Seu Guarda. (pausa) Passei pelo penhasco de Trigalva. O nome dela está lá, do lado do seu. Obrigada.' },
-    { tipo: 'ir', ir: 'mundo' },
+    { tipo: 'ir', ir: 'tam?' },
     { rotulo: 'guarda-vesemir', tipo: 'fala', quem: 'vesemir', texto: '(depois de um tempo) Em Trigalva me falaram de um penhasco. (pausa) Seu Guarda. Também é um nome.' },
+    // eco da NA-13 (O Menino do Sino): Tam, ancorado pelo nome, fala na fogueira
+    ...se('tam?', { flag: { id: 'bellboy_anchored' } }, [
+      { tipo: 'narracao', texto: 'Tam, enrolado num cobertor grande demais, levanta a mão como na escola. "Eu chamo de Aqui. Porque toda noite você diz Tam, e eu digo Aqui."' },
+    ], 'mundo'),
     { rotulo: 'mundo', tipo: 'narracao', texto: 'E lá fora, nas estradas, nas tavernas e nos cartazes, o mundo grita outro nome.' },
     // o nome público (CAP_XII.md 4.4), na ordem do capítulo
     {

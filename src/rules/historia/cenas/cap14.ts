@@ -172,6 +172,13 @@ const ANEL: CenaDaHistoria = {
     ], 'edran'),
     ...se('edran', { morto: 'edran' }, [
       { tipo: 'narracao', texto: '"{apelido:edran}." Na voz de Edran, rindo, como no acampamento.' },
+    ], 'edda'),
+    // ecos da NA-12 e da NA-13: os nomes que o Guardião sabe dizer de volta
+    ...se('edda', { flag: { id: 'funeral_voice' } }, [
+      { tipo: 'narracao', texto: 'No meio do zumbido, uma vozinha diz "Edda". Você conhece esse nome. Disse três vezes, diante de um caixão vazio. Diz de novo, baixo, e a vozinha se cala.' },
+    ], 'tam'),
+    ...se('tam', { flag: { id: 'bellboy_anchored' } }, [
+      { tipo: 'narracao', texto: 'O zumbido chama também "Tam". Lá atrás, perto dos pilares, o menino aperta as orelhas. Você responde por ele, alto: "Aqui." O nome dele volta para o lado de cá.' },
     ], 'escolha'),
     {
       rotulo: 'escolha',

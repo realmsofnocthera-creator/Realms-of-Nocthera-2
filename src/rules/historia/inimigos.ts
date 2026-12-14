@@ -44,6 +44,8 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   // lote S8: o cervo queimado de Reth (HC-04) e o urso-de-ferro (HC-05); números: proposta, a confirmar
   { id: 'cervo-queimado', nome: 'O cervo queimado de Reth', categoriaCorporal: 'feral', vida: 0.9, ataque: 0.8 },
   { id: 'urso-de-ferro', nome: 'O urso-de-ferro', categoriaCorporal: 'feral', vida: 1.2, ataque: 0.8 },
+  // lote S10: o gigante de lama dos Charcos (HC-06), quando o Guardião escolhe matá-lo; números: proposta, a confirmar
+  { id: 'gigante-de-lama', nome: 'O gigante de lama', categoriaCorporal: 'amorfo', vida: 1.3, ataque: 0.8 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

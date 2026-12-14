@@ -138,7 +138,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'campanario', rotulo: 'Campanário', tipo: 'lugar', x: 88, y: 30 },
       // PE-13: o sótão atrás do poço, onde Tobias se esconde, e o caminho de Brejo-Alto (só aparecem com cena)
       { id: 'sotao-atras-do-poco', rotulo: 'Sótão atrás do poço', tipo: 'porta', x: 36, y: 62 },
-      { id: 'caminho-de-brejo-alto', rotulo: 'Caminho de Brejo-Alto', tipo: 'lugar', x: 8, y: 66 },
+      { id: 'caminho-de-brejo-alto', rotulo: 'Brejo-Alto', tipo: 'lugar', x: 62, y: 90 },
       // PE-02: a cozinha dos Hawkins, com a cadeira de Godric; PE-06: a casa da viúva (só aparecem com cena)
       { id: 'cozinha-dos-hawkins', rotulo: 'Cozinha dos Hawkins', tipo: 'porta', x: 74, y: 78 },
       { id: 'casa-da-viuva', rotulo: 'Casa da viúva', tipo: 'porta', x: 88, y: 62 },
@@ -302,6 +302,10 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'veu-das-morvarias', rotulo: 'O véu de Nythara', tipo: 'lugar', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'pantano' } } },
       { id: 'caravana-de-vozes', rotulo: 'A caravana', tipo: 'lugar', x: 22, y: 46, condicao: { flag: { id: 'caminho', igual: 'aldeias' } } },
       { id: 'fogueira-dos-nomes', rotulo: 'Último acampamento', tipo: 'lugar', x: 46, y: 76 },
+      // lote S10 (só aparecem com cena): a estrada alagada dos Charcos (HC-06), a caravana parada (IN-10) e a estalagem (NA-15)
+      { id: 'estrada-alagada', rotulo: 'Estrada alagada', tipo: 'lugar', x: 18, y: 76 },
+      { id: 'caravana-abandonada', rotulo: 'Caravana parada', tipo: 'objeto', x: 84, y: 70 },
+      { id: 'estalagem-do-norte', rotulo: 'Estalagem', tipo: 'porta', x: 42, y: 18 },
       { id: 'portao-de-neve', rotulo: 'Portão de Neve', tipo: 'lugar', x: 70, y: 36, observacao: 'O desfiladeiro, branco e calado. Nas cristas, formas imóveis que não são pedras.' },
     ],
   },

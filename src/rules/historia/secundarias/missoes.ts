@@ -582,6 +582,67 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'O sino da capela de Trigalva não toca ao meio-dia há nove dias.',
     conclusao: 'sec-na14-sino',
   },
+  // lote S10: NA-12 e NA-13 (depois da chamada dos nomes do Cap. XI, até a partida) e HC-06, IN-10 e NA-15 (Cap. XII,
+  // nas estradas do norte, até o Portão de Neve)
+  {
+    id: 'sec-na-12',
+    codigo: 'NA-12',
+    titulo: 'O Funeral Sem Corpo',
+    categoria: 'narrativa',
+    abre: 11,
+    ate: 12,
+    condicao: { vista: 'c11-nomes', naoVista: 'c12-partida' },
+    gancho: 'Em Brejo-Alto, que também ardeu, enterram caixões vazios. O costume de Namar pede que o último nome seja dito por quem não é da casa.',
+    conclusao: 'sec-na12-funeral',
+  },
+  {
+    id: 'sec-na-13',
+    codigo: 'NA-13',
+    titulo: 'O Menino do Sino',
+    categoria: 'narrativa',
+    abre: 11,
+    ate: 12,
+    condicao: { vista: 'c11-nomes', naoVista: 'c12-partida' },
+    gancho: 'Na estrada de Reth, um menino anda atrás dos refugiados e diz ouvir um sino que ninguém mais ouve.',
+    conclusao: 'sec-na13-menino',
+  },
+  {
+    id: 'sec-hc-06',
+    codigo: 'HC-06',
+    titulo: 'O Gigante de Lama',
+    categoria: 'contrato',
+    abre: 12,
+    ate: 12,
+    condicao: {
+      vista: 'c12-partida',
+      naoVista: 'c12-fogueira',
+      ou: [{ flag: { id: 'caminho', igual: 'aldeias' } }, { flag: { id: 'caminho', igual: 'pantano' }, naoVista: 'c12-morvarias' }],
+    },
+    gancho: 'Nos Charcos, a lama da estrada se levanta quando passa uma roda de carroça.',
+    conclusao: 'sec-hc06-gigante',
+  },
+  {
+    id: 'sec-in-10',
+    codigo: 'IN-10',
+    titulo: 'A Caravana Sem Condutor',
+    categoria: 'investigacao',
+    abre: 12,
+    ate: 12,
+    condicao: { vista: 'c12-partida', naoVista: 'c12-portao' },
+    gancho: 'Na estrada do norte, doze carroças paradas, com os animais amarrados e ninguém dentro.',
+    conclusao: 'sec-in10-caravana',
+  },
+  {
+    id: 'sec-na-15',
+    codigo: 'NA-15',
+    titulo: 'A Estalagem dos Nomes Trocados',
+    categoria: 'narrativa',
+    abre: 12,
+    ate: 12,
+    condicao: { vista: 'c12-partida', naoVista: 'c12-portao' },
+    gancho: 'Uma estalagem na estrada do norte onde ninguém diz o próprio nome na porta.',
+    conclusao: 'sec-na15-estalagem',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));
@@ -671,6 +732,12 @@ export const VERBETES_DA_HISTORIA: readonly Verbete[] = [
     titulo: 'A Rota do Sal',
     texto:
       'Seis depósitos escondidos nos morros de Eldraven, do tempo em que o sal pagava taxa até de passar na estrada. Os contrabandistas anotavam tudo num livro de passagem: quem, quanto, para onde. A última entrada não tem peso: só o nome de uma criança que também passou.',
+  },
+  {
+    id: 'gigante-de-lama',
+    titulo: 'O Gigante de Lama',
+    texto:
+      'Nos Charcos de Namar, a lama às vezes se levanta: um gigante com juncos nas costas e olhos de água parada. Não ataca quem anda leve. Acorda com peso e com barulho, sobretudo com roda de carroça. Os de Namar dizem que é o brejo se defendendo.',
   },
   {
     id: 'urso-de-ferro',

@@ -386,6 +386,26 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'sacristan_stays', tipo: 'B', capitulo: 10 },
   { id: 'sacristan_testimony', tipo: 'B', capitulo: 10 },
   { id: 'sacristan_left', tipo: 'B', capitulo: 10 },
+  // lote S10 (Caps. XI–XII): NA-12, NA-13, HC-06, IN-10, NA-15
+  { id: 'funeral_voice', tipo: 'B', capitulo: 11 },
+  { id: 'funeral_namar', tipo: 'B', capitulo: 11 },
+  { id: 'funeral_church', tipo: 'B', capitulo: 11 },
+  { id: 'bellboy_anchored', tipo: 'B', capitulo: 11 },
+  { id: 'bellboy_nerys', tipo: 'B', capitulo: 11 },
+  { id: 'bellboy_calmed', tipo: 'B', capitulo: 11 },
+  { id: 'hc06_clues', tipo: 'N', capitulo: 12, maximo: 2 },
+  { id: 'giant_crossed', tipo: 'B', capitulo: 12 },
+  { id: 'giant_lanterns', tipo: 'B', capitulo: 12 },
+  { id: 'giant_killed', tipo: 'B', capitulo: 12 },
+  { id: 'in10_clues', tipo: 'N', capitulo: 12, maximo: 3 },
+  { id: 'caravan_names', tipo: 'B', capitulo: 12 },
+  { id: 'caravan_supplies', tipo: 'B', capitulo: 12 },
+  { id: 'caravan_followed', tipo: 'B', capitulo: 12 },
+  { id: 'caravan_burned', tipo: 'B', capitulo: 12 },
+  { id: 'caravan_left', tipo: 'B', capitulo: 12 },
+  { id: 'inn_name', tipo: 'B', capitulo: 12 },
+  { id: 'inn_blank', tipo: 'B', capitulo: 12 },
+  { id: 'inn_chosen', tipo: 'B', capitulo: 12 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

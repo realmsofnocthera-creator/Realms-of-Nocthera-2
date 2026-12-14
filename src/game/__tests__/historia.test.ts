@@ -2387,3 +2387,116 @@ describe('Modo História: missões secundárias (lote S9: EX-06, EX-07, EX-08, N
     expect(textosDaCena(semTeodor, 'c15-epilogos', [])).not.toContain('diocese');
   });
 });
+
+describe('Modo História: missões secundárias (lote S10: NA-12, NA-13, HC-06, IN-10, NA-15)', () => {
+  const situacao = (e: EstadoDaHistoria, codigo: string) => visaoDaHistoria(e).diario.find((d) => d.codigo === codigo)?.situacao;
+  const comFlags = (e: EstadoDaHistoria, flags: Record<string, string | number | boolean>) => ({ ...e, flags: { ...e.flags, ...flags } });
+  const antesDe = (rota: 'A' | 'B', id: string) => {
+    const r = rota === 'A' ? ROTEIRO_A11 : ROTEIRO_B11;
+    return jogarLista(ateOCap11(rota), r.slice(0, r.findIndex(([c]) => c === id)));
+  };
+  const naEstrada = (caminho: 'a' | 'b' | 'c' | 'd') => jogar(ateOCap12('A'), 'c12-partida', [caminho]);
+
+  it('NA-12 e NA-13 abrem depois da chamada dos nomes e fecham na partida; IN-10 e NA-15 vão até o Portão de Neve', () => {
+    for (const rota of ['A', 'B'] as const) {
+      expect(situacao(ateOCap11(rota), 'NA-12'), rota).toBeUndefined();
+      const depois = antesDe(rota, rota === 'A' ? 'c11-edran' : ROTEIRO_B11[1][0]);
+      for (const c of ['NA-12', 'NA-13']) expect(situacao(depois, c), `${rota} ${c}`).toBe('disponivel');
+      expect(situacao(ateOCap12(rota), 'NA-13'), rota).toBe('disponivel');
+    }
+    const estrada = naEstrada('a');
+    expect(situacao(estrada, 'NA-12')).not.toBe('disponivel');
+    for (const c of ['IN-10', 'NA-15']) expect(situacao(estrada, c), c).toBe('disponivel');
+    expect(situacao(estrada, 'HC-06')).toBeUndefined();
+    expect(situacao(ateOCap13('A'), 'IN-10')).not.toBe('disponivel');
+  });
+
+  it('NA-12: o rito decide o Laço; o último nome vira voz na fogueira, gente na caravana e um nome no Anel', () => {
+    const e = antesDe('A', 'c11-edran');
+    const namar = jogar(e, 'sec-na12-funeral', ['a', 'b']);
+    expect(namar.flags).toMatchObject({ funeral_namar: true, funeral_voice: true });
+    expect(namar.tendenciaSecundaria.laco).toBe(1);
+    const bencao = jogar(e, 'sec-na12-funeral', ['c', 'c']);
+    expect(bencao.flags.funeral_church).toBe(true);
+    expect(bencao.tendenciaSecundaria.laco).toBe(0);
+    expect(textosDaCena(e, 'sec-na12-funeral', ['a', 'a'])).toContain('Edda, 6 anos');
+    expect(textosDaCena(comFlags(e, {}), 'sec-na12-funeral', ['a', 'a'])).toContain('Um clérigo de passagem');
+    const ald = jogar(naEstrada('d'), 'c12-aldeias', []);
+    expect(textosDaCena(comFlags(naEstrada('d'), { funeral_voice: true }), 'c12-aldeias', [])).toContain('Brejo-Alto');
+    expect(textosDaCena(naEstrada('d'), 'c12-aldeias', [])).not.toContain('Brejo-Alto');
+    const imp = jogar(naEstrada('a'), 'c12-cassian', ['a']);
+    expect(jogar(imp, 'c12-fogueira', []).flags.voices).toBe('poucas');
+    expect(jogar(comFlags(imp, { funeral_voice: true }), 'c12-fogueira', []).flags.voices).toBe('algumas');
+    expect(jogar(ald, 'c12-fogueira', []).flags.voices).toBe('muitas');
+    const anel = jogarLista(ateOCap14('A'), ROTEIRO_A14.slice(0, ROTEIRO_A14.findIndex(([c]) => c === 'c14-anel')));
+    expect(textosDaCena(comFlags(anel, { funeral_voice: true }), 'c14-anel', ['b'])).toContain('Edda');
+    expect(textosDaCena(anel, 'c14-anel', ['b'])).not.toContain('Edda');
+  });
+
+  it('NA-13: o toque de Salgueira pede o NA-02; Tam na caravana fala na fogueira e é chamado no Anel', () => {
+    const e = antesDe('B', ROTEIRO_B11[1][0]);
+    const ancorado = jogar(e, 'sec-na13-menino', ['c', 'a']);
+    expect(ancorado.flags.bellboy_anchored).toBe(true);
+    expect(ancorado.tendenciaSecundaria.laco).toBe(1);
+    expect(() => jogar(comFlags(e, { bell_pattern: false }), 'sec-na13-menino', ['a', 'd'])).toThrow();
+    const calmo = jogar(comFlags(e, { bell_pattern: true }), 'sec-na13-menino', ['a', 'd']);
+    expect(calmo.flags.bellboy_calmed).toBe(true);
+    expect(jogar(e, 'sec-na13-menino', ['b', 'c']).flags.bellboy_nerys).toBe(true);
+    expect(textosDaCena(e, 'sec-na13-menino', ['b', 'b'])).toContain('ninguém sabe dizer para onde');
+    expect(textosDaCena(comFlags(e, { demonio_escapou: true }), 'sec-na13-menino', ['a', 'b'])).toContain('Hoje está mais alto');
+    const imp = jogar(naEstrada('a'), 'c12-cassian', ['a']);
+    expect(textosDaCena(comFlags(imp, { bellboy_anchored: true }), 'c12-fogueira', [])).toContain('Eu chamo de Aqui');
+    const anel = jogarLista(ateOCap14('A'), ROTEIRO_A14.slice(0, ROTEIRO_A14.findIndex(([c]) => c === 'c14-anel')));
+    expect(textosDaCena(comFlags(anel, { bellboy_anchored: true }), 'c14-anel', ['b'])).toContain('O nome dele volta');
+  });
+
+  it('HC-06: só nas Aldeias ou no Pântano; matar é luta na arena e as Morvárias lembram; atravessar poupa', () => {
+    const ald = naEstrada('d');
+    const pan = naEstrada('c');
+    expect(situacao(ald, 'HC-06')).toBe('disponivel');
+    expect(situacao(pan, 'HC-06')).toBe('disponivel');
+    expect(situacao(jogar(pan, 'c12-morvarias', []), 'HC-06')).not.toBe('disponivel');
+    expect(situacao(naEstrada('b'), 'HC-06')).toBeUndefined();
+    const atravessou = jogar(ald, 'sec-hc06-gigante', ['a', 'a']);
+    expect(atravessou.flags).toMatchObject({ hc06_clues: 2, giant_crossed: true });
+    expect(atravessou.flags.eco_spared).toBe(((ald.flags.eco_spared as number | undefined) ?? 0) + 1);
+    expect(atravessou.tendenciaSecundaria.laco).toBe(1);
+    expect(atravessou.verbetes).toContain('gigante-de-lama');
+    expect(jogar(ald, 'sec-hc06-gigante', ['b', 'b']).flags.giant_lanterns).toBe(true);
+    expect(() => jogar(pan, 'sec-hc06-gigante', ['a', 'b'])).toThrow();
+    const pendente = executarCena(CENAS_DA_HISTORIA_MAP['sec-hc06-gigante'], pan, ['c', 'c']);
+    expect(pendente.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'gigante-de-lama' });
+    const morto = jogar(pan, 'sec-hc06-gigante', ['c', 'c', 'lutou']);
+    expect(morto.flags.giant_killed).toBe(true);
+    expect(morto.tendenciaSecundaria.laco).toBe(0);
+    expect(textosDaCena(morto, 'c12-morvarias', [])).toContain('Ele era nosso.');
+    expect(textosDaCena(pan, 'c12-morvarias', [])).not.toContain('Ele era nosso.');
+  });
+
+  it('IN-10: três pistas; copiar os nomes abre uma opção na congregação; seguir a trilha os alcança antes da subida', () => {
+    const e = naEstrada('a');
+    const copiou = jogar(e, 'sec-in10-caravana', [['xicaras', 'pegadas'], 'a', 'b']);
+    expect(copiou.flags).toMatchObject({ in10_clues: 3, caravan_names: true, caravan_followed: true });
+    expect(copiou.tendenciaSecundaria.laco).toBe(1);
+    expect(jogar(e, 'sec-in10-caravana', [['xicaras', 'arreios'], 'c', 'd']).flags).toMatchObject({ in10_clues: 2, caravan_left: true });
+    const antes = jogarLista(ateOCap13('A'), ROTEIRO_A13.slice(0, ROTEIRO_A13.findIndex(([c]) => c === 'c13-congregacao')));
+    expect(() => jogar(antes, 'c13-congregacao', ['lutou', 'd'])).toThrow();
+    const nomes = jogar(comFlags(antes, { caravan_names: true }), 'c13-congregacao', ['lutou', 'd']);
+    expect(nomes.flags.congregacao).toBe('conhecidos');
+    expect(textosDaCena(comFlags(antes, { caravan_names: true }), 'c13-congregacao', ['lutou', 'd'])).toContain('Os gêmeos Haas');
+    expect(textosDaCena(comFlags(antes, { caravan_followed: true }), 'c13-congregacao', ['lutou', 'a'])).toContain('chega antes que subam');
+  });
+
+  it('NA-15: a linha do livro vira uma carta no epílogo', () => {
+    const e = naEstrada('b');
+    expect(jogar(e, 'sec-na15-estalagem', ['a', 'b']).flags.inn_blank).toBe(true);
+    expect(jogar(e, 'sec-na15-estalagem', ['a', 'b']).tendenciaSecundaria.laco).toBe(1);
+    const leu = jogar(e, 'sec-na15-estalagem', ['c', 'c']);
+    expect(leu.flags.inn_chosen).toBe(true);
+    expect(valorDaRelacao(leu, 'estalajadeira')).toBe(8);
+    const antes = jogarLista(ateOCap15('A'), ROTEIRO_A15.slice(0, 2));
+    expect(textosDaCena(comFlags(antes, { inn_blank: true }), 'c15-epilogos', [])).toContain('uma linha em branco');
+    expect(textosDaCena(comFlags(antes, { inn_name: true }), 'c15-epilogos', [])).toContain('um dos nomes que lhe deram');
+    expect(textosDaCena(antes, 'c15-epilogos', [])).not.toContain('estalagem');
+  });
+});

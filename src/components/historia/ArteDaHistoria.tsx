@@ -773,7 +773,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   neta: '#8a7a6a', 'primo-de-odo': '#5a7a8a', mascarado: '#d8d0c0', 'irma-de-enfermaria': '#c8c0a8', carcereiro: '#5a4a3a', prefeito: '#7a6a5a',
   carroceiro: '#7a6040', 'menina-da-la': '#c8b898', professor: '#4a4a5a', pastor: '#6a7a4a', 'viuva-do-cao': '#6a5a6a', 'chefe-de-trigalva': '#8a6a3a', lavrador: '#9a8a4a',
   contrabandista: '#5a5a3a', pintora: '#8a5a7a', diretora: '#9a4a3a', 'viuva-do-moleiro': '#7a6a7a', 'dona-do-terreno': '#8a7a5a', 'chefe-da-fronteira': '#6a5a3a', 'cacador-de-escamas': '#4a5a3a', 'mercador-de-escamas': '#a08a4a', 'mestre-de-porto': '#3a4a5a', 'crianca-marcada': '#c8a8a8',
-  'mensageiro-de-eldervar': '#6a5a3a', escriba: '#5a5a6a', 'soldado-ferido': '#4a4a3a', 'mae-do-celeiro': '#7a5a4a', refugiada: '#6a6a5a', intendente: '#3a3a4a', 'capitao-de-eldervar': '#7a6a3a', padeira: '#8a6a4a', sacristao: '#5a4a5a',
+  'mensageiro-de-eldervar': '#6a5a3a', escriba: '#5a5a6a', 'soldado-ferido': '#4a4a3a', 'mae-do-celeiro': '#7a5a4a', refugiada: '#6a6a5a', intendente: '#3a3a4a', 'capitao-de-eldervar': '#7a6a3a', padeira: '#8a6a4a', sacristao: '#5a4a5a', estalajadeira: '#6a5a6a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */
