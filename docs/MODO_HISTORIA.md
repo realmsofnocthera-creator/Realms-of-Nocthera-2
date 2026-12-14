@@ -762,20 +762,52 @@ Pedido do Yuri em 14/12/2026 ("Pode seguir", depois do lote S10). As cinco ficam
 
 ## 6. Arte que falta (toda a atual é provisória, desenhada por código)
 
-**Arte final em colagem de papel (14/12/2026, prova de estilo a aprovar):** o Yuri pediu que a arte do Modo História seja
-toda em papel (skill `papercraft`). Só o Modo História muda; o resto do jogo continua em pixel art. O fluxo:
+**Arte final em colagem de papel (14/12/2026, estilo aprovado pelo Yuri):** toda a arte do Modo História é em papel (skill
+`papercraft`). Só o Modo História muda; o resto do jogo continua em pixel art. Pedidos do Yuri (14/12/2026): estética **medieval**
+em tudo (Godric é um pesquisador *e* um homem medieval), arte **por capítulos**, **expressões** conforme a conversa, ícones no
+mesmo estilo e tudo pensado **primeiro na vertical** (celular em pé).
 
-1. Gerar a imagem no ElevenLabs (`gpt-image-2.5-sunburst`, 16:9), usando 2 ou 3 imagens da galeria do papercraft como
-   referência de estilo. Os fundos ficam em diorama visto de cima, a 40–55°. Os retratos são bustos com o fundo transparente.
-2. Tratar o retrato: limpar o alfa (corte em 128) e recortar. Converter tudo para webp.
-3. Instalar em `public/images/historia/`, com a versão no nome (`fundo-<id>-vN.webp`, `retrato-<quem>-vN.webp`, por causa do cache de um ano).
-4. Registrar em `IMAGEM_DO_FUNDO` e `IMAGEM_DO_RETRATO` (`src/components/historia/ArteDaHistoria.tsx`).
+- **Palco vertical (9:16).** A localidade e a cena ficam num palco 9:16 centrado (`PALCO` em `CenaDaHistoria.tsx`). O título e os
+  botões ficam em cima, sobre um degradê. O retrato fica em pé sobre a caixa de fala, e a caixa, as escolhas e os botões ficam
+  sobrepostos embaixo. Os pontos guardam x,y em % da ilustração inteira; `noPalco()` os espreme na faixa livre (12–74% da altura
+  na localidade, 14–68% na investigação), para não ficarem sob o título nem sob a caixa.
+- **Expressões.** A fala ganhou o campo opcional `expressao` (`neutro`, `feliz`, `choro`, `raiva`, `surpresa`, `medo`;
+  `EXPRESSOES` em `tipos.ts`). O motor só passa adiante as que não são neutras. O retrato troca de imagem, e a que falta cai no
+  neutro. O Cap. IV tem 63 falas marcadas (nenhuma de choro).
+- **Ícones dos pontos.** São medalhões de papel (pessoa, examinar, porta, lugar, visto, principal, missão, luta) que substituem
+  os ícones de linha. Ficam em `icone-<nome>-v1.webp` (`IMAGEM_DO_ICONE`, `IconeDePapel`), e o ponto com cena brilha.
+
+**Fluxo da arte:**
+
+1. Gerar no ElevenLabs (`gpt-image-2.5-sunburst`, flow "História em papel, Cap. IV"), com imagens da galeria do papercraft como
+   referência de estilo (só o estilo):
+   - **Fundos:** 9:16, opacos, diorama visto de cima a uns 45°. O quarto de baixo fica calmo, porque a caixa de fala o cobre.
+   - **Personagens:** uma folha 3:2 com fundo transparente: o mesmo busto em 6 expressões (neutro, feliz, choro / raiva,
+     surpresa, medo), de três-quartos para a direita.
+   - **Ícones:** uma folha 2:1 com fundo transparente, com 8 medalhões em grade 4×2.
+2. Recortar com os scripts:
+   - `scripts/arte/historia/recortar-expressoes.py folha.png <quem> <versao>`: 512×512, busto apoiado embaixo, a mesma escala
+     nas 6 expressões.
+   - `scripts/arte/historia/recortar-icones.py folha.png <versao>`: 128×128.
+   - Os fundos vão para 900×1600 em webp.
+3. Instalar em `public/images/historia/`, com a versão no nome (por causa do cache de um ano).
+4. Registrar em `IMAGEM_DO_FUNDO`, `IMAGEM_DO_RETRATO` e `IMAGEM_DO_ICONE` (`ArteDaHistoria.tsx`).
 
 Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada imagem existe e aponta para um fundo ou personagem conhecido.
 
-A prova de estilo tem duas peças: o fundo `estacao` (a Estação de Velária ao anoitecer) e o retrato do Godric. A aparência
-dele é uma proposta: cerca de 55 anos, cabelo grisalho para trás, barba com fios brancos, óculos redondos e casaco de campo
-marrom com a alça da bolsa.
+**Capítulo IV, primeira leva (14/12/2026):**
+
+- **Os 15 fundos verticais:** prologo, sala-godric, estacao (v2), sala-da-cria, acampamento, floresta, vila, estrada, cidade,
+  jardim, lanternas, pantano, salao, salao-noite e terraco. Os pontos do paço em Eldervar foram ajustados à arte nova.
+- **5 personagens com as 6 expressões.** As aparências são **proposta, a confirmar**:
+  - **Godric** (v2, medieval): túnica de lã, camisa de linho com cordão, capuz verde-musgo, a alça da bolsa com fivela de
+    ferro, pena e óculos de aro rebitado.
+  - **Vesemir:** gibão sálvia, manto cinza-esverdeado com broche de bronze, pedra de leitura num cordão e cabelo preso.
+  - **Edran:** cicatriz na sobrancelha esquerda, gambesão, gola de pele de lobo, aljava e arco.
+  - **Wren:** sardas, trança com uma folha, vestido ocre, capinha verde remendada e o caderno de desenhos.
+  - **Maren:** touca de linho, vestido ameixa, xale rosa e uma pena presa.
+- **Falta no Cap. IV:** os retratos de Alaric, Evelyne, Severan, Nerys, Lysenne, Bram, Brenna, Orlan, Ingvar, Hugh, Ilaria,
+  Dunstan, Tamsyn e Lucan, e o do guardião. Depois disso, os capítulos seguintes.
 
 **Nunca gerar vídeo no ElevenLabs.**
 

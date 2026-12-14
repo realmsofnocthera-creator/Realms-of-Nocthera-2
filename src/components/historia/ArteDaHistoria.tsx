@@ -1,4 +1,5 @@
 'use client';
+import { EXPRESSOES, type Expressao } from '@/rules/historia/tipos';
 
 import React from 'react';
 
@@ -826,17 +827,62 @@ const CENAS: Record<string, () => React.ReactElement> = {
 /** Os fundos que existem (o teste do conteúdo confere que toda cena e localidade usa um destes). */
 export const FUNDOS_DA_HISTORIA: readonly string[] = Object.keys(CENAS);
 
-/** Ilustração provisória de uma localidade ou cena (preenche o pai, 16:9). */
 /**
  * Arte final em colagem de papel (skill papercraft, pedido do Yuri em 14/12/2026): fundos e retratos que já têm imagem.
  * O nome leva a versão (cache de um ano). Quem não está aqui continua com o desenho provisório em SVG.
  */
 export const IMAGEM_DO_FUNDO: Record<string, string> = {
-  estacao: '/images/historia/fundo-estacao-v1.webp',
+  // Capítulo IV (vertical 9:16, 14/12/2026)
+  prologo: '/images/historia/fundo-prologo-v1.webp',
+  'sala-godric': '/images/historia/fundo-sala-godric-v1.webp',
+  estacao: '/images/historia/fundo-estacao-v2.webp',
+  'sala-da-cria': '/images/historia/fundo-sala-da-cria-v1.webp',
+  acampamento: '/images/historia/fundo-acampamento-v1.webp',
+  floresta: '/images/historia/fundo-floresta-v1.webp',
+  vila: '/images/historia/fundo-vila-v1.webp',
+  estrada: '/images/historia/fundo-estrada-v1.webp',
+  cidade: '/images/historia/fundo-cidade-v1.webp',
+  jardim: '/images/historia/fundo-jardim-v1.webp',
+  lanternas: '/images/historia/fundo-lanternas-v1.webp',
+  pantano: '/images/historia/fundo-pantano-v1.webp',
+  salao: '/images/historia/fundo-salao-v1.webp',
+  'salao-noite': '/images/historia/fundo-salao-noite-v1.webp',
+  terraco: '/images/historia/fundo-terraco-v1.webp',
 };
-export const IMAGEM_DO_RETRATO: Record<string, string> = {
-  godric: '/images/historia/retrato-godric-v1.webp',
+/** Retratos por expressão; a que falta cai no neutro. */
+export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>> & { neutro: string }> = {
+  godric: porExpressao('godric', 2),
+  vesemir: porExpressao('vesemir', 1),
+  edran: porExpressao('edran', 1),
+  wren: porExpressao('wren', 1),
+  maren: porExpressao('maren', 1),
 };
+
+/** Os retratos que têm as 6 expressões, com o nome que `scripts/arte/historia/recortar-expressoes.py` grava. */
+function porExpressao(quem: string, versao: number): Record<Expressao, string> {
+  return Object.fromEntries(EXPRESSOES.map((e) => [e, `/images/historia/retrato-${quem}-${e}-v${versao}.webp`])) as Record<Expressao, string>;
+}
+
+/** Ícones dos pontos em papel (medalhões; `scripts/arte/historia/recortar-icones.py`). */
+export const ICONES_DE_PAPEL = ['pessoa', 'examinar', 'porta', 'lugar', 'visto', 'principal', 'missao', 'luta'] as const;
+export type NomeDoIcone = (typeof ICONES_DE_PAPEL)[number];
+export const IMAGEM_DO_ICONE: Record<NomeDoIcone, string> = Object.fromEntries(
+  ICONES_DE_PAPEL.map((n) => [n, `/images/historia/icone-${n}-v1.webp`]),
+) as Record<NomeDoIcone, string>;
+
+/** Um medalhão de papel; o tamanho vem do pai. */
+export function IconeDePapel({ nome, className = '' }: { nome: NomeDoIcone; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={IMAGEM_DO_ICONE[nome]} alt="" draggable={false} className={`block w-full h-full select-none ${className}`}
+      style={{ filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.6))' }} />
+  );
+}
+
+export function imagemDoRetrato(quem: string, expressao: Expressao = 'neutro'): string | undefined {
+  const r = IMAGEM_DO_RETRATO[quem];
+  return r ? (r[expressao] ?? r.neutro) : undefined;
+}
 
 export function FundoDaHistoria({ fundo, escuro = 0 }: { fundo: string; escuro?: number }) {
   const imagem = IMAGEM_DO_FUNDO[fundo];
@@ -876,8 +922,8 @@ const COR_DO_RETRATO: Record<string, string> = {
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */
-export function RetratoDaHistoria({ quem, nome, lado = 'esquerda' }: { quem: string; nome: string; lado?: 'esquerda' | 'direita' }) {
-  const imagem = IMAGEM_DO_RETRATO[quem];
+export function RetratoDaHistoria({ quem, nome, lado = 'esquerda', expressao }: { quem: string; nome: string; lado?: 'esquerda' | 'direita'; expressao?: Expressao }) {
+  const imagem = imagemDoRetrato(quem, expressao);
   if (imagem) {
     return (
       // eslint-disable-next-line @next/next/no-img-element

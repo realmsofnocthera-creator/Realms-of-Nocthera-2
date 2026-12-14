@@ -14,7 +14,7 @@ import { caminhosDaCena, cenaDisponivel, executarCena, validarCena } from '@/gam
 import { visaoDaHistoria } from '@/game/historia/visao';
 import { ROTEIRO_A, ROTEIRO_A5, ROTEIRO_A6, ROTEIRO_A7, ROTEIRO_A8, ROTEIRO_A9, ROTEIRO_A10, ROTEIRO_A11, ROTEIRO_A12, ROTEIRO_A13, ROTEIRO_A14, ROTEIRO_A15, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_B7, ROTEIRO_B8, ROTEIRO_B9, ROTEIRO_B10, ROTEIRO_B11, ROTEIRO_B12, ROTEIRO_B13, ROTEIRO_B14, ROTEIRO_B15, ROTEIRO_COMUM, ROTEIRO_SECUNDARIAS, comSecundarias } from '@/game/historia/roteiroDeTeste';
 import { existsSync } from 'node:fs';
-import { FUNDOS_DA_HISTORIA, IMAGEM_DO_FUNDO, IMAGEM_DO_RETRATO } from '@/components/historia/ArteDaHistoria';
+import { FUNDOS_DA_HISTORIA, IMAGEM_DO_FUNDO, IMAGEM_DO_ICONE, IMAGEM_DO_RETRATO } from '@/components/historia/ArteDaHistoria';
 
 const vazio = () => estadoInicialDaHistoria();
 
@@ -351,10 +351,11 @@ describe('Modo História: o Cap. IV inteiro', () => {
       expect(fundos.has(fundo), fundo).toBe(true);
       expect(existsSync(`public${url}`), url).toBe(true);
     }
-    for (const [quem, url] of Object.entries(IMAGEM_DO_RETRATO)) {
+    for (const [quem, porExpressao] of Object.entries(IMAGEM_DO_RETRATO)) {
       expect(NPCS_DA_HISTORIA_MAP[quem], quem).toBeDefined();
-      expect(existsSync(`public${url}`), url).toBe(true);
+      for (const url of Object.values(porExpressao)) expect(existsSync(`public${url}`), url).toBe(true);
     }
+    for (const url of Object.values(IMAGEM_DO_ICONE)) expect(existsSync(`public${url}`), url).toBe(true);
   });
 });
 

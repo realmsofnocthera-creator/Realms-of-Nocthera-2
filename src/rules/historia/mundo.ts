@@ -191,13 +191,13 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     trancada: 'O Conselho das Coroas espera em Eldervar. A estrada ainda não se abriu para você.',
     pontos: [
       { id: 'portoes-de-eldervar', rotulo: 'Portões', tipo: 'porta', x: 50, y: 82, observacao: 'Guardas, carroças e estandartes dourados. A fila para entrar não acaba nunca.' },
-      { id: 'paco-real', rotulo: 'Paço real', tipo: 'porta', x: 50, y: 30 },
-      { id: 'terraco-do-paco', rotulo: 'Terraço', tipo: 'lugar', x: 80, y: 24 },
+      { id: 'paco-real', rotulo: 'Paço real', tipo: 'porta', x: 62, y: 2 },
+      { id: 'terraco-do-paco', rotulo: 'Terraço', tipo: 'lugar', x: 40, y: 10 },
       { id: 'aposentos-da-comitiva', rotulo: 'Aposentos da comitiva', tipo: 'porta', x: 18, y: 56, observacao: 'Os papéis de Godric ainda estão espalhados pela mesa.' },
-      { id: 'salao-das-coroas', rotulo: 'Salão das Coroas', tipo: 'porta', x: 40, y: 50, observacao: 'A mesa redonda de pedra, vazia. Ninguém fica na cabeceira.' },
+      { id: 'salao-das-coroas', rotulo: 'Salão das Coroas', tipo: 'porta', x: 80, y: 26, observacao: 'A mesa redonda de pedra, vazia. Ninguém fica na cabeceira.' },
       { id: 'jardim-do-paco', rotulo: 'Jardim', tipo: 'lugar', x: 82, y: 58, observacao: 'Sebes, um muro baixo e uma árvore alta. Ninguém está sentado no muro agora.' },
       { id: 'galeria-do-paco', rotulo: 'Galeria', tipo: 'lugar', x: 20, y: 28 },
-      { id: 'aposentos-do-rei', rotulo: 'Aposentos do rei', tipo: 'porta', x: 64, y: 44 },
+      { id: 'aposentos-do-rei', rotulo: 'Aposentos do rei', tipo: 'porta', x: 80, y: 6 },
       // PE-09 (só Rota A): os aposentos da delegação de Nocthera, onde Evelyne trabalha (só aparece com cena)
       { id: 'aposentos-de-nocthera', rotulo: 'Aposentos de Nocthera', tipo: 'porta', x: 8, y: 42, condicao: { rota: 'A' } },
       { id: 'patio-de-eldervar', rotulo: 'Pátio', tipo: 'lugar', x: 26, y: 78 },

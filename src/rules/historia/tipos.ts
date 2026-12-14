@@ -68,9 +68,16 @@ export interface PontoDeInvestigacao {
   efeitos?: Efeito[];
 }
 
+/**
+ * A expressão do rosto de quem fala (o retrato em papel troca conforme a conversa; pedido do Yuri em 14/12/2026).
+ * Sem expressão, o retrato fica neutro.
+ */
+export const EXPRESSOES = ['neutro', 'feliz', 'choro', 'raiva', 'surpresa', 'medo'] as const;
+export type Expressao = (typeof EXPRESSOES)[number];
+
 export type TelaDaCena = { rotulo?: string } & (
   | { tipo: 'narracao'; texto: string }
-  | { tipo: 'fala'; quem: string; texto: string }
+  | { tipo: 'fala'; quem: string; texto: string; expressao?: Expressao }
   | { tipo: 'escolha'; id: string; pergunta?: string; importante?: boolean; opcoes: OpcaoDeEscolha[] }
   | { tipo: 'investigar'; id: string; texto: string; pontos: PontoDeInvestigacao[]; minimo: number }
   | { tipo: 'ramo'; casos: { condicao: Condicao; ir: string }[]; senao?: string }

@@ -7,6 +7,7 @@ import {
   type Condicao,
   type Efeito,
   type Eixo,
+  type Expressao,
   type TelaDaCena,
 } from '@/rules/historia';
 import { INIMIGOS_DA_HISTORIA_MAP } from '@/rules/historia/inimigos';
@@ -41,7 +42,7 @@ export interface CombateDaHistoria {
 
 export type PassoDaCena =
   | { tipo: 'narracao'; texto: string }
-  | { tipo: 'fala'; quem: string; nome: string; texto: string }
+  | { tipo: 'fala'; quem: string; nome: string; texto: string; expressao?: Expressao }
   | {
       tipo: 'escolha';
       id: string;
@@ -128,7 +129,7 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
         i++;
         break;
       case 'fala':
-        passos.push({ tipo: 'fala', quem: tela.quem, nome: nomeDeQuemFala(tela.quem), texto: textoDaCena(tela.texto, estado) });
+        passos.push({ tipo: 'fala', quem: tela.quem, nome: nomeDeQuemFala(tela.quem), texto: textoDaCena(tela.texto, estado), ...(tela.expressao && tela.expressao !== 'neutro' ? { expressao: tela.expressao } : {}) });
         i++;
         break;
       case 'escolha': {
