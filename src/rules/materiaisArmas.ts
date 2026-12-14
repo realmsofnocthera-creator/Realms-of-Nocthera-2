@@ -3,7 +3,7 @@ import { mapaDeEntradas } from '@/lib/mapaSeguro';
 
 /**
  * Materiais de mundo das armas (aprovados pelo Yuri em 12/10/2026): 35, 7 por raridade.
- * Ossos, minérios e plantas só passam a ser coletados quando o Modo História existir.
+ * Ossos, minérios e plantas vêm da Expedição (até o Épico) e dos monstros da Caçada (todas as raridades, desde 14/12/2026).
  * Os materiais dos monstros e das subespécies ficam em `materiais.ts`.
  */
 export type TipoMaterialMundo = 'osso' | 'minerio' | 'planta' | 'diverso';
@@ -55,8 +55,8 @@ export const MATERIAIS_MUNDO: readonly MaterialMundo[] = [
   { id: 'mundo-raiz-da-arvore-mundial', nome: 'Raiz da Árvore Mundial', raridade: 'lendario', tipo: 'planta' },
   { id: 'mundo-gema-de-dragao', nome: 'Gema de Dragão', raridade: 'lendario', tipo: 'diverso' },
   { id: 'mundo-essencia-primordial', nome: 'Essência Primordial', raridade: 'lendario', tipo: 'diverso' },
-  // Grau II (01/12/2026): materiais de mundo Míticos (itens Míticos 10★ e 11★) e Divinos (itens Divinos 12★). Ainda sem como obter, exceto os diversos Divinos, que
-  // caem dos monstros 12★ (como os outros diversos). Proposta, a confirmar.
+  // Grau II (01/12/2026): materiais de mundo Míticos (itens Míticos 10★ e 11★) e Divinos (itens Divinos 12★). Todos caem dos monstros da Caçada (decidido pelo Yuri em
+  // 14/12/2026): os Míticos dos 10★ e 11★, os Divinos dos 12★ (ver `sortearMateriaisDeMundo` em `game/cacada.ts`). Chances: proposta, a confirmar.
   { id: 'mundo-osso-do-primeiro-colosso', nome: 'Osso do Primeiro Colosso', raridade: 'mitico', tipo: 'osso' },
   { id: 'mundo-presa-do-abismo-profundo', nome: 'Presa do Abismo Profundo', raridade: 'mitico', tipo: 'osso' },
   { id: 'mundo-minerio-de-adamante', nome: 'Minério de Adamante', raridade: 'mitico', tipo: 'minerio' },

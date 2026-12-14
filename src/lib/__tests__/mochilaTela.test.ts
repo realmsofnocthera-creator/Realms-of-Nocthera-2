@@ -77,8 +77,8 @@ describe('Detalhe do item', () => {
     expect(valor(detalheDoItem(monstroRaro.id), 'Chance')).toContain('% por vitória');
   });
 
-  it('osso, minério e planta do mundo ainda não têm fonte; o diverso cai de monstros', () => {
-    expect(valor(detalheDoItem(osso.id), 'Onde conseguir')).toContain('Modo História');
+  it('osso, minério e planta do mundo caem dos monstros da Caçada; o diverso também', () => {
+    expect(valor(detalheDoItem(osso.id), 'Onde conseguir')).toContain('Cai dos monstros da Caçada');
     const d = detalheDoItem(diverso.id)!;
     expect(valor(d, 'Onde conseguir')).toContain('1% por vitória');
     expect(valor(d, 'Tipo')).toBe('Diverso');

@@ -43,6 +43,7 @@ import {
   MENSAGEM_BLOQUEIO_CACADA,
   sortearDrops,
   sortearDropsExtras,
+  sortearMateriaisDeMundo,
   sortearSeloDoGrau2,
   sorteioDeDrops,
   validarEntradaCacada,
@@ -2121,6 +2122,7 @@ export async function executarCacada(
           sorteio,
           bonusDiversoDeArmadura(combatentePersonagem.equipamento?.habilidadesArmadura)
         ),
+        ...sortearMateriaisDeMundo(dados.drops, dados.estrela, sorteio),
         ...sortearOrbesDaCacada(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0) + (economiaDeGemasDe(current)?.materialRaro ?? 0)),
         ...sortearSeloDoGrau2(dados.estrela, sorteio, current),
         ...sortearDropsDeGema(dados.estrela, sorteio),

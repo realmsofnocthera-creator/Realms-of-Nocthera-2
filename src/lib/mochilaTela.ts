@@ -9,6 +9,7 @@ import { MONSTROS_CACADA_DADOS } from '@/rules/cacada';
 import { RARIDADE_MAP, type RaridadeMaterial } from '@/rules/raridades';
 import { CUSTOMIZACAO } from '@/rules/armas';
 import { BILHETE_DE_MELHORIA, BILHETE_DIVINO } from '@/game/forja';
+import { CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL } from '@/game/cacada';
 import { GRAU_2 } from '@/rules/grau';
 import { COR_RARIDADE, COR_RARIDADE_MUNDO, NOME_RARIDADE_MUNDO } from '@/lib/cacadaTela';
 import type { RaridadeMundo } from '@/rules/materiaisArmas';
@@ -228,7 +229,9 @@ export function detalheDoItem(id: string): DetalheItem | null {
       rotulo: 'Onde conseguir',
       valor: material.tipo === 'diverso'
         ? `Cai de qualquer monstro da Caçada com material ${NOME_RARIDADE_MUNDO(material.raridade).toLowerCase()} (1% por vitória, um dos dois diversos)`
-        : 'Ainda sem fonte no jogo: será coletado no mapa quando o Modo História entrar',
+        : material.raridade === 'mitico'
+          ? 'Cai dos monstros 10★ e 11★ da Caçada (1% por vitória, um dos cinco Míticos)'
+          : `Cai dos monstros da Caçada com material ${NOME_RARIDADE_MUNDO(material.raridade).toLowerCase()} (${(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL[material.raridade]).toLocaleString('pt-BR')}% por vitória, um dos cinco ossos, minérios e plantas dessa raridade)${material.raridade === 'comum' || material.raridade === 'raro' || material.raridade === 'muitoRaro' || material.raridade === 'epico' ? '; também vem da Expedição' : ''}`,
     });
     const armas = (uso.receitasArma.get(id) ?? 0) + (material.tipo === 'diverso' ? uso.diversosArma.get(material.raridade) ?? 0 : 0);
     const armaduras = (uso.receitasArmadura.get(id) ?? 0) + (material.tipo === 'diverso' ? uso.diversosArmadura.get(material.raridade) ?? 0 : 0);
