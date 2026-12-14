@@ -474,6 +474,41 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <Brilho x={61} y={62} r={14} cor="#f0c060" forca={0.2} />
     </>
   ),
+  // lote S8 (PE-12 e NA-10): o celeiro de Arvend por dentro, com o feno e a luz entrando pelas tábuas
+  celeiro: () => (
+    <>
+      <Parede cor="#3a2a1c" escura="#24180e" nivel={64} />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <R key={i} x={i * 20 + 9} y={0} w={1} h={64} c="#2a1c10" />)}
+      {[24, 70, 118].map((x) => <R key={x} x={x} y={8} w={2} h={40} c="#c8a060" />)}
+      {[24, 70, 118].map((x) => <Brilho key={`b${x}`} x={x + 1} y={30} r={10} cor="#e0b870" forca={0.12} />)}
+      <polygon points="0,18 80,2 160,18 160,22 80,6 0,22" fill="#2a1a0c" />
+      <R x={0} y={64} w={160} h={26} c="#4a3620" />
+      <polygon points="96,64 108,46 136,44 150,64" fill="#a8843a" />
+      <polygon points="104,64 114,52 132,50 142,64" fill="#c09a48" />
+      {[8, 30, 54, 80].map((x) => <R key={`f${x}`} x={x} y={70 + (x % 3) * 4} w={6} h={1} c="#a8843a" />)}
+      <R x={20} y={52} w={18} h={12} c="#5a4028" />
+      <R x={22} y={54} w={14} h={2} c="#e8e0c8" />
+    </>
+  ),
+  // lote S8 (IN-09): Salgueira depois do Dia da Brasa; as casas queimadas e o salgueiro preto
+  cinzas: () => (
+    <>
+      <Ceu de="#2a2a2e" para="#6a5a50" chao="#2a2420" nivel={58} />
+      {[[14, 40], [52, 44], [104, 42]].map(([x, y]) => (
+        <g key={x}>
+          <R x={x} y={y} w={28} h={58 - y} c="#1a1614" />
+          <polygon points={`${x - 2},${y} ${x + 6},${y - 10} ${x + 12},${y}`} fill="#1a1614" />
+          <R x={x + 10} y={y + 6} w={6} h={6} c="#3a2a22" />
+        </g>
+      ))}
+      <R x={140} y={20} w={3} h={38} c="#0e0c0a" />
+      {[0, 1, 2, 3, 4].map((i) => <R key={`g${i}`} x={130 + i * 5} y={20 + (i % 2) * 4} w={1} h={14 + i * 2} c="#141210" />)}
+      {[0, 1, 2].map((i) => <R key={`f${i}`} x={60 + i * 8} y={24 - i * 7} w={4} h={6} c="#5a5654" />)}
+      <R x={0} y={58} w={160} h={32} c="#2a2420" />
+      {[10, 46, 82, 118].map((x) => <R key={`c${x}`} x={x} y={66 + (x % 4) * 3} w={10} h={2} c="#4a4440" />)}
+      <Brilho x={30} y={60} r={10} cor="#c05a2a" forca={0.08} />
+    </>
+  ),
   jardim: () => (
     <>
       <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
@@ -676,6 +711,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   neta: '#8a7a6a', 'primo-de-odo': '#5a7a8a', mascarado: '#d8d0c0', 'irma-de-enfermaria': '#c8c0a8', carcereiro: '#5a4a3a', prefeito: '#7a6a5a',
   carroceiro: '#7a6040', 'menina-da-la': '#c8b898', professor: '#4a4a5a', pastor: '#6a7a4a', 'viuva-do-cao': '#6a5a6a', 'chefe-de-trigalva': '#8a6a3a', lavrador: '#9a8a4a',
   contrabandista: '#5a5a3a', pintora: '#8a5a7a', diretora: '#9a4a3a', 'viuva-do-moleiro': '#7a6a7a', 'dona-do-terreno': '#8a7a5a', 'chefe-da-fronteira': '#6a5a3a', 'cacador-de-escamas': '#4a5a3a', 'mercador-de-escamas': '#a08a4a', 'mestre-de-porto': '#3a4a5a', 'crianca-marcada': '#c8a8a8',
+  'mensageiro-de-eldervar': '#6a5a3a', escriba: '#5a5a6a', 'soldado-ferido': '#4a4a3a', 'mae-do-celeiro': '#7a5a4a', refugiada: '#6a6a5a', intendente: '#3a3a4a', 'capitao-de-eldervar': '#7a6a3a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

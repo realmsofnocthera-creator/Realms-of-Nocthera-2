@@ -151,6 +151,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'cavalete-da-pintora', rotulo: 'Cavalete', tipo: 'objeto', x: 90, y: 62 },
       { id: 'morro-do-lampiao', rotulo: 'Morro do lampião', tipo: 'lugar', x: 62, y: 12 },
       { id: 'pedra-da-coruja', rotulo: 'Pedra da Coruja', tipo: 'lugar', x: 22, y: 14 },
+      // IN-09 (lote S8): as ruas queimadas, depois do Dia da Brasa (só aparece com cena)
+      { id: 'ruas-queimadas', rotulo: 'Ruas queimadas', tipo: 'lugar', x: 82, y: 82 },
       { id: 'praca-de-salgueira', rotulo: 'Praça', tipo: 'lugar', x: 22, y: 80, condicao: { capitulo: { minimo: 8 } }, observacao: 'O salgueiro velho, o banco de pedra e o chão batido. Daqui se ouve a vila inteira.' },
     ],
   },
@@ -419,23 +421,31 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     ],
   },
   {
-    // Lote S6 (EX-04 e NA-07): as planícies de trigo ao norte, perto do Posto de Vigia de Reth, só no regresso da serra
-    // (Caps. VIII e IX). Posição e textos: proposta, a confirmar.
+    // Lote S6 (EX-04 e NA-07): as planícies de trigo ao norte, perto do Posto de Vigia de Reth, do regresso da serra
+    // ao Cap. XII (os Caps. X a XII desde o lote S8, para as missões depois da queda de Reth). Posição e textos: proposta, a confirmar.
     id: 'planicies-de-arvend',
     regiao: 'sul',
     nome: 'Planícies de Arvend',
     tipo: 'estrada',
-    descricao: 'Trigo até onde a vista alcança, pedras antigas no meio do campo e, no horizonte, a fumaça de aviso do Posto de Reth.',
+    descricao: 'Trigo até onde a vista alcança, pedras antigas no meio do campo e, ao norte, a estrada para o Posto de Reth.',
     x: 46,
     y: 18,
     fundo: 'trigal',
-    visivel: { capitulo: { minimo: 8, maximo: 9 } },
+    visivel: { capitulo: { minimo: 8, maximo: 12 } },
     pontos: [
       { id: 'marcos-de-arvend', rotulo: 'Marcos de pedra', tipo: 'objeto', x: 30, y: 40 },
       { id: 'campo-do-lavrador', rotulo: 'Campo de trigo', tipo: 'lugar', x: 66, y: 62 },
       // IN-06 (lote S7): a barraca do contrabandista, na fronteira (só aparece com cena)
       { id: 'barraca-do-contrabandista', rotulo: 'Barraca na fronteira', tipo: 'porta', x: 14, y: 74 },
-      { id: 'estrada-de-reth', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 84, y: 20, observacao: 'Uma coluna fina de fumaça sobe do Posto de Reth, no horizonte. Enquanto ela subir, está tudo bem.' },
+      { id: 'estrada-de-reth', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 84, y: 20, condicao: { capitulo: { maximo: 9 } }, observacao: 'Uma coluna fina de fumaça sobe do Posto de Reth, no horizonte. Enquanto ela subir, está tudo bem.' },
+      { id: 'posto-silencioso', rotulo: 'Estrada de Reth', tipo: 'lugar', x: 84, y: 20, condicao: { capitulo: { minimo: 10 } }, observacao: 'Nenhuma fumaça sobe de Reth. Pela estrada, os refugiados vêm no sentido contrário, sem olhar para trás.' },
+      // lote S8 (Cap. X; só aparecem com cena): o celeiro de Zofia (PE-12), o celeiro da família (NA-10), o abrigo de
+      // refugiados (IN-07), as carroças viradas (HC-04) e a clareira do urso (HC-05)
+      { id: 'celeiro-abandonado', rotulo: 'Celeiro abandonado', tipo: 'porta', x: 50, y: 22 },
+      { id: 'celeiro-barrado', rotulo: 'Celeiro de porta barrada', tipo: 'porta', x: 46, y: 84 },
+      { id: 'abrigo-de-refugiados', rotulo: 'Abrigo de refugiados', tipo: 'lugar', x: 28, y: 62 },
+      { id: 'carrocas-viradas', rotulo: 'Carroças viradas', tipo: 'objeto', x: 84, y: 76 },
+      { id: 'clareira-do-urso', rotulo: 'Clareira de Pedra-Funda', tipo: 'lugar', x: 20, y: 30 },
     ],
   },
   {

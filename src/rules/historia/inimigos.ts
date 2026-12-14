@@ -41,6 +41,9 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   { id: 'siluro', nome: 'O siluro de Elaris', categoriaCorporal: 'organicoDesprotegido', vida: 1.3, ataque: 0.5 },
   // HC-02: o líder da matilha muda, quando o Guardião escolhe matá-lo (proposta: um lobo velho que luta de verdade)
   { id: 'lobo-lider', nome: 'O líder da matilha muda', categoriaCorporal: 'feral', vida: 1.0, ataque: 0.9 },
+  // lote S8: o cervo queimado de Reth (HC-04) e o urso-de-ferro (HC-05); números: proposta, a confirmar
+  { id: 'cervo-queimado', nome: 'O cervo queimado de Reth', categoriaCorporal: 'feral', vida: 0.9, ataque: 0.8 },
+  { id: 'urso-de-ferro', nome: 'O urso-de-ferro', categoriaCorporal: 'feral', vida: 1.2, ataque: 0.8 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

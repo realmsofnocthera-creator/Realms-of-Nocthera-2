@@ -146,8 +146,11 @@ const GODRIC: CenaDaHistoria = {
     { rotulo: 'jantou', tipo: 'fala', quem: 'godric', texto: '(sem tirar os olhos dos papéis) Eu jantei. Uma vez. (pausa) Maren fez o ensopado de cevada. Eu devia ter ido mais.' },
     { rotulo: 'cadeira', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'maren_chair', igual: 'ended' } }, ir: 'sem-cadeira' }], senao: 'cartas' },
     { rotulo: 'sem-cadeira', tipo: 'narracao', texto: 'Você lembra da cozinha dos Hawkins. A terceira cadeira já não está mais na mesa.' },
-    { rotulo: 'cartas', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'loric_letters_shared' } }, ir: 'loric' }], senao: 'destino' },
+    { rotulo: 'cartas', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'loric_letters_shared' } }, ir: 'loric' }], senao: 'kray?' },
     { rotulo: 'loric', tipo: 'fala', quem: 'godric', texto: 'Loric escreveu sete cartas e eu li todas com você. (quase sorri) Ele estava certo numa coisa: não se faz isso sozinho.' },
+    // eco da IN-09 (lote S8): o nome entregue aos sobreviventes chega a Godric
+    { rotulo: 'kray?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'burners_survivors' } }, ir: 'kray' }], senao: 'destino' },
+    { rotulo: 'kray', tipo: 'narracao', texto: 'Num canto do mapa de Godric, a lápis, um nome que os sobreviventes de Salgueira repetiram até ele ouvir: Osmund Kray. Sublinhado duas vezes.' },
     // regra proposta no CAP_XI.md: amparado (35 ou mais e ficou com ele no Cap. X); corrompido (guardou o parasita ou
     // foi deixado sozinho para seguir a vanguarda); obcecado no resto
     {
@@ -209,7 +212,39 @@ const KONRAD: CenaDaHistoria = {
     { rotulo: 'com-teodor', tipo: 'narracao', texto: 'Teodor vem atrás, a pé, com a lousa queimada debaixo do braço.' },
     { rotulo: 'tenda', tipo: 'narracao', texto: 'O Marechal Konrad Vorsk recebe vocês de pé. Você estende a ordem. Ele reconhece o próprio selo antes de ler a primeira linha.' },
     { tipo: 'narracao', texto: 'Ele lê até o fim. Para na bênção de Cassian. Fica em silêncio muito tempo.' },
+    // ecos do lote S8 (PE-12, IN-07, IN-09, NA-10, HC-05): o que Konrad já sabe pesa na escolha (só no texto)
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'zofia_papers', igual: 'konrad' } }, ir: 'k-papeis' }], senao: 'k-carta?' },
+    { rotulo: 'k-papeis', tipo: 'narracao', texto: 'Ele já conhece essa letra. Leu a lista inteira nos papéis que Zofia trouxe sob bandeira branca: quatorze povoados, e a nota das tochas no pé de cada folha.' },
+    { rotulo: 'k-carta?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'forger_konrad' } }, ir: 'k-carta' }], senao: 'k-nome?' },
+    { rotulo: 'k-carta', tipo: 'fala', quem: 'konrad', texto: '(sem levantar os olhos) O escriba que você me trouxe copiou uma carta para justificar uma marcha que já tinha acontecido. (pausa) Eu marchei por ela.' },
+    { rotulo: 'k-nome?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'burners_konrad' } }, ir: 'k-nome' }], senao: 'k-rapaz?' },
+    { rotulo: 'k-nome', tipo: 'narracao', texto: 'Na mesa dele, embaixo do tinteiro, o recado que você mandou de Salgueira. Um nome só: Osmund Kray.' },
     {
+      rotulo: 'k-rapaz?',
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'soldier_returned' } }, ir: 'k-rapaz' },
+        { condicao: { flag: { id: 'soldier_hanged' } }, ir: 'k-forca' },
+      ],
+      senao: 'k-urso?',
+    },
+    { rotulo: 'k-rapaz', tipo: 'fala', quem: 'konrad', texto: 'O rapaz da tocha anda de muleta pela minha enfermaria. Você o trouxe vivo, sob bandeira. (pausa) Eu não esqueço quem devolve os meus.' },
+    { tipo: 'ir', ir: 'k-urso?' },
+    { rotulo: 'k-forca', tipo: 'narracao', texto: 'Konrad sabe do celeiro de Arvend e da corda no carvalho. Não fala disso. A mandíbula dele fala.' },
+    {
+      rotulo: 'k-urso?',
+      tipo: 'ramo',
+      casos: [
+        { condicao: { flag: { id: 'bear_empire' } }, ir: 'k-urso' },
+        { condicao: { flag: { id: 'bear_burned' } }, ir: 'k-couro' },
+      ],
+      senao: 'escolha',
+    },
+    { rotulo: 'k-urso', tipo: 'narracao', texto: 'Na porta da tenda, o intendente Voss cumprimenta você com a cabeça. Atrás dele, o couro do urso-de-ferro já é estandarte.' },
+    { tipo: 'ir', ir: 'escolha' },
+    { rotulo: 'k-couro', tipo: 'narracao', texto: 'Na porta da tenda, o intendente Voss olha para você de lado. A história do couro queimado chegou aos dois lados da guerra.' },
+    {
+      rotulo: 'escolha',
       tipo: 'escolha',
       id: 'konrad',
       importante: true,

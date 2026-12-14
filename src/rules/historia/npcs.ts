@@ -116,6 +116,14 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'mercador-de-escamas', nome: 'Simeon Gilt', inicial: 10, apelido: 'senhor', cor: '#a08a4a' },
   { id: 'mestre-de-porto', nome: 'Ulric Brand', inicial: 10, apelido: 'estrangeiro', cor: '#3a4a5a' },
   { id: 'crianca-marcada', nome: 'Lia', inicial: 10, apelido: 'senhor', cor: '#c8a8a8' },
+  // lote S8 (IN-07, NA-10, HC-04, HC-05): nomes propostos, a confirmar
+  { id: 'mensageiro-de-eldervar', nome: 'Cole Ashby', inicial: 10, apelido: 'senhor', cor: '#6a5a3a' },
+  { id: 'escriba', nome: 'Lothar Fenn', inicial: 8, apelido: 'senhor', cor: '#5a5a6a' },
+  { id: 'soldado-ferido', nome: 'O soldado ferido', inicial: 8, apelido: 'senhor', cor: '#4a4a3a' },
+  { id: 'mae-do-celeiro', nome: 'Greta Moor', inicial: 10, apelido: 'moço', cor: '#7a5a4a' },
+  { id: 'refugiada', nome: 'Nan Shaw', inicial: 10, apelido: 'caçador', cor: '#6a6a5a' },
+  { id: 'intendente', nome: 'Intendente Albrecht Voss', inicial: 8, apelido: 'mercenário', cor: '#3a3a4a' },
+  { id: 'capitao-de-eldervar', nome: 'Capitão Harlan Reed', inicial: 10, apelido: 'Guardião', cor: '#7a6a3a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

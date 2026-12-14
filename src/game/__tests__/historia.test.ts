@@ -1884,7 +1884,7 @@ describe('Modo História: missões secundárias (lote S6: EX-02, EX-04, EX-05, H
   const local = (e: EstadoDaHistoria, id: string) => visaoDaHistoria(e).localidades.find((l) => l.id === id);
   const antesDoConselho = () => jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([id]) => id === 'c09-equipe')));
 
-  it('as sete abrem no regresso da serra, nas duas rotas; Trigalva volta no Cap. VIII e Arvend só existe nos Caps. VIII e IX', () => {
+  it('as sete abrem no regresso da serra, nas duas rotas; Trigalva volta no Cap. VIII e Arvend existe do Cap. VIII ao XII', () => {
     for (const rota of ['A', 'B'] as const) {
       const e = regresso(rota);
       expect(local(e, 'planicies-de-arvend'), rota).toBeDefined();
@@ -1897,7 +1897,8 @@ describe('Modo História: missões secundárias (lote S6: EX-02, EX-04, EX-05, H
     }
     expect(situacao({ ...e, relacoes: { ...e.relacoes, bram: { valor: 11 } } }, 'EX-02')).toBeUndefined();
     expect(situacao({ ...e, mortos: [...e.mortos, 'nerys', 'godric'] }, 'EX-05')).toBeUndefined();
-    expect(local(ateOCap10('A'), 'planicies-de-arvend')).toBeUndefined();
+    expect(local(ateOCap10('A'), 'planicies-de-arvend')).toBeDefined();
+    expect(local(ateOCap13('A'), 'planicies-de-arvend')).toBeUndefined();
     expect(local(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6]), 'planicies-de-arvend')).toBeUndefined();
   });
 
@@ -2152,5 +2153,131 @@ describe('Modo História: missões secundárias (lote S7: IN-06, NA-05, NA-08, P
     const aldeias = comFlags(c12, { caminho: 'aldeias' });
     expect(texto(comFlags(aldeias, { mage_families_namar: true }), 'c12-aldeias', [])).toContain('Lia');
     expect(texto(aldeias, 'c12-aldeias', [])).not.toContain('Lia');
+  });
+});
+
+describe('Modo História: missões secundárias (lote S8: PE-12, NA-10, IN-09, IN-07, HC-04, HC-05)', () => {
+  const situacao = (e: EstadoDaHistoria, codigo: string) => visaoDaHistoria(e).diario.find((d) => d.codigo === codigo)?.situacao;
+  const texto = (e: EstadoDaHistoria, id: string, r: (string | string[])[]) => textosDaCena(e, id, r);
+  const comFlags = (e: EstadoDaHistoria, flags: Record<string, string | number | boolean>) => ({ ...e, flags: { ...e.flags, ...flags } });
+  const depoisDasCinzas = (rota: 'A' | 'B') => {
+    const r = rota === 'A' ? ROTEIRO_A10 : ROTEIRO_B10;
+    return jogarLista(ateOCap10(rota), r.slice(0, r.findIndex(([c]) => c === 'c10-teodor')));
+  };
+  const antesDe = (id: string) => jogarLista(ateOCap11('A'), ROTEIRO_A11.slice(0, ROTEIRO_A11.findIndex(([c]) => c === id)));
+  const SEIS = ['PE-12', 'NA-10', 'IN-09', 'IN-07', 'HC-04', 'HC-05'];
+
+  it('as seis abrem depois das cinzas de Salgueira, nas duas rotas; PE-12 fecha na cena do Marechal; Arvend vai até o Cap. XII', () => {
+    for (const c of SEIS) expect(situacao(ateOCap10('A'), c), c).toBeUndefined();
+    for (const rota of ['A', 'B'] as const) {
+      const e = depoisDasCinzas(rota);
+      for (const c of SEIS) expect(situacao(e, c), `${rota} ${c}`).toBe('disponivel');
+      expect(visaoDaHistoria(e).localidades.find((l) => l.id === 'planicies-de-arvend'), rota).toBeDefined();
+    }
+    const depoisDoMarechal = antesDe('c11-lysenne');
+    expect(situacao(depoisDoMarechal, 'PE-12')).not.toBe('disponivel');
+    expect(situacao(depoisDoMarechal, 'NA-10')).toBe('disponivel');
+    expect(situacao(ateOCap12('A'), 'IN-09')).not.toBe('disponivel');
+    expect(situacao(ateOCap12('A'), 'IN-07')).toBe('disponivel');
+    expect(situacao(ateOCap13('A'), 'IN-07')).not.toBe('disponivel');
+    expect(situacao({ ...depoisDasCinzas('A'), mortos: ['zofia'] }, 'PE-12')).toBeUndefined();
+  });
+
+  it('PE-12: guardar mantém a prova escrita do IN-09; mandar a Konrad dá Poder e ele já leu tudo no Cap. XI', () => {
+    const e = depoisDasCinzas('A');
+    const guardou = jogar(e, 'sec-pe12-celeiro', ['d', 'a']);
+    expect(guardou.flags.zofia_papers).toBe('kept');
+    expect(valorDaRelacao(guardou, 'zofia')).toBe(valorDaRelacao(e, 'zofia') + 1);
+    const cinzas = jogar(guardou, 'sec-in09-cinzas', [['ferraduras', 'tochas'], 'c']);
+    expect(texto(cinzas, 'sec-in09-nome', ['c'])).toContain('unidade executora');
+    expect(jogar(cinzas, 'sec-in09-nome', ['c']).flags.named_burners).toBe(true);
+    const konrad = jogar(e, 'sec-pe12-celeiro', ['a', 'b']);
+    expect(konrad.flags.zofia_papers).toBe('konrad');
+    expect(konrad.tendenciaSecundaria.poder).toBe(1);
+    const semPapeis = jogar(konrad, 'sec-in09-cinzas', [['ferraduras', 'tochas'], 'c']);
+    expect(texto(semPapeis, 'sec-in09-nome', ['d'])).toContain('já não estão com você');
+    expect(jogar(semPapeis, 'sec-in09-nome', ['d']).flags.named_burners).toBeUndefined();
+    const sul = jogar(e, 'sec-pe12-celeiro', ['b', 'c']);
+    expect(sul.flags.south_ready).toBe(((e.flags.south_ready as number | undefined) ?? 0) + 1);
+    expect(texto(comFlags(antesDe('c11-konrad'), { zofia_papers: 'konrad' }), 'c11-konrad', ['a'])).toContain('quatorze povoados');
+  });
+
+  it('NA-10: o nome dele; a testemunha prova o IN-09; devolvido a Konrad, aparece na enfermaria; enforcado, Konrad cala', () => {
+    const e = depoisDasCinzas('B');
+    const celeiro = jogar(e, 'sec-na10-celeiro', ['b']);
+    expect(celeiro.flags.soldier_name).toBe(true);
+    expect(texto(e, 'sec-na10-celeiro', ['b'])).toContain('Emil Brandt');
+    const testemunha = jogar(celeiro, 'sec-na10-pedra', ['b']);
+    expect(testemunha.flags.soldier_witness).toBe(true);
+    expect(testemunha.tendenciaSecundaria.laco).toBe(1);
+    expect(situacao(testemunha, 'NA-10')).toBe('concluida');
+    const cinzas = jogar(testemunha, 'sec-in09-cinzas', [['ferraduras', 'tochas'], 'c']);
+    expect(texto(cinzas, 'sec-in09-nome', ['c'])).toContain('Gostou de ler');
+    const devolvido = jogar(celeiro, 'sec-na10-pedra', ['c']);
+    expect(valorDaRelacao(devolvido, 'konrad')).toBe(valorDaRelacao(celeiro, 'konrad') + 2);
+    expect(devolvido.tendenciaSecundaria.poder).toBe(1);
+    const c11 = antesDe('c11-konrad');
+    expect(texto(comFlags(c11, { soldier_returned: true }), 'c11-konrad', ['a'])).toContain('enfermaria');
+    expect(texto(comFlags(c11, { soldier_hanged: true }), 'c11-konrad', ['a'])).toContain('corda no carvalho');
+    expect(texto(c11, 'c11-konrad', ['a'])).not.toContain('enfermaria');
+  });
+
+  it('IN-09: três pistas; ouvir Maren dá relação, não Laço; o nome vai a Konrad (Poder) ou aos sobreviventes (Godric)', () => {
+    const e = depoisDasCinzas('A');
+    const cinzas = jogar(e, 'sec-in09-cinzas', [['ferraduras', 'tochas'], 'a']);
+    expect(cinzas.flags.in09_clues).toBe(3);
+    expect(valorDaRelacao(cinzas, 'maren')).toBe(valorDaRelacao(e, 'maren') + 2);
+    expect(cinzas.tendenciaSecundaria.laco).toBe(0);
+    expect(() => jogar({ ...e, mortos: [...e.mortos, 'maren'] }, 'sec-in09-cinzas', [['ferraduras', 'tochas'], 'a'])).toThrow();
+    expect(texto(cinzas, 'sec-in09-nome', ['a'])).toContain('Não devolve Wren');
+    expect(jogar(cinzas, 'sec-in09-nome', ['a']).tendenciaSecundaria.poder).toBe(1);
+    expect(texto(comFlags(antesDe('c11-konrad'), { burners_konrad: true }), 'c11-konrad', ['a'])).toContain('Osmund Kray');
+    expect(texto(comFlags(antesDe('c11-godric'), { burners_survivors: true }), 'c11-godric', ['a'])).toContain('Sublinhado duas vezes');
+    expect(texto(antesDe('c11-godric'), 'c11-godric', ['a'])).not.toContain('Sublinhado');
+  });
+
+  it('IN-07: três pistas e nenhum nome; levar o escriba a Konrad dá Poder e Konrad +2, e ele fala da carta no Cap. XI', () => {
+    const e = depoisDasCinzas('A');
+    const carta = jogar(e, 'sec-in07-carta', [['selo', 'cera']]);
+    const konrad = jogar(carta, 'sec-in07-escriba', ['a']);
+    expect(konrad.flags).toMatchObject({ in07_clues: 3, forger_konrad: true });
+    expect(valorDaRelacao(konrad, 'konrad')).toBe(valorDaRelacao(e, 'konrad') + 2);
+    expect(texto(carta, 'sec-in07-escriba', ['a'])).toContain('continua sem nome');
+    expect(jogar(carta, 'sec-in07-escriba', ['b']).tendenciaSecundaria.laco).toBe(1);
+    expect(texto(comFlags(antesDe('c11-konrad'), { forger_konrad: true }), 'c11-konrad', ['a'])).toContain('Eu marchei por ela');
+  });
+
+  it('HC-04: acalmar o cervo é luta na arena; levá-lo à floresta poupa e dá Laço; a isca custa três lanças', () => {
+    const e = jogar(depoisDasCinzas('A'), 'sec-hc04-carrocas', [['arreios', 'rastros']]);
+    expect(e.flags.hc04_clues).toBe(2);
+    expect(e.verbetes).toContain('fera-queimada');
+    const pendente = executarCena(CENAS_DA_HISTORIA_MAP['sec-hc04-cercado'], e, ['a']);
+    expect(pendente.passos.some((p) => p.tipo === 'luta')).toBe(true);
+    expect(pendente.pendente).toBe(true);
+    const floresta = jogar(e, 'sec-hc04-cercado', ['a', 'lutou', 'b']);
+    expect(floresta.flags.stag_led).toBe(true);
+    expect(floresta.flags.eco_spared).toBe(((e.flags.eco_spared as number | undefined) ?? 0) + 1);
+    expect(floresta.tendenciaSecundaria.laco).toBe(1);
+    const isca = jogar(e, 'sec-hc04-cercado', ['b', 'c']);
+    expect(isca.flags.stag_bait).toBe(true);
+    expect(texto(e, 'sec-hc04-cercado', ['b', 'c'])).toContain('três lanças');
+  });
+
+  it('HC-05: matar o urso é luta na arena; o couro para o Império aparece no Cap. XI; poupar soma em eco_spared', () => {
+    const e = jogar(depoisDasCinzas('A'), 'sec-hc05-contratos', []);
+    expect(e.flags.hc05_clues).toBe(1);
+    const pendente = executarCena(CENAS_DA_HISTORIA_MAP['sec-hc05-clareira'], e, ['a', 'a']);
+    expect(pendente.passos.some((p) => p.tipo === 'luta')).toBe(true);
+    const imperio = jogar(e, 'sec-hc05-clareira', ['a', 'a', 'lutou']);
+    expect(imperio.flags).toMatchObject({ hc05_clues: 2, bear_empire: true });
+    expect(imperio.tendenciaSecundaria.poder).toBe(1);
+    expect(valorDaRelacao(imperio, 'konrad')).toBe(valorDaRelacao(e, 'konrad') + 2);
+    const poupou = jogar(e, 'sec-hc05-clareira', ['b', 'd']);
+    expect(poupou.flags.bear_spared).toBe(true);
+    expect(poupou.flags.eco_spared).toBe(((e.flags.eco_spared as number | undefined) ?? 0) + 1);
+    expect(texto(comFlags(antesDe('c11-konrad'), { bear_empire: true }), 'c11-konrad', ['a'])).toContain('já é estandarte');
+    const semCorvin = { ...depoisDasCinzas('A'), mortos: [...depoisDasCinzas('A').mortos, 'corvin'] };
+    expect(texto(semCorvin, 'sec-hc05-contratos', [])).toContain('Harlan Reed');
+    expect(() => jogar(jogar(semCorvin, 'sec-hc05-contratos', []), 'sec-hc05-clareira', ['c', 'd'])).toThrow();
   });
 });

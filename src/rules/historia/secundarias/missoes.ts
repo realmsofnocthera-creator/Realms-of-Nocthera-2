@@ -458,6 +458,74 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'Um recado sem assinatura, na letra de quem escreve pouco: "Doca de Dornavel, lua nova. Preciso de alguém que fique parado. — S."',
     conclusao: 'sec-pe15-noite',
   },
+  // lote S8: as do Cap. X em torno de Reth e de Salgueira queimada (PE-12, NA-10, IN-09, IN-07, HC-04, HC-05). Abrem
+  // depois das cinzas de Salgueira (o fim da cena fixa da invasão). Janelas: proposta, a confirmar.
+  {
+    id: 'sec-pe-12',
+    codigo: 'PE-12',
+    titulo: 'Os Papéis de Zofia',
+    categoria: 'personagem',
+    abre: 10,
+    ate: 11,
+    condicao: { vista: 'c10-cinzas', flag: { id: 'ordem_de_zofia' }, vivo: 'zofia', naoVista: 'c11-konrad' },
+    gancho: 'Um bilhete sem assinatura, preso na sela do seu cavalo: "Celeiro velho de Arvend. Venha sozinho. Não posso ficar com isto."',
+    conclusao: 'sec-pe12-celeiro',
+  },
+  {
+    id: 'sec-na-10',
+    codigo: 'NA-10',
+    titulo: 'A Pedra de Remendos',
+    categoria: 'narrativa',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas' },
+    gancho: 'Nas Planícies de Arvend, uma família de lavradores barra a porta do próprio celeiro e jura que não há ninguém lá dentro.',
+    conclusao: 'sec-na10-pedra',
+  },
+  {
+    id: 'sec-in-09',
+    codigo: 'IN-09',
+    titulo: 'Quem Acendeu Salgueira',
+    categoria: 'investigacao',
+    abre: 10,
+    ate: 11,
+    condicao: { vista: 'c10-cinzas', ou: [{ vivo: 'maren' }, { vivo: 'dunstan' }] },
+    gancho: 'Nas ruas queimadas de Salgueira, alguém que você conhece pede uma coisa só: "Quero um nome."',
+    conclusao: 'sec-in09-nome',
+  },
+  {
+    id: 'sec-in-07',
+    codigo: 'IN-07',
+    titulo: 'A Carta Forjada',
+    categoria: 'investigacao',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas' },
+    gancho: 'Uma carta com o selo de Alaric circula nas aldeias de Arvend: diz que o rei ordenou o ataque a Reth. Um mensageiro de Eldervar jura que é falsa.',
+    conclusao: 'sec-in07-escriba',
+  },
+  {
+    id: 'sec-hc-04',
+    codigo: 'HC-04',
+    titulo: 'A Fera Queimada de Reth',
+    categoria: 'contrato',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas' },
+    gancho: 'Refugiados na estrada de Arvend oferecem vinte e cinco coroas: uma coisa queimada ronda as carroças de noite.',
+    conclusao: 'sec-hc04-cercado',
+  },
+  {
+    id: 'sec-hc-05',
+    codigo: 'HC-05',
+    titulo: 'O Contrato Duplo',
+    categoria: 'contrato',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas' },
+    gancho: 'Dois contratos para o mesmo urso, nas Planícies de Arvend: um de Valdren, que paga em ouro, e um de Eldervar, que paga em pão.',
+    conclusao: 'sec-hc05-clareira',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));
@@ -523,6 +591,18 @@ export const VERBETES_DA_HISTORIA: readonly Verbete[] = [
     titulo: 'A Matilha Muda',
     texto:
       'Uma matilha de lobos que não uiva e não come o que leva. Os rastros vão em linha reta, sem farejar. As ovelhas somem uma por noite e aparecem, vivas, longe do redil, sempre do lado norte.',
+  },
+  {
+    id: 'fera-queimada',
+    titulo: 'A Fera Queimada',
+    texto:
+      'Um cervo-real das planícies, do tamanho de um cavalo de tração, com metade do corpo cauterizado por tochas. Depois da queda de Reth, rondava a estrada de Arvend e investia contra tudo o que viesse do lado da fumaça. Os refugiados o chamavam de "a coisa queimada".',
+  },
+  {
+    id: 'urso-de-ferro',
+    titulo: 'O Urso-de-Ferro',
+    texto:
+      'Um urso de pelo cinza, grosso como cerda, que as lanças custam a furar. Os regimentos de Valdren fazem estandartes do couro dele: dizem que um estandarte que não rasga é um regimento que não recua. O de Pedra-Funda era velho, de focinho branco, e só comia as abóboras caídas das hortas.',
   },
   {
     id: 'siluro',
