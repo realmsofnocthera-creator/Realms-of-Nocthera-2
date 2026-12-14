@@ -856,6 +856,20 @@ export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>
   edran: porExpressao('edran', 1),
   wren: porExpressao('wren', 1),
   maren: porExpressao('maren', 1),
+  alaric: porExpressao('alaric', 1),
+  evelyne: porExpressao('evelyne', 1),
+  severan: porExpressao('severan', 1),
+  nerys: porExpressao('nerys', 1),
+  lysenne: porExpressao('lysenne', 1),
+  bram: porExpressao('bram', 1),
+  brenna: porExpressao('brenna', 1),
+  orlan: porExpressao('orlan', 1),
+  ingvar: porExpressao('ingvar', 1),
+  hugh: porExpressao('hugh', 1),
+  ilaria: porExpressao('ilaria', 1),
+  dunstan: porExpressao('dunstan', 1),
+  tamsyn: porExpressao('tamsyn', 1),
+  lucan: porExpressao('lucan', 1),
 };
 
 /** Os retratos que têm as 6 expressões, com o nome que `scripts/arte/historia/recortar-expressoes.py` grava. */

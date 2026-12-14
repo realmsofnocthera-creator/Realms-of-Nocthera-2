@@ -774,6 +774,11 @@ mesmo estilo e tudo pensado **primeiro na vertical** (celular em pé).
 - **Expressões.** A fala ganhou o campo opcional `expressao` (`neutro`, `feliz`, `choro`, `raiva`, `surpresa`, `medo`;
   `EXPRESSOES` em `tipos.ts`). O motor só passa adiante as que não são neutras. O retrato troca de imagem, e a que falta cai no
   neutro. O Cap. IV tem 63 falas marcadas (nenhuma de choro).
+- **Caixa de diálogo, escolhas e botões em papel** (pedido do Yuri em 14/12/2026). A caixa de fala é uma folha de pergaminho com
+  fibra, corte e uma segunda folha torta por baixo. O nome de quem fala vai numa etiqueta de papel colada torta (vermelho-cera;
+  azul-ardósia para o guardião). As escolhas são tiras de papel levemente tortas, e os botões são de papel vermelho-cera. Tudo usa
+  as classes `.papel*` em `globals.css`, seguindo `references/paper-ui.md` da skill. A barra do capítulo e do título saiu da cena:
+  em cima ficam só dois discos de papel, o diário da cena (que mostra o capítulo e o título) e sair.
 - **Ícones dos pontos.** São medalhões de papel (pessoa, examinar, porta, lugar, visto, principal, missão, luta) que substituem
   os ícones de linha. Ficam em `icone-<nome>-v1.webp` (`IMAGEM_DO_ICONE`, `IconeDePapel`), e o ponto com cena brilha.
 
@@ -806,8 +811,22 @@ Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada im
   - **Edran:** cicatriz na sobrancelha esquerda, gambesão, gola de pele de lobo, aljava e arco.
   - **Wren:** sardas, trança com uma folha, vestido ocre, capinha verde remendada e o caderno de desenhos.
   - **Maren:** touca de linho, vestido ameixa, xale rosa e uma pena presa.
-- **Falta no Cap. IV:** os retratos de Alaric, Evelyne, Severan, Nerys, Lysenne, Bram, Brenna, Orlan, Ingvar, Hugh, Ilaria,
-  Dunstan, Tamsyn e Lucan, e o do guardião. Depois disso, os capítulos seguintes.
+- **Os outros 14 do Cap. IV com as 6 expressões** (14/12/2026; aparências em **proposta, a confirmar**):
+  - Alaric: rei idoso, circlet de ouro, manto bordô com gola de arminho, medalhão do leão.
+  - Evelyne: tranças em coroa, circlet de prata, vestido violeta de estrelas, broche de lua.
+  - Severan: coroa de ferro com pontas, ombreiras de aço, sobreveste carmesim, manto de pele negra.
+  - Nerys: cabelos cachos presos com junco, vestido verde-água, bolsa de ervas, colar de pedras de rio.
+  - Lysenne: cabelo curto ao vento, capa lilás com capuz, anel de prata num cordão.
+  - Bram: careca, barba grisalha trançada, capa de oleado mostarda, lanterna de papel no ombro.
+  - Brenna: cabelo ruivo curto com mecha grisalha, cicatriz na face, peitoral de aço, manto vermelho com o leão.
+  - Orlan: arquimago de barba prateada, túnica azul-marinho com runas de prata.
+  - Ingvar: cabeça raspada, barba em duas tranças, capa de pele de foca, torque de ferro, sol negro.
+  - Hugh: rosto fino, bigode, gibão ameixa, corrente de chanceler com a matriz do selo.
+  - Ilaria: trança loira com fita de ouro, vestido creme e bordô, presilha do leão.
+  - Dunstan: corado, bigode, coifa de malha baixada, sobreveste cinza com o sol bordado.
+  - Tamsyn: cabelo curto cinza-claro, véu verde-acinzentado, corrente de prata na testa.
+  - Lucan: arcebispo de cabelo prateado, vestes marfim e ouro, solidéu, pingente do sol.
+- **Falta no Cap. IV:** o retrato do guardião (hoje é a silhueta em SVG; proposta: usar o avatar que o jogador escolheu). Depois, os capítulos seguintes.
 
 **Nunca gerar vídeo no ElevenLabs.**
 
