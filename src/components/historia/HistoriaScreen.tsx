@@ -31,13 +31,15 @@ export interface HistoriaScreenProps {
   /** Só para a prévia: abre a arena da luta pendente direto. */
   arenaInicial?: boolean;
   semAnimacao?: boolean;
+  /** O id do avatar do jogador (retrato do guardião nas cenas). */
+  avatar?: string;
 }
 
 /**
  * Modo História: mapa do continente → região → localidade (ilustração com pontos de interesse) → cena em estilo
  * visual novel. Toda regra roda no servidor; a tela só mostra o que ele devolve.
  */
-export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoInicial, passoInicial, arenaInicial, semAnimacao }: HistoriaScreenProps) {
+export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoInicial, passoInicial, arenaInicial, semAnimacao, avatar }: HistoriaScreenProps) {
   const [visao, setVisao] = useState<VisaoDaHistoria | null>(visaoInicial ?? null);
   const [tela, setTela] = useState<TelaDaHistoria>(telaInicial ?? { tipo: 'continente' });
   const [ocupado, setOcupado] = useState(false);
@@ -127,39 +129,47 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
       <div className="mx-auto w-full max-w-4xl flex flex-col gap-3">
         {tela.tipo !== 'cena' && (
           <>
+            {/* o topo em papel (pedido do Yuri em 14/12/2026): discos para voltar e para o Diário, a placa do título e a tira do objetivo */}
             <div className="flex items-center gap-3">
               {tela.tipo === 'continente' ? (
-                <Link href="/hub" className="pilula-pixel px-3 py-1.5 text-xs flex items-center gap-1" style={{ color: colors.text.secondary }}>
-                  <ChevronLeft size={14} /> Hub
+                <Link href="/hub" className="papel-disco w-10 h-10 shrink-0" aria-label="Voltar ao Hub" title="Voltar ao Hub">
+                  <ChevronLeft size={20} strokeWidth={2.5} />
                 </Link>
               ) : (
-                <button type="button" onClick={voltar} className="pilula-pixel px-3 py-1.5 text-xs flex items-center gap-1" style={{ color: colors.text.secondary }}>
-                  <ChevronLeft size={14} /> Voltar
+                <button type="button" onClick={voltar} className="papel-disco w-10 h-10 shrink-0" aria-label="Voltar" title="Voltar">
+                  <ChevronLeft size={20} strokeWidth={2.5} />
                 </button>
               )}
-              <div className="min-w-0 flex-1">
-                <h1 className="text-lg sm:text-xl font-cinzel font-bold truncate" style={{ color: colors.text.primary }}>{titulo}</h1>
-                {tela.tipo !== 'local' && <p className="text-xs truncate" style={{ color: colors.text.muted }}>{subtitulo}</p>}
+              <div className="isolate min-w-0 flex-1">
+                <div className="papel px-3 py-1.5 text-center" style={{ transform: 'rotate(-0.4deg)' }}>
+                  <h1 className="text-base sm:text-lg font-cinzel font-bold truncate">{titulo}</h1>
+                  {tela.tipo !== 'local' && <p className="text-[11px] font-serif italic truncate" style={{ color: '#6b4a2e' }}>{subtitulo}</p>}
+                </div>
               </div>
-              {tela.tipo !== 'diario' && (
-                <button type="button" onClick={() => setTela({ tipo: 'diario', de: tela })} className="pilula-pixel relative shrink-0 px-3 py-1.5 text-xs flex items-center gap-1 font-cinzel font-bold" style={{ color: colors.text.primary }}
-                  aria-label={missoesAbertas > 0 ? `Diário: ${missoesAbertas} missões abertas` : 'Diário'}>
-                  <NotebookText size={14} /> Diário
+              {tela.tipo !== 'diario' ? (
+                <button type="button" onClick={() => setTela({ tipo: 'diario', de: tela })} className="papel-disco relative w-10 h-10 shrink-0"
+                  aria-label={missoesAbertas > 0 ? `Diário: ${missoesAbertas} missões abertas` : 'Diário'} title="Diário">
+                  <NotebookText size={19} strokeWidth={2.2} />
                   {missoesAbertas > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-0.5 text-[10px] font-bold flex items-center justify-center" style={{ background: '#E2D6B6', color: '#1a120b', boxShadow: '0 0 0 1px #1A120B' }}>{missoesAbertas}</span>
+                    <span className="papel-etiqueta absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 text-[10px] leading-[18px] text-center" style={{ borderRadius: 9999 }}>{missoesAbertas}</span>
                   )}
                 </button>
+              ) : (
+                <span className="w-10 shrink-0" aria-hidden />
               )}
             </div>
-            <div className="caixa-pixel caixa-pixel-arcana relative px-4 py-2.5 flex items-start gap-3">
-              <BookOpen size={18} className="shrink-0 mt-0.5" style={{ color: colors.accent.primary }} />
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-widest font-cinzel" style={{ color: colors.text.muted }}>
-                  Capítulo {visao.capitulo.romano} · {visao.capitulo.titulo}{visao.rota ? ` · Rota ${visao.rota}` : ''}
-                </p>
-                <p className="text-sm" style={{ color: visao.continuaEmBreve ? colors.text.secondary : colors.text.primary }}>
-                  {visao.continuaEmBreve ? visao.objetivo.texto : `Objetivo: ${visao.objetivo.texto}`}
-                </p>
+            <div className="isolate">
+              <div className="papel relative px-4 pt-5 pb-2.5 mt-2.5 flex items-start gap-3">
+                <span className="papel-etiqueta absolute -top-3 left-3 px-2.5 py-0.5 text-[10px] uppercase tracking-widest">
+                  Capítulo {visao.capitulo.romano}{visao.rota ? ` · Rota ${visao.rota}` : ''}
+                </span>
+                <BookOpen size={18} className="shrink-0 mt-0.5" style={{ color: '#8b2a1f' }} />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-cinzel font-bold tracking-wide" style={{ color: '#6b4a2e' }}>{visao.capitulo.titulo}</p>
+                  <p className="text-sm font-serif leading-snug" style={{ opacity: visao.continuaEmBreve ? 0.8 : 1 }}>
+                    {visao.continuaEmBreve ? visao.objetivo.texto : <><b className="font-cinzel">Objetivo:</b> {visao.objetivo.texto}</>}
+                  </p>
+                </div>
               </div>
             </div>
           </>
@@ -174,6 +184,7 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
             titulo={tela.cena.cena.titulo}
             capitulo={tela.cena.cena.capitulo}
             fundo={tela.cena.cena.fundo}
+            avatar={avatar}
             passos={tela.cena.passos}
             pendente={tela.cena.pendente}
             fim={tela.cena.fim}

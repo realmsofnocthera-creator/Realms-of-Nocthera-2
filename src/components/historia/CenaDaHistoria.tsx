@@ -81,6 +81,8 @@ function useDatilografia(texto: string, ativo: boolean): [string, boolean, () =>
 }
 
 export interface CenaVisualProps {
+  /** O id do avatar do jogador: escolhe o retrato de papel do guardião. */
+  avatar?: string;
   titulo: string;
   capitulo: string;
   fundo: string;
@@ -101,7 +103,7 @@ export interface CenaVisualProps {
 }
 
 /** A cena em estilo visual novel: fundo, retrato de quem fala, caixa de texto, escolhas e investigação por toque. */
-export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocupado, erro, inicio = 0, semAnimacao, arenaInicial, onResponder, onConcluir, onSair }: CenaVisualProps) {
+export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocupado, erro, inicio = 0, semAnimacao, arenaInicial, avatar, onResponder, onConcluir, onSair }: CenaVisualProps) {
   const [atual, setAtual] = useState(Math.min(inicio, Math.max(0, passos.length - 1)));
   const [historico, setHistorico] = useState(false);
   const [examinados, setExaminados] = useState<string[]>([]);
@@ -224,7 +226,7 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
         {falante && (
           <div className={`flex ${ladoDoFalante === 'direita' ? 'justify-end' : 'justify-start'} -mb-3 pointer-events-none`}>
             <div className="w-[52%] max-w-[260px] aspect-square">
-              <RetratoDaHistoria quem={falante.quem} nome={falante.nome} lado={ladoDoFalante} expressao={falante.expressao} />
+              <RetratoDaHistoria quem={falante.quem} nome={falante.nome} lado={ladoDoFalante} expressao={falante.expressao} avatar={avatar} />
             </div>
           </div>
         )}

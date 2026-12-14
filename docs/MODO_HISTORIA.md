@@ -779,6 +779,9 @@ mesmo estilo e tudo pensado **primeiro na vertical** (celular em pé).
   azul-ardósia para o guardião). As escolhas são tiras de papel levemente tortas, e os botões são de papel vermelho-cera. Tudo usa
   as classes `.papel*` em `globals.css`, seguindo `references/paper-ui.md` da skill. A barra do capítulo e do título saiu da cena:
   em cima ficam só dois discos de papel, o diário da cena (que mostra o capítulo e o título) e sair.
+- **O topo das telas do mapa em papel** (pedido do Yuri em 14/12/2026; continente, região, localidade e Diário). Voltar e o Diário
+  são discos de papel (o número de missões abertas vai numa etiqueta vermelho-cera). O título fica numa placa de papel, e o objetivo,
+  numa folha com a etiqueta do capítulo e da rota.
 - **Ícones dos pontos.** São medalhões de papel (pessoa, examinar, porta, lugar, visto, principal, missão, luta) que substituem
   os ícones de linha. Ficam em `icone-<nome>-v1.webp` (`IMAGEM_DO_ICONE`, `IconeDePapel`), e o ponto com cena brilha.
 
@@ -826,7 +829,13 @@ Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada im
   - Dunstan: corado, bigode, coifa de malha baixada, sobreveste cinza com o sol bordado.
   - Tamsyn: cabelo curto cinza-claro, véu verde-acinzentado, corrente de prata na testa.
   - Lucan: arcebispo de cabelo prateado, vestes marfim e ouro, solidéu, pingente do sol.
-- **Falta no Cap. IV:** o retrato do guardião (hoje é a silhueta em SVG; proposta: usar o avatar que o jogador escolheu). Depois, os capítulos seguintes.
+- **O guardião com o rosto do avatar** (pedido do Yuri em 14/12/2026: "no estilo da história"). Cada um dos 18 avatares (os 6
+  de classe e os 12 de subclasse) ganhou um busto de papel com as 6 expressões, redesenhado a partir da arte do avatar (a arte
+  do avatar entrou como terceira referência no ElevenLabs). Quem usa elmo ou capuz aparece com a viseira erguida ou o capuz para
+  trás, para o rosto aparecer. Os arquivos são `retrato-guardiao-<avatar>-<expressao>-v1.webp` (`AVATARES_DO_GUARDIAO`). A tela
+  recebe o id do avatar do personagem (`resolveAvatarDefinition`) e escolhe o retrato; sem avatar, fica a silhueta. Um teste
+  confere que todo avatar do jogo tem os 6 arquivos. Na prévia, `&avatar=<id>` troca o avatar (o padrão é `barbaro`).
+- **O Cap. IV está com toda a arte.** Depois, os capítulos seguintes.
 
 **Nunca gerar vídeo no ElevenLabs.**
 

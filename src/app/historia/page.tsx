@@ -4,6 +4,7 @@ import React from 'react';
 import { HistoriaScreen } from '@/components/historia/HistoriaScreen';
 import { usePersonagemLogado } from '@/lib/usePersonagemLogado';
 import { NOCTHERA_THEME } from '@/theme/theme';
+import { resolveAvatarDefinition } from '@/assets/avatars';
 
 export default function HistoriaPage() {
   const { character, loading, tokenFresco } = usePersonagemLogado();
@@ -15,5 +16,5 @@ export default function HistoriaPage() {
       </main>
     );
   }
-  return <HistoriaScreen tokenFresco={tokenFresco} />;
+  return <HistoriaScreen tokenFresco={tokenFresco} avatar={resolveAvatarDefinition(character.avatarId, character.classeId).id} />;
 }

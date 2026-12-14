@@ -893,8 +893,20 @@ export function IconeDePapel({ nome, className = '' }: { nome: NomeDoIcone; clas
   );
 }
 
-export function imagemDoRetrato(quem: string, expressao: Expressao = 'neutro'): string | undefined {
-  const r = IMAGEM_DO_RETRATO[quem];
+/**
+ * O guardião (o jogador) tem um retrato de papel por avatar, com as 6 expressões, redesenhado a partir da arte do avatar
+ * (pedido do Yuri em 14/12/2026). A chave é o id do avatar (`barbaro`, `sabio_arcano`...).
+ */
+export const AVATARES_DO_GUARDIAO = [
+  'barbaro', 'cavaleiro', 'feiticeiro', 'bandido', 'profeta', 'samurai', 'berserker', 'colosso', 'vanguarda',
+  'bastiao', 'arquimago', 'sabio_arcano', 'duelista', 'assassino', 'inquisidor', 'sacerdote', 'kensei', 'ronin',
+] as const;
+const RETRATO_DO_GUARDIAO: Record<string, Record<Expressao, string>> = Object.fromEntries(
+  AVATARES_DO_GUARDIAO.map((a) => [a, porExpressao(`guardiao-${a.replace('_', '-')}`, 1)]),
+);
+
+export function imagemDoRetrato(quem: string, expressao: Expressao = 'neutro', avatar?: string): string | undefined {
+  const r = quem === 'guardiao' ? (avatar ? RETRATO_DO_GUARDIAO[avatar] : undefined) : IMAGEM_DO_RETRATO[quem];
   return r ? (r[expressao] ?? r.neutro) : undefined;
 }
 
@@ -936,8 +948,8 @@ const COR_DO_RETRATO: Record<string, string> = {
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */
-export function RetratoDaHistoria({ quem, nome, lado = 'esquerda', expressao }: { quem: string; nome: string; lado?: 'esquerda' | 'direita'; expressao?: Expressao }) {
-  const imagem = imagemDoRetrato(quem, expressao);
+export function RetratoDaHistoria({ quem, nome, lado = 'esquerda', expressao, avatar }: { quem: string; nome: string; lado?: 'esquerda' | 'direita'; expressao?: Expressao; avatar?: string }) {
+  const imagem = imagemDoRetrato(quem, expressao, avatar);
   if (imagem) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
