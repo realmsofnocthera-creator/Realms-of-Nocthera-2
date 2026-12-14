@@ -848,6 +848,10 @@ export const IMAGEM_DO_FUNDO: Record<string, string> = {
   salao: '/images/historia/fundo-salao-v1.webp',
   'salao-noite': '/images/historia/fundo-salao-noite-v1.webp',
   terraco: '/images/historia/fundo-terraco-v1.webp',
+  // Capítulo V (14/12/2026)
+  caravana: '/images/historia/fundo-caravana-v1.webp',
+  caverna: '/images/historia/fundo-caverna-v1.webp',
+  serra: '/images/historia/fundo-serra-v1.webp',
 };
 /** Retratos por expressão; a que falta cai no neutro. */
 export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>> & { neutro: string }> = {
@@ -870,6 +874,10 @@ export const IMAGEM_DO_RETRATO: Record<string, Partial<Record<Expressao, string>
   dunstan: porExpressao('dunstan', 1),
   tamsyn: porExpressao('tamsyn', 1),
   lucan: porExpressao('lucan', 1),
+  // Capítulo V (14/12/2026)
+  rhys: porExpressao('rhys', 1),
+  aurelian: porExpressao('aurelian', 1),
+  corvin: porExpressao('corvin', 1),
 };
 
 /** Os retratos que têm as 6 expressões, com o nome que `scripts/arte/historia/recortar-expressoes.py` grava. */

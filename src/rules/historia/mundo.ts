@@ -249,22 +249,23 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     descricao: 'A serra ao norte de Namar, sem um único pássaro. Numa fenda, a caverna onde nem o eco responde.',
     x: 62,
     y: 12,
+    // os pontos seguem a arte em papel (14/12/2026): a fenda no alto, à direita
     fundo: 'serra',
     // Cap. V é da Rota B; a Rota A chega aqui no Cap. VI (convergência)
     visivel: { ou: [{ rota: 'B', vista: 'c04-b-end' }, { rota: 'A', capitulo: { minimo: 6 } }] },
     aberta: { ou: [{ rota: 'B', vista: 'c04-b-end' }, { rota: 'A', capitulo: { minimo: 6 } }] },
     trancada: 'A serra ainda está longe.',
     pontos: [
-      { id: 'subida-da-serra', rotulo: 'Trilha da subida', tipo: 'lugar', x: 20, y: 66, observacao: 'Cinzas de fogueiras alheias e marcas de bota. A trilha não é mais só de vocês.' },
-      { id: 'pedra-do-vigia', rotulo: 'Pedra do vigia', tipo: 'lugar', x: 40, y: 50, condicao: { rota: 'B' }, observacao: 'Uma pedra alta, boa para vigiar. Edran deixou ali um galho fincado: "aqui não se acende fogo".' },
-      { id: 'boca-da-caverna', rotulo: 'Caverna Muda', tipo: 'porta', x: 62, y: 26, observacao: 'A fenda escura na rocha. Um passo para dentro e o mundo para de fazer barulho.' },
-      { id: 'acampamento-da-serra', rotulo: 'Acampamento', tipo: 'lugar', x: 84, y: 66, condicao: { rota: 'B' }, observacao: 'Um círculo de pedras e as mantas dobradas. Daqui se vê a fenda.' },
+      { id: 'subida-da-serra', rotulo: 'Trilha da subida', tipo: 'lugar', x: 24, y: 76, observacao: 'Cinzas de fogueiras alheias e marcas de bota. A trilha não é mais só de vocês.' },
+      { id: 'pedra-do-vigia', rotulo: 'Pedra do vigia', tipo: 'lugar', x: 26, y: 34, condicao: { rota: 'B' }, observacao: 'Uma pedra alta, boa para vigiar. Edran deixou ali um galho fincado: "aqui não se acende fogo".' },
+      { id: 'boca-da-caverna', rotulo: 'Caverna Muda', tipo: 'porta', x: 83, y: 13, observacao: 'A fenda escura na rocha. Um passo para dentro e o mundo para de fazer barulho.' },
+      { id: 'acampamento-da-serra', rotulo: 'Acampamento', tipo: 'lugar', x: 76, y: 48, condicao: { rota: 'B' }, observacao: 'Um círculo de pedras e as mantas dobradas. Daqui se vê a fenda.' },
       // Cap. VI: o acampamento do mandato aos pés da serra
-      { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 48, y: 74, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.' },
-      { id: 'tenda-de-edran', rotulo: 'Tenda de Edran', tipo: 'pessoa', x: 80, y: 74, condicao: { rota: 'A', vista: 'c06-a-viagem' } },
+      { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 56, y: 64, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.' },
+      { id: 'tenda-de-edran', rotulo: 'Tenda de Edran', tipo: 'pessoa', x: 80, y: 70, condicao: { rota: 'A', vista: 'c06-a-viagem' } },
       // Cap. VII: a forja de Thalvar Kess, na borda do acampamento
-      { id: 'forja-de-thalvar', rotulo: 'Forja do draconiano', tipo: 'pessoa', x: 76, y: 86, condicao: { capitulo: { minimo: 7 } }, observacao: 'O martelo bate num ritmo lento. Ninguém dos soldados chega perto da bigorna.' },
-      { id: 'carroca-de-dunstan', rotulo: 'Carroça de Dunstan', tipo: 'objeto', x: 22, y: 86, condicao: { vista: 'c06-acampamento' }, observacao: 'Sacos de farinha, cordas, uma lona remendada. E migalhas de carvão de desenho.' },
+      { id: 'forja-de-thalvar', rotulo: 'Forja do draconiano', tipo: 'pessoa', x: 84, y: 86, condicao: { capitulo: { minimo: 7 } }, observacao: 'O martelo bate num ritmo lento. Ninguém dos soldados chega perto da bigorna.' },
+      { id: 'carroca-de-dunstan', rotulo: 'Carroça de Dunstan', tipo: 'objeto', x: 42, y: 86, condicao: { vista: 'c06-acampamento' }, observacao: 'Sacos de farinha, cordas, uma lona remendada. E migalhas de carvão de desenho.' },
     ],
   },
   {

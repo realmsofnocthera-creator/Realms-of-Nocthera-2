@@ -835,7 +835,26 @@ Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada im
   trás, para o rosto aparecer. Os arquivos são `retrato-guardiao-<avatar>-<expressao>-v1.webp` (`AVATARES_DO_GUARDIAO`). A tela
   recebe o id do avatar do personagem (`resolveAvatarDefinition`) e escolhe o retrato; sem avatar, fica a silhueta. Um teste
   confere que todo avatar do jogo tem os 6 arquivos. Na prévia, `&avatar=<id>` troca o avatar (o padrão é `barbaro`).
-- **O Cap. IV está com toda a arte.** Depois, os capítulos seguintes.
+- **O Cap. IV está com toda a arte.**
+
+**Capítulo V (14/12/2026; aparências em proposta, a confirmar):**
+
+- **3 fundos novos:**
+  - `caravana`: a praça de Salgueira tomada pelas tendas brancas da caravana de cura, com macas, carroças cobertas e o poço.
+  - `caverna`: o interior da Caverna Muda, com o casulo pálido preso à parede.
+  - `serra`: a encosta da Serra da Caverna Muda ao entardecer, com a trilha, a pedra do vigia, a fenda no alto à direita e o
+    acampamento. Os pontos da Serra foram ajustados à arte. O mesmo fundo ainda serve ao Caminho ao Norte (Cap. XII) e às
+    Montanhas de Althor (Caps. XIII e XIV) até esses capítulos ganharem arte própria.
+  - Os outros lugares do Cap. V (estrada, estação, acampamento, floresta, lanternas e pântano) já tinham arte.
+- **3 personagens novos com as 6 expressões:**
+  - **Rhys:** 19 anos, sardas, cabelo castanho bagunçado, gibão de couro, capa verde grande demais com o broche do cervo da
+    Estação, arco curto.
+  - **Aurelian:** curandeiro de uns 50 anos, cabelo e barba grisalhos, olheiras de quem não descansa, vestes de linho branco com
+    as mangas arregaçadas, estola marfim com um sol pequeno e a bolsa de ataduras. É um homem bondoso e sincero, sem pista nenhuma.
+  - **Corvin:** caçador de uns 40 anos, cicatriz de garra no rosto, barba escura com fios grisalhos, manto de pele de lobo,
+    besta às costas, um colar com um único dente e uma trompa de caça.
+- **Expressões:** 61 das 89 falas do Cap. V foram marcadas (as outras ficam no neutro).
+- O Cap. V está com toda a arte. O próximo é o Cap. VI.
 
 **Nunca gerar vídeo no ElevenLabs.**
 
