@@ -205,6 +205,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'chafariz-do-paco', rotulo: 'Chafariz', tipo: 'lugar', x: 90, y: 40, condicao: { rota: 'A' } },
       { id: 'acampamento-de-konrad', rotulo: 'Acampamento imperial', tipo: 'lugar', x: 84, y: 88, condicao: { capitulo: { minimo: 11 } }, observacao: 'Tendas cinzentas em fileiras retas, fora do alcance das flechas.' },
       { id: 'muralha-de-eldervar', rotulo: 'Muralha', tipo: 'lugar', x: 66, y: 68, condicao: { capitulo: { minimo: 11 } }, observacao: 'Pedra velha, remendada às pressas. Do adarve se vê o acampamento inteiro.' },
+      // lote S9 (NA-11, só Rota A): a padaria da Rua do Forno, na véspera do cerco (só aparece com cena)
+      { id: 'padaria-de-eldervar', rotulo: 'Padaria', tipo: 'porta', x: 12, y: 90, condicao: { rota: 'A', capitulo: { minimo: 11 } } },
     ],
   },
   {
@@ -273,10 +275,13 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     descricao: 'As terras elevadas do noroeste, onde nasce o rio.',
     x: 13,
     y: 12,
-    fundo: 'floresta',
-    aberta: { capitulo: { minimo: 99 } },
+    fundo: 'costelas',
+    // lote S9 (EX-06): os Altos abrem do Dia da Brasa ao fim do Cap. XII
+    aberta: { capitulo: { minimo: 10, maximo: 12 }, vista: 'c10-cinzas' },
     trancada: 'Nada leva você às terras altas, por enquanto.',
-    pontos: [],
+    pontos: [
+      { id: 'arco-de-costelas', rotulo: 'Arco de costelas', tipo: 'lugar', x: 50, y: 40, observacao: 'Costelas enormes saindo do capim, como os arcos de uma igreja sem teto. Fumaça de fogueira entre elas.' },
+    ],
   },
   // ---- Cap. XII: o caminho ao norte (o ponto da estrada escolhida, o último acampamento e o Portão de Neve) ----
   {
@@ -375,6 +380,9 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'estrada-da-aldeia', rotulo: 'Aldeia ao norte', tipo: 'lugar', x: 54, y: 18 },
       { id: 'praca-de-trigalva', rotulo: 'Praça', tipo: 'lugar', x: 12, y: 70 },
       { id: 'capela-selada', rotulo: 'Capela no vale', tipo: 'porta', x: 88, y: 30 },
+      // lote S9 (só aparecem com cena): o mirante dos nomes (EX-07) e a capela da aldeia, com o sino (NA-14)
+      { id: 'mirante-dos-nomes', rotulo: 'Mirante dos Nomes', tipo: 'lugar', x: 30, y: 22 },
+      { id: 'capela-de-trigalva', rotulo: 'Capela da aldeia', tipo: 'porta', x: 80, y: 84 },
     ],
   },
   {
@@ -490,6 +498,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'registro-da-paroquia', rotulo: 'Registro da paróquia', tipo: 'porta', x: 86, y: 30 },
       { id: 'loja-do-cartografo', rotulo: 'Loja do cartógrafo', tipo: 'porta', x: 14, y: 76 },
       { id: 'prensa-de-eldraven', rotulo: 'Prensa', tipo: 'porta', x: 62, y: 80 },
+      // lote S9 (EX-08): a trilha dos contrabandistas de sal (só aparece com cena)
+      { id: 'rota-do-sal', rotulo: 'Trilha do sal', tipo: 'lugar', x: 88, y: 76 },
     ],
   },
 ];

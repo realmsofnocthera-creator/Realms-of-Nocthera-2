@@ -369,6 +369,23 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'forger_alaric', tipo: 'B', capitulo: 10 },
   { id: 'forger_free', tipo: 'B', capitulo: 10 },
   { id: 'forger_burned', tipo: 'B', capitulo: 10 },
+  // lote S9 (Caps. X–XII): EX-06, EX-07, EX-08, NA-11, NA-14
+  { id: 'ex06_found', tipo: 'N', capitulo: 10, maximo: 2 },
+  { id: 'kharven_shelter', tipo: 'B', capitulo: 10 },
+  { id: 'kharven_led', tipo: 'B', capitulo: 10 },
+  { id: 'kharven_bone', tipo: 'B', capitulo: 10 },
+  { id: 'ex07_found', tipo: 'N', capitulo: 10, maximo: 3 },
+  { id: 'ex07_wren_name', tipo: 'E', capitulo: 10, valores: ['left', 'signed', 'copied'] },
+  { id: 'ex08_found', tipo: 'N', capitulo: 10, maximo: 3 },
+  { id: 'salt_caches', tipo: 'N', capitulo: 10, maximo: 6 },
+  { id: 'salt_shared', tipo: 'B', capitulo: 10 },
+  { id: 'salt_caravan', tipo: 'B', capitulo: 10 },
+  { id: 'salt_taken', tipo: 'B', capitulo: 10 },
+  { id: 'siege_morale', tipo: 'E', capitulo: 11, valores: ['alto', 'medio'] },
+  { id: 'siege_requisition', tipo: 'B', capitulo: 11 },
+  { id: 'sacristan_stays', tipo: 'B', capitulo: 10 },
+  { id: 'sacristan_testimony', tipo: 'B', capitulo: 10 },
+  { id: 'sacristan_left', tipo: 'B', capitulo: 10 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

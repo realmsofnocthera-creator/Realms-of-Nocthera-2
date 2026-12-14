@@ -509,6 +509,68 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <Brilho x={30} y={60} r={10} cor="#c05a2a" forca={0.08} />
     </>
   ),
+  // lote S9 (EX-06): o arco de costelas no alto de Kharven, com a fogueira dos refugiados dentro
+  costelas: () => (
+    <>
+      <Ceu de="#0a0e18" para="#3a4458" chao="#2a3424" nivel={62} />
+      {[12, 40, 76, 120, 148].map((x, i) => <R key={x} x={x} y={4 + (i % 3) * 5} w={1} h={1} c="#d8d0b8" />)}
+      <polygon points="0,62 30,48 60,56 100,44 140,54 160,50 160,62" fill="#1e2630" />
+      <R x={0} y={62} w={160} h={28} c="#2a3424" />
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const x = 30 + i * 18;
+        const alt = 34 - Math.abs(i - 2.5) * 6;
+        return (
+          <g key={i}>
+            <polygon points={`${x},70 ${x + 3},70 ${x + 10},${70 - alt} ${x + 8},${68 - alt}`} fill="#d8ccb0" />
+            <polygon points={`${x + 1},70 ${x + 3},70 ${x + 9},${70 - alt}`} fill="#a89a7c" />
+          </g>
+        );
+      })}
+      <R x={24} y={68} w={124} h={4} c="#bcae90" />
+      <polygon points="140,72 156,62 160,72" fill="#d8ccb0" />
+      <R x={76} y={74} w={8} h={3} c="#3a2418" />
+      <polygon points="77,74 80,66 83,74" fill="#e8903a" />
+      <polygon points="79,74 80,70 81,74" fill="#f8d878" />
+      <Brilho x={80} y={70} r={24} cor="#f0a050" forca={0.22} />
+      {[60, 68, 92, 100].map((x) => <R key={x} x={x} y={74} w={4} h={5} c="#1a1814" />)}
+    </>
+  ),
+  // lote S9 (EX-07): o penhasco de pedra clara riscado de nomes, em Trigalva
+  penhasco: () => (
+    <>
+      <Ceu de="#3a4a6a" para="#c8b890" chao="#5a6a3a" nivel={70} />
+      <polygon points="20,0 140,0 150,70 10,70" fill="#c8c0a8" />
+      <polygon points="120,0 140,0 150,70 128,70" fill="#a8a088" />
+      {Array.from({ length: 14 }, (_, i) => i).map((i) => (
+        <R key={i} x={20 + ((i * 37) % 100)} y={6 + ((i * 23) % 56)} w={6 + (i % 4) * 3} h={1} c="#7a7464" />
+      ))}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => <R key={`d${i}`} x={30 + i * 6} y={60 - i * 8} w={8} h={2} c="#9a927c" />)}
+      <R x={96} y={56} w={3} h={3} c="#3a3a3a" />
+      <R x={104} y={58} w={3} h={2} c="#3a3a3a" />
+      <R x={112} y={57} w={3} h={3} c="#3a3a3a" />
+      <R x={0} y={70} w={160} h={20} c="#5a6a3a" />
+      {[50, 58, 64].map((x) => <R key={`f${x}`} x={x} y={68} w={2} h={2} c="#c86a7a" />)}
+    </>
+  ),
+  // lote S9 (NA-11): a padaria da Rua do Forno, em Eldervar, com o forno aceso e o catre da menina
+  padaria: () => (
+    <>
+      <Parede cor="#4a3426" escura="#2a1c14" nivel={62} />
+      <R x={0} y={62} w={160} h={28} c="#3a2a1e" />
+      <R x={92} y={18} w={52} h={44} c="#6a4a36" />
+      <polygon points="100,62 100,40 118,30 136,40 136,62" fill="#2a1a12" />
+      <polygon points="106,62 106,44 118,38 130,44 130,62" fill="#c8602a" />
+      <polygon points="110,62 112,50 118,46 124,50 126,62" fill="#f0b048" />
+      <Brilho x={118} y={52} r={30} cor="#f0903a" forca={0.25} />
+      <R x={10} y={40} w={56} h={3} c="#5a3a24" />
+      {[14, 26, 38, 50].map((x) => <R key={x} x={x} y={36} w={8} h={4} c="#2a1c14" />)}
+      <R x={18} y={64} w={40} h={10} c="#5a4430" />
+      <R x={20} y={62} w={36} h={4} c="#8a7a6a" />
+      <R x={44} y={60} w={8} h={4} c="#c9a886" />
+      <R x={70} y={66} w={12} h={12} c="#c8b898" />
+      <R x={70} y={64} w={12} h={2} c="#8a7a5a" />
+    </>
+  ),
   jardim: () => (
     <>
       <Ceu de="#05070d" para="#1a2433" chao="#14201a" nivel={60} />
@@ -711,7 +773,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   neta: '#8a7a6a', 'primo-de-odo': '#5a7a8a', mascarado: '#d8d0c0', 'irma-de-enfermaria': '#c8c0a8', carcereiro: '#5a4a3a', prefeito: '#7a6a5a',
   carroceiro: '#7a6040', 'menina-da-la': '#c8b898', professor: '#4a4a5a', pastor: '#6a7a4a', 'viuva-do-cao': '#6a5a6a', 'chefe-de-trigalva': '#8a6a3a', lavrador: '#9a8a4a',
   contrabandista: '#5a5a3a', pintora: '#8a5a7a', diretora: '#9a4a3a', 'viuva-do-moleiro': '#7a6a7a', 'dona-do-terreno': '#8a7a5a', 'chefe-da-fronteira': '#6a5a3a', 'cacador-de-escamas': '#4a5a3a', 'mercador-de-escamas': '#a08a4a', 'mestre-de-porto': '#3a4a5a', 'crianca-marcada': '#c8a8a8',
-  'mensageiro-de-eldervar': '#6a5a3a', escriba: '#5a5a6a', 'soldado-ferido': '#4a4a3a', 'mae-do-celeiro': '#7a5a4a', refugiada: '#6a6a5a', intendente: '#3a3a4a', 'capitao-de-eldervar': '#7a6a3a',
+  'mensageiro-de-eldervar': '#6a5a3a', escriba: '#5a5a6a', 'soldado-ferido': '#4a4a3a', 'mae-do-celeiro': '#7a5a4a', refugiada: '#6a6a5a', intendente: '#3a3a4a', 'capitao-de-eldervar': '#7a6a3a', padeira: '#8a6a4a', sacristao: '#5a4a5a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

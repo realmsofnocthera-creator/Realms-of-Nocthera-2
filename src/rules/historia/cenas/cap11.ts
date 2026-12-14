@@ -356,8 +356,21 @@ const CERCO: CenaDaHistoria = {
     { tipo: 'luta', id: 'muralha', inimigo: 'oficial-imperial', texto: 'Um oficial imperial chega ao topo da escada antes dos outros.' },
     { tipo: 'narracao', texto: 'Ele cai. Outros sobem. A manhã inteira é isso: escadas, pedras, gritos, e o som dos tambores que não para.' },
     // eco do PE-10 (O Plano de Ilaria): a lista de quem vendia grão na fronteira (só no texto, proposta)
-    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'ilaria_list' } }, ir: 'lista' }], senao: 'placar' },
+    { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'ilaria_list' } }, ir: 'lista' }], senao: 'pao?' },
     { rotulo: 'lista', tipo: 'narracao', texto: 'Na véspera, Ilaria entregou a Brenna um caderno pequeno: nomes, preços, estradas. Um dos homens do portão norte estava na lista. Esta manhã, ele não está no portão.' },
+    // eco da NA-11 (O Pão de Eldervar): o último saco de farinha (só no texto, proposta)
+    {
+      rotulo: 'pao?',
+      tipo: 'ramo',
+      casos: [
+        { condicao: { vivo: 'brenna', flag: { id: 'siege_morale', igual: 'alto' } }, ir: 'pao-alto' },
+        { condicao: { vivo: 'brenna', flag: { id: 'siege_requisition' } }, ir: 'pao-quartel' },
+      ],
+      senao: 'placar',
+    },
+    { rotulo: 'pao-alto', tipo: 'fala', quem: 'brenna', texto: '(mastigando o último pedaço de pão, de olho na escada) Ninguém aqui está lutando com fome, {apelido:brenna}. (pausa) Isso eu não esqueço.' },
+    { tipo: 'ir', ir: 'placar' },
+    { rotulo: 'pao-quartel', tipo: 'fala', quem: 'brenna', texto: '(sem tirar os olhos do campo) A farinha chegou ao quartel. Obrigada. (pausa) A padeira não veio ver a gente partir o pão.' },
     // SISTEMAS.md 3.3, com base 1 para o placar não ficar negativo: resiste com 4 ou mais (3 na regra), rendição com 2
     // ou 3 (1 ou 2), cai com 1 ou menos (0 ou menos)
     { rotulo: 'placar', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'cerco_pontos', valor: 1 }] },

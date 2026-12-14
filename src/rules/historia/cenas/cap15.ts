@@ -333,6 +333,8 @@ const EPILOGOS: CenaDaHistoria = {
     // Teodor e Aurelian
     ...carta('igreja', [
       [{ vivo: 'teodor', flag: { id: 'teodor_witness' } }, 'Teodor e Aurelian. A dúvida deles se espalha pela Igreja, devagar, de capela em capela.'],
+      // eco da NA-14 (O Sacristão Que Parou de Acreditar): o testemunho de Cuthbert diante de Aurelian
+      [{ flag: { id: 'aurelian_ally' }, ou: [{ flag: { id: 'sacristan_testimony' } }] }, 'Aurelian e um sacristão de Trigalva. Contam o que viram, de capela em capela. Uma diocese pequena deixa de obedecer a Valdren. O sino de Trigalva toca ao meio-dia.'],
       [{ flag: { id: 'aurelian_ally' } }, 'Aurelian. Sozinho na dúvida. Reza pelos que queimaram, em voz alta, de propósito.'],
     ], 'Na Igreja, ninguém duvida em voz alta. Os que duvidavam estão de luto.', 'cassian'),
     // Cassian

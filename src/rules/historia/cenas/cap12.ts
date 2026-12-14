@@ -133,6 +133,14 @@ const ORRUVETH: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Dias de trilha fria. Nos Picos, o vento corta as palavras ao meio antes que cheguem ao outro.' },
     ...se('thalvar', { relacao: { npc: 'thalvar', minimo: 25 } }, [
       { tipo: 'fala', quem: 'thalvar', texto: '(na frente, sem se virar) Pise onde eu piso, {apelido:thalvar}.' },
+    ], 'kharven'),
+    // ecos da EX-06 (A Escada de Kharven): o abrigo nas costelas e a lasca de osso
+    ...se('kharven', { flag: { id: 'kharven_shelter' } }, [
+      { tipo: 'narracao', texto: 'No caminho, vocês dormem no alto de Kharven, dentro das costelas. A criança do Sul tinha razão: você já sabe onde o vento não entra.' },
+    ], 'lasca'),
+    ...se('lasca', { vivo: 'thalvar', flag: { id: 'kharven_bone' } }, [
+      { tipo: 'narracao', texto: 'Na entrada do ninho, Thalvar desembrulha a lasca de osso e a estende a Orruveth com as duas mãos. A anciã a segura muito tempo antes de falar.' },
+      { tipo: 'fala', quem: 'orruveth', texto: 'Um dos que vigiaram. (pausa) Você o trouxe para casa.' },
     ], 'chegada'),
     { rotulo: 'chegada', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'draconian_ally' } }, ir: 'conhece' }], senao: 'recebe' },
     { rotulo: 'conhece', tipo: 'narracao', texto: 'Orruveth já espera na entrada do ninho, com uma banda de draconianos armados. Ela o conhece. Vai com você até o fim.' },
@@ -204,11 +212,20 @@ const ALDEIAS: CenaDaHistoria = {
     { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'mage_families_namar' } }, ir: 'lia' }], senao: 'oswin?' },
     { rotulo: 'lia', tipo: 'narracao', texto: 'Em Namar, entre as vozes da caravana, uma menina com uma luva numa mão só diz o nome da avó que ficou nas Ilhas. Lia. Ela acena para você com a mão boa.' },
     // eco da NA-07 (A Última Colheita): o trigo de Oswin, ou ele mesmo, na caravana
-    { rotulo: 'oswin?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'farmer_left' } }, ir: 'oswin' }, { condicao: { flag: { id: 'farmer_grain' } }, ir: 'trigo' }], senao: 'maren' },
+    { rotulo: 'oswin?', tipo: 'ramo', casos: [{ condicao: { flag: { id: 'farmer_left' } }, ir: 'oswin' }, { condicao: { flag: { id: 'farmer_grain' } }, ir: 'trigo' }], senao: 'sal?' },
     { rotulo: 'oswin', tipo: 'narracao', texto: 'Em Trigalva, um velho de cabelo branco sobe na caravana com uma foice embrulhada num pano. Oswin Barrow. Ele acena para você com a cabeça, como no campo.' },
     { tipo: 'fala', quem: 'lavrador', texto: '{apelido:lavrador}. (ajeitando a foice no colo) Se o Tobin estiver lá em cima, quero que ele veja o pai chegando.' },
-    { tipo: 'ir', ir: 'maren' },
+    { tipo: 'ir', ir: 'sal?' },
     { rotulo: 'trigo', tipo: 'narracao', texto: 'Na saída de Arvend, uma carroça de sacos espera a caravana na estrada, sem dono. Na lona, a carvão: "Trigo cortado. Para quem for ao norte."' },
+    // ecos da EX-08 (A Rota do Sal): o sal dos depósitos e a família de Ivo
+    {
+      rotulo: 'sal?',
+      tipo: 'ramo',
+      casos: [{ condicao: { flag: { id: 'salt_caravan' } }, ir: 'ivo' }, { condicao: { flag: { id: 'salt_caches', minimo: 3 } }, ir: 'sal' }],
+      senao: 'maren',
+    },
+    { rotulo: 'ivo', tipo: 'narracao', texto: 'Ivo e a família andam junto da carroça do sal. O menino conta os sacos toda manhã, como quem cuida de um rebanho.' },
+    { rotulo: 'sal', tipo: 'narracao', texto: 'O sal da trilha velha conserva a carne e o peixe. A caravana cresce a cada aldeia, e ninguém nela passa fome.' },
     ...se('maren', { flag: { id: 'named_wren' } }, [
       { tipo: 'narracao', texto: 'Na última aldeia, alguém alcança a caravana a pé, com uma sacola no ombro. Maren.' },
       { tipo: 'fala', quem: 'maren', texto: 'Quero ver o que levou minha filha.' },
@@ -281,7 +298,19 @@ const FOGUEIRA: CenaDaHistoria = {
     { rotulo: 'rhys-borrowed', tipo: 'fala', quem: 'rhys', texto: '(só para você) Eles cantam o meu nome nas tavernas. Você sabe de quem ele é.' },
     { tipo: 'ir', ir: 'vesemir' },
     { rotulo: 'vesemir', tipo: 'fala', quem: 'vesemir', texto: '(olhando o fogo, não você) {apelido:vesemir}.' },
-    { tipo: 'narracao', texto: 'E lá fora, nas estradas, nas tavernas e nos cartazes, o mundo grita outro nome.' },
+    // eco da EX-07 (O Mirante dos Mil Nomes): o nome que Wren deixou embaixo da coruja
+    {
+      tipo: 'ramo',
+      casos: [
+        { condicao: { vivo: 'maren', flag: { id: 'ex07_wren_name', igual: 'signed' }, ou: [{ flag: { id: 'maren_acompanha' } }] }, ir: 'guarda-maren' },
+        { condicao: { flag: { id: 'ex07_wren_name' } }, ir: 'guarda-vesemir' },
+      ],
+      senao: 'mundo',
+    },
+    { rotulo: 'guarda-maren', tipo: 'fala', quem: 'maren', texto: '(do outro lado do fogo, baixinho) Seu Guarda. (pausa) Passei pelo penhasco de Trigalva. O nome dela está lá, do lado do seu. Obrigada.' },
+    { tipo: 'ir', ir: 'mundo' },
+    { rotulo: 'guarda-vesemir', tipo: 'fala', quem: 'vesemir', texto: '(depois de um tempo) Em Trigalva me falaram de um penhasco. (pausa) Seu Guarda. Também é um nome.' },
+    { rotulo: 'mundo', tipo: 'narracao', texto: 'E lá fora, nas estradas, nas tavernas e nos cartazes, o mundo grita outro nome.' },
     // o nome público (CAP_XII.md 4.4), na ordem do capítulo
     {
       tipo: 'ramo',

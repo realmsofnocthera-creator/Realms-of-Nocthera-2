@@ -526,6 +526,62 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'Dois contratos para o mesmo urso, nas Planícies de Arvend: um de Valdren, que paga em ouro, e um de Eldervar, que paga em pão.',
     conclusao: 'sec-hc05-clareira',
   },
+  // lote S9 (Caps. X–XII): EX-06, EX-07, EX-08, NA-11 (só Rota A, na véspera do cerco) e NA-14
+  {
+    id: 'sec-ex-06',
+    codigo: 'EX-06',
+    titulo: 'A Escada de Kharven',
+    categoria: 'exploracao',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas' },
+    gancho: 'Nos Altos de Kharven, onde nasce o rio, há ossos grandes. Os refugiados do Sul dormem dentro deles.',
+    conclusao: 'sec-ex06-escada',
+  },
+  {
+    id: 'sec-ex-07',
+    codigo: 'EX-07',
+    titulo: 'O Mirante dos Mil Nomes',
+    categoria: 'exploracao',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas' },
+    gancho: 'Em Trigalva, um penhasco onde a gente escreve quem não quer esquecer.',
+    conclusao: 'sec-ex07-mirante',
+  },
+  {
+    id: 'sec-ex-08',
+    codigo: 'EX-08',
+    titulo: 'A Rota do Sal',
+    categoria: 'exploracao',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas', relacao: { npc: 'piers', minimo: 10 } },
+    gancho: 'Piers conhece seis depósitos de sal escondidos nos morros, do tempo do contrabando. O Sul vai precisar.',
+    conclusao: 'sec-ex08-rota',
+  },
+  {
+    id: 'sec-na-11',
+    codigo: 'NA-11',
+    titulo: 'O Pão de Eldervar',
+    categoria: 'narrativa',
+    abre: 11,
+    ate: 11,
+    condicao: { rota: 'A', vista: 'c11-konrad', naoVista: 'c11-cerco' },
+    gancho: 'Na véspera do cerco, uma padaria de Eldervar tem o forno aceso e a porta fechada.',
+    conclusao: 'sec-na11-pao',
+  },
+  {
+    id: 'sec-na-14',
+    codigo: 'NA-14',
+    titulo: 'O Sacristão Que Parou de Acreditar',
+    categoria: 'narrativa',
+    abre: 10,
+    ate: 12,
+    condicao: { vista: 'c10-cinzas' },
+    gancho: 'O sino da capela de Trigalva não toca ao meio-dia há nove dias.',
+    conclusao: 'sec-na14-sino',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));
@@ -597,6 +653,24 @@ export const VERBETES_DA_HISTORIA: readonly Verbete[] = [
     titulo: 'A Fera Queimada',
     texto:
       'Um cervo-real das planícies, do tamanho de um cavalo de tração, com metade do corpo cauterizado por tochas. Depois da queda de Reth, rondava a estrada de Arvend e investia contra tudo o que viesse do lado da fumaça. Os refugiados o chamavam de "a coisa queimada".',
+  },
+  {
+    id: 'ossos-de-kharven',
+    titulo: 'Os Ossos de Kharven',
+    texto:
+      'No alto dos Altos de Kharven, onde nasce o rio, um esqueleto de dragão muito antigo está deitado no capim. As costelas sobem como arcos, e os refugiados do Sul dormem dentro delas. O osso é morno, mesmo de noite. Thalvar diz que não é o primeiro dragão: é um dos que vigiaram antes.',
+  },
+  {
+    id: 'mirante-dos-nomes',
+    titulo: 'O Mirante dos Mil Nomes',
+    texto:
+      'Um penhasco de pedra clara perto de Trigalva, riscado de cima a baixo com os nomes de quem não se quer esquecer. Os mais antigos são da Era de Prata: o costume é mais velho que a Igreja e que o Império. Num canto baixo, uma criança desenhou bichos e deu nome a cada um.',
+  },
+  {
+    id: 'rota-do-sal',
+    titulo: 'A Rota do Sal',
+    texto:
+      'Seis depósitos escondidos nos morros de Eldraven, do tempo em que o sal pagava taxa até de passar na estrada. Os contrabandistas anotavam tudo num livro de passagem: quem, quanto, para onde. A última entrada não tem peso: só o nome de uma criança que também passou.',
   },
   {
     id: 'urso-de-ferro',

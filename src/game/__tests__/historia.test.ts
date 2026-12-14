@@ -2281,3 +2281,109 @@ describe('Modo História: missões secundárias (lote S8: PE-12, NA-10, IN-09, I
     expect(() => jogar(jogar(semCorvin, 'sec-hc05-contratos', []), 'sec-hc05-clareira', ['c', 'd'])).toThrow();
   });
 });
+
+describe('Modo História: missões secundárias (lote S9: EX-06, EX-07, EX-08, NA-11, NA-14)', () => {
+  const situacao = (e: EstadoDaHistoria, codigo: string) => visaoDaHistoria(e).diario.find((d) => d.codigo === codigo)?.situacao;
+  const comFlags = (e: EstadoDaHistoria, flags: Record<string, string | number | boolean>) => ({ ...e, flags: { ...e.flags, ...flags } });
+  const depoisDasCinzas = (rota: 'A' | 'B') => {
+    const r = rota === 'A' ? ROTEIRO_A10 : ROTEIRO_B10;
+    return jogarLista(ateOCap10(rota), r.slice(0, r.findIndex(([c]) => c === 'c10-teodor')));
+  };
+  const antesDe = (id: string) => jogarLista(ateOCap11('A'), ROTEIRO_A11.slice(0, ROTEIRO_A11.findIndex(([c]) => c === id)));
+  const comRelacao = (e: EstadoDaHistoria, npc: string, valor: number) => ({ ...e, relacoes: { ...e.relacoes, [npc]: { ...e.relacoes[npc], valor } } });
+  const comPiers = (e: EstadoDaHistoria) => comRelacao(e, 'piers', 12);
+
+  it('EX-06, EX-07 e NA-14 abrem depois das cinzas nas duas rotas; EX-08 pede a confiança de Piers; Kharven abre até o Cap. XII', () => {
+    for (const c of ['EX-06', 'EX-07', 'EX-08', 'NA-14']) expect(situacao(ateOCap10('A'), c), c).toBeUndefined();
+    for (const rota of ['A', 'B'] as const) {
+      const e = depoisDasCinzas(rota);
+      for (const c of ['EX-06', 'EX-07', 'NA-14']) expect(situacao(e, c), `${rota} ${c}`).toBe('disponivel');
+      expect(situacao(comPiers(e), 'EX-08'), rota).toBe('disponivel');
+      expect(situacao(comRelacao(e, 'piers', 5), 'EX-08'), rota).toBeUndefined();
+      expect(visaoDaHistoria(e).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta, rota).toBe(true);
+    }
+    expect(visaoDaHistoria(ateOCap10('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta).toBe(false);
+    expect(visaoDaHistoria(ateOCap13('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta).toBe(false);
+    expect(situacao(ateOCap13('A'), 'EX-07')).not.toBe('disponivel');
+  });
+
+  it('EX-06: duas descobertas; ficar dá Laço e o abrigo aparece a caminho de Orruveth; a lasca depende da amizade de Thalvar', () => {
+    const e = depoisDasCinzas('A');
+    const ficou = jogar(e, 'sec-ex06-escada', ['b', 'a']);
+    expect(ficou.flags).toMatchObject({ ex06_found: 2, kharven_shelter: true });
+    expect(ficou.tendenciaSecundaria.laco).toBe(1);
+    expect(ficou.verbetes).toContain('ossos-de-kharven');
+    expect(textosDaCena(e, 'sec-ex06-escada', ['b', 'a'])).toContain('É um dos que vigiaram antes');
+    expect(textosDaCena(comFlags(e, { ex04_found: 1 }), 'sec-ex06-escada', ['b', 'a'])).toContain('um olho aberto sobre uma raiz');
+    const amigo = comRelacao(e, 'thalvar', 20);
+    const lasca = jogar(amigo, 'sec-ex06-escada', ['c', 'c']);
+    expect(lasca.flags.kharven_bone).toBe(true);
+    expect(valorDaRelacao(lasca, 'thalvar')).toBe(20 + 1 + 2);
+    const frio = comRelacao(e, 'thalvar', 6);
+    const ofendido = jogar(frio, 'sec-ex06-escada', ['a', 'c']);
+    expect(ofendido.flags.kharven_bone).toBe(false);
+    expect(valorDaRelacao(ofendido, 'thalvar')).toBe(4);
+    const orr = jogar(ateOCap12('A'), 'c12-partida', ['b']);
+    expect(textosDaCena(comFlags(orr, { kharven_shelter: true, kharven_bone: true }), 'c12-orruveth', ['a'])).toContain('Você o trouxe para casa');
+    expect(textosDaCena(comFlags(orr, { kharven_shelter: true }), 'c12-orruveth', ['a'])).toContain('dentro das costelas');
+    expect(textosDaCena(orr, 'c12-orruveth', ['a'])).not.toContain('costelas');
+  });
+
+  it('EX-07: três descobertas; copiar pede o caderno de Wren; na fogueira, "Seu Guarda" com Maren ou com Vesemir', () => {
+    const e = depoisDasCinzas('B');
+    const assinou = jogar(e, 'sec-ex07-mirante', ['a', 'b']);
+    expect(assinou.flags).toMatchObject({ ex07_found: 3, ex07_wren_name: 'signed' });
+    expect(assinou.tendenciaSecundaria.laco).toBe(1);
+    expect(() => jogar(comFlags(e, { wren_notebook: false }), 'sec-ex07-mirante', ['a', 'c'])).toThrow();
+    expect(jogar(comFlags(e, { wren_notebook: true }), 'sec-ex07-mirante', ['c', 'c']).flags.ex07_wren_name).toBe('copied');
+    const ald = jogar(jogar(ateOCap12('A'), 'c12-partida', ['d']), 'c12-aldeias', []);
+    expect(textosDaCena(comFlags(ald, { ex07_wren_name: 'signed' }), 'c12-fogueira', [])).toContain('O nome dela está lá, do lado do seu');
+    expect(textosDaCena(comFlags(ald, { ex07_wren_name: 'left' }), 'c12-fogueira', [])).toContain('Também é um nome');
+    expect(textosDaCena(ald, 'c12-fogueira', [])).not.toContain('Seu Guarda');
+  });
+
+  it('EX-08: os seis depósitos ou o mais fundo enchem a caravana; trazer a família põe Ivo nas aldeias', () => {
+    const e = comPiers(depoisDasCinzas('A'));
+    const seis = jogar(e, 'sec-ex08-rota', ['a', 'b']);
+    expect(seis.flags).toMatchObject({ ex08_found: 3, salt_caches: 6, salt_caravan: true });
+    expect(seis.tendenciaSecundaria.laco).toBe(1);
+    expect(jogar(e, 'sec-ex08-rota', ['c', 'c']).flags).toMatchObject({ salt_caches: 3, salt_taken: true });
+    const ald = jogar(ateOCap12('A'), 'c12-partida', ['d']);
+    expect(textosDaCena(comFlags(ald, { salt_caches: 3, salt_caravan: true }), 'c12-aldeias', [])).toContain('Ivo e a família');
+    expect(textosDaCena(comFlags(ald, { salt_caches: 3 }), 'c12-aldeias', [])).toContain('ninguém nela passa fome');
+    expect(textosDaCena(comFlags(ald, { farmer_left: true, salt_caches: 6 }), 'c12-aldeias', [])).toContain('ninguém nela passa fome');
+    expect(textosDaCena(ald, 'c12-aldeias', [])).not.toContain('sal');
+  });
+
+  it('NA-11: só na Rota A, entre Konrad e o cerco; Brenna lembra do pão na muralha', () => {
+    const c11 = antesDe('c11-konrad');
+    expect(situacao(c11, 'NA-11')).toBeUndefined();
+    const vespera = jogar(c11, 'c11-konrad', ROTEIRO_A11.find(([c]) => c === 'c11-konrad')![1]);
+    expect(situacao(vespera, 'NA-11')).toBe('disponivel');
+    expect(situacao(ateOCap12('A'), 'NA-11')).not.toBe('disponivel');
+    expect(situacao(ateOCap12('B'), 'NA-11')).toBeUndefined();
+    const todos = jogar(vespera, 'sec-na11-pao', ['a', 'a']);
+    expect(todos.flags.siege_morale).toBe('alto');
+    expect(todos.tendenciaSecundaria.laco).toBe(1);
+    expect(valorDaRelacao(todos, 'padeira')).toBe(12);
+    expect(jogar(vespera, 'sec-na11-pao', ['b', 'c']).flags.siege_requisition).toBe(true);
+    const cerco = antesDe('c11-cerco');
+    expect(textosDaCena(comFlags(cerco, { siege_morale: 'alto' }), 'c11-cerco', ['lutou'])).toContain('Ninguém aqui está lutando com fome');
+    expect(textosDaCena(comFlags(cerco, { siege_requisition: true }), 'c11-cerco', ['lutou'])).toContain('A farinha chegou ao quartel');
+    expect(textosDaCena(cerco, 'c11-cerco', ['lutou'])).not.toContain('farinha');
+  });
+
+  it('NA-14: o testemunho pede Aurelian aliado e vira um cisma pequeno no epílogo', () => {
+    const e = depoisDasCinzas('A');
+    const fica = jogar(e, 'sec-na14-sino', ['c', 'a']);
+    expect(fica.flags.sacristan_stays).toBe(true);
+    expect(fica.tendenciaSecundaria.laco).toBe(1);
+    expect(valorDaRelacao(fica, 'sacristao')).toBe(12);
+    expect(() => jogar(comFlags(e, { aurelian_ally: false }), 'sec-na14-sino', ['a', 'b'])).toThrow();
+    expect(jogar(comFlags(e, { aurelian_ally: true }), 'sec-na14-sino', ['a', 'b']).flags.sacristan_testimony).toBe(true);
+    const antes = jogarLista(ateOCap15('A'), ROTEIRO_A15.slice(0, 2));
+    const semTeodor = { ...antes, flags: { ...antes.flags, teodor_witness: false, aurelian_ally: true } };
+    expect(textosDaCena(comFlags(semTeodor, { sacristan_testimony: true }), 'c15-epilogos', [])).toContain('Uma diocese pequena deixa de obedecer');
+    expect(textosDaCena(semTeodor, 'c15-epilogos', [])).not.toContain('diocese');
+  });
+});

@@ -124,6 +124,9 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'refugiada', nome: 'Nan Shaw', inicial: 10, apelido: 'caçador', cor: '#6a6a5a' },
   { id: 'intendente', nome: 'Intendente Albrecht Voss', inicial: 8, apelido: 'mercenário', cor: '#3a3a4a' },
   { id: 'capitao-de-eldervar', nome: 'Capitão Harlan Reed', inicial: 10, apelido: 'Guardião', cor: '#7a6a3a' },
+  // lote S9: a padeira de Eldervar (NA-11) e o sacristão de Trigalva (NA-14); nomes são proposta
+  { id: 'padeira', nome: 'Elsa Corbin', inicial: 10, apelido: 'moço', cor: '#8a6a4a' },
+  { id: 'sacristao', nome: 'Cuthbert Lane', inicial: 10, apelido: 'viajante', cor: '#5a4a5a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));
