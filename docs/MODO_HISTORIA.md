@@ -762,6 +762,23 @@ Pedido do Yuri em 14/12/2026 ("Pode seguir", depois do lote S10). As cinco ficam
 
 ## 6. Arte que falta (toda a atual é provisória, desenhada por código)
 
+**Arte final em colagem de papel (14/12/2026, prova de estilo a aprovar):** o Yuri pediu que a arte do Modo História seja
+toda em papel (skill `papercraft`). Só o Modo História muda; o resto do jogo continua em pixel art. O fluxo:
+
+1. Gerar a imagem no ElevenLabs (`gpt-image-2.5-sunburst`, 16:9), usando 2 ou 3 imagens da galeria do papercraft como
+   referência de estilo. Os fundos ficam em diorama visto de cima, a 40–55°. Os retratos são bustos com o fundo transparente.
+2. Tratar o retrato: limpar o alfa (corte em 128) e recortar. Converter tudo para webp.
+3. Instalar em `public/images/historia/`, com a versão no nome (`fundo-<id>-vN.webp`, `retrato-<quem>-vN.webp`, por causa do cache de um ano).
+4. Registrar em `IMAGEM_DO_FUNDO` e `IMAGEM_DO_RETRATO` (`src/components/historia/ArteDaHistoria.tsx`).
+
+Quem não tem imagem continua com o desenho em SVG. Um teste confere que cada imagem existe e aponta para um fundo ou personagem conhecido.
+
+A prova de estilo tem duas peças: o fundo `estacao` (a Estação de Velária ao anoitecer) e o retrato do Godric. A aparência
+dele é uma proposta: cerca de 55 anos, cabelo grisalho para trás, barba com fios brancos, óculos redondos e casaco de campo
+marrom com a alça da bolsa.
+
+**Nunca gerar vídeo no ElevenLabs.**
+
 - **Mapa do continente** de Vhaldoria (as cinco áreas, com a costa e os mares).
 - **Mapa do Sul** com as localidades (Estação, Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar, Charcos de Namar, Altos de Kharven).
 - **Ilustrações das localidades**, em 3/4, 16:9, com espaço para os pontos: Estação de Velária (pátio), Acampamento, Floresta de Velária, Salgueira, Estrada para Eldervar, Eldervar (a cidade e o paço), Charcos de Namar.

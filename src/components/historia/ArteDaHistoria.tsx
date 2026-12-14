@@ -827,7 +827,28 @@ const CENAS: Record<string, () => React.ReactElement> = {
 export const FUNDOS_DA_HISTORIA: readonly string[] = Object.keys(CENAS);
 
 /** Ilustração provisória de uma localidade ou cena (preenche o pai, 16:9). */
+/**
+ * Arte final em colagem de papel (skill papercraft, pedido do Yuri em 14/12/2026): fundos e retratos que já têm imagem.
+ * O nome leva a versão (cache de um ano). Quem não está aqui continua com o desenho provisório em SVG.
+ */
+export const IMAGEM_DO_FUNDO: Record<string, string> = {
+  estacao: '/images/historia/fundo-estacao-v1.webp',
+};
+export const IMAGEM_DO_RETRATO: Record<string, string> = {
+  godric: '/images/historia/retrato-godric-v1.webp',
+};
+
 export function FundoDaHistoria({ fundo, escuro = 0 }: { fundo: string; escuro?: number }) {
+  const imagem = IMAGEM_DO_FUNDO[fundo];
+  if (imagem) {
+    return (
+      <div className="absolute inset-0" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imagem} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+        {escuro > 0 && <div className="absolute inset-0" style={{ background: '#000', opacity: escuro }} />}
+      </div>
+    );
+  }
   const Cena = CENAS[fundo] ?? CENAS.floresta;
   return (
     <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" className="absolute inset-0 w-full h-full" aria-hidden>
@@ -856,6 +877,14 @@ const COR_DO_RETRATO: Record<string, string> = {
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */
 export function RetratoDaHistoria({ quem, nome, lado = 'esquerda' }: { quem: string; nome: string; lado?: 'esquerda' | 'direita' }) {
+  const imagem = IMAGEM_DO_RETRATO[quem];
+  if (imagem) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={imagem} alt={nome} draggable={false} className="w-full h-full object-contain object-bottom"
+        style={{ transform: lado === 'direita' ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 4px 6px rgba(20,10,30,0.55))' }} />
+    );
+  }
   const cor = COR_DO_RETRATO[quem] ?? '#5a5a5a';
   const escura = misturar(cor, '#000000', 0.45);
   const pele = quem === 'guardiao' ? '#3a3530' : '#c9a886';
