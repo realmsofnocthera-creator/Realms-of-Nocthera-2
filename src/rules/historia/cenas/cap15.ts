@@ -368,7 +368,14 @@ const EPILOGOS: CenaDaHistoria = {
     ], 'Nocthera. Evelyne, isolada, observa.', 'nythara'),
     ...carta('nythara', [
       [{ flag: { id: 'morvaria_debt' } }, 'Nythara. As Morvárias ainda não cobraram a dívida. Mas mandaram dizer que lembram.'],
-    ], 'Nythara. O véu continua fechado. Ninguém deve nada às Morvárias.', 'poupados'),
+    ], 'Nythara. O véu continua fechado. Ninguém deve nada às Morvárias.', 'lanternas'),
+    // eco da NA-16 (Lanternas para os Mortos): em Namar, as lanternas na água
+    ...carta('lanternas', [
+      [{ flag: { id: 'lantern_wren' } }, 'Em Namar, a cada inverno, alguém põe na água uma lanterna baixa, na altura de uma criança. É a que você acendeu por Wren.'],
+      [{ flag: { id: 'lantern_kaldrun' } }, 'Em Namar, a cada inverno, uma lanterna desce o rio por um dragão. Os pescadores não sabem por quê, e acendem assim mesmo.'],
+      [{ flag: { id: 'lantern_edran' } }, 'Em Namar, a cada inverno, uma lanterna desce o rio por Edran e pelos que partiram antes dele.'],
+      [{ flag: { id: 'lantern_none' } }, 'Em Namar, a cada inverno, uma lanterna desce o rio sem nome nenhum. Dizem que é a que brilha mais firme.'],
+    ], null, 'poupados'),
     // os contratos de caça: as criaturas poupadas (`eco_spared`) só aparecem aqui (SEC_CONTRATOS.md)
     ...carta('poupados', [
       [{ flag: { id: 'eco_spared', minimo: 1 } }, 'Nas estradas do Sul, os caçadores contam de um Guardião que deixava certos bichos passarem. Alguns quadros de contratos ganharam uma linha nova, a carvão: "Ver antes se não é mãe."'],

@@ -143,6 +143,25 @@ const PALAVRAS: CenaDaHistoria = {
     ], 'rhys'),
     ...se('rhys', { flag: { id: 'caminho', igual: 'pantano' }, vivo: 'rhys' }, [
       { tipo: 'fala', quem: 'rhys', texto: 'Eu quero ser lembrado.' },
+    ], 'cabra'),
+    // ecos do lote S11 (HC-07, EX-09, EX-10): a cabra, as raízes e a torre de sinais
+    ...se('cabra', { flag: { id: 'caminho', igual: 'dragoes' }, ou: [{ flag: { id: 'goat_driven' } }, { flag: { id: 'goat_hidden' } }] }, [
+      { tipo: 'narracao', texto: 'Orruveth passa por você e toca o seu ombro com dois dedos, sem parar. Na língua dos Picos, é obrigado.' },
+    ], 'cabra-costas'),
+    ...se('cabra-costas', { flag: { id: 'caminho', igual: 'dragoes' }, ou: [{ flag: { id: 'goat_hunted' } }] }, [
+      { tipo: 'narracao', texto: 'Orruveth, quando chega a vez dela, vira as costas para você e fala com os outros.' },
+    ], 'raizes'),
+    ...se('raizes', { flag: { id: 'roots_rest' } }, [
+      { tipo: 'narracao', texto: 'Os que ouviam a Chamada sobem com os olhos limpos. A noite nas raízes ainda está neles, como um copo de água no estômago.' },
+    ], 'amostra'),
+    ...se('amostra', { flag: { id: 'roots_sample' }, ou: [{ flag: { id: 'caminho', igual: 'dragoes' } }] }, [
+      { tipo: 'narracao', texto: 'Orruveth olha a lasca de raiz pendurada no seu cinto e não diz nada. Não precisa.' },
+    ], 'sinal'),
+    ...se('sinal', { vista: 'sec-ex10-torre' }, [
+      { tipo: 'narracao', texto: 'O Norte não respondeu. Lá embaixo, na torre apagada, alguém disse isso antes de você: "Eu mandei o aviso. Ninguém respondeu."' },
+    ], 'sinaleiro'),
+    ...se('sinaleiro', { flag: { id: 'tower_kept' } }, [
+      { tipo: 'fala', quem: 'sinaleiro', texto: '(com as mãos ainda azuis) Desta vez alguém vai responder. Eu fico olhando daqui.' },
     ], 'vesemir'),
     { rotulo: 'vesemir', tipo: 'narracao', texto: 'Vesemir não diz nada. Anda na frente, mais rápido do que precisa.' },
   ],
@@ -179,6 +198,16 @@ const ANEL: CenaDaHistoria = {
     ], 'tam'),
     ...se('tam', { flag: { id: 'bellboy_anchored' } }, [
       { tipo: 'narracao', texto: 'O zumbido chama também "Tam". Lá atrás, perto dos pilares, o menino aperta as orelhas. Você responde por ele, alto: "Aqui." O nome dele volta para o lado de cá.' },
+    ], 'fonte'),
+    // ecos do lote S11 (EX-11 e NA-16): a fonte que não congela e as lanternas do pinheiro
+    ...se('fonte', { flag: { id: 'fount_rested' } }, [
+      { tipo: 'narracao', texto: 'Você já ouviu essas vozes, à beira de uma água que não gelava. Lá, respondeu a cada uma. Aqui, o zumbido não acha onde se agarrar.' },
+    ], 'sono'),
+    ...se('sono', { flag: { id: 'fount_drunk' } }, [
+      { tipo: 'narracao', texto: 'O sono que a água da fonte segurou chega agora, de uma vez. As pálpebras pesam. O zumbido fica macio, convidativo.' },
+    ], 'lanternas'),
+    ...se('lanternas', { ou: [{ flag: { id: 'lantern_wren' } }, { flag: { id: 'lantern_kaldrun' } }, { flag: { id: 'lantern_edran' } }, { flag: { id: 'lantern_none' } }] }, [
+      { tipo: 'narracao', texto: 'Entre os nomes, lá embaixo na encosta, pontos de luz: as lanternas do pinheiro, ainda acesas. Daqui, parecem mais perto do que estão.' },
     ], 'escolha'),
     {
       rotulo: 'escolha',

@@ -342,6 +342,11 @@ export const ROTEIRO_SECUNDARIAS: Readonly<Record<string, RespostaDaCena[]>> = {
   'sec-hc06-gigante': ['a', 'a'],
   'sec-in10-caravana': [['xicaras', 'pegadas'], 'a', 'b'],
   'sec-na15-estalagem': ['b', 'b'],
+  'sec-hc07-cabra': ['c', 'b'],
+  'sec-ex09-raizes': ['a', 'a'],
+  'sec-ex10-torre': ['a', 'a'],
+  'sec-ex11-fonte': ['a', 'a'],
+  'sec-na16-lanternas': ['c'],
 };
 
 /** Joga cenas de missões depois do roteiro principal (com as respostas de `ROTEIRO_SECUNDARIAS`). */

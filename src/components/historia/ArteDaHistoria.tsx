@@ -622,6 +622,84 @@ const CENAS: Record<string, () => React.ReactElement> = {
       <R x={146} y={58} w={1} h={10} c="#1a1a16" />
     </>
   ),
+  // EX-09: raízes mornas saindo da neve, com flores de gelo e um bicho dormindo encostado
+  raizes: () => (
+    <>
+      <Ceu de="#101828" para="#5a6a7a" chao="#c8d0d8" nivel={48} />
+      <polygon points="0,48 30,26 54,40 80,20 108,38 134,24 160,36 160,48" fill="#3a4250" />
+      <R x={0} y={48} w={160} h={42} c="#c8d0d8" />
+      {Array.from({ length: 5 }, (_, i) => <R key={i} x={0} y={54 + i * 7} w={160} h={1} c="#b4bcc6" />)}
+      <polygon points="10,70 40,58 80,62 120,54 150,60 150,66 118,62 82,70 42,66 12,76" fill="#3a2a1e" />
+      <polygon points="30,84 60,72 96,76 140,70 140,75 98,82 62,80 32,90" fill="#2e2016" />
+      <R x={40} y={58} w={40} h={1} c="#5a4430" />
+      <R x={62} y={72} w={34} h={1} c="#4a3626" />
+      <R x={118} y={57} w={1} h={5} c="#8a7a6a" />
+      <Brilho x={80} y={64} r={22} cor="#f0b060" forca={0.12} />
+      {[[24, 66], [58, 58], [104, 56], [76, 72], [128, 70]].map(([x, y]) => (
+        <g key={x}><R x={x} y={y - 3} w={1} h={3} c="#d8f0ff" /><R x={x - 1} y={y - 4} w={3} h={1} c="#eaf8ff" /></g>
+      ))}
+      <R x={94} y={66} w={6} h={3} c="#e8e8e8" />
+      <R x={98} y={64} w={2} h={2} c="#e8e8e8" />
+    </>
+  ),
+  // EX-10: a última torre de sinais, na crista nevada, com o farol apagado
+  sinais: () => (
+    <>
+      <Ceu de="#0e1424" para="#4a5464" chao="#b8c0c8" nivel={62} />
+      <polygon points="0,62 26,44 50,52 76,36 110,50 140,40 160,48 160,62" fill="#2e3440" />
+      <R x={0} y={62} w={160} h={28} c="#b8c0c8" />
+      <polygon points="40,90 66,62 94,62 120,90" fill="#a4acb6" />
+      <R x={68} y={14} w={24} h={50} c="#5a5a5a" />
+      {Array.from({ length: 6 }, (_, i) => <R key={i} x={68} y={20 + i * 8} w={24} h={1} c="#44444a" />)}
+      <R x={64} y={10} w={32} h={5} c="#6a6a6a" />
+      <R x={72} y={2} w={16} h={8} c="#3a3a3e" />
+      <R x={76} y={4} w={8} h={5} c="#1a1a1c" />
+      <R x={74} y={50} w={6} h={14} c="#1a1814" />
+      <R x={84} y={28} w={4} h={5} c="#0e0e10" />
+      <R x={64} y={9} w={32} h={1} c="#e0e8f0" />
+      <polygon points="92,64 100,40 102,40 96,64" fill="#e0e6ec" />
+      <R x={108} y={66} w={2} h={6} c="#3a3a3a" />
+      <R x={106} y={64} w={6} h={2} c="#8a1e1e" />
+    </>
+  ),
+  // EX-11: a bacia de pedra com água quente que fumega no meio do gelo
+  fonte: () => (
+    <>
+      <Ceu de="#0a1020" para="#3a4a60" chao="#aab4c0" nivel={50} />
+      <polygon points="0,50 36,30 64,42 96,22 128,40 160,30 160,50" fill="#242c3a" />
+      <R x={0} y={50} w={160} h={40} c="#aab4c0" />
+      <polygon points="40,70 56,62 104,62 120,70 104,80 56,80" fill="#5a5a60" />
+      <polygon points="48,70 60,65 100,65 112,70 100,76 60,76" fill="#2a6a7a" />
+      <R x={62} y={68} w={30} h={1} c="#4a9aaa" />
+      <Brilho x={80} y={66} r={16} cor="#e0f0ff" forca={0.1} />
+      {[[62, 0], [72, 2], [82, 1], [92, 3], [100, 0]].map(([x, d]) => (
+        <g key={x}>
+          {Array.from({ length: 6 }, (_, n) => <rect key={n} x={x + ((n + d) % 3) - 1} y={60 - n * 3 - d} width={1} height={3} fill="#e8f0f8" opacity={0.5 - n * 0.07} />)}
+        </g>
+      ))}
+      <R x={104} y={74} w={8} h={1} c="#2a2a2e" />
+      <R x={30} y={76} w={4} h={2} c="#f08040" />
+      <Brilho x={32} y={74} r={6} cor="#f0a040" forca={0.4} />
+    </>
+  ),
+  // NA-16: o pinheiro no fim da trilha do último vilarejo, com as lanternas penduradas
+  pinheiro: () => (
+    <>
+      <Ceu de="#05070e" para="#1e2638" chao="#8a94a4" nivel={58} />
+      <polygon points="0,58 30,40 60,50 96,30 130,46 160,38 160,58" fill="#161c28" />
+      <R x={0} y={58} w={160} h={32} c="#8a94a4" />
+      {[[10, 50], [24, 54], [136, 52]].map(([x, y]) => <g key={x}><R x={x} y={y} w={10} h={8} c="#3a3a40" /><polygon points={`${x - 1},${y} ${x + 5},${y - 5} ${x + 11},${y}`} fill="#d8dee6" /><R x={x + 3} y={y + 3} w={2} h={2} c="#e8b050" /></g>)}
+      <Arvore x={96} base={82} alt={74} cor="#14281e" tronco="#2a1a10" />
+      <Arvore x={96} base={70} alt={50} cor="#1a3226" tronco="#2a1a10" />
+      {[[84, 64], [104, 60], [90, 52], [100, 44], [94, 36], [110, 70], [80, 72]].map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <R x={x} y={y} w={2} h={3} c="#fcd34d" />
+          <Brilho x={x + 1} y={y + 1} r={6} cor="#fcd34d" forca={0.4} />
+        </g>
+      ))}
+      <polygon points="40,90 60,64 66,64 56,90" fill="#a0aab8" />
+    </>
+  ),
   caverna: () => (
     <>
       <R x={0} y={0} w={160} h={90} c="#08080a" />
@@ -773,7 +851,7 @@ const COR_DO_RETRATO: Record<string, string> = {
   neta: '#8a7a6a', 'primo-de-odo': '#5a7a8a', mascarado: '#d8d0c0', 'irma-de-enfermaria': '#c8c0a8', carcereiro: '#5a4a3a', prefeito: '#7a6a5a',
   carroceiro: '#7a6040', 'menina-da-la': '#c8b898', professor: '#4a4a5a', pastor: '#6a7a4a', 'viuva-do-cao': '#6a5a6a', 'chefe-de-trigalva': '#8a6a3a', lavrador: '#9a8a4a',
   contrabandista: '#5a5a3a', pintora: '#8a5a7a', diretora: '#9a4a3a', 'viuva-do-moleiro': '#7a6a7a', 'dona-do-terreno': '#8a7a5a', 'chefe-da-fronteira': '#6a5a3a', 'cacador-de-escamas': '#4a5a3a', 'mercador-de-escamas': '#a08a4a', 'mestre-de-porto': '#3a4a5a', 'crianca-marcada': '#c8a8a8',
-  'mensageiro-de-eldervar': '#6a5a3a', escriba: '#5a5a6a', 'soldado-ferido': '#4a4a3a', 'mae-do-celeiro': '#7a5a4a', refugiada: '#6a6a5a', intendente: '#3a3a4a', 'capitao-de-eldervar': '#7a6a3a', padeira: '#8a6a4a', sacristao: '#5a4a5a', estalajadeira: '#6a5a6a',
+  'mensageiro-de-eldervar': '#6a5a3a', escriba: '#5a5a6a', 'soldado-ferido': '#4a4a3a', 'mae-do-celeiro': '#7a5a4a', refugiada: '#6a6a5a', intendente: '#3a3a4a', 'capitao-de-eldervar': '#7a6a3a', padeira: '#8a6a4a', sacristao: '#5a4a5a', estalajadeira: '#6a5a6a', sinaleiro: '#4a5a7a',
 };
 
 /** Retrato provisório: busto em blocos, com a cor do personagem. */

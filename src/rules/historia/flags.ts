@@ -406,6 +406,25 @@ export const FLAGS_DA_HISTORIA: readonly DefinicaoDeFlag[] = [
   { id: 'inn_name', tipo: 'B', capitulo: 12 },
   { id: 'inn_blank', tipo: 'B', capitulo: 12 },
   { id: 'inn_chosen', tipo: 'B', capitulo: 12 },
+  // lote S11 (Caps. XIII–XIV): HC-07, EX-09, EX-10, EX-11, NA-16
+  { id: 'hc07_clues', tipo: 'N', capitulo: 13, maximo: 2 },
+  { id: 'goat_hunted', tipo: 'B', capitulo: 13 },
+  { id: 'goat_driven', tipo: 'B', capitulo: 13 },
+  { id: 'goat_hidden', tipo: 'B', capitulo: 13 },
+  { id: 'ex09_found', tipo: 'N', capitulo: 13, maximo: 3 },
+  { id: 'roots_rest', tipo: 'B', capitulo: 13 },
+  { id: 'roots_sample', tipo: 'B', capitulo: 13 },
+  { id: 'ex10_found', tipo: 'N', capitulo: 13, maximo: 3 },
+  { id: 'tower_kept', tipo: 'B', capitulo: 13 },
+  { id: 'tower_north', tipo: 'B', capitulo: 13 },
+  { id: 'tower_south', tipo: 'B', capitulo: 13 },
+  { id: 'ex11_found', tipo: 'N', capitulo: 13, maximo: 3 },
+  { id: 'fount_rested', tipo: 'B', capitulo: 13 },
+  { id: 'fount_drunk', tipo: 'B', capitulo: 13 },
+  { id: 'lantern_wren', tipo: 'B', capitulo: 13 },
+  { id: 'lantern_kaldrun', tipo: 'B', capitulo: 13 },
+  { id: 'lantern_edran', tipo: 'B', capitulo: 13 },
+  { id: 'lantern_none', tipo: 'B', capitulo: 13 },
 ];
 
 export const FLAGS_DA_HISTORIA_MAP: Readonly<Record<string, DefinicaoDeFlag>> = Object.fromEntries(FLAGS_DA_HISTORIA.map((f) => [f.id, f]));

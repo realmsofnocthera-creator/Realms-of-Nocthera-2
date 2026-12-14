@@ -643,6 +643,65 @@ export const MISSOES_SECUNDARIAS: readonly MissaoSecundaria[] = [
     gancho: 'Uma estalagem na estrada do norte onde ninguém diz o próprio nome na porta.',
     conclusao: 'sec-na15-estalagem',
   },
+  // lote S11 (Cap. XIII; a EX-11 vai até o Anel, no Cap. XIV)
+  {
+    id: 'sec-hc-07',
+    codigo: 'HC-07',
+    titulo: 'A Cabra-de-Pedra',
+    categoria: 'contrato',
+    abre: 13,
+    ate: 13,
+    condicao: { vista: 'c13-lamento', naoVista: 'c14-pira', ou: [{ flag: { id: 'caminho', igual: 'imperial' } }, { flag: { id: 'caminho', igual: 'dragoes' } }] },
+    gancho: 'Soldados da Grande Caça cercam na encosta uma criatura de pele de pedra.',
+    conclusao: 'sec-hc07-cabra',
+  },
+  {
+    id: 'sec-ex-09',
+    codigo: 'EX-09',
+    titulo: 'As Raízes Expostas',
+    categoria: 'exploracao',
+    abre: 13,
+    ate: 13,
+    condicao: { vista: 'c13-lamento', naoVista: 'c14-pira', ou: [{ flag: { id: 'caminho', igual: 'dragoes' } }, { flag: { id: 'caminho', igual: 'aldeias' } }] },
+    gancho: 'Umas formas escuras saem da neve, e a neve não para em cima delas.',
+    conclusao: 'sec-ex09-raizes',
+  },
+  {
+    id: 'sec-ex-10',
+    codigo: 'EX-10',
+    titulo: 'A Última Torre de Sinais',
+    categoria: 'exploracao',
+    abre: 13,
+    ate: 13,
+    condicao: { vista: 'c13-lamento', naoVista: 'c14-pira', flag: { id: 'caminho', igual: 'imperial' } },
+    gancho: 'Um posto de sinais da Grande Caça, com o farol apagado.',
+    conclusao: 'sec-ex10-torre',
+  },
+  {
+    id: 'sec-ex-11',
+    codigo: 'EX-11',
+    titulo: 'A Fonte Que Não Congela',
+    categoria: 'exploracao',
+    abre: 13,
+    ate: 14,
+    condicao: { vista: 'c13-lamento', naoVista: 'c14-anel' },
+    gancho: 'A um dia do Anel, dizem, há uma água que não congela.',
+    conclusao: 'sec-ex11-fonte',
+  },
+  {
+    id: 'sec-na-16',
+    codigo: 'NA-16',
+    titulo: 'Lanternas para os Mortos',
+    categoria: 'narrativa',
+    abre: 13,
+    ate: 13,
+    condicao: {
+      vista: 'c13-lamento', naoVista: 'c14-pira',
+      ou: [{ flag: { id: 'caminho', igual: 'aldeias' }, vivo: 'bram' }, { flag: { id: 'morvaria_debt' } }, { flag: { id: 'gruta_lantern' } }],
+    },
+    gancho: 'No último vilarejo antes da subida, um pinheiro com pregos no tronco até onde o braço alcança.',
+    conclusao: 'sec-na16-lanternas',
+  },
 ];
 
 export const MISSOES_SECUNDARIAS_MAP: Readonly<Record<string, MissaoSecundaria>> = Object.fromEntries(MISSOES_SECUNDARIAS.map((m) => [m.id, m]));
@@ -750,6 +809,30 @@ export const VERBETES_DA_HISTORIA: readonly Verbete[] = [
     titulo: 'O Siluro de Elaris',
     texto:
       'O maior peixe da Bacia: uma fêmea velha, cega de um olho, do tamanho de uma balsa. Desova entre as raízes do cais desde antes de Odo nascer. Com o rio mais raso e o fundo coberto pelos cascos antigos, as raízes do cais são o último lugar fundo do trecho.',
+  },
+  {
+    id: 'cabra-de-pedra',
+    titulo: 'A Cabra-de-Pedra',
+    texto:
+      'Uma cabra dos Picos maior que um cavalo, com a pele coberta por uma crosta de xisto contra a neve e os bichos grandes. Come musgo e o capim das dobras mornas da encosta. Os vigias a deixam pastar no Anel; os soldados do sol a tomam por Caída.',
+  },
+  {
+    id: 'raizes-expostas',
+    titulo: 'As Raízes Expostas',
+    texto:
+      'Nas Montanhas de Althor, raízes da Grande Árvore afloram da neve, mornas ao toque. Flores de gelo crescem em volta, e os bichos pequenos dormem encostados nelas. Ali a Chamada não alcança, mas só por uma noite. Uma delas tem um corte velho, de ferro, que se fechou sozinho.',
+  },
+  {
+    id: 'ultimo-sinal-de-reth',
+    titulo: 'O Último Sinal de Reth',
+    texto:
+      'A cadeia de torres de sinais ia de Reth às Montanhas de Althor. A última mensagem de Reth: "Cruzaram. Não são tropas de fronteira. Trazem clérigos." A resposta de Valdren chegou nove dias depois, numa linha que a umidade tornou ilegível.',
+  },
+  {
+    id: 'fonte-que-nao-congela',
+    titulo: 'A Fonte Que Não Congela',
+    texto:
+      'A um dia do Anel, uma bacia de pedra com água quente que nunca gela. É o único lugar das montanhas onde o zumbido da Chamada cessa; quem dorme ali sonha com as vozes que lhe deram um nome. Os vigias a evitam: um vigia precisa ouvir.',
   },
 ];
 

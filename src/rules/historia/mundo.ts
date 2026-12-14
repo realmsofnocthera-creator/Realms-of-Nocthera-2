@@ -327,6 +327,12 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'primeira-fila', rotulo: 'A primeira fila', tipo: 'pessoa', x: 72, y: 44, condicao: { capitulo: { maximo: 13 } } },
       { id: 'borda-da-bacia', rotulo: 'Borda da bacia', tipo: 'pessoa', x: 22, y: 76, condicao: { capitulo: { maximo: 13 } } },
       { id: 'turibulos', rotulo: 'Fumaça na encosta', tipo: 'lugar', x: 78, y: 78, condicao: { capitulo: { maximo: 13 } } },
+      // missões secundárias do lote S11 (só aparecem quando há cena)
+      { id: 'cascos-na-neve', rotulo: 'Cascos na neve', tipo: 'lugar', x: 88, y: 22, condicao: { capitulo: { maximo: 13 } } },
+      { id: 'raizes-expostas', rotulo: 'Raízes na neve', tipo: 'lugar', x: 44, y: 40, condicao: { capitulo: { maximo: 13 } } },
+      { id: 'torre-de-sinais', rotulo: 'Torre de sinais', tipo: 'lugar', x: 52, y: 14, condicao: { capitulo: { maximo: 13 } } },
+      { id: 'ultimo-vilarejo', rotulo: 'Último vilarejo', tipo: 'lugar', x: 46, y: 88, condicao: { capitulo: { maximo: 13 } } },
+      { id: 'fonte-quente', rotulo: 'Água que fumega', tipo: 'lugar', x: 90, y: 60, condicao: { capitulo: { maximo: 14 } } },
       // Cap. XIV: a pira e a subida ao Anel
       { id: 'pira-dos-chamados', rotulo: 'A pira', tipo: 'lugar', x: 50, y: 70, condicao: { capitulo: { minimo: 14, maximo: 14 } } },
       { id: 'antes-do-anel', rotulo: 'A última subida', tipo: 'pessoa', x: 24, y: 52, condicao: { capitulo: { minimo: 14, maximo: 14 } } },

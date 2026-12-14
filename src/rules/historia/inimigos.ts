@@ -46,6 +46,7 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   { id: 'urso-de-ferro', nome: 'O urso-de-ferro', categoriaCorporal: 'feral', vida: 1.2, ataque: 0.8 },
   // lote S10: o gigante de lama dos Charcos (HC-06), quando o Guardião escolhe matá-lo; números: proposta, a confirmar
   { id: 'gigante-de-lama', nome: 'O gigante de lama', categoriaCorporal: 'amorfo', vida: 1.3, ataque: 0.8 },
+  { id: 'cabra-de-pedra', nome: 'A cabra-de-pedra', categoriaCorporal: 'rochoso', vida: 1.2, ataque: 0.7 },
   { id: 'soldado-da-vanguarda', nome: 'Soldado da vanguarda', categoriaCorporal: 'sombrio', elementoAtaque: 'fogo', vida: 0.9, ataque: 0.8 },
 ];
 

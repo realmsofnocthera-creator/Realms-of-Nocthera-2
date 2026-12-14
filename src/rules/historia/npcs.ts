@@ -129,6 +129,8 @@ export const NPCS_DA_HISTORIA: readonly NpcDaHistoria[] = [
   { id: 'sacristao', nome: 'Cuthbert Lane', inicial: 10, apelido: 'viajante', cor: '#5a4a5a' },
   // lote S10: a estalajadeira da estrada do norte (NA-15); nome é proposta
   { id: 'estalajadeira', nome: 'Hilde Brask', inicial: 10, apelido: 'Neve', cor: '#6a5a6a' },
+  // lote S11: o sinaleiro da última torre (EX-10, FIG-29); nome é proposta
+  { id: 'sinaleiro', nome: 'Aldo Krenn', inicial: 10, apelido: 'senhor', cor: '#4a5a7a' },
 ];
 
 export const NPCS_DA_HISTORIA_MAP: Readonly<Record<string, NpcDaHistoria>> = Object.fromEntries(NPCS_DA_HISTORIA.map((n) => [n.id, n]));

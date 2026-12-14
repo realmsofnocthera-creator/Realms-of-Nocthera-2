@@ -32,6 +32,11 @@ import { CENAS_DE_NA13 } from './na13';
 import { CENAS_DE_HC06 } from './hc06';
 import { CENAS_DE_IN10 } from './in10';
 import { CENAS_DE_NA15 } from './na15';
+import { CENAS_DE_HC07 } from './hc07';
+import { CENAS_DE_EX09 } from './ex09';
+import { CENAS_DE_EX10 } from './ex10';
+import { CENAS_DE_EX11 } from './ex11';
+import { CENAS_DE_NA16 } from './na16';
 import { CENAS_DE_HC01 } from './hc01';
 import { CENAS_DE_HC03 } from './hc03';
 import { CENAS_DE_IN02 } from './in02';
@@ -57,7 +62,7 @@ import { CENAS_DE_PE14 } from './pe14';
 
 export * from './missoes';
 
-/** As cenas das missões secundárias já no jogo (lote S1: as do Cap. IV nas duas rotas; S2: IN-04, NA-01, NA-04, PE-07; S3: IN-03, PE-09, PE-11, IN-01, PE-13; S4: PE-06, PE-02, PE-03, PE-05, PE-08, IN-08; S5: IN-02, PE-14, HC-03, NA-09, EX-03; S6: NA-06, IN-05, HC-02, EX-05, EX-02, EX-04, NA-07; S7: NA-08, NA-05, PE-01, PE-04, PE-10, IN-06, IN-11, PE-15; S8: PE-12, NA-10, IN-09, IN-07, HC-04, HC-05; S9: EX-06, EX-07, EX-08, NA-11, NA-14; S10: NA-12, NA-13, HC-06, IN-10, NA-15).
+/** As cenas das missões secundárias já no jogo (lote S1: as do Cap. IV nas duas rotas; S2: IN-04, NA-01, NA-04, PE-07; S3: IN-03, PE-09, PE-11, IN-01, PE-13; S4: PE-06, PE-02, PE-03, PE-05, PE-08, IN-08; S5: IN-02, PE-14, HC-03, NA-09, EX-03; S6: NA-06, IN-05, HC-02, EX-05, EX-02, EX-04, NA-07; S7: NA-08, NA-05, PE-01, PE-04, PE-10, IN-06, IN-11, PE-15; S8: PE-12, NA-10, IN-09, IN-07, HC-04, HC-05; S9: EX-06, EX-07, EX-08, NA-11, NA-14; S10: NA-12, NA-13, HC-06, IN-10, NA-15; S11: HC-07, EX-09, EX-10, EX-11, NA-16).
  * A ordem decide qual cena aparece primeiro quando duas dividem o ponto: a PE-06 vem cedo porque fecha no fim do Cap. VIII. */
 export const CENAS_DAS_SECUNDARIAS: readonly CenaDaHistoria[] = [
   ...CENAS_DE_EX01,
@@ -115,4 +120,9 @@ export const CENAS_DAS_SECUNDARIAS: readonly CenaDaHistoria[] = [
   ...CENAS_DE_HC06,
   ...CENAS_DE_IN10,
   ...CENAS_DE_NA15,
+  ...CENAS_DE_HC07,
+  ...CENAS_DE_EX09,
+  ...CENAS_DE_EX10,
+  ...CENAS_DE_EX11,
+  ...CENAS_DE_NA16,
 ];

@@ -2500,3 +2500,118 @@ describe('Modo História: missões secundárias (lote S10: NA-12, NA-13, HC-06, 
     expect(textosDaCena(antes, 'c15-epilogos', [])).not.toContain('estalagem');
   });
 });
+
+describe('Modo História: missões secundárias (lote S11: HC-07, EX-09, EX-10, EX-11, NA-16)', () => {
+  const situacao = (e: EstadoDaHistoria, codigo: string) => visaoDaHistoria(e).diario.find((d) => d.codigo === codigo)?.situacao;
+  const comFlags = (e: EstadoDaHistoria, flags: Record<string, string | number | boolean>) => ({ ...e, flags: { ...e.flags, ...flags } });
+  // Rota A segue pela Rota dos Dragões; Rota B, pelo Pântano
+  const depoisDoLamento = (rota: 'A' | 'B') => jogar(ateOCap13(rota), 'c13-lamento', ['a']);
+  const naEstrada = (caminho: string) => comFlags(depoisDoLamento('A'), { caminho });
+  const palavras = (rota: 'A' | 'B') => jogarLista(ateOCap14(rota), (rota === 'A' ? ROTEIRO_A14 : ROTEIRO_B14).slice(0, 1));
+  const anel = () => jogarLista(ateOCap14('A'), ROTEIRO_A14.slice(0, ROTEIRO_A14.findIndex(([c]) => c === 'c14-anel')));
+
+  it('abrem depois do lamento, cada uma na sua estrada, e fecham na pira; a EX-11 vai até o Anel', () => {
+    expect(situacao(ateOCap13('A'), 'EX-11')).toBeUndefined();
+    const dragoes = depoisDoLamento('A');
+    expect(dragoes.flags.caminho).toBe('dragoes');
+    for (const c of ['HC-07', 'EX-09', 'EX-11']) expect(situacao(dragoes, c), c).toBe('disponivel');
+    for (const c of ['EX-10', 'NA-16']) expect(situacao(dragoes, c), c).toBeUndefined();
+    const imperial = naEstrada('imperial');
+    for (const c of ['HC-07', 'EX-10']) expect(situacao(imperial, c), c).toBe('disponivel');
+    expect(situacao(imperial, 'EX-09')).toBeUndefined();
+    expect(situacao(naEstrada('aldeias'), 'EX-09')).toBe('disponivel');
+    expect(situacao(depoisDoLamento('B'), 'HC-07')).toBeUndefined();
+    const pira = palavras('A');
+    expect(situacao(pira, 'HC-07')).not.toBe('disponivel');
+    expect(situacao(pira, 'EX-11')).toBe('disponivel');
+    expect(situacao(jogar(anel(), 'c14-anel', ['b']), 'EX-11')).not.toBe('disponivel');
+    const ponto = visaoDaHistoria(dragoes).localidades.find((l) => l.id === 'montanhas-de-althor')!.pontos;
+    expect(ponto.find((p) => p.id === 'cascos-na-neve')?.cena?.id).toBe('sec-hc07-cabra');
+    expect(ponto.find((p) => p.id === 'torre-de-sinais')).toBeUndefined();
+  });
+
+  it('HC-07: entregar a cabra é luta na arena; afugentar ou esconder poupa; Orruveth lembra na subida', () => {
+    const e = depoisDoLamento('A');
+    const pendente = executarCena(CENAS_DA_HISTORIA_MAP['sec-hc07-cabra'], e, ['c', 'a']);
+    expect(pendente.passos.at(-1)).toMatchObject({ tipo: 'luta', inimigo: 'cabra-de-pedra' });
+    const cacada = jogar(e, 'sec-hc07-cabra', ['c', 'a', 'lutou']);
+    expect(cacada.flags).toMatchObject({ hc07_clues: 2, goat_hunted: true });
+    expect(cacada.tendenciaSecundaria.poder).toBe(1);
+    expect(cacada.verbetes).toContain('cabra-de-pedra');
+    const poupou = jogar(e, 'sec-hc07-cabra', ['b', 'c']);
+    expect(poupou.flags).toMatchObject({ hc07_clues: 1, goat_hidden: true });
+    expect(poupou.flags.eco_spared).toBe(((e.flags.eco_spared as number | undefined) ?? 0) + 1);
+    expect(valorDaRelacao(poupou, 'orruveth')).toBe(valorDaRelacao(e, 'orruveth') + 1);
+    expect(() => jogar(e, 'sec-hc07-cabra', ['a', 'b'])).toThrow();
+    const imp = naEstrada('imperial');
+    expect(valorDaRelacao(jogar(imp, 'sec-hc07-cabra', ['a', 'b']), 'cassian')).toBe(valorDaRelacao(imp, 'cassian'));
+    const p = palavras('A');
+    expect(textosDaCena(comFlags(p, { goat_driven: true }), 'c14-palavras', [])).toContain('obrigado');
+    expect(textosDaCena(comFlags(p, { goat_hunted: true }), 'c14-palavras', [])).toContain('vira as costas');
+    expect(textosDaCena(p, 'c14-palavras', [])).not.toContain('obrigado');
+  });
+
+  it('EX-09: três descobertas; a amostra dá Saber só na Rota A e ofende Orruveth; o descanso aparece na subida', () => {
+    const e = depoisDoLamento('A');
+    const amostra = jogar(e, 'sec-ex09-raizes', ['c', 'b']);
+    expect(amostra.flags).toMatchObject({ ex09_found: 3, roots_sample: true });
+    expect(amostra.tendenciaSecundaria.saber).toBe(1);
+    expect(valorDaRelacao(amostra, 'orruveth')).toBe(valorDaRelacao(e, 'orruveth') - 2);
+    expect(amostra.verbetes).toContain('raizes-expostas');
+    const b = { ...naEstrada('aldeias'), rota: 'B' as const };
+    expect(jogar(b, 'sec-ex09-raizes', ['d', 'b']).tendenciaSecundaria.saber).toBe(b.tendenciaSecundaria.saber);
+    expect(jogar(e, 'sec-ex09-raizes', ['a', 'a']).flags.roots_rest).toBe(true);
+    expect(textosDaCena(comFlags(palavras('A'), { roots_rest: true }), 'c14-palavras', [])).toContain('olhos limpos');
+    expect(textosDaCena(e, 'sec-ex09-raizes', ['a', 'c'])).toContain('primeiro vigia segurou o selo');
+  });
+
+  it('EX-10: o sinaleiro e o último sinal de Reth; o livro vai a quem o Guardião escolher', () => {
+    const e = naEstrada('imperial');
+    const kept = jogar(e, 'sec-ex10-torre', ['c', 'a']);
+    expect(kept.flags).toMatchObject({ ex10_found: 3, tower_kept: true });
+    expect(kept.tendenciaSecundaria.laco).toBe(1);
+    expect(valorDaRelacao(kept, 'sinaleiro')).toBe(12);
+    expect(kept.verbetes).toContain('ultimo-sinal-de-reth');
+    expect(jogar(e, 'sec-ex10-torre', ['a', 'b']).tendenciaSecundaria.poder).toBe(1);
+    expect(jogar(e, 'sec-ex10-torre', ['b', 'c']).flags.tower_south).toBe(true);
+    expect(textosDaCena(e, 'sec-ex10-torre', ['a', 'd'])).toContain('Trazem clérigos.');
+    const p = palavras('A');
+    const comTorre = { ...comFlags(p, { tower_kept: true }), vistas: [...p.vistas, 'sec-ex10-torre'] };
+    expect(textosDaCena(comTorre, 'c14-palavras', [])).toContain('Eu mandei o aviso. Ninguém respondeu.');
+    expect(textosDaCena(comTorre, 'c14-palavras', [])).toContain('Desta vez alguém vai responder');
+    expect(textosDaCena(p, 'c14-palavras', [])).not.toContain('Eu mandei o aviso');
+  });
+
+  it('EX-11: o sonho dos nomes; dormir ao lado da fonte firma a resposta no Anel', () => {
+    const e = depoisDoLamento('B');
+    const dormiu = jogar(e, 'sec-ex11-fonte', ['b', 'a']);
+    expect(dormiu.flags).toMatchObject({ ex11_found: 3, fount_rested: true });
+    expect(dormiu.tendenciaSecundaria.laco).toBe(1);
+    expect(dormiu.verbetes).toContain('fonte-que-nao-congela');
+    expect(jogar(e, 'sec-ex11-fonte', ['a', 'b']).flags.fount_drunk).toBe(true);
+    expect(textosDaCena(e, 'sec-ex11-fonte', ['a', 'c'])).toMatch(/E, por último, baixinho, "[^{]+\."/);
+    const a = anel();
+    expect(textosDaCena(comFlags(a, { fount_rested: true }), 'c14-anel', ['b'])).toContain('não acha onde se agarrar');
+    expect(textosDaCena(comFlags(a, { fount_drunk: true }), 'c14-anel', ['b'])).toContain('O sono');
+    expect(textosDaCena(a, 'c14-anel', ['b'])).not.toContain('água que não gelava');
+  });
+
+  it('NA-16: pede Bram, a lanterna das Morvárias ou a da gruta; a lanterna brilha no Anel e em Namar', () => {
+    expect(situacao(naEstrada('aldeias'), 'NA-16')).toBe('disponivel');
+    expect(situacao(comFlags(depoisDoLamento('B'), { morvaria_debt: true }), 'NA-16')).toBe('disponivel');
+    expect(situacao(comFlags(depoisDoLamento('A'), { gruta_lantern: true }), 'NA-16')).toBe('disponivel');
+    const e = naEstrada('aldeias');
+    const wren = jogar(e, 'sec-na16-lanternas', ['a']);
+    expect(wren.flags.lantern_wren).toBe(true);
+    expect(wren.tendenciaSecundaria.laco).toBe(1);
+    const ninguem = jogar(e, 'sec-na16-lanternas', ['d']);
+    expect(ninguem.flags.lantern_none).toBe(true);
+    expect(ninguem.tendenciaSecundaria.laco).toBe(0);
+    expect(textosDaCena(e, 'sec-na16-lanternas', ['c'])).toContain('a lanterna na água');
+    expect(textosDaCena(comFlags(anel(), { lantern_none: true }), 'c14-anel', ['b'])).toContain('as lanternas do pinheiro');
+    expect(textosDaCena(anel(), 'c14-anel', ['b'])).not.toContain('lanternas do pinheiro');
+    const antes = jogarLista(ateOCap15('A'), ROTEIRO_A15.slice(0, 2));
+    expect(textosDaCena(comFlags(antes, { lantern_wren: true }), 'c15-epilogos', [])).toContain('na altura de uma criança');
+    expect(textosDaCena(antes, 'c15-epilogos', [])).not.toContain('lanterna desce o rio');
+  });
+});
