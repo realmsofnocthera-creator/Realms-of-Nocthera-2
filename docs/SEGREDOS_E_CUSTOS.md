@@ -13,6 +13,10 @@ trouxer uma chave ou senha (gitleaks, no CI).
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_PUBLIC_URL` | Conta, balde e endereço público das imagens | Não | Variáveis do Cloud Run | Só muda se o armazenamento mudar. |
 | `TURNSTILE_SECRET_KEY` | Chave secreta do anti-bot (Cloudflare Turnstile) | **Sim** | Variáveis do Cloud Run | No Cloudflare, Turnstile > o site > Rotacionar chave secreta; trocar no Cloud Run e publicar. |
 | `TURNSTILE_SITE_KEY` | Chave pública do anti-bot (vai para o navegador) | Não | Variáveis do Cloud Run | Junto com a secreta, se o site for recriado. |
+| `MERCADOPAGO_ACCESS_TOKEN` | Credencial de produção do Mercado Pago (cria o pagamento e consulta o pagamento no aviso) | **Sim** | Variáveis do Cloud Run | No painel do Mercado Pago (Suas integrações > a aplicação > Credenciais de produção): gerar um token novo, trocar no Cloud Run, publicar e só então revogar o antigo. |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Segredo que assina os avisos de pagamento (webhook) | **Sim** | Variáveis do Cloud Run | No painel do Mercado Pago (Suas integrações > Webhooks > a assinatura secreta): gerar de novo, trocar no Cloud Run e publicar. |
+| `URL_DO_SITE` | Endereço público do jogo (https), usado para o Mercado Pago avisar e devolver o jogador | Não | Variáveis do Cloud Run | Só muda se o endereço do jogo mudar. |
+| `PAGAMENTOS_MODO` | `mercadopago` liga o dinheiro real; `teste` liga a compra de mentira (só em desenvolvimento); vazio desliga as compras | Não | Variáveis do Cloud Run | **Nunca usar `teste` em produção** (entrega sem pagar). |
 | `MESTRE_DONO_UIDS` | Quem é Dono do Painel do Mestre | Não é senha, mas é sensível | Variáveis do Cloud Run | Editar a lista no Cloud Run e publicar. |
 | `CSP_FRAME_ANCESTORS` | Quem pode mostrar o jogo dentro de um iframe | Não | Variáveis do Cloud Run (opcional) | — |
 | Acesso do servidor ao Firebase | Conta de serviço do próprio Cloud Run (sem arquivo de chave) | — | Google Cloud | Não há chave para vazar; o acesso é o papel da conta de serviço. |

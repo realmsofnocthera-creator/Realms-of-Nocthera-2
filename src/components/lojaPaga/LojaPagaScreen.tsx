@@ -123,13 +123,29 @@ function CompraProvider({ tokenFresco, children, aoMudar }: { tokenFresco: Token
   }, [tokenFresco]);
   useEffect(() => {
     void carregar();
+    // de volta do Mercado Pago: a entrega vem pelo aviso do servidor, que pode demorar alguns segundos
+    const volta = new URLSearchParams(window.location.search).get('pagamento');
+    if (!volta) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (volta === 'falhou') return aoMudar({ texto: 'O pagamento não foi concluído. Nada foi cobrado.', erro: true });
+    aoMudar({ texto: volta === 'ok' ? 'Pagamento recebido! Seus itens chegam em instantes.' : 'Pagamento pendente. Os itens chegam assim que ele for confirmado (Pix leva alguns minutos).', erro: false });
+    const tentativas = [3000, 6000, 12000, 24000].map((ms) => setTimeout(() => void carregar(), ms));
+    return () => tentativas.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregar]);
   const comprar = useCallback(
     async (produto: string) => {
       setOcupado(true);
       const r = await chamarCompras(tokenFresco, { produto });
       setOcupado(false);
-      if (r.ok) aoMudar({ texto: `${String(r.dados.nome ?? 'Compra')} confirmada`, linhas: Array.isArray(r.dados.recebido) ? (r.dados.recebido as string[]) : [], erro: false });
+      const destino = typeof r.dados.checkoutUrl === 'string' ? r.dados.checkoutUrl : null;
+      if (r.ok && destino) {
+        // dinheiro real: leva o jogador ao pagamento do Mercado Pago (só aceita endereço do próprio Mercado Pago)
+        if (/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.br)?\//.test(destino)) {
+          aoMudar({ texto: 'Abrindo o pagamento...', erro: false });
+          window.location.assign(destino);
+        } else aoMudar({ texto: 'Não foi possível abrir o pagamento agora.', erro: true });
+      } else if (r.ok) aoMudar({ texto: `${String(r.dados.nome ?? 'Compra')} confirmada`, linhas: Array.isArray(r.dados.recebido) ? (r.dados.recebido as string[]) : [], erro: false });
       else aoMudar({ texto: String(r.dados.error ?? 'Não foi possível comprar agora.'), erro: true });
       await carregar();
     },

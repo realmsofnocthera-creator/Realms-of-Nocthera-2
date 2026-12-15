@@ -13,7 +13,7 @@ import { PASSES, type PasseId } from './passes';
 
 export type EstadoDoPedido = 'criado' | 'pago' | 'estornado' | 'cancelado';
 
-export const PROVEDORES = ['teste'] as const;
+export const PROVEDORES = ['teste', 'mercadopago'] as const;
 export type ProvedorDePagamento = (typeof PROVEDORES)[number];
 
 export interface PacoteDeDiamantes {

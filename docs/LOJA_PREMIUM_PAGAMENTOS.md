@@ -1,0 +1,43 @@
+# Loja Premium: compras com dinheiro real
+
+Estado em 15/12/2026. Decisões do Yuri: o provedor é o **Mercado Pago** (Pix e cartão); a Vaga Extra, a Expansão da Mochila e os cosméticos entram agora; o estorno também vale para cosméticos (o item sai da conta e do que está equipado). Números novos abaixo são **proposta, a confirmar**.
+
+## 1. O que já dá para comprar
+
+| Produto | Regra | Estorno |
+|---|---|---|
+| Diamantes (6 pacotes), Pacote do Iniciante, Pacotes mensais, Passes | Já existiam (provedor de teste); agora também pelo Mercado Pago | Já existia: tira o que entregou; o que já foi gasto vira dívida de Diamantes |
+| **Vaga Extra de Expedição** (R$ 9,99) | +1 vaga por 30 dias (o dia da compra conta); comprar de novo antes do fim soma mais 30; **nunca passa de 5 vagas** (se a maestria já dá as 5, a compra é recusada); se a vaga acaba com uma expedição nela, essa ainda pode ser coletada | Tira os 30 dias do fim; sem nada antes, a vaga some |
+| **Expansão da Mochila** (10 pacotes, R$ 2,99 a R$ 11,99) | Em ordem, +20 espaços por pacote, **nas três mochilas (cartas, armas e armaduras)**: proposta, a confirmar (o plano deixava "qual mochila" em aberto); soma com os +20 do VIP 3; o pacote conta no gasto do VIP | Tira um pacote; o que já passou do limite continua com o jogador (só não dá para guardar mais) |
+| **Cosméticos** (molduras, avatares, efeitos, auras, skins, decorações) | Cada item só 1 vez; um item de cada tipo pode ficar equipado | Tira só os itens daquela compra e desequipa |
+| **Conjuntos** (Raro, Épico, Lendário, 25% de desconto) | Entrega todos os itens do Conjunto. **Se o jogador já tem algum item dele, a compra é recusada** (para não pagar de novo por algo que já tem): ele compra os que faltam avulsos | Tira os itens do Conjunto |
+
+Ainda **em breve**: o **Passe do Iniciante** (R$ 14,99), porque o que ele entrega por dia continua sem definição.
+
+## 2. O Mercado Pago
+
+1. O jogador toca em "Comprar" (a tela pede um segundo toque para confirmar). O servidor cria o pedido (`criado`) e uma preferência de pagamento; a tela leva o jogador ao Mercado Pago.
+2. O Mercado Pago avisa o servidor em `POST /api/compras/mercadopago`. O aviso **só vale com a assinatura certa** (HMAC-SHA256 com o segredo do webhook, até 10 minutos de idade). **Mesmo assim o servidor não confia no corpo**: consulta o pagamento na API do Mercado Pago e confere status `approved`, moeda BRL, valor igual ao do pedido e o pedido (a referência `uid:pedido` vem do próprio pagamento).
+3. Entrega e estorno são idempotentes: o mesmo aviso chegando de novo não entrega duas vezes. Reembolso ou contestação (`refunded`, `charged_back`) estorna o pedido.
+4. O pedido cancelado por excesso de pedidos abertos (limite de 5) **ainda entrega** se o dinheiro entrou.
+5. Se o dinheiro entrou mas a regra não deixa entregar (ex.: dois pagamentos do mesmo pacote), nada é entregue e o log registra `mercadopago.pago_sem_entrega` com o pedido e o pagamento, para reembolsar pelo painel do Mercado Pago.
+6. Ao Mercado Pago vão só o nome do produto, o valor e a referência interna; nenhum dado pessoal do jogador.
+
+O modo de teste (entrega na hora) **não funciona** quando o ambiente está em `mercadopago`.
+
+## 3. Para abrir ao público (checklist)
+
+1. Conta do Mercado Pago com a aplicação criada (Checkout Pro) e as **credenciais de produção** (as de teste servem antes).
+2. No Cloud Run: `PAGAMENTOS_MODO=mercadopago`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`, `URL_DO_SITE` (https). Nada disso entra no código nem no chat.
+3. No painel do Mercado Pago, em Webhooks: URL `https://<site>/api/compras/mercadopago`, evento **Pagamentos**; copiar a assinatura secreta para a variável acima.
+4. Primeiro com as credenciais de **teste** e usuários de teste do Mercado Pago: comprar um pacote, ver a entrega, reembolsar e ver o estorno.
+5. Ligar a **Loja VIP** no Painel do Mestre (ela nasce desligada).
+6. Termos de uso, política de reembolso e o direito de arrependimento (7 dias, Código de Defesa do Consumidor) revisados por quem entende do assunto antes de vender.
+
+## 4. O que ainda falta (antes de vender cosméticos)
+
+- **Os cosméticos ainda não aparecem no jogo.** Comprar e equipar já funcionam e ficam guardados, mas o que está equipado ainda não é desenhado no perfil, no Hub, na luta (aura e efeito de entrada), nos rankings, no chat e no herói (skin). As artes existem (a loja já as mostra nas prévias), falta ligar cada uma. **Recomendação: só vender cosméticos depois de ligar pelo menos moldura, aura, efeito de entrada e skin.**
+- Os nomes dos cosméticos são provisórios.
+- Passe do Iniciante: definir o que dá por dia.
+- Tabela dos Diamantes: o Yuri confirmou a ordem de grandeza; os pacotes seguem como proposta até ele fechar.
+- Pendências que o log do Mercado Pago pode gerar (`pago_sem_entrega`) ainda não têm tela no Painel do Mestre.

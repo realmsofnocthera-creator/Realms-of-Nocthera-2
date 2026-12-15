@@ -24,6 +24,7 @@ import {
   type PacoteDeDiamantes,
   type PacoteMensal,
   type PedidoDeCompra,
+  type ProvedorDePagamento,
   MULTIPLICADOR_DA_PRIMEIRA_COMPRA,
 } from '@/rules/compras';
 import {
@@ -82,6 +83,8 @@ function conferirUtilidade(c: CharacterDocument, mochila: ReturnType<typeof paco
 }
 
 export const pagamentosDeTesteLigados = () => process.env.PAGAMENTOS_MODO === 'teste';
+/** Qual provedor está ligado no ambiente (PAGAMENTOS_MODO): o de teste (entrega na hora, sem dinheiro) ou o Mercado Pago (dinheiro real). */
+export const modoDePagamento = (): ProvedorDePagamento | null => (process.env.PAGAMENTOS_MODO === 'teste' ? 'teste' : process.env.PAGAMENTOS_MODO === 'mercadopago' ? 'mercadopago' : null);
 
 const reais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -139,7 +142,7 @@ export interface EstadoDaLojaVip {
   aberta: boolean;
   /** Existe um provedor de pagamento ligado (por ora, só o de teste). */
   podeComprar: boolean;
-  provedor: 'teste' | null;
+  provedor: 'teste' | 'mercadopago' | null;
   diamantes: number;
   dividaDeDiamantes: number;
   primeiraCompra: boolean;
@@ -193,8 +196,8 @@ export async function estadoDaLojaVip(uid: string, agora = new Date()): Promise<
   const primeiraCompra = !c.primeiraCompraFeita;
   return {
     aberta: config.sistemas.lojaVip.ativo,
-    podeComprar: pagamentosDeTesteLigados(),
-    provedor: pagamentosDeTesteLigados() ? 'teste' : null,
+    podeComprar: modoDePagamento() !== null,
+    provedor: modoDePagamento(),
     diamantes: c.diamantes ?? 0,
     dividaDeDiamantes: c.dividaDeDiamantes ?? 0,
     primeiraCompra,
@@ -332,7 +335,8 @@ function retirarPacote(ctx: ContextoTransacao, c: CharacterDocument, e: EntregaD
 /** Cria o pedido (estado "criado"). O pagamento só vale quando o provedor confirmar. */
 export async function criarPedido(uid: string, produtoBruto: unknown, agora = new Date()): Promise<PedidoDeCompra> {
   await exigirSistemaLigado(uid, 'lojaVip');
-  if (!pagamentosDeTesteLigados()) throw new ErroDeCompra('As compras ainda não estão disponíveis.');
+  const provedor = modoDePagamento();
+  if (!provedor) throw new ErroDeCompra('As compras ainda não estão disponíveis.');
   const diamantes = pacoteDeDiamantes(produtoBruto);
   const mensal = pacoteMensal(produtoBruto);
   const passe = passeDoProduto(produtoBruto);
@@ -369,7 +373,7 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
       if (problema) throw new ErroDeCompra(problema);
     }
     if (iniciante && eu.iniciantePago) throw new ErroDeCompra('O Pacote do Iniciante só pode ser comprado uma vez por conta.');
-    const pedido: PedidoDeCompra = { id: `ped_${randomUUID()}`, produto: produto.id, nome: produto.nome, valorCentavos: produto.precoCentavos, estado: 'criado', provedor: 'teste', criadoEm: agora.toISOString() };
+    const pedido: PedidoDeCompra = { id: `ped_${randomUUID()}`, produto: produto.id, nome: produto.nome, valorCentavos: produto.precoCentavos, estado: 'criado', provedor, criadoEm: agora.toISOString() };
     // no máximo 5 pedidos abertos: os mais antigos viram "cancelado"
     const abertos = (eu.pedidosDeCompra ?? []).filter((p) => p.estado === 'criado');
     const cancelar = new Set(abertos.slice(0, Math.max(0, abertos.length + 1 - PEDIDOS_ABERTOS_MAXIMOS)).map((p) => p.id));
@@ -385,7 +389,7 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
  * Confirma o pagamento de um pedido: entrega os Diamantes (o dobro na primeira compra da conta), soma o valor ao gasto
  * do VIP e guarda o recibo. Confirmar de novo um pedido já pago não faz nada.
  */
-export async function confirmarPagamento(uid: string, pedidoId: unknown, referencia: string, agora = new Date()): Promise<{ pedido: PedidoDeCompra; jaEstavaPago: boolean; recebido: string[] }> {
+export async function confirmarPagamento(uid: string, pedidoId: unknown, referencia: string, agora = new Date(), opcoes: { pagamentoVerificado?: boolean } = {}): Promise<{ pedido: PedidoDeCompra; jaEstavaPago: boolean; recebido: string[] }> {
   if (typeof pedidoId !== 'string' || !pedidoId) throw new ErroDeCompra('Pedido inválido.');
   return repositorio.executarTransacao('compra:pagar', async (ctx) => {
     let eu = await carregarPersonagem(ctx, uid);
@@ -394,7 +398,8 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
     if (!pedido) throw new ErroDeCompra('Pedido não encontrado.');
     if (pedido.estado === 'pago') return { pedido, jaEstavaPago: true, recebido: linhasDaEntrega(pedido.entrega, pedido.diamantes) };
     if (pedido.estado === 'estornado') throw new ErroDeCompra('Esse pedido foi estornado.');
-    if (pedido.estado === 'cancelado') throw new ErroDeCompra('Esse pedido foi cancelado.');
+    // um pedido cancelado por excesso de pedidos abertos ainda vale se o provedor confirmou o pagamento (o dinheiro entrou)
+    if (pedido.estado === 'cancelado' && !opcoes.pagamentoVerificado) throw new ErroDeCompra('Esse pedido foi cancelado.');
     const dePacoteDiamantes = pacoteDeDiamantes(pedido.produto);
     const mensal = pacoteMensal(pedido.produto);
     const dePasse = passeDoProduto(pedido.produto);
@@ -606,6 +611,8 @@ export async function mandarEntregasDosPasses(uid: string, agora = new Date()): 
 
 /** Compra no provedor de teste: cria o pedido e confirma o pagamento na hora. */
 export async function comprarNoTeste(uid: string, produto: unknown, agora = new Date()): Promise<{ mensagem: string; recebido: string[]; nome: string }> {
+  // com dinheiro real ligado, NUNCA entrega sem o aviso assinado do provedor
+  if (!pagamentosDeTesteLigados()) throw new ErroDeCompra('As compras ainda não estão disponíveis.');
   const pedido = await criarPedido(uid, produto, agora);
   const { pedido: pago, recebido } = await confirmarPagamento(uid, pedido.id, `teste_${pedido.id}`, agora);
   return { mensagem: `Compra de teste confirmada: ${recebido.join(', ')}.`, recebido, nome: pago.nome };
