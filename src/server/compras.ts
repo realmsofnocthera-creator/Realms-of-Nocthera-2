@@ -43,6 +43,8 @@ import {
   type EntregaDoDia,
   type PassesDoJogador,
 } from '@/rules/passes';
+import { TIPOS_DE_COSMETICO, type TipoDeCosmetico } from '@/rules/lojaPaga';
+import { cosmeticoDoCatalogo, cosmeticosDoProduto, equipadosSem, problemaDaCompraDeCosmetico, type CosmeticosEquipados } from '@/rules/cosmeticos';
 import { bonusDaMaestriaDeExpedicao } from '@/rules/maestrias';
 import { VAGA_EXTRA_DE_EXPEDICAO } from '@/rules/lojaPaga';
 import { diasRestantesDaVagaExtra, ehVagaExtraDeExpedicao, janelaDaVagaExtra, vagaExtraAtiva, pacoteDaMochila, proximaExpansaoDaMochila, semAJanelaDaVagaExtra, vagaExtraInutil } from '@/rules/utilidadesPagas';
@@ -158,6 +160,7 @@ export interface EstadoDaLojaVip {
   bonusDosPasses: { xp: number; ouro: number; desconto: number };
   moedasVip: number;
   /** Utilidades da Loja Premium: a Expansão da Mochila (o próximo pacote) e a Vaga Extra de Expedição. */
+  cosmeticos: { possuidos: string[]; equipados: CosmeticosEquipados };
   utilidades: {
     mochila: { comprados: number; proximo: { id: string; nome: string; precoCentavos: number } | null };
     vagaExtra: { diasRestantes: number; fim: string | null; bloqueada: boolean };
@@ -232,6 +235,7 @@ export async function estadoDaLojaVip(uid: string, agora = new Date()): Promise<
       .map((b) => ({ id: b.id, tipo: b.tipo, nome: NOME_DO_BAU[b.tipo] ?? 'Baú de escolha', origem: b.origem, opcoes: opcoesDoBau(b.tipo).map((o) => ({ id: o.id, nome: o.nome.replace(/^(Carta|Emblema): /, '') })) })),
     bonusDosPasses: bonusDosPasses(c.passes, hoje),
     moedasVip: c.moedasVip ?? 0,
+    cosmeticos: { possuidos: c.cosmeticos ?? [], equipados: c.cosmeticosEquipados ?? {} },
     utilidades: {
       mochila: (() => {
         const proximo = proximaExpansaoDaMochila(c.mochilaExpandida);
@@ -335,8 +339,11 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
   const iniciante = ehPacoteDoIniciante(produtoBruto);
   const mochila = pacoteDaMochila(produtoBruto);
   const vaga = ehVagaExtraDeExpedicao(produtoBruto);
-  if (!diamantes && !mensal && !passe && !iniciante && !mochila && !vaga) throw new ErroDeCompra('Esse produto não existe.');
-  const produto = mochila
+  const cosmetico = cosmeticosDoProduto(produtoBruto);
+  if (!diamantes && !mensal && !passe && !iniciante && !mochila && !vaga && !cosmetico) throw new ErroDeCompra('Esse produto não existe.');
+  const produto = cosmetico
+    ? { id: String(produtoBruto), nome: cosmetico.nome, precoCentavos: cosmetico.precoCentavos }
+    : mochila
     ? { id: mochila.id, nome: mochila.nome, precoCentavos: mochila.precoCentavos }
     : vaga
     ? { id: VAGA_EXTRA_DE_EXPEDICAO.id, nome: VAGA_EXTRA_DE_EXPEDICAO.nome, precoCentavos: VAGA_EXTRA_DE_EXPEDICAO.precoCentavos }
@@ -357,6 +364,10 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
     }
     if (mensal) conferirDisponibilidade(eu, mensal, agora);
     conferirUtilidade(eu, mochila, vaga);
+    if (cosmetico) {
+      const problema = problemaDaCompraDeCosmetico(cosmetico, eu.cosmeticos);
+      if (problema) throw new ErroDeCompra(problema);
+    }
     if (iniciante && eu.iniciantePago) throw new ErroDeCompra('O Pacote do Iniciante só pode ser comprado uma vez por conta.');
     const pedido: PedidoDeCompra = { id: `ped_${randomUUID()}`, produto: produto.id, nome: produto.nome, valorCentavos: produto.precoCentavos, estado: 'criado', provedor: 'teste', criadoEm: agora.toISOString() };
     // no máximo 5 pedidos abertos: os mais antigos viram "cancelado"
@@ -390,7 +401,8 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
     const doIniciante = ehPacoteDoIniciante(pedido.produto);
     const daMochila = pacoteDaMochila(pedido.produto);
     const daVaga = ehVagaExtraDeExpedicao(pedido.produto);
-    if (!dePacoteDiamantes && !mensal && !dePasse && !doIniciante && !daMochila && !daVaga) throw new ErroDeCompra('O produto desse pedido não existe mais.');
+    const doCosmetico = cosmeticosDoProduto(pedido.produto);
+    if (!dePacoteDiamantes && !mensal && !dePasse && !doIniciante && !daMochila && !daVaga && !doCosmetico) throw new ErroDeCompra('O produto desse pedido não existe mais.');
     let diamantes = 0;
     let entrega: EntregaDoPacote | undefined;
     let extra: Partial<CharacterDocument> = {};
@@ -398,8 +410,15 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
     let linhasDoPasse: string[] = [];
     let linhasDaUtilidade: string[] = [];
     let utilidade: PedidoDeCompra['utilidade'];
+    let cosmeticosEntregues: string[] = [];
     let correioDoPasse = eu.correio;
-    if (daMochila) {
+    if (doCosmetico) {
+      const problema = problemaDaCompraDeCosmetico(doCosmetico, eu.cosmeticos);
+      if (problema) throw new ErroDeCompra(problema);
+      cosmeticosEntregues = doCosmetico.itens;
+      extra = { cosmeticos: [...(eu.cosmeticos ?? []), ...cosmeticosEntregues] };
+      linhasDaUtilidade = doCosmetico.conjunto ? [`${doCosmetico.nome}: ${cosmeticosEntregues.length} cosméticos (equipe em Loja Premium > Cosméticos)`] : [`${doCosmetico.nome} (equipe em Loja Premium > Cosméticos)`];
+    } else if (daMochila) {
       conferirUtilidade(eu, daMochila, false);
       extra = { mochilaExpandida: daMochila.ordem };
       utilidade = 'mochila';
@@ -439,8 +458,8 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
       eu = entregarPacote(ctx, eu, entrega, `Compra: ${pedido.nome}`);
       extra = { comprasMensais: comCompraMensal(eu.comprasMensais, mensal!, agora), selosDeBusca: eu.selosDeBusca, avancosDeExpedicao: eu.avancosDeExpedicao };
     }
-    const recebido = daMochila || daVaga ? linhasDaUtilidade : dePasse ? linhasDoPasse : linhasDaEntrega(entrega, diamantes);
-    const pago: PedidoDeCompra = { ...pedido, estado: 'pago', referencia: referencia.slice(0, 128), pagoEm: agora.toISOString(), ...(diamantes ? { diamantes } : {}), ...(entrega ? { entrega } : {}), ...(infoDoPasse ? { passe: infoDoPasse } : {}), ...(utilidade ? { utilidade } : {}) };
+    const recebido = daMochila || daVaga || doCosmetico ? linhasDaUtilidade : dePasse ? linhasDoPasse : linhasDaEntrega(entrega, diamantes);
+    const pago: PedidoDeCompra = { ...pedido, estado: 'pago', referencia: referencia.slice(0, 128), pagoEm: agora.toISOString(), ...(diamantes ? { diamantes } : {}), ...(entrega ? { entrega } : {}), ...(infoDoPasse ? { passe: infoDoPasse } : {}), ...(utilidade ? { utilidade } : {}), ...(cosmeticosEntregues.length ? { cosmeticos: cosmeticosEntregues } : {}) };
     const correio = comMensagem(
       correioDoPasse,
       novaMensagem({ titulo: 'Compra confirmada', texto: `${pedido.nome} (${reais(pedido.valorCentavos)}): ${recebido.join(', ')}. ${dePasse ? 'Os itens diários chegam pelo Correio.' : 'Já está na sua conta.'} Obrigado por apoiar o jogo!`, de: 'Loja VIP' }, agora),
@@ -496,6 +515,10 @@ export async function estornarPedido(uid: string, pedidoId: unknown, agora = new
       dividaDoPasse = r.faltou.diamantes ?? 0;
     }
     let utilidadeDepois: Partial<CharacterDocument> = {};
+    if (pedido.cosmeticos?.length) {
+      const restantes = (eu.cosmeticos ?? []).filter((id) => !pedido.cosmeticos!.includes(id));
+      utilidadeDepois = { cosmeticos: restantes.length ? restantes : undefined, cosmeticosEquipados: equipadosSem(eu.cosmeticosEquipados, pedido.cosmeticos) };
+    }
     if (pedido.utilidade === 'mochila') {
       utilidadeDepois = { mochilaExpandida: Math.max(0, (eu.mochilaExpandida ?? 0) - 1) || undefined };
     } else if (pedido.utilidade === 'vaga') {
@@ -606,5 +629,23 @@ export async function mandarOuroDoVip(uid: string, agora = new Date()): Promise<
       agora
     );
     salvarPersonagem(ctx, eu, { correio, vipOuroDiario: hoje });
+  });
+}
+
+/** Equipa um cosmético que o jogador tem (um por tipo), ou tira o que está equipado quando `id` vem vazio. */
+export async function equiparCosmetico(uid: string, tipoBruto: unknown, idBruto: unknown): Promise<{ mensagem: string; equipados: CosmeticosEquipados }> {
+  const tipo = (TIPOS_DE_COSMETICO as readonly unknown[]).includes(tipoBruto) ? (tipoBruto as TipoDeCosmetico) : null;
+  if (!tipo) throw new ErroDeCompra('Esse tipo de cosmético não existe.');
+  const tirar = idBruto === null || idBruto === undefined || idBruto === '';
+  const item = tirar ? undefined : cosmeticoDoCatalogo(idBruto);
+  if (!tirar && (!item || item.tipo !== tipo)) throw new ErroDeCompra('Esse cosmético não existe.');
+  return repositorio.executarTransacao('cosmeticos:equipar', async (ctx) => {
+    const eu = await carregarPersonagem(ctx, uid);
+    if (item && !(eu.cosmeticos ?? []).includes(item.id)) throw new ErroDeCompra('Você não tem esse cosmético.');
+    const equipados: CosmeticosEquipados = { ...(eu.cosmeticosEquipados ?? {}) };
+    if (item) equipados[tipo] = item.id;
+    else delete equipados[tipo];
+    salvarPersonagem(ctx, eu, { cosmeticosEquipados: Object.keys(equipados).length ? equipados : undefined });
+    return { mensagem: item ? `${item.nome} equipado.` : 'Cosmético removido.', equipados };
   });
 }

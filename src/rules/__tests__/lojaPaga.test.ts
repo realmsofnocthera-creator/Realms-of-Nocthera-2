@@ -49,8 +49,9 @@ describe('catálogo da Loja Premium (vitrine)', () => {
     }
   });
 
-  it('nada é vendido ainda (só a vitrine) e todos os ids dos itens novos são diferentes', () => {
-    expect(ITENS_COSMETICOS.every((i) => i.aVenda === false)).toBe(true);
+  it('só o Passe do Iniciante ainda não está à venda e todos os ids dos itens novos são diferentes', () => {
+    expect(ITENS_COSMETICOS.every((i) => i.aVenda)).toBe(true);
+    expect(PASSE_DO_INICIANTE.aVenda).toBe(false);
     expect(new Set(TODOS_OS_ITENS_NOVOS.map((i) => i.id)).size).toBe(TODOS_OS_ITENS_NOVOS.length);
     expect(TODOS_OS_ITENS_NOVOS).toHaveLength(2 + 10 + 32 + 3);
   });

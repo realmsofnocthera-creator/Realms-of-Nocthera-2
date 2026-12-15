@@ -4,9 +4,8 @@ import type { EmblemaRaridade } from './emblemas';
 import { ESPACOS_POR_PACOTE_DA_MOCHILA } from './vip';
 
 /**
- * O catálogo da Loja Premium (a loja de compra com dinheiro real). ESTA FASE É SÓ A VITRINE: os preços e as regras abaixo são os do Yuri
- * (23/11/2026) e os itens antigos vêm das regras que já existem; a compra dos itens novos é ligada na próxima etapa (por isso `aVenda` é falso
- * nos itens novos). Os nomes dos cosméticos são PROVISÓRIOS (o Yuri dá os nomes e as artes). Valores em centavos.
+ * O catálogo da Loja Premium (a loja de compra com dinheiro real). Os preços e as regras abaixo são os do Yuri (23/11/2026). `aVenda` diz se o item já pode ser comprado (14/12/2026: tudo,
+ * menos o Passe do Iniciante, que ainda não tem benefícios definidos). Os nomes dos cosméticos são PROVISÓRIOS (o Yuri dá os nomes e as artes). Valores em centavos.
  */
 
 export type SecaoDaLoja = 'diamantes' | 'pacotes' | 'passes' | 'cosmeticos' | 'conjuntos';
@@ -71,7 +70,7 @@ export interface ItemCosmetico {
   precoCentavos: number;
   /** O id do Conjunto a que este item pertence (só o 1º tema de Raro, Épico e Lendário). */
   conjunto?: string;
-  aVenda: false;
+  aVenda: boolean;
 }
 
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -88,7 +87,7 @@ export const ITENS_COSMETICOS: readonly ItemCosmetico[] = TIPOS_DE_COSMETICO.fla
       nome: `${DADOS_DO_TIPO[tipo].nome} ${NOME_DA_RARIDADE[raridade]} · ${tema}`,
       precoCentavos: preco,
       ...(i === 0 && raridade !== 'comum' && CONJUNTOS_BASE[raridade].includes(tipo) ? { conjunto: `conjunto-${raridade}` } : {}),
-      aVenda: false,
+      aVenda: true,
     }));
   })
 );
@@ -107,7 +106,7 @@ export interface Conjunto {
   precoAvulsoCentavos: number;
   precoCentavos: number;
   economiaCentavos: number;
-  aVenda: false;
+  aVenda: boolean;
 }
 
 export const CONJUNTOS: readonly Conjunto[] = (['raro', 'epico', 'lendario'] as const).map((raridade): Conjunto => {
@@ -123,7 +122,7 @@ export const CONJUNTOS: readonly Conjunto[] = (['raro', 'epico', 'lendario'] as 
     precoAvulsoCentavos,
     precoCentavos,
     economiaCentavos: precoAvulsoCentavos - precoCentavos,
-    aVenda: false,
+    aVenda: true,
   };
 });
 
@@ -148,7 +147,7 @@ export const VAGA_EXTRA_DE_EXPEDICAO = {
   duracaoEmDias: 30,
   limiteDeVagas: 5,
   regras: '+1 vaga de expedição por 30 dias, sem passar o limite de 5 vagas no total.',
-  aVenda: false,
+  aVenda: true,
 } as const;
 
 /** A Expansão da Mochila: 10 pacotes em ordem crescente de preço, +20 espaços cada (+200 no total). */
@@ -164,7 +163,7 @@ export interface PacoteDaMochila {
   precoCentavos: number;
   /** Quanto custou toda a expansão até este pacote. */
   acumuladoCentavos: number;
-  aVenda: false;
+  aVenda: boolean;
 }
 
 export const EXPANSOES_DA_MOCHILA: readonly PacoteDaMochila[] = PRECOS_DA_EXPANSAO_DA_MOCHILA.map((precoCentavos, i): PacoteDaMochila => ({
@@ -174,7 +173,7 @@ export const EXPANSOES_DA_MOCHILA: readonly PacoteDaMochila[] = PRECOS_DA_EXPANS
   espacos: ESPACOS_POR_PACOTE_DA_MOCHILA,
   precoCentavos,
   acumuladoCentavos: PRECOS_DA_EXPANSAO_DA_MOCHILA.slice(0, i + 1).reduce((a, b) => a + b, 0),
-  aVenda: false,
+  aVenda: true,
 }));
 
 export const TOTAL_DA_EXPANSAO_DA_MOCHILA_CENTAVOS = PRECOS_DA_EXPANSAO_DA_MOCHILA.reduce((a, b) => a + b, 0);

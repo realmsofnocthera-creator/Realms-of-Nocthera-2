@@ -1,3 +1,4 @@
+import { cosmeticosDoDocumento, equipadosDoDocumento } from '@/rules/cosmeticos';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firestore';
 import { AVATARES_DISPONIVEIS, getAvatarById } from '@/rules/avatars';
@@ -469,6 +470,7 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(passesDoDocumento(data.passes) ? { passes: passesDoDocumento(data.passes) } : {}),
     ...(data.iniciantePago === true ? { iniciantePago: true } : {}),
     ...(Number.isInteger(data.mochilaExpandida) && (data.mochilaExpandida as number) > 0 ? { mochilaExpandida: Math.min(10, data.mochilaExpandida as number) } : {}),
+    ...(cosmeticosDoDocumento(data.cosmeticos) ? { cosmeticos: cosmeticosDoDocumento(data.cosmeticos), ...(equipadosDoDocumento(data.cosmeticosEquipados, cosmeticosDoDocumento(data.cosmeticos)) ? { cosmeticosEquipados: equipadosDoDocumento(data.cosmeticosEquipados, cosmeticosDoDocumento(data.cosmeticos)) } : {}) } : {}),
     ...(typeof data.vagaExtraDeExpedicaoAte === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.vagaExtraDeExpedicaoAte) ? { vagaExtraDeExpedicaoAte: data.vagaExtraDeExpedicaoAte } : {}),
     ...(aceiteLegalDoDocumento(data.aceiteLegal) ? { aceiteLegal: aceiteLegalDoDocumento(data.aceiteLegal) } : {}),
     ...(comprasNaLojaDoDocumento(data.comprasMoedasVip) ? { comprasMoedasVip: comprasNaLojaDoDocumento(data.comprasMoedasVip) } : {}),
@@ -603,6 +605,8 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ...(char.iniciantePago ? { iniciantePago: true } : {}),
     ...(char.mochilaExpandida ? { mochilaExpandida: char.mochilaExpandida } : {}),
     ...(char.vagaExtraDeExpedicaoAte ? { vagaExtraDeExpedicaoAte: char.vagaExtraDeExpedicaoAte } : {}),
+    ...(char.cosmeticos?.length ? { cosmeticos: char.cosmeticos } : {}),
+    ...(char.cosmeticosEquipados && Object.keys(char.cosmeticosEquipados).length ? { cosmeticosEquipados: char.cosmeticosEquipados } : {}),
     ...(char.aceiteLegal ? { aceiteLegal: char.aceiteLegal } : {}),
     ...(char.comprasMoedasVip ? { comprasMoedasVip: char.comprasMoedasVip } : {}),
     ...(char.primeiraCompraFeita ? { primeiraCompraFeita: true } : {}),

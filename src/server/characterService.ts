@@ -187,6 +187,7 @@ import { semanaDe } from '@/rules/chefeSemanal';
 import { conquistasEmDestaque, somarEstatisticas, type ConquistasDoJogador, type Contador, type EstatisticasDoJogador } from '@/rules/conquistas';
 import { detalheDaVitoria, type DetalheDaVitoria } from '@/game/resumoDaLuta';
 import { molduraEscolhida } from '@/rules/molduras';
+import type { CosmeticosEquipados } from '@/rules/cosmeticos';
 import type { ChaveGuardada } from '@/rules/idempotencia';
 import { TITULO_MAP } from '@/rules/titulos';
 import { somarVitoriasNoBestiario } from '@/rules/bestiario';
@@ -372,6 +373,9 @@ export interface CharacterDocument {
   mochilaExpandida?: number;
   /** Vaga Extra de Expedição comprada: o último dia (AAAA-MM-DD, Brasília) em que ela vale. */
   vagaExtraDeExpedicaoAte?: string;
+  /** Cosméticos da Loja Premium que a conta tem (ids do catálogo) e o que está equipado em cada tipo. */
+  cosmeticos?: string[];
+  cosmeticosEquipados?: CosmeticosEquipados;
   /** Aceite dos Termos e confirmação da idade mínima (16 anos) feitos na criação do personagem. Contas antigas não têm. */
   aceiteLegal?: AceiteLegal;
   /** Loja de Moedas VIP: quantas unidades de cada item foram compradas no mês. */

@@ -95,6 +95,7 @@ interface ContextoDaCompra {
   estado: EstadoDaLojaVip | null;
   ocupado: boolean;
   comprar: (produto: string) => Promise<void>;
+  equipar: (tipo: TipoDeCosmetico, id: string | null) => Promise<void>;
 }
 const CompraCtx = createContext<ContextoDaCompra | null>(null);
 
@@ -134,7 +135,17 @@ function CompraProvider({ tokenFresco, children, aoMudar }: { tokenFresco: Token
     },
     [tokenFresco, carregar, aoMudar]
   );
-  return <CompraCtx.Provider value={{ estado, ocupado, comprar }}>{children}</CompraCtx.Provider>;
+  const equipar = useCallback(
+    async (tipo: TipoDeCosmetico, id: string | null) => {
+      setOcupado(true);
+      const r = await chamarCompras(tokenFresco, { acao: 'equipar', tipo, id });
+      setOcupado(false);
+      aoMudar({ texto: String(r.dados.mensagem ?? r.dados.error ?? (r.ok ? 'Feito.' : 'Não foi possível agora.')), erro: !r.ok });
+      await carregar();
+    },
+    [tokenFresco, carregar, aoMudar]
+  );
+  return <CompraCtx.Provider value={{ estado, ocupado, comprar, equipar }}>{children}</CompraCtx.Provider>;
 }
 
 /**
@@ -165,6 +176,27 @@ function BotaoDeCompra({ produto, preco, cor = OURO, indisponivel }: { produto: 
         <span className="text-[13px] font-black" style={{ textShadow: '0 1px 0 #000' }}>{preco}</span>
         <span className="text-[8px] font-black uppercase tracking-widest" style={{ textShadow: '0 1px 0 #000' }}>{ctx.ocupado ? 'Comprando...' : confirmando ? 'Toque de novo' : 'Comprar'}</span>
       </span>
+    </button>
+  );
+}
+
+/** Um item de cosmético: comprar, ou (depois de comprado) equipar e tirar. */
+function BotaoDeCosmetico({ item, cor }: { item: ItemCosmetico; cor: string }) {
+  const ctx = useContext(CompraCtx);
+  const tem = !!ctx?.estado?.cosmeticos.possuidos.includes(item.id);
+  const equipado = ctx?.estado?.cosmeticos.equipados[item.tipo] === item.id;
+  if (!tem) return <BotaoDeCompra produto={item.id} preco={formatarReais(item.precoCentavos)} cor={cor} />;
+  return (
+    <button
+      type="button"
+      disabled={ctx!.ocupado}
+      onClick={() => void ctx!.equipar(item.tipo, equipado ? null : item.id)}
+      aria-pressed={equipado}
+      aria-label={`${equipado ? 'Tirar' : 'Equipar'} ${item.nome}`}
+      className="w-full h-9 rounded-sm font-cinzel font-black text-[12px] uppercase tracking-widest cursor-pointer"
+      style={{ backgroundColor: equipado ? '#2F6B3A' : '#3b2a14', color: '#FFF1CC', border: `1.5px solid ${equipado ? '#7BC47F' : cor}`, textShadow: '0 1px 0 #000' }}
+    >
+      {ctx!.ocupado ? '...' : equipado ? 'Equipado · tirar' : 'Equipar'}
     </button>
   );
 }
@@ -393,7 +425,7 @@ function CartaoCosmetico({ item, indice = 0 }: { item: ItemCosmetico; indice?: n
         <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: c.principal }}>{NOME_DA_RARIDADE[item.raridade]}</span>
         <span className="text-[11px] font-bold" style={{ color: CREME }}>{DADOS_DO_TIPO[item.tipo].nome} · {item.tema}</span>
       </div>
-      <BotaoEmBreve preco={formatarReais(item.precoCentavos)} cor={c.principal} />
+      <BotaoDeCosmetico item={item} cor={c.principal} />
     </article>
   );
 }
@@ -658,6 +690,15 @@ function Cosmeticos() {
   );
 }
 
+/** O Conjunto: comprar (recusado se o jogador já tem algum item dele) ou, depois de comprado, só mostra que é dele. */
+function BotaoDoConjunto({ c, cor }: { c: Conjunto; cor: string }) {
+  const possuidos = useContext(CompraCtx)?.estado?.cosmeticos.possuidos;
+  const tem = c.itens.filter((i) => possuidos?.includes(i.id)).length;
+  if (tem === c.itens.length) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo="Você tem" />;
+  if (tem > 0) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo={`Já tem ${tem} (compre os outros avulsos)`} />;
+  return <BotaoDeCompra produto={c.id} preco={formatarReais(c.precoCentavos)} cor={cor} />;
+}
+
 function CartaoConjunto({ c }: { c: Conjunto }) {
   const cor = COR[c.raridade];
   const pct = Math.round((c.economiaCentavos / c.precoAvulsoCentavos) * 100);
@@ -684,7 +725,7 @@ function CartaoConjunto({ c }: { c: Conjunto }) {
       <p className="text-[10px] text-center" style={{ color: '#C8A25A' }}>
         Avulso <span className="line-through">{formatarReais(c.precoAvulsoCentavos)}</span> · você economiza <b style={{ color: '#9fd4a0' }}>{formatarReais(c.economiaCentavos)}</b>
       </p>
-      <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor.principal} />
+      <BotaoDoConjunto c={c} cor={cor.principal} />
     </article>
   );
 }

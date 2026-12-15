@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuthToken } from '@/server/auth';
 import { abrirBauDeEscolha, ErroDaArena } from '@/server/arena';
-import { comprarNoTeste, ErroDeCompra, estadoDaLojaVip } from '@/server/compras';
+import { comprarNoTeste, equiparCosmetico, ErroDeCompra, estadoDaLojaVip } from '@/server/compras';
 import { comprarComMoedasVip } from '@/server/lojaMoedasVip';
 import { descreverErro, registrarLog } from '@/server/log';
 import { limitarPorConta, limitarPorIp } from '@/server/rateLimit';
@@ -32,6 +32,7 @@ export async function GET(req: NextRequest) {
 /**
  * { produto }: compra no provedor de teste (só existe com PAGAMENTOS_MODO=teste no ambiente).
  * { acao: 'comprarMoedas', chave, quantidade }: compra na Loja de Moedas VIP.
+ * { acao: 'equipar', tipo, id }: equipa (ou, com id vazio, tira) um cosmético da Loja Premium.
  * { acao: 'abrirBau', bau, escolha }: abre um baú de escolha vindo de uma compra.
  */
 export async function POST(req: NextRequest) {
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
     if (limiteConta) return limiteConta;
     const b = (await req.json().catch(() => ({}))) ?? {};
     if (b.acao === 'comprarMoedas') return NextResponse.json(await comprarComMoedasVip(user.uid, b.chave, b.quantidade, undefined, b.idempotencyKey));
+    if (b.acao === 'equipar') return NextResponse.json(await equiparCosmetico(user.uid, b.tipo, b.id));
     if (b.acao === 'abrirBau') return NextResponse.json(await abrirBauDeEscolha(user.uid, b.bau, b.escolha));
     return NextResponse.json(await comprarNoTeste(user.uid, b.produto));
   } catch (error) {
