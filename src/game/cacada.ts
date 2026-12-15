@@ -133,7 +133,7 @@ export function sortearDropsExtras(
 /**
  * Materiais de mundo que caem dos monstros da Caçada (decidido pelo Yuri em 14/12/2026: "podem cair dos monstros da caçada de
  * 1 a 12★, de acordo com as raridades"). Para cada raridade que o monstro dropa, um sorteio dá um osso, minério ou planta daquela
- * raridade (um dos 5 não "diversos"). Os monstros 10★ e 11★ também sorteiam a raridade Mítica (osso, minério, planta e um dos
+ * raridade (um dos 5 não "diversos"), em 1 a 3 unidades. Os monstros 10★ e 11★ também sorteiam a raridade Mítica (osso, minério, planta e um dos
  * dois diversos Míticos); os 12★ já sorteiam a Divina pelos drops. Chances por raridade: PROPOSTA, a confirmar.
  */
 export const CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL: Readonly<Record<RaridadeMundo, number>> = {
@@ -143,10 +143,15 @@ export const CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL: Readonly<Record<RaridadeMundo,
   epico: 2,
   lendario: 1.5,
   mitico: 1,
-  divino: 0.5,
+  divino: 1,
 };
 /** Os sorteios dos materiais de mundo têm índices só deles (não mexem nos outros drops). */
 const INDICE_SORTEIO_MUNDO = 140;
+
+/** Quando um material de mundo cai da Caçada, caem de 1 a 3 unidades (decidido pelo Yuri em 15/12/2026). */
+export const MAXIMO_DE_UNIDADES_DE_MATERIAL_DE_MUNDO = 3;
+const unidadesDoDrop = (sorteio: (indice: number) => number, indice: number): number =>
+  1 + Math.min(MAXIMO_DE_UNIDADES_DE_MATERIAL_DE_MUNDO - 1, Math.floor((sorteio(indice) / 100) * MAXIMO_DE_UNIDADES_DE_MATERIAL_DE_MUNDO));
 
 export function sortearMateriaisDeMundo(drops: readonly string[], estrela: number, sorteio: (indice: number) => number): DropSorteado[] {
   const resultado: DropSorteado[] = [];
@@ -156,15 +161,17 @@ export function sortearMateriaisDeMundo(drops: readonly string[], estrela: numbe
   for (const raridade of raridades) {
     const cai = sorteio(i++) < CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL[raridade];
     const escolha = sorteio(i++);
+    const quantidade = unidadesDoDrop(sorteio, i++);
     const opcoes = MATERIAIS_MUNDO.filter((m) => m.raridade === raridade && m.tipo !== 'diverso');
-    if (cai && opcoes.length > 0) resultado.push({ materialId: opcoes[Math.min(opcoes.length - 1, Math.floor((escolha / 100) * opcoes.length))].id, quantidade: 1 });
+    if (cai && opcoes.length > 0) resultado.push({ materialId: opcoes[Math.min(opcoes.length - 1, Math.floor((escolha / 100) * opcoes.length))].id, quantidade });
   }
   // Os dois diversos Míticos ainda não tinham fonte: caem dos 10★ e 11★ (1%, como os outros diversos).
   if (estrela === 10 || estrela === 11) {
     const cai = sorteio(i++) < CHANCE_DIVERSO_PERCENTUAL;
     const escolha = sorteio(i++);
+    const quantidade = unidadesDoDrop(sorteio, i++);
     const opcoes = diversosDaRaridade('mitico');
-    if (cai && opcoes.length > 0) resultado.push({ materialId: opcoes[Math.min(opcoes.length - 1, Math.floor((escolha / 100) * opcoes.length))], quantidade: 1 });
+    if (cai && opcoes.length > 0) resultado.push({ materialId: opcoes[Math.min(opcoes.length - 1, Math.floor((escolha / 100) * opcoes.length))], quantidade });
   }
   return resultado;
 }

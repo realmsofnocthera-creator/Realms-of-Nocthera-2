@@ -230,8 +230,8 @@ export function detalheDoItem(id: string): DetalheItem | null {
       valor: material.tipo === 'diverso'
         ? `Cai de qualquer monstro da Caçada com material ${NOME_RARIDADE_MUNDO(material.raridade).toLowerCase()} (1% por vitória, um dos dois diversos)`
         : material.raridade === 'mitico'
-          ? 'Cai dos monstros 10★ e 11★ da Caçada (1% por vitória, um dos cinco Míticos)'
-          : `Cai dos monstros da Caçada com material ${NOME_RARIDADE_MUNDO(material.raridade).toLowerCase()} (${(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL[material.raridade]).toLocaleString('pt-BR')}% por vitória, um dos cinco ossos, minérios e plantas dessa raridade)${material.raridade === 'comum' || material.raridade === 'raro' || material.raridade === 'muitoRaro' || material.raridade === 'epico' ? '; também vem da Expedição' : ''}`,
+          ? 'Cai dos monstros 10★ e 11★ da Caçada (1% por vitória, 1 a 3 unidades de um dos cinco Míticos)'
+          : `Cai dos monstros da Caçada com material ${NOME_RARIDADE_MUNDO(material.raridade).toLowerCase()} (${(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL[material.raridade]).toLocaleString('pt-BR')}% por vitória, 1 a 3 unidades de um dos cinco ossos, minérios e plantas dessa raridade)${material.raridade === 'comum' || material.raridade === 'raro' || material.raridade === 'muitoRaro' || material.raridade === 'epico' ? '; também vem da Expedição' : ''}`,
     });
     const armas = (uso.receitasArma.get(id) ?? 0) + (material.tipo === 'diverso' ? uso.diversosArma.get(material.raridade) ?? 0 : 0);
     const armaduras = (uso.receitasArmadura.get(id) ?? 0) + (material.tipo === 'diverso' ? uso.diversosArmadura.get(material.raridade) ?? 0 : 0);
