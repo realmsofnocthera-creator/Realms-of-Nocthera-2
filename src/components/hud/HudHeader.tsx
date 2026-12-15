@@ -15,6 +15,7 @@ import { NOCTHERA_THEME } from '@/theme/theme';
 import { HUD_ICONS } from '@/assets/hud';
 import { MolduraDoAvatar } from '@/components/perfil/MolduraDoAvatar';
 import { molduraEscolhida } from '@/rules/molduras';
+import { nivelDoVip } from '@/rules/vip';
 import { getAvatarFaceStyle, resolveAvatarSrc } from '@/assets/avatars';
 import { NotificationBadge } from './NotificationBadge';
 
@@ -151,9 +152,16 @@ export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
 
         {/* Placa em pixel acoplada à direita da moldura: nome, nível e barra de XP em blocos */}
         <div className="caixa-pixel relative -ml-3 sm:-ml-4 pl-4 sm:pl-6 pr-2 sm:pr-4 py-1.5 sm:py-2 min-w-[84px] max-w-[110px] sm:min-w-[176px] sm:max-w-[230px]">
-          <h1 className="font-[family-name:var(--font-silk)] text-[12px] sm:text-[15px] font-bold truncate leading-none text-[#F5F3E0] [text-shadow:1px_1px_0_#1A120B]">
-            {personagem.nome}
-          </h1>
+          <div className="flex items-center gap-1 min-w-0">
+            <h1 className="font-[family-name:var(--font-silk)] text-[12px] sm:text-[15px] font-bold truncate leading-none text-[#F5F3E0] [text-shadow:1px_1px_0_#1A120B]">
+              {personagem.nome}
+            </h1>
+            {/* Emblema do VIP 7 em diante (arte do Yuri, 16 px) */}
+            {nivelDoVip(personagem.gastoReal) >= 7 && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/images/vip/emblema-7.webp" alt="Emblema VIP" title="Emblema VIP" style={{ imageRendering: 'pixelated' }} className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 select-none pointer-events-none" />
+            )}
+          </div>
 
           <div className="mt-1 sm:mt-1.5 flex items-center gap-1.5 sm:gap-2 tabular-nums">
             <span className="font-[family-name:var(--font-pixel)] text-[7px] sm:text-[9px] leading-none shrink-0 text-[#ED8A0C] [text-shadow:1px_1px_0_#1A120B]">

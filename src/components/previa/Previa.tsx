@@ -198,9 +198,9 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: { ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}), ...(opcoes.skin ? { skin: opcoes.skin } : {}) } })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
   }
   if (cena === 'hub') {
-    // a tela inicial com os cosméticos equipados: classe=, skin=, aura=, moldura= (a moldura da loja ou do VIP)
+    // a tela inicial com os cosméticos equipados: classe=, skin=, aura=, moldura=, vip=<0-10> (a moldura da loja ou do VIP)
     const eq = { ...(opcoes.skin ? { skin: opcoes.skin } : {}), ...(opcoes.aura ? { aura: opcoes.aura } : {}) };
-    return <HudScreen personagem={heroi({ atributos: { vigor: 20, sorte: 15, forca: 30, vitalidade: 25, arcano: 10, inteligencia: 10, agilidade: 20 }, nivel: 45, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: eq, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [opcoes.moldura] } : {}) })} />;
+    return <HudScreen personagem={heroi({ atributos: { vigor: 20, sorte: 15, forca: 30, vitalidade: 25, arcano: 10, inteligencia: 10, agilidade: 20 }, nivel: 45, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: eq, ...(opcoes.vip ? { gastoReal: NIVEIS_DO_VIP[Math.min(10, Number(opcoes.vip))].gastoCentavos } : {}), ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [opcoes.moldura] } : {}) })} />;
   }
   if (cena === 'perfil') {
     // personalizar o perfil com as molduras da Loja Premium (moldura=<id> equipa uma; cosmeticos=<ids separados por vírgula> são os que o jogador tem)
