@@ -49,10 +49,28 @@ describe('catálogo da Loja Premium (vitrine)', () => {
     }
   });
 
-  it('só o Passe do Iniciante ainda não está à venda e todos os ids dos itens novos são diferentes', () => {
-    expect(ITENS_COSMETICOS.every((i) => i.aVenda)).toBe(true);
+  it('à venda: só o que tem arte e efeito no jogo (moldura, efeito, aura, skin); avatar, decoração, Conjuntos e o Passe do Iniciante esperam', () => {
+    expect(ITENS_COSMETICOS.every((i) => i.aVenda === ['moldura', 'efeito', 'aura', 'skin'].includes(i.tipo))).toBe(true);
+    expect(CONJUNTOS.every((c) => !c.aVenda)).toBe(true); // todos levam um avatar alternativo, que ainda não tem arte
     expect(PASSE_DO_INICIANTE.aVenda).toBe(false);
     expect(new Set(TODOS_OS_ITENS_NOVOS.map((i) => i.id)).size).toBe(TODOS_OS_ITENS_NOVOS.length);
     expect(TODOS_OS_ITENS_NOVOS).toHaveLength(2 + 10 + 32 + 3);
+  });
+});
+
+describe('cosméticos à venda têm arte', () => {
+  it('todo item aVenda tem arte no jogo', async () => {
+    const { ITENS_COSMETICOS } = await import('@/rules/lojaPaga');
+    const arte = await import('@/assets/cosmeticosArte');
+    const busca: Record<string, (id: string) => unknown> = {
+      moldura: arte.arteDaMoldura,
+      aura: arte.arteDaAura,
+      efeito: arte.arteDoEfeito,
+      skin: arte.arteDaSkin,
+    };
+    for (const item of ITENS_COSMETICOS.filter((i) => i.aVenda)) {
+      expect(busca[item.tipo], `tipo ${item.tipo}`).toBeDefined();
+      expect(busca[item.tipo](item.id), item.id).toBeDefined();
+    }
   });
 });

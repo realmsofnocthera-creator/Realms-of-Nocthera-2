@@ -201,7 +201,10 @@ function BotaoDeCosmetico({ item, cor }: { item: ItemCosmetico; cor: string }) {
   const ctx = useContext(CompraCtx);
   const tem = !!ctx?.estado?.cosmeticos.possuidos.includes(item.id);
   const equipado = ctx?.estado?.cosmeticos.equipados[item.tipo] === item.id;
-  if (!tem) return <BotaoDeCompra produto={item.id} preco={formatarReais(item.precoCentavos)} cor={cor} />;
+  if (!tem) {
+    const indisponivel = !item.aVenda ? 'Em breve' : item.tipo === 'skin' && ctx?.estado && ctx.estado.classeId !== 'samurai' ? 'Só Samurai' : undefined;
+    return <BotaoDeCompra produto={item.id} preco={formatarReais(item.precoCentavos)} cor={cor} indisponivel={indisponivel} />;
+  }
   return (
     <button
       type="button"
@@ -710,6 +713,7 @@ function Cosmeticos() {
 function BotaoDoConjunto({ c, cor }: { c: Conjunto; cor: string }) {
   const possuidos = useContext(CompraCtx)?.estado?.cosmeticos.possuidos;
   const tem = c.itens.filter((i) => possuidos?.includes(i.id)).length;
+  if (!c.aVenda && tem === 0) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo="Em breve" />;
   if (tem === c.itens.length) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo="Você tem" />;
   if (tem > 0) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo={`Já tem ${tem} (compre os outros avulsos)`} />;
   return <BotaoDeCompra produto={c.id} preco={formatarReais(c.precoCentavos)} cor={cor} />;

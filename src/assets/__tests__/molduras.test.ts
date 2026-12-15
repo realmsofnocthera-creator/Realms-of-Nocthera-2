@@ -9,19 +9,20 @@ const publico = join(__dirname, '..', '..', '..', 'public');
 
 describe('molduras do avatar e faixas dos títulos', () => {
   it('são 27 molduras (10 ranques, 4 do Campeonato, 7 de categoria, a do Chefe Mundial e 5 do VIP), 9 animadas', () => {
-    expect(MOLDURAS).toHaveLength(27);
-    expect(new Set(MOLDURAS.map((m) => m.id)).size).toBe(27);
+    expect(MOLDURAS).toHaveLength(35); // 27 + as 8 da Loja Premium
+    expect(new Set(MOLDURAS.map((m) => m.id)).size).toBe(35);
+    expect(MOLDURAS.filter((m) => m.grupo === 'loja')).toHaveLength(8);
     expect(MOLDURAS.filter((m) => m.grupo === 'vip')).toHaveLength(5);
     expect(MOLDURAS.filter((m) => m.grupo === 'ranque')).toHaveLength(10);
     expect(MOLDURAS.filter((m) => m.grupo === 'campeonato')).toHaveLength(4);
     expect(MOLDURAS.filter((m) => m.grupo === 'categoria')).toHaveLength(7);
-    expect(MOLDURAS.filter((m) => m.animada).map((m) => m.id).sort()).toEqual(['campeonato-4', 'categoria-forja', 'chefe-mundial', 'ranque-ascendente', 'ranque-eterno', 'ranque-soberano', 'ranque-transcendente', 'vip-5', 'vip-8']);
-    for (const m of MOLDURAS) expect(m.titulo || m.categoria || m.recompensaVip, m.id).toBeTruthy();
+    expect(MOLDURAS.filter((m) => m.animada && m.grupo !== 'loja').map((m) => m.id).sort()).toEqual(['campeonato-4', 'categoria-forja', 'chefe-mundial', 'ranque-ascendente', 'ranque-eterno', 'ranque-soberano', 'ranque-transcendente', 'vip-5', 'vip-8']);
+    for (const m of MOLDURAS.filter((x) => x.grupo !== 'loja')) expect(m.titulo || m.categoria || m.recompensaVip, m.id).toBeTruthy();
   });
 
   it('toda moldura tem a arte (e a animada, o loop), toda faixa de título existe, e não sobra arquivo', () => {
     const esperados = new Set<string>();
-    for (const m of MOLDURAS) {
+    for (const m of MOLDURAS.filter((x) => x.grupo !== 'loja')) {
       for (const url of [srcDaMoldura(m.id), ...(m.animada ? [srcDaMoldura(m.id, true)] : [])]) {
         expect(existsSync(join(publico, url)), url).toBe(true);
         esperados.add(url.split('/').pop()!);

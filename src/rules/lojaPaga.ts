@@ -75,6 +75,9 @@ export interface ItemCosmetico {
 
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+/** Os tipos que já têm arte e efeito no jogo (14/12/2026). Avatar alternativo e decoração de chat esperam arte: ficam "Em breve". */
+export const TIPOS_DE_COSMETICO_COM_ARTE: readonly TipoDeCosmetico[] = ['moldura', 'efeito', 'aura', 'skin'];
+
 export const ITENS_COSMETICOS: readonly ItemCosmetico[] = TIPOS_DE_COSMETICO.flatMap((tipo) =>
   RARIDADES_DA_LOJA.flatMap((raridade) => {
     const preco = PRECOS_DOS_COSMETICOS[tipo][raridade];
@@ -87,7 +90,7 @@ export const ITENS_COSMETICOS: readonly ItemCosmetico[] = TIPOS_DE_COSMETICO.fla
       nome: `${DADOS_DO_TIPO[tipo].nome} ${NOME_DA_RARIDADE[raridade]} · ${tema}`,
       precoCentavos: preco,
       ...(i === 0 && raridade !== 'comum' && CONJUNTOS_BASE[raridade].includes(tipo) ? { conjunto: `conjunto-${raridade}` } : {}),
-      aVenda: true,
+      aVenda: TIPOS_DE_COSMETICO_COM_ARTE.includes(tipo),
     }));
   })
 );
@@ -122,7 +125,7 @@ export const CONJUNTOS: readonly Conjunto[] = (['raro', 'epico', 'lendario'] as 
     precoAvulsoCentavos,
     precoCentavos,
     economiaCentavos: precoAvulsoCentavos - precoCentavos,
-    aVenda: true,
+    aVenda: itens.every((i) => i.aVenda),
   };
 });
 

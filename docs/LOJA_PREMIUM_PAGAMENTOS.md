@@ -36,7 +36,7 @@ O modo de teste (entrega na hora) **não funciona** quando o ambiente está em `
 
 ## 4. O que ainda falta (antes de vender cosméticos)
 
-- **Os cosméticos ainda não aparecem no jogo.** Comprar e equipar já funcionam e ficam guardados, mas o que está equipado ainda não é desenhado no perfil, no Hub, na luta (aura e efeito de entrada), nos rankings, no chat e no herói (skin). As artes existem (a loja já as mostra nas prévias), falta ligar cada uma. **Recomendação: só vender cosméticos depois de ligar pelo menos moldura, aura, efeito de entrada e skin.**
+- **Moldura, aura, efeito de entrada e skin já aparecem no jogo (15/12/2026).** A moldura equipada vira a moldura do perfil (animada, no Hub, no perfil público e nos rankings); a aura, o efeito de entrada e a skin aparecem em toda luta do jogador. Estorno remove e desequipa. **Limites:** (1) as skins só têm arte para o **Samurai**, então só são vendidas a ele; (2) **avatar alternativo e decoração de chat** ainda não têm arte e aparecem como "Em breve"; (3) por incluírem um avatar, os **3 Conjuntos** ficam "Em breve" até haver avatares; (4) o chat ainda não mostra decoração.
 - Os nomes dos cosméticos são provisórios.
 - Passe do Iniciante: definir o que dá por dia.
 - Tabela dos Diamantes: o Yuri confirmou a ordem de grandeza; os pacotes seguem como proposta até ele fechar.

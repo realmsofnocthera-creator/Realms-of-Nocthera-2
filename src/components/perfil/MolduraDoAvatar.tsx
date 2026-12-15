@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { BURACO_DA_MOLDURA as B, srcDaMoldura } from '@/assets/molduras';
 import { HUD_IMAGES } from '@/assets/hud';
 import { MOLDURA_MAP } from '@/rules/molduras';
+import { MolduraAnimada } from '@/components/cena/EfeitoDeEntrada';
+import { arteDaMoldura } from '@/assets/cosmeticosArte';
 
 /** Quem pediu "reduzir movimento" vê a moldura parada. */
 function usaMenosMovimento(): boolean {
@@ -22,6 +24,8 @@ export function MolduraDoAvatar({ molduraId, animada = true }: { molduraId?: str
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={HUD_IMAGES.molduraPerfil} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-contain select-none pointer-events-none" />;
   }
+  // as molduras da Loja Premium são tiras animadas à parte (o rosto ocupa 86% da caixa, como nas outras)
+  if (arteDaMoldura(molduraId)) return <MolduraAnimada id={molduraId} />;
   // o disco do rosto tem 86% da caixa e o buraco da moldura, 2 x 26 de 128: a moldura inteira mede (0,86 x 128 / 52) da caixa
   const lado = (0.86 * B.lado) / (2 * B.raio);
   const esquerda = 0.5 - (B.centroX / B.lado) * lado;

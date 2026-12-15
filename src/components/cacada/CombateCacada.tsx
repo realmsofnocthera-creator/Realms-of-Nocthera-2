@@ -171,7 +171,12 @@ export function geometriaDaCena(largura: number, altura: number, alvoDoChefe?: A
  * (um por golpe) e, no crítico, a estrela, o aviso e o tremor da tela. A barra de vida desce na hora do impacto e deixa um
  * rastro claro. No último golpe tudo vai em câmera lenta e a criatura se desfaz.
  */
-export function CombateCacada({ resultado, personagem, monstro, titulo, estrela, hpInicialJogador, onFim, telaDeFim, mapa, cena, melhorDoDia, semAbertura, efeitoDeEntrada, aura, skin }: CombateCacadaProps) {
+export function CombateCacada({ resultado, personagem, monstro, titulo, estrela, hpInicialJogador, onFim, telaDeFim, mapa, cena, melhorDoDia, semAbertura, efeitoDeEntrada: efeitoDaProp, aura: auraDaProp, skin: skinDaProp }: CombateCacadaProps) {
+  // o que o jogador equipou na Loja Premium vale em toda luta dele (as telas podem sobrescrever)
+  const equipados = personagem.cosmeticosEquipados;
+  const efeitoDeEntrada = efeitoDaProp ?? equipados?.efeito;
+  const aura = auraDaProp ?? equipados?.aura;
+  const skin = skinDaProp ?? equipados?.skin;
   const quadros: QuadroLuta[] = useMemo(() => montarQuadros(resultado, personagem, monstro, 5, hpInicialJogador), [resultado, personagem, monstro, hpInicialJogador]);
   const [indice, setIndice] = useState(0);
   // a abertura de batalha (a cena do Yuri) toca antes de a luta começar

@@ -35,16 +35,21 @@ export function equipadosDoDocumento(bruto: unknown, possuidos: readonly string[
 }
 
 /** Os ids de um produto da Loja (item ou Conjunto) que o jogador ainda não tem; null se o produto não é de cosmético. */
-export function cosmeticosDoProduto(produto: unknown): { nome: string; precoCentavos: number; itens: string[]; conjunto: boolean } | null {
+export function cosmeticosDoProduto(produto: unknown): { nome: string; precoCentavos: number; itens: string[]; conjunto: boolean; aVenda: boolean } | null {
   const item = cosmeticoDoCatalogo(produto);
-  if (item) return { nome: item.nome, precoCentavos: item.precoCentavos, itens: [item.id], conjunto: false };
+  if (item) return { nome: item.nome, precoCentavos: item.precoCentavos, itens: [item.id], conjunto: false, aVenda: item.aVenda };
   const conj = conjuntoDoCatalogo(produto);
-  if (conj) return { nome: conj.nome, precoCentavos: conj.precoCentavos, itens: conj.itens.map((i) => i.id), conjunto: true };
+  if (conj) return { nome: conj.nome, precoCentavos: conj.precoCentavos, itens: conj.itens.map((i) => i.id), conjunto: true, aVenda: conj.aVenda };
   return null;
 }
 
+/** As skins só têm arte do Samurai por enquanto: vender uma para outra classe seria vender algo que não aparece. */
+export const CLASSE_DAS_SKINS = 'samurai';
+
 /** O que impede a compra (null = pode comprar). */
-export function problemaDaCompraDeCosmetico(produto: NonNullable<ReturnType<typeof cosmeticosDoProduto>>, possuidos: readonly string[] | undefined): string | null {
+export function problemaDaCompraDeCosmetico(produto: NonNullable<ReturnType<typeof cosmeticosDoProduto>>, possuidos: readonly string[] | undefined, classeId?: string): string | null {
+  if (!produto.aVenda) return 'Esse item ainda não está à venda.';
+  if (produto.itens.some((id) => cosmeticoDoCatalogo(id)?.tipo === 'skin') && classeId !== CLASSE_DAS_SKINS) return 'As skins ainda só têm arte para o Samurai.';
   const jaTem = produto.itens.filter((id) => possuidos?.includes(id));
   if (!jaTem.length) return null;
   if (!produto.conjunto) return 'Você já tem esse item.';
