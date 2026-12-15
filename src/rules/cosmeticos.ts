@@ -8,16 +8,22 @@ import { CONJUNTOS, ITENS_COSMETICOS, TIPOS_DE_COSMETICO, type Conjunto, type It
  */
 
 /**
- * As skins do VIP (pacote do Yuri, 24/11/2026): VIP 4, 7 e 10. Não se compram: a posse vem do baú da tela VIP (a recompensa `vip-<nível>-skin` resgatada) e dura
- * enquanto o jogador tem o nível (um estorno que o faça cair tira a skin e desequipa). Servem a qualquer classe. Nomes provisórios.
+ * Os cosméticos do VIP (pacote do Yuri, 24/11/2026): as skins dos VIP 4, 7 e 10, a aura do VIP 9 e os efeitos de entrada dos VIP 6 e 10. Não se compram: a posse
+ * vem do baú da tela VIP (a recompensa `vip-<nível>-<tipo>` resgatada) e dura enquanto o jogador tem o nível (um estorno que o faça cair tira o item e desequipa).
+ * Servem a qualquer classe. Nomes provisórios.
  */
-export const SKINS_DO_VIP: readonly ItemCosmetico[] = [
-  { nivel: 4, nome: 'Skin VIP', raridade: 'epico' as const },
-  { nivel: 7, nome: 'Skin VIP exclusiva', raridade: 'lendario' as const },
-  { nivel: 10, nome: 'Skin mítica VIP', raridade: 'lendario' as const },
-].map((v): ItemCosmetico => ({ id: `skin-vip-${v.nivel}`, tipo: 'skin', raridade: v.raridade, tema: 'VIP', nome: v.nome, precoCentavos: 0, aVenda: false, vipNivel: v.nivel }));
+export const COSMETICOS_DO_VIP: readonly ItemCosmetico[] = (
+  [
+    { nivel: 4, tipo: 'skin', nome: 'Skin VIP', raridade: 'epico' },
+    { nivel: 6, tipo: 'efeito', nome: 'Efeito de entrada VIP', raridade: 'epico' },
+    { nivel: 7, tipo: 'skin', nome: 'Skin VIP exclusiva', raridade: 'lendario' },
+    { nivel: 9, tipo: 'aura', nome: 'Aura VIP', raridade: 'lendario' },
+    { nivel: 10, tipo: 'skin', nome: 'Skin mítica VIP', raridade: 'lendario' },
+    { nivel: 10, tipo: 'efeito', nome: 'Efeito VIP especial', raridade: 'lendario' },
+  ] as const
+).map((v): ItemCosmetico => ({ id: `${v.tipo}-vip-${v.nivel}`, tipo: v.tipo, raridade: v.raridade, tema: 'VIP', nome: v.nome, precoCentavos: 0, aVenda: false, vipNivel: v.nivel }));
 
-export const COSMETICO_MAP: Readonly<Record<string, ItemCosmetico>> = Object.fromEntries([...ITENS_COSMETICOS, ...SKINS_DO_VIP].map((i) => [i.id, i]));
+export const COSMETICO_MAP: Readonly<Record<string, ItemCosmetico>> = Object.fromEntries([...ITENS_COSMETICOS, ...COSMETICOS_DO_VIP].map((i) => [i.id, i]));
 
 interface FichaDeCosmeticos {
   cosmeticos?: readonly string[];
@@ -25,10 +31,10 @@ interface FichaDeCosmeticos {
   vipResgatados?: readonly string[];
 }
 
-/** O que o jogador tem: o comprado mais as skins do VIP que ele já resgatou e cujo nível ainda tem. */
+/** O que o jogador tem: o comprado mais os cosméticos do VIP que ele já resgatou e cujo nível ainda tem. */
 export function possuidosDaConta(c: FichaDeCosmeticos): string[] {
   const nivel = nivelDoVip(c.gastoReal);
-  const doVip = SKINS_DO_VIP.filter((s) => nivel >= s.vipNivel! && !!c.vipResgatados?.includes(`vip-${s.vipNivel}-skin`)).map((s) => s.id);
+  const doVip = COSMETICOS_DO_VIP.filter((s) => nivel >= s.vipNivel! && !!c.vipResgatados?.includes(`vip-${s.vipNivel}-${s.tipo}`)).map((s) => s.id);
   return [...(c.cosmeticos ?? []), ...doVip];
 }
 export const CONJUNTO_MAP: Readonly<Record<string, Conjunto>> = Object.fromEntries(CONJUNTOS.map((c) => [c.id, c]));

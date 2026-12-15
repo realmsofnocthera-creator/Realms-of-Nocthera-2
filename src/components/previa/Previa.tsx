@@ -8,6 +8,7 @@ import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
 import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
+import { HudScreen } from '@/components/hud/HudScreen';
 import { VipScreen } from '@/components/vip/VipScreen';
 import { NIVEIS_DO_VIP } from '@/rules/vip';
 import { RECOMPENSAS_DO_VIP } from '@/rules/vipRecompensas';
@@ -190,11 +191,16 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     // a tela do VIP sem login: nivel=<0-10> (o nível do jogador), skin=<id> (a skin equipada), resgatadas=1 (as do nível já resgatadas)
     const nivel = Math.max(0, Math.min(10, Number(opcoes.nivel ?? 4)));
     const resgatadas = opcoes.resgatadas === '1' ? RECOMPENSAS_DO_VIP.filter((x) => x.nivel <= nivel).map((x) => x.id) : [];
-    return <VipScreen gastoCentavos={NIVEIS_DO_VIP[nivel].gastoCentavos} vipResgatados={resgatadas} aoResgatar={async () => ({ ok: true, mensagem: 'Resgatado.' })} skinEquipada={opcoes.skin} aoEquiparSkin={async () => {}} />;
+    return <VipScreen gastoCentavos={NIVEIS_DO_VIP[nivel].gastoCentavos} vipResgatados={resgatadas} aoResgatar={async () => ({ ok: true, mensagem: 'Resgatado.' })} equipados={{ ...(opcoes.skin ? { skin: opcoes.skin } : {}), ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}) }} aoEquipar={async () => {}} />;
   }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
     return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: { ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}), ...(opcoes.skin ? { skin: opcoes.skin } : {}) } })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
+  }
+  if (cena === 'hub') {
+    // a tela inicial com os cosméticos equipados: classe=, skin=, aura=, moldura= (a moldura da loja ou do VIP)
+    const eq = { ...(opcoes.skin ? { skin: opcoes.skin } : {}), ...(opcoes.aura ? { aura: opcoes.aura } : {}) };
+    return <HudScreen personagem={heroi({ atributos: { vigor: 20, sorte: 15, forca: 30, vitalidade: 25, arcano: 10, inteligencia: 10, agilidade: 20 }, nivel: 45, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: eq, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [opcoes.moldura] } : {}) })} />;
   }
   if (cena === 'perfil') {
     // personalizar o perfil com as molduras da Loja Premium (moldura=<id> equipa uma; cosmeticos=<ids separados por vírgula> são os que o jogador tem)

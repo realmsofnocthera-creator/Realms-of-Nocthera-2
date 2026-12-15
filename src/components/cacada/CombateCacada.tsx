@@ -14,8 +14,8 @@ import { MapaDaCacada } from './MapaDaCacada';
 import { CenaDoChefe, type EventoDoChefe } from './CenaDoChefe';
 import { DURACAO_DO_CLIPE_MS, IMPACTO_DO_ATAQUE_DO_CHEFE_MS, type ArteDoChefeMundial, type AlvoDoChefe } from '@/assets/chefesMundiaisArte';
 import { AberturaDeBatalha } from '@/components/cena/AberturaDeBatalha';
-import { AuraDePersonagem, EfeitoDeEntrada } from '@/components/cena/EfeitoDeEntrada';
-import { arteDaSkin } from '@/assets/cosmeticosArte';
+import { AuraDePersonagem, EfeitoDeEntrada, VideoDeEntradaVip } from '@/components/cena/EfeitoDeEntrada';
+import { arteDaSkin, videoDeEntradaDoVip } from '@/assets/cosmeticosArte';
 import { efeitoDeEntrada as dadosDoEfeito } from '@/rules/efeitosDeEntrada';
 import { useSonsDaLuta } from '@/lib/audio/useSonsDaLuta';
 import { TelaDeFimDeLuta, type TelaDeFimProps } from '@/components/cena/TelaDeFimDeLuta';
@@ -181,6 +181,8 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
   const [indice, setIndice] = useState(0);
   // a abertura de batalha (a cena do Yuri) toca antes de a luta começar
   const [abertura, setAbertura] = useState(!semAbertura);
+  // o efeito de entrada do VIP é uma cena em vídeo: toca depois da abertura e antes do primeiro golpe
+  const [cenaVipAberta, setCenaVipAberta] = useState(!!videoDeEntradaDoVip(efeitoDeEntrada));
   // com efeito de entrada, o herói só aparece no quadro de revelação do efeito
   const [heroiRevelado, setHeroiRevelado] = useState(!dadosDoEfeito(efeitoDeEntrada));
   const [rapido, setRapido] = useState(false);
@@ -256,7 +258,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
   }, [onFim]);
 
   useEffect(() => {
-    if (abertura || telaFinal || aguardandoUltimate || tutorialAberto) return;
+    if (abertura || cenaVipAberta || telaFinal || aguardandoUltimate || tutorialAberto) return;
     const timers: number[] = [];
     if (acao) timers.push(window.setTimeout(() => setAcertou(indice), tempos.impacto));
     if (fim) {
@@ -268,7 +270,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
       timers.push(window.setTimeout(() => setIndice((i) => Math.min(quadros.length - 1, i + 1)), acao ? tempos.duracao : tempos.duracao * 0.5));
     }
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [abertura, telaFinal, aguardandoUltimate, tutorialAberto, indice, fim, rapido, lenta, acao, tempos.impacto, tempos.duracao, quadros.length, venceu, telaDeFim, avisarFim]);
+  }, [abertura, cenaVipAberta, telaFinal, aguardandoUltimate, tutorialAberto, indice, fim, rapido, lenta, acao, tempos.impacto, tempos.duracao, quadros.length, venceu, telaDeFim, avisarFim]);
 
   // a tela não rola durante a luta (nem para cima nem para baixo)
   useEffect(() => {
@@ -339,6 +341,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
   return (
     <div className="fixed inset-0 select-none overflow-hidden overscroll-none" style={{ backgroundColor: '#07050a', touchAction: 'none' }} data-tutorial={abertura || telaFinal ? undefined : 'combate-pronto'}>
       {abertura && <AberturaDeBatalha aoTerminar={() => setAbertura(false)} />}
+      {cenaVipAberta && !abertura && efeitoDeEntrada && <VideoDeEntradaVip id={efeitoDeEntrada} aoTerminar={() => setCenaVipAberta(false)} />}
       {aguardandoUltimate && !abertura && !telaFinal && idUltimate && (
         <UltimateCinematica key={`u-${indice}`} id={idUltimate} modo={MODO_DA_ULTIMATE} rapido={rapido} aoTerminar={() => setUltimatesTocadas((t) => [...t, indice])} />
       )}

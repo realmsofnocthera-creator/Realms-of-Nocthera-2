@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ALTURA_DE_REFERENCIA, arteDaAura, arteDaMoldura, arteDoEfeito, type ArteEmCamadas, type FolhaDeCosmetico } from '@/assets/cosmeticosArte';
+import { ALTURA_DE_REFERENCIA, arteDaAura, arteDaMoldura, arteDoEfeito, videoDeEntradaDoVip, type ArteEmCamadas, type FolhaDeCosmetico } from '@/assets/cosmeticosArte';
 import { efeitoDeEntrada } from '@/rules/efeitosDeEntrada';
 
 const ESTILOS = `
@@ -34,13 +34,15 @@ function Tira({ folha, repetir, parada, style }: { folha: FolhaDeCosmetico; repe
  * As duas camadas (atrás e na frente do herói) de uma aura ou de um efeito de entrada. Vai dentro da caixa `relative` do herói e se ancora nos pés dele: a
  * arte tem `lado` px com os pés em `pes`, desenhada para um herói de ~100 px de altura, então a camada mede `lado / 100` da altura da caixa.
  */
-function Camadas({ arte, repetir, parada }: { arte: ArteEmCamadas; repetir: boolean; parada?: boolean }) {
-  const tamanho = (arte.lado / ALTURA_DE_REFERENCIA) * 100;
-  const caixa = (z: number): React.CSSProperties => ({ height: `${tamanho}%`, aspectRatio: '1 / 1', left: '50%', top: `${100 - (arte.pes[1] / ALTURA_DE_REFERENCIA) * 100}%`, transform: 'translateX(-50%)', zIndex: z });
+function Camadas({ arte, repetir, parada, escala = 1 }: { arte: ArteEmCamadas; repetir: boolean; parada?: boolean; escala?: number }) {
+  const folhaBase = arte.frente;
+  const altura = folhaBase.altura ?? arte.lado;
+  const tamanho = (altura / ALTURA_DE_REFERENCIA) * 100 * escala;
+  const caixa = (z: number): React.CSSProperties => ({ height: `${tamanho}%`, aspectRatio: `${arte.lado} / ${altura}`, left: '50%', top: `${100 - (arte.pes[1] / ALTURA_DE_REFERENCIA) * 100 * escala}%`, transform: 'translateX(-50%)', zIndex: z });
   return (
     <>
       <style>{ESTILOS}</style>
-      <div aria-hidden="true" className="absolute pointer-events-none" style={caixa(-1)}><Tira folha={arte.atras} repetir={repetir} parada={parada} /></div>
+      {arte.atras && <div aria-hidden="true" className="absolute pointer-events-none" style={caixa(-1)}><Tira folha={arte.atras} repetir={repetir} parada={parada} /></div>}
       <div aria-hidden="true" className="absolute pointer-events-none" style={caixa(20)}><Tira folha={arte.frente} repetir={repetir} parada={parada} /></div>
     </>
   );
@@ -76,12 +78,13 @@ export function EfeitoDeEntrada({ id, repetir = false, onRevelar }: { id: string
 }
 
 /** A aura de um personagem (`aura-<raridade>-<tema>`): um laço sem fim, uma camada atrás do herói e outra na frente. */
-export function AuraDePersonagem({ id }: { id: string }) {
+/** `escala`: 1 = o tamanho da luta (herói de ~100 px); a tela inicial usa menos, porque o herói ali é enorme. */
+export function AuraDePersonagem({ id, escala = 1 }: { id: string; escala?: number }) {
   const arte = arteDaAura(id);
   const [parada, setParada] = useState(false);
   useEffect(() => setParada(usaMenosMovimento()), []);
   if (!arte) return null;
-  return <Camadas arte={arte} repetir parada={parada} />;
+  return <Camadas arte={arte} repetir parada={parada} escala={escala} />;
 }
 
 /**
@@ -98,6 +101,31 @@ export function MolduraAnimada({ id, rosto = 0.86 }: { id: string; rosto?: numbe
     <div aria-hidden="true" className="absolute pointer-events-none" style={{ width: `${lado * 100}%`, height: `${lado * 100}%`, left: `${(0.5 - lado / 2) * 100}%`, top: `${(0.5 - lado / 2) * 100}%` }}>
       <style>{ESTILOS}</style>
       <Tira folha={arte} repetir parada={parada} />
+    </div>
+  );
+}
+
+/**
+ * A cena de entrada do VIP (vídeo de tela cheia, arte do Yuri): toca uma vez por cima da arena e avisa quando termina. Se o vídeo não tocar (erro, bloqueio) ou
+ * com "reduzir movimento", termina logo, para a luta nunca ficar presa nela.
+ */
+export function VideoDeEntradaVip({ id, aoTerminar }: { id: string; aoTerminar: () => void }) {
+  const v = videoDeEntradaDoVip(id);
+  useEffect(() => {
+    if (!v || usaMenosMovimento()) {
+      aoTerminar();
+      return;
+    }
+    const t = window.setTimeout(aoTerminar, v.duracaoMs + 800);
+    return () => window.clearTimeout(t);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!v) return null;
+  return (
+    <div aria-hidden="true" className="absolute inset-0 z-[60] flex items-center justify-center" style={{ backgroundColor: '#07050a' }}>
+      <video className="h-full w-full object-cover" style={{ imageRendering: 'pixelated' }} autoPlay muted playsInline onEnded={aoTerminar} onError={aoTerminar}>
+        <source src={v.webm} type="video/webm" />
+        <source src={v.mp4} type="video/mp4" />
+      </video>
     </div>
   );
 }

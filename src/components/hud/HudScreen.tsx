@@ -7,6 +7,8 @@ import { CharacterDocument } from '@/server/characterService';
 import { NOCTHERA_THEME } from '@/theme/theme';
 import { HUD_IMAGES } from '@/assets/hud';
 import { resolveAvatarSrc } from '@/assets/avatars';
+import { arteDaSkin } from '@/assets/cosmeticosArte';
+import { AuraDePersonagem } from '@/components/cena/EfeitoDeEntrada';
 import { PerfilPublicoModal } from '@/components/perfil/PerfilPublicoModal';
 import { MenuEmLivro } from '@/components/menu/MenuEmLivro';
 import { HudHeader } from './HudHeader';
@@ -135,25 +137,21 @@ export function HudScreen({
           transition={{ duration: 0.45, ease: 'easeOut' }}
           className="h-[78dvh] sm:h-[85dvh] max-w-[82vw] flex items-end justify-center"
         >
-          {/* Loop contínuo de respiração e postura (ancorado na base para manter os pés firmes) */}
+          {/* Loop contínuo de respiração e postura (ancorado na base para manter os pés firmes). A skin equipada troca o retrato; a aura equipada o envolve. */}
+          <motion.div
+            animate={{ y: [0, -5, 0], scaleY: [1, 1.018, 1], scaleX: [1, 1.007, 1], rotate: [0, 0.45, 0, -0.35, 0] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: 'bottom center' }}
+            className="relative h-full flex items-end"
+          >
+          {localPersonagem.cosmeticosEquipados?.aura && <AuraDePersonagem id={localPersonagem.cosmeticosEquipados.aura} escala={0.7} />}
           <motion.img
-            src={resolveAvatarSrc(localPersonagem.avatarId, localPersonagem.classeId)}
+            src={arteDaSkin(localPersonagem.cosmeticosEquipados?.skin)?.retrato ?? resolveAvatarSrc(localPersonagem.avatarId, localPersonagem.classeId)}
             alt={`Personagem ${localPersonagem.nome}`}
             onClick={handleCharacterTap}
-            style={{ transformOrigin: 'bottom center' }}
-            animate={{
-              y: [0, -5, 0],
-              scaleY: [1, 1.018, 1],
-              scaleX: [1, 1.007, 1],
-              rotate: [0, 0.45, 0, -0.35, 0],
-            }}
-            transition={{
-              duration: 4.2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
             className="h-full w-auto object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.72)] select-none pointer-events-auto cursor-pointer"
           />
+          </motion.div>
         </motion.div>
       </div>
 

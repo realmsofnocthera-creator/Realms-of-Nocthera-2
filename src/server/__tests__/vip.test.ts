@@ -14,15 +14,15 @@ describe('baú do VIP (servidor)', () => {
     resetCharacterStore();
     await createCharacter('v1', { nome: 'Vip_Um', racaId: 'humano', classeId: 'barbaro', pontos: PONTOS });
   });
-  it('quem tem o nível resgata os títulos e as molduras dele; as skins entram no inventário', async () => {
+  it('quem tem o nível resgata os títulos e as molduras dele; as skins, a aura e os efeitos entram no inventário', async () => {
     await updateCharacter('v1', { gastoReal: 300_000 }); // VIP 10
     const r = await resgatarRecompensasDoVip('v1');
-    expect(r.resgatados.sort()).toEqual(['vip-10-moldura', 'vip-10-skin', 'vip-10-titulo', 'vip-1-moldura', 'vip-2-titulo', 'vip-3-moldura', 'vip-4-skin', 'vip-5-moldura', 'vip-7-skin', 'vip-8-moldura', 'vip-9-titulo'].sort());
+    expect(r.resgatados.sort()).toEqual(['vip-10-efeito', 'vip-10-moldura', 'vip-10-skin', 'vip-10-titulo', 'vip-1-moldura', 'vip-2-titulo', 'vip-3-moldura', 'vip-4-skin', 'vip-5-moldura', 'vip-6-efeito', 'vip-7-skin', 'vip-8-moldura', 'vip-9-aura', 'vip-9-titulo'].sort());
     const c = (await getCharacterByUid('v1'))!;
     expect(c.titulos).toEqual(expect.arrayContaining(['vip-adepto', 'vip-especial', 'vip-transcendente']));
     // as molduras abrem pelo id da recompensa resgatada
     expect(molduraDoPersonagem(c).filter((m) => m.grupo === 'vip').map((m) => m.id).sort()).toEqual(['vip-1', 'vip-10', 'vip-3', 'vip-5', 'vip-8']);
-    // resgatar de novo: nada pronto (aura, emblema, decoração e efeitos ainda não)
+    // resgatar de novo: nada pronto (emblema e decoração ainda não)
     await expect(resgatarRecompensasDoVip('v1')).rejects.toBeInstanceOf(ErroDoVip);
     expect((await getCharacterByUid('v1'))!.titulos!.filter((t) => t === 'vip-adepto')).toHaveLength(1);
   });

@@ -8,7 +8,7 @@ import { NOCTHERA_THEME } from '@/theme/theme';
 export default function VipPage() {
   const { character, loading, tokenFresco } = usePersonagemLogado();
   const [resgatados, setResgatados] = useState<string[] | null>(null);
-  const [skin, setSkin] = useState<string | null | undefined>(undefined);
+  const [equipadosNovos, setEquipadosNovos] = useState<Record<string, string | undefined> | null>(null);
   const resgatar = useCallback(async () => {
     try {
       const token = await tokenFresco();
@@ -20,12 +20,12 @@ export default function VipPage() {
       return { ok: false, mensagem: 'Sem conexão. Tente de novo.' };
     }
   }, [tokenFresco]);
-  const equiparSkin = useCallback(async (id: string | null) => {
+  const equipar = useCallback(async (tipo: string, id: string | null) => {
     try {
       const token = await tokenFresco();
-      const res = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` }, body: JSON.stringify({ acao: 'equipar', tipo: 'skin', id }) });
-      const dados = (await res.json().catch(() => ({}))) as { equipados?: { skin?: string } };
-      if (res.ok) setSkin(dados.equipados?.skin ?? null);
+      const res = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` }, body: JSON.stringify({ acao: 'equipar', tipo, id }) });
+      const dados = (await res.json().catch(() => ({}))) as { equipados?: Record<string, string | undefined> };
+      if (res.ok) setEquipadosNovos(dados.equipados ?? {});
     } catch {
       /* sem conexão: o botão volta e o jogador tenta de novo */
     }
@@ -38,5 +38,5 @@ export default function VipPage() {
       </main>
     );
   }
-  return <VipScreen gastoCentavos={character.gastoReal} vipResgatados={resgatados ?? character.vipResgatados} aoResgatar={resgatar} skinEquipada={(skin === undefined ? character.cosmeticosEquipados?.skin : skin) ?? undefined} aoEquiparSkin={equiparSkin} />;
+  return <VipScreen gastoCentavos={character.gastoReal} vipResgatados={resgatados ?? character.vipResgatados} aoResgatar={resgatar} equipados={equipadosNovos ?? { ...(character.cosmeticosEquipados ?? {}) }} aoEquipar={equipar} />;
 }

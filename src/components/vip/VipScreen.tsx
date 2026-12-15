@@ -8,6 +8,7 @@ import { TELAS_UI } from '@/assets/telasSociaisUi';
 import { BarraVip } from '@/components/vip/BarraVip';
 import { PreviaDaRecompensa } from '@/components/vip/PreviaDaRecompensa';
 import { previaDaRecompensa } from '@/assets/vipArte';
+import { cosmeticoDoCatalogo } from '@/rules/cosmeticos';
 import { NIVEIS_DO_VIP, nivelDoVip, NIVEL_MAXIMO_DO_VIP } from '@/rules/vip';
 import { NOME_DO_TIPO_DE_RECOMPENSA, recompensaDisponivel, recompensasDoNivel, recompensasParaResgatar, type RecompensaDoVip, type TipoDeRecompensaVip } from '@/rules/vipRecompensas';
 
@@ -29,9 +30,10 @@ const ESTILOS = `
 const GEMA_POR_TIPO: Readonly<Record<TipoDeRecompensaVip, string>> = { moldura: '▣', titulo: '✦', skin: '♜', aura: '✺', efeito: '✧', emblema: '❖', decoracao: '❝' };
 
 /** Uma recompensa do nível: medalhão com a moldura da Coleção, o tipo e o nome, e o estado (resgatada, pronta, arte em produção ou bloqueada). */
-function CartaoDeRecompensa({ x, nivelDoJogador, resgatada, skinEquipada, aoEquiparSkin }: { x: RecompensaDoVip; nivelDoJogador: number; resgatada: boolean; skinEquipada?: string; aoEquiparSkin?: (id: string | null) => Promise<void> }) {
-  const idDaSkin = x.entrega && 'cosmetico' in x.entrega ? x.entrega.cosmetico : undefined;
-  const equipada = !!idDaSkin && skinEquipada === idDaSkin;
+function CartaoDeRecompensa({ x, nivelDoJogador, resgatada, equipados, aoEquipar }: { x: RecompensaDoVip; nivelDoJogador: number; resgatada: boolean; equipados?: Readonly<Record<string, string | undefined>>; aoEquipar?: (tipo: string, id: string | null) => Promise<void> }) {
+  const idDoCosmetico = x.entrega && 'cosmetico' in x.entrega ? x.entrega.cosmetico : undefined;
+  const tipoDoCosmetico = idDoCosmetico ? cosmeticoDoCatalogo(idDoCosmetico)?.tipo : undefined;
+  const equipada = !!idDoCosmetico && !!tipoDoCosmetico && equipados?.[tipoDoCosmetico] === idDoCosmetico;
   const [ocupado, setOcupado] = useState(false);
   const aberto = x.nivel <= nivelDoJogador;
   const previa = previaDaRecompensa(x);
@@ -56,7 +58,7 @@ function CartaoDeRecompensa({ x, nivelDoJogador, resgatada, skinEquipada, aoEqui
       <span className="text-[8px] font-black uppercase tracking-widest" style={{ color: OURO }}>{NOME_DO_TIPO_DE_RECOMPENSA[x.tipo]}</span>
       <span className="text-[10px] font-bold leading-tight" style={{ color: CREME }}>{x.nome}</span>
       <span className="text-[8px] uppercase tracking-wider" style={{ color: pronta ? '#9fd4a0' : '#9a8f78' }}>{estado}</span>
-      {resgatada && idDaSkin && aoEquiparSkin && (
+      {resgatada && idDoCosmetico && tipoDoCosmetico && aoEquipar && (
         <button
           type="button"
           disabled={ocupado}
@@ -64,7 +66,7 @@ function CartaoDeRecompensa({ x, nivelDoJogador, resgatada, skinEquipada, aoEqui
           aria-label={`${equipada ? 'Tirar' : 'Equipar'} ${x.nome}`}
           onClick={async () => {
             setOcupado(true);
-            await aoEquiparSkin(equipada ? null : idDaSkin);
+            await aoEquipar(tipoDoCosmetico, equipada ? null : idDoCosmetico);
             setOcupado(false);
           }}
           className="mt-0.5 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-wider cursor-pointer disabled:opacity-60"
@@ -81,13 +83,13 @@ function CartaoDeRecompensa({ x, nivelDoJogador, resgatada, skinEquipada, aoEqui
  * A tela do VIP: o nível do jogador e, com as setas, as recompensas e os bônus de cada nível (sem dizer quantos pontos faltam para chegar neles).
  * Quando há recompensas para resgatar, aparece o baú com o botão "Resgatar" embaixo delas.
  */
-export function VipScreen({ gastoCentavos, vipResgatados, aoResgatar, skinEquipada, aoEquiparSkin }: {
+export function VipScreen({ gastoCentavos, vipResgatados, aoResgatar, equipados, aoEquipar }: {
   gastoCentavos: number | undefined;
   vipResgatados: readonly string[] | undefined;
   aoResgatar: () => Promise<{ ok: boolean; mensagem: string }>;
-  /** A skin equipada agora (id do cosmético) e como equipar ou tirar uma; sem isso, os cartões das skins não mostram o botão. */
-  skinEquipada?: string;
-  aoEquiparSkin?: (id: string | null) => Promise<void>;
+  /** O que está equipado agora (por tipo) e como equipar ou tirar um; sem isso, os cartões dos cosméticos não mostram o botão. */
+  equipados?: Readonly<Record<string, string | undefined>>;
+  aoEquipar?: (tipo: string, id: string | null) => Promise<void>;
 }) {
   const nivelDoJogador = nivelDoVip(gastoCentavos);
   const [visto, setVisto] = useState(nivelDoJogador);
@@ -167,7 +169,7 @@ export function VipScreen({ gastoCentavos, vipResgatados, aoResgatar, skinEquipa
             <h3 className="font-cinzel font-black uppercase tracking-widest text-[11px] mb-1.5" style={{ color: OURO }}>Recompensas exclusivas</h3>
             {recompensas.length ? (
               <ul className={`grid gap-2 ${recompensas.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                {recompensas.map((x) => <CartaoDeRecompensa key={x.id} x={x} nivelDoJogador={nivelDoJogador} resgatada={feitas.has(x.id)} skinEquipada={skinEquipada} aoEquiparSkin={aoEquiparSkin} />)}
+                {recompensas.map((x) => <CartaoDeRecompensa key={x.id} x={x} nivelDoJogador={nivelDoJogador} resgatada={feitas.has(x.id)} equipados={equipados} aoEquipar={aoEquipar} />)}
               </ul>
             ) : <p className="text-[11px]" style={{ color: '#9a8f78' }}>Este nível só traz os bônus acima.</p>}
           </div>

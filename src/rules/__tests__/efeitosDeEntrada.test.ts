@@ -14,7 +14,7 @@ describe('efeitos de entrada em combate', () => {
       const a = arteDoEfeito(id)!;
       expect(e, id).toBeDefined();
       expect(a, id).toBeDefined();
-      expect(existsSync(`public${a.atras.src}`), a.atras.src).toBe(true);
+      expect(existsSync(`public${a.atras!.src}`), a.atras!.src).toBe(true);
       expect(existsSync(`public${a.frente.src}`), a.frente.src).toBe(true);
       expect(e.duracaoMs).toBe(1250);
       // o herói só aparece depois dos quadros em que a arte esconde o personagem
