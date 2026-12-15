@@ -73,6 +73,8 @@ export function HudScreen({
     setPulseKey((prev) => prev + 1);
   };
 
+  const skinId = localPersonagem.cosmeticosEquipados?.skin;
+  const skinEquipada = arteDaSkin(skinId);
   return (
     <main
       className="relative h-dvh max-h-dvh min-h-[480px] w-full flex flex-col justify-between overflow-hidden select-none"
@@ -143,12 +145,14 @@ export function HudScreen({
             style={{ transformOrigin: 'bottom center' }}
             className="relative h-full flex items-end"
           >
-          <motion.img
-            src={arteDaSkin(localPersonagem.cosmeticosEquipados?.skin)?.retrato ?? resolveAvatarSrc(localPersonagem.avatarId, localPersonagem.classeId)}
-            alt={`Personagem ${localPersonagem.nome}`}
-            onClick={handleCharacterTap}
-            className="h-full w-auto object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.72)] select-none pointer-events-auto cursor-pointer"
-          />
+          {(
+            <motion.img
+              src={skinEquipada?.corpo ?? skinEquipada?.retrato ?? resolveAvatarSrc(localPersonagem.avatarId, localPersonagem.classeId)}
+              alt={`Personagem ${localPersonagem.nome}`}
+              onClick={handleCharacterTap}
+              className="h-full w-auto object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.72)] select-none pointer-events-auto cursor-pointer"
+            />
+          )}
           </motion.div>
         </motion.div>
       </div>

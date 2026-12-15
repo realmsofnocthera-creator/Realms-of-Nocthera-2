@@ -80,6 +80,8 @@ export interface ArteDaSkin {
   costas: AnimacaoDoHeroi;
   /** O retrato de corpo inteiro da skin (a tela inicial e o perfil). */
   retrato: string;
+  /** Só nas skins do VIP: o corpo inteiro, de frente, em alta (a tela inicial); o `retrato` delas é o busto. */
+  corpo?: string;
 }
 
 type LadoDaSkin = { idle: { quadros: number; largura: number; altura: number; ms: number[] }; ataque: { quadros: number; largura: number; altura: number; ms: number[] } };
@@ -100,7 +102,7 @@ function montarSkin(k: string, classe: string | null, lados: { frente: LadoDaSki
       impacto: ANIMACAO_DO_HEROI[classe ?? CLASSE_DOS_TEMPOS_DO_VIP][l].impacto,
     };
   };
-  return { classe, frente: lado('frente'), costas: lado('costas'), retrato: `${pasta}/${prefixo}-retrato.webp` };
+  return { classe, frente: lado('frente'), costas: lado('costas'), retrato: `${pasta}/${prefixo}-retrato.webp`, ...(pasta !== PASTA ? { corpo: `${pasta}/${prefixo}-corpo.webp` } : {}) };
 }
 
 /** As skins (da loja e do VIP, `skin-vip-<nível>`, pacote do Yuri em `public/images/vip`) são personagens próprios: servem a qualquer classe (decidido pelo Yuri em 15/12/2026). */
