@@ -22,7 +22,7 @@ import { MATERIAIS_MAP } from '@/rules/materiais';
 import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { comTitulos, ehTitulo } from '@/rules/titulos';
 import { CARTAS_MAXIMAS } from '@/rules/almas';
-import { espacosExtrasDoVip } from '@/rules/vip';
+import { espacosExtrasDaConta } from '@/rules/vip';
 import { donosDoPersonagem, receberRuna } from '@/rules/runas';
 import { criarSorteioDaSemente } from '@/game/gemas';
 import { faixaDoPoco, sementeDoTexto, ULTIMA_POSICAO_PREMIADA, sortearCaixaDoPoco } from '@/rules/pocoRanking';
@@ -320,7 +320,7 @@ export async function estadoDoCorreio(uid: string, agora = new Date()): Promise<
 /** Entrega o presente no personagem (dentro da transação): moedas com extrato, selos, saldos e materiais. */
 export function entregarPresente(ctx: ContextoTransacao, char: CharacterDocument, presente: PresenteDoCorreio, motivo: string): { doc: CharacterDocument; patch: Partial<CharacterDocument> } {
   let doc = char;
-  const extras = espacosExtrasDoVip(char.gastoReal);
+  const extras = espacosExtrasDaConta(char.gastoReal, char.mochilaExpandida);
   for (const moeda of ['ouro', 'diamantes', 'essenciaDeSoberano'] as const) {
     if (presente[moeda]) doc = alterarSaldoEm(ctx, doc, moeda, presente[moeda]!, motivo).character;
   }

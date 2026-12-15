@@ -9,11 +9,11 @@ import {
   NIVEL_DA_EXPEDICAO,
   turnoDeHoras,
   TURNOS_DE_EXPEDICAO,
-  VAGAS_DE_EXPEDICAO,
   type ExpedicaoEmAndamento,
   type TurnoDeExpedicao,
 } from '@/rules/expedicao';
 import { bonusDaMaestriaDeExpedicao, ganharXpDeMaestria, XP_POR_HORA_DE_EXPEDICAO } from '@/rules/maestrias';
+import { vagaExtraAtiva, vagasDeExpedicao } from '@/rules/utilidadesPagas';
 import { somarEstatisticas } from '@/rules/conquistas';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import { alterarSaldoEm, carregarPersonagem, progressoDoDia, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
@@ -51,7 +51,12 @@ export interface EstadoDaExpedicao {
 }
 
 /** As vagas do jogador (3 + as da maestria de Expedição). */
-export const vagasDe = (char: Pick<CharacterDocument, 'maestrias'>) => VAGAS_DE_EXPEDICAO + bonusDaMaestriaDeExpedicao(char.maestrias).vagasExtras;
+export const vagasDe = (char: Pick<CharacterDocument, 'maestrias' | 'vagaExtraDeExpedicaoAte'>, agora = new Date()) =>
+  vagasDeExpedicao(bonusDaMaestriaDeExpedicao(char.maestrias).vagasExtras, vagaExtraAtiva(char.vagaExtraDeExpedicaoAte, diaDeBrasilia(agora)));
+
+/** As vagas que a tela mostra e em que se pode coletar: as do jogador e, se a Vaga Extra acabou com uma expedição nela, essa também. */
+const vagasEmUso = (char: Pick<CharacterDocument, 'maestrias' | 'vagaExtraDeExpedicaoAte' | 'expedicoes'>, agora: Date) =>
+  Math.max(vagasDe(char, agora), ...(char.expedicoes ?? []).map((e) => e.vaga + 1));
 
 /** Duração de um turno com a maestria de Expedição (arredondada para o minuto). */
 export function duracaoDoTurno(horas: number, reducaoPercentual: number): number {
@@ -68,7 +73,7 @@ export const estadoDe = (char: CharacterDocument, agora: Date): EstadoDaExpedica
     ouro: char.ouro ?? 0,
     avancos: char.avancosDeExpedicao ?? 0,
     expedicoes: char.expedicoes ?? [],
-    vagas: VAGAS_DE_EXPEDICAO + maestria.vagasExtras,
+    vagas: vagasEmUso(char, agora),
     reducaoDeTempoPercentual: maestria.reducaoDeTempoPercentual,
     materiaisExtras: maestria.materiaisExtras,
   };
@@ -132,7 +137,8 @@ export async function agirNaExpedicao(uid: string, acao: unknown, pedido: Pedido
     if (eu.nivel < NIVEL_DA_EXPEDICAO) throw new ErroDeExpedicao(`A Expedição abre no nível ${NIVEL_DA_EXPEDICAO}.`);
     const expedicoes = eu.expedicoes ?? [];
     const maestria = bonusDaMaestriaDeExpedicao(eu.maestrias);
-    const vagas = VAGAS_DE_EXPEDICAO + maestria.vagasExtras;
+    const vagas = vagasDe(eu, agora);
+    const vagasParaAgir = vagasEmUso(eu, agora);
     switch (acao as AcaoDaExpedicao) {
       case 'enviar': {
         const turno = turnoDeHoras(pedido.horas);
@@ -147,7 +153,7 @@ export async function agirNaExpedicao(uid: string, acao: unknown, pedido: Pedido
         return { mensagem: `Expedição de ${turno.horas} h enviada.`, estado: estadoDe(salvo, agora) };
       }
       case 'avancar': {
-        const e = vagaValida(pedido.vaga, vagas) ? expedicoes.find((x) => x.vaga === pedido.vaga) : undefined;
+        const e = vagaValida(pedido.vaga, vagasParaAgir) ? expedicoes.find((x) => x.vaga === pedido.vaga) : undefined;
         if (!e) throw new ErroDeExpedicao('Não há expedição nessa vaga.');
         if (expedicaoPronta(e, agora)) throw new ErroDeExpedicao('Essa expedição já terminou. É só coletar.');
         const quantidade = typeof pedido.quantidade === 'number' && Number.isInteger(pedido.quantidade) && pedido.quantidade >= 1 ? pedido.quantidade : 1;
@@ -165,7 +171,7 @@ export async function agirNaExpedicao(uid: string, acao: unknown, pedido: Pedido
       }
       case 'coletar': {
         // Uma vaga, ou todas as prontas se a vaga não vier
-        const alvo = vagaValida(pedido.vaga, vagas) ? expedicoes.filter((x) => x.vaga === pedido.vaga) : expedicoes.filter((x) => expedicaoPronta(x, agora));
+        const alvo = vagaValida(pedido.vaga, vagasParaAgir) ? expedicoes.filter((x) => x.vaga === pedido.vaga) : expedicoes.filter((x) => expedicaoPronta(x, agora));
         if (!alvo.length) throw new ErroDeExpedicao('Não há expedição pronta para coletar.');
         if (alvo.some((x) => !expedicaoPronta(x, agora))) throw new ErroDeExpedicao('Essa expedição ainda não voltou.');
         const sorteio = sorteadorDaSemente(semente);

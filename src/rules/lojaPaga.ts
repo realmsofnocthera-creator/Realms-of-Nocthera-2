@@ -1,6 +1,7 @@
 import { DEFINICOES_DOS_PASSES } from './passes';
 import { PACOTE_DO_INICIANTE, PACOTES_DE_DIAMANTES, PACOTES_MENSAIS, NOME_DA_CADEIA, type CadeiaMensal } from './compras';
 import type { EmblemaRaridade } from './emblemas';
+import { ESPACOS_POR_PACOTE_DA_MOCHILA } from './vip';
 
 /**
  * O catálogo da Loja Premium (a loja de compra com dinheiro real). ESTA FASE É SÓ A VITRINE: os preços e as regras abaixo são os do Yuri
@@ -152,7 +153,7 @@ export const VAGA_EXTRA_DE_EXPEDICAO = {
 
 /** A Expansão da Mochila: 10 pacotes em ordem crescente de preço, +20 espaços cada (+200 no total). */
 export const PRECOS_DA_EXPANSAO_DA_MOCHILA: readonly number[] = [299, 499, 599, 599, 799, 799, 999, 999, 1_199, 1_199];
-export const ESPACOS_POR_PACOTE_DA_MOCHILA = 20;
+export { ESPACOS_POR_PACOTE_DA_MOCHILA };
 
 export interface PacoteDaMochila {
   id: string;

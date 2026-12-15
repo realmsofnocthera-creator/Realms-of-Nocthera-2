@@ -8,7 +8,7 @@ import type { ComprasNaLoja } from '@/rules/loja';
 import type { ComprasMensais, PedidoDeCompra } from '@/rules/compras';
 import type { PassesDoJogador } from '@/rules/passes';
 import { bonusDosPasses, comDescontoDoPasse } from '@/rules/passes';
-import { bonusDoVip, espacosExtrasDoVip, tentativaExtraDoVip } from '@/rules/vip';
+import { bonusDoVip, espacosExtrasDaConta, tentativaExtraDoVip } from '@/rules/vip';
 import type { ExpedicaoEmAndamento } from '@/rules/expedicao';
 import type { CorreioGeralDoJogador, MensagemDoCorreio } from '@/rules/correio';
 import type { ParticipacaoNoChefeMundial } from '@/rules/chefeMundial';
@@ -368,6 +368,10 @@ export interface CharacterDocument {
   moedasVip?: number;
   /** Pacote do Iniciante já comprado (1 por conta; o estorno não devolve o direito). */
   iniciantePago?: boolean;
+  /** Expansão da Mochila comprada (Loja Premium): quantos pacotes de +20 espaços (0 a 10). O estorno tira um. */
+  mochilaExpandida?: number;
+  /** Vaga Extra de Expedição comprada: o último dia (AAAA-MM-DD, Brasília) em que ela vale. */
+  vagaExtraDeExpedicaoAte?: string;
   /** Aceite dos Termos e confirmação da idade mínima (16 anos) feitos na criação do personagem. Contas antigas não têm. */
   aceiteLegal?: AceiteLegal;
   /** Loja de Moedas VIP: quantas unidades de cada item foram compradas no mês. */
@@ -2934,7 +2938,7 @@ export interface RespostaForja {
 }
 
 function estadoForja(char: CharacterDocument): EstadoForja {
-  return { inventario: char.inventario ?? {}, ouro: char.ouro, armas: char.armas ?? [], espacosExtras: espacosExtrasDoVip(char.gastoReal) };
+  return { inventario: char.inventario ?? {}, ouro: char.ouro, armas: char.armas ?? [], espacosExtras: espacosExtrasDaConta(char.gastoReal, char.mochilaExpandida) };
 }
 
 /**
@@ -3079,7 +3083,7 @@ export interface RespostaArmadura {
 }
 
 function estadoArmaduras(char: CharacterDocument): EstadoArmaduras {
-  return { inventario: char.inventario ?? {}, ouro: char.ouro, armaduras: char.armaduras ?? [], espacosExtras: espacosExtrasDoVip(char.gastoReal) };
+  return { inventario: char.inventario ?? {}, ouro: char.ouro, armaduras: char.armaduras ?? [], espacosExtras: espacosExtrasDaConta(char.gastoReal, char.mochilaExpandida) };
 }
 
 /** Fabrica uma peça de armadura: paga a receita e sorteia o atributo. Tudo numa transação. */
