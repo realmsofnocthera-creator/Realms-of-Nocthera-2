@@ -35,7 +35,7 @@ describe('artes dos cosméticos pagos (Yuri)', () => {
     for (const id of idsDe('skin')) {
       const s = arteDaSkin(id)!;
       expect(s, id).toBeDefined();
-      expect(s.classe).toBe('samurai');
+      expect(s.classe).toBeNull();
       for (const l of [s.frente, s.costas]) {
         for (const f of [l.parado, l.ataque]) {
           expect(existsSync(`public${f.src}`), f.src).toBe(true);

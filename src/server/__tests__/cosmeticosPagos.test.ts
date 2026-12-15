@@ -39,8 +39,7 @@ describe('cosméticos: regras puras', () => {
     expect(problemaDaCompraDeCosmetico(cosmeticosDoProduto(MOLDURA)!, [MOLDURA])).toBe('Você já tem esse item.');
     expect(problemaDaCompraDeCosmetico(cosmeticosDoProduto(CONJ.id)!, [MOLDURA])).toMatch(/Compre os que faltam/);
     expect(problemaDaCompraDeCosmetico(cosmeticosDoProduto(CONJ.id)!, undefined)).toBeNull();
-    expect(problemaDaCompraDeCosmetico(cosmeticosDoProduto(SKIN)!, undefined, 'cavaleiro')).toBe('As skins ainda só têm arte para o Samurai.');
-    expect(problemaDaCompraDeCosmetico(cosmeticosDoProduto(SKIN)!, undefined, 'samurai')).toBeNull();
+    expect(problemaDaCompraDeCosmetico(cosmeticosDoProduto(SKIN)!, undefined)).toBeNull(); // a skin serve a qualquer classe
     expect(cosmeticoDoCatalogo('__proto__')).toBeUndefined();
   });
 });
@@ -76,10 +75,8 @@ describe('cosméticos: compra, equipar e estorno', () => {
     expect((await getCharacterByUid('u1'))!.cosmeticos).toEqual([MOLDURA]);
   });
 
-  it('o que ainda não tem arte (decoração) não se compra, e a skin só para o Samurai', async () => {
+  it('o que ainda não tem arte (decoração) não se compra, e a skin vale para qualquer classe', async () => {
     expect(await erro(criarPedido('u1', 'decoracao-comum-terra', AGORA))).toMatchObject({ message: 'Esse item ainda não está à venda.' });
-    expect(await erro(criarPedido('u1', SKIN, AGORA))).toMatchObject({ message: 'As skins ainda só têm arte para o Samurai.' });
-    await updateCharacter('u1', { classeId: 'samurai' });
     await comprarNoTeste('u1', SKIN, AGORA);
     expect((await getCharacterByUid('u1'))!.cosmeticos).toEqual([SKIN]);
   });

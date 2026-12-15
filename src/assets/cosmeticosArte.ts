@@ -71,7 +71,7 @@ export interface ArteDaSkin {
 
 type LadoDaSkin = { idle: { quadros: number; largura: number; altura: number; ms: number[] }; ataque: { quadros: number; largura: number; altura: number; ms: number[] } };
 
-/** Os tempos das skins do VIP são os do Samurai (mesmas folhas de 61 x 103): o golpe acerta no mesmo instante em qualquer classe. */
+/** Os tempos das skins são os do Samurai (mesmas folhas de 61 x 103): o golpe acerta no mesmo instante em qualquer classe. */
 const CLASSE_DOS_TEMPOS_DO_VIP = 'samurai';
 
 function montarSkin(k: string, classe: string | null, lados: { frente: LadoDaSkin; costas: LadoDaSkin }, pasta = PASTA, prefixo = `skin-${k}`): ArteDaSkin {
@@ -90,9 +90,9 @@ function montarSkin(k: string, classe: string | null, lados: { frente: LadoDaSki
   return { classe, frente: lado('frente'), costas: lado('costas') };
 }
 
-/** As skins da loja: todas em cima do Samurai. As do VIP (`skin-vip-<nível>`, pacote do Yuri em `public/images/vip`) servem a qualquer classe. */
+/** As skins (da loja e do VIP, `skin-vip-<nível>`, pacote do Yuri em `public/images/vip`) são personagens próprios: servem a qualquer classe (decidido pelo Yuri em 15/12/2026). */
 export const ARTE_DAS_SKINS: Readonly<Record<string, ArteDaSkin>> = Object.fromEntries([
-  ...Object.entries((manifesto as Tipos).skins).map(([k, v]) => [`skin-${k}`, montarSkin(k, 'samurai', v as unknown as { frente: LadoDaSkin; costas: LadoDaSkin })]),
+  ...Object.entries((manifesto as Tipos).skins).map(([k, v]) => [`skin-${k}`, montarSkin(k, null, v as unknown as { frente: LadoDaSkin; costas: LadoDaSkin })]),
   ...Object.entries((vipManifesto as unknown as { skins: Record<string, { frente: LadoDaSkin; costas: LadoDaSkin }> }).skins).map(([n, v]) => [`skin-vip-${n}`, montarSkin(n, null, v, '/images/vip', `skin-${n}`)]),
 ]);
 export const arteDaSkin = (id: unknown): ArteDaSkin | undefined => (tem(ARTE_DAS_SKINS, id) ? ARTE_DAS_SKINS[id] : undefined);

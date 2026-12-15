@@ -67,13 +67,9 @@ export function cosmeticosDoProduto(produto: unknown): { nome: string; precoCent
   return null;
 }
 
-/** As skins só têm arte do Samurai por enquanto: vender uma para outra classe seria vender algo que não aparece. */
-export const CLASSE_DAS_SKINS = 'samurai';
-
 /** O que impede a compra (null = pode comprar). */
-export function problemaDaCompraDeCosmetico(produto: NonNullable<ReturnType<typeof cosmeticosDoProduto>>, possuidos: readonly string[] | undefined, classeId?: string): string | null {
+export function problemaDaCompraDeCosmetico(produto: NonNullable<ReturnType<typeof cosmeticosDoProduto>>, possuidos: readonly string[] | undefined): string | null {
   if (!produto.aVenda) return 'Esse item ainda não está à venda.';
-  if (produto.itens.some((id) => cosmeticoDoCatalogo(id)?.tipo === 'skin') && classeId !== CLASSE_DAS_SKINS) return 'As skins ainda só têm arte para o Samurai.';
   const jaTem = produto.itens.filter((id) => possuidos?.includes(id));
   if (!jaTem.length) return null;
   if (!produto.conjunto) return 'Você já tem esse item.';

@@ -37,8 +37,8 @@ O modo de teste (entrega na hora) **não funciona** quando o ambiente está em `
 ## 4. O que ainda falta (antes de vender cosméticos)
 
 - **Moldura, aura, efeito de entrada e skin já aparecem no jogo (15/12/2026).** A moldura equipada vira a moldura do perfil (animada, no Hub, no perfil público e nos rankings); a aura, o efeito de entrada e a skin aparecem em toda luta do jogador. Estorno remove e desequipa. Os 3 Conjuntos já estão à venda.
-- **Skins do VIP (15/12/2026):** VIP 4, 7 e 10 dão uma skin cada (arte do Yuri em `public/images/vip`). Resgata-se no baú da tela VIP e equipa-se ali mesmo; servem a **qualquer classe**. A posse é derivada do nível: se um estorno fizer o jogador cair abaixo do nível, a skin some e é desequipada. Todo valor pago (cosmético, Conjunto, utilidade) entra no gasto que define o nível do VIP, e o estorno desconta.
-- **Limites:** (1) as skins **da loja** só têm arte para o **Samurai**, então só ele as compra; (2) a **decoração de chat** ainda não tem arte ("Em breve"); (3) aura, efeito e emblema do VIP ainda esperam ligação (a arte existe).
+- **Skins do VIP (15/12/2026):** VIP 4, 7 e 10 dão uma skin cada (arte do Yuri em `public/images/vip`). Resgata-se no baú da tela VIP e equipa-se ali mesmo; servem a **qualquer classe**, como as skins da loja (são personagens próprios, decidido pelo Yuri em 15/12/2026). A posse é derivada do nível: se um estorno fizer o jogador cair abaixo do nível, a skin some e é desequipada. Todo valor pago (cosmético, Conjunto, utilidade) entra no gasto que define o nível do VIP, e o estorno desconta.
+- **Limites:** (1) a **decoração de chat** ainda não tem arte ("Em breve"); (2) aura, efeito e emblema do VIP ainda esperam ligação (a arte existe).
 - Os nomes dos cosméticos são provisórios.
 - Passe do Iniciante: definir o que dá por dia.
 - Tabela dos Diamantes: o Yuri confirmou a ordem de grandeza; os pacotes seguem como proposta até ele fechar.

@@ -201,7 +201,7 @@ function BotaoDeCosmetico({ item, cor }: { item: ItemCosmetico; cor: string }) {
   const tem = !!ctx?.estado?.cosmeticos.possuidos.includes(item.id);
   const equipado = ctx?.estado?.cosmeticos.equipados[item.tipo] === item.id;
   if (!tem) {
-    const indisponivel = !item.aVenda ? 'Em breve' : item.tipo === 'skin' && ctx?.estado && ctx.estado.classeId !== 'samurai' ? 'Só Samurai' : undefined;
+    const indisponivel = !item.aVenda ? 'Em breve' : undefined;
     return <BotaoDeCompra produto={item.id} preco={formatarReais(item.precoCentavos)} cor={cor} indisponivel={indisponivel} />;
   }
   return (

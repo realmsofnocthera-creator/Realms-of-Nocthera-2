@@ -372,7 +372,7 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
     if (mensal) conferirDisponibilidade(eu, mensal, agora);
     conferirUtilidade(eu, mochila, vaga);
     if (cosmetico) {
-      const problema = problemaDaCompraDeCosmetico(cosmetico, eu.cosmeticos, eu.classeId);
+      const problema = problemaDaCompraDeCosmetico(cosmetico, eu.cosmeticos);
       if (problema) throw new ErroDeCompra(problema);
     }
     if (iniciante && eu.iniciantePago) throw new ErroDeCompra('O Pacote do Iniciante só pode ser comprado uma vez por conta.');
@@ -421,7 +421,7 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
     let cosmeticosEntregues: string[] = [];
     let correioDoPasse = eu.correio;
     if (doCosmetico) {
-      const problema = problemaDaCompraDeCosmetico(doCosmetico, eu.cosmeticos, eu.classeId);
+      const problema = problemaDaCompraDeCosmetico(doCosmetico, eu.cosmeticos);
       if (problema) throw new ErroDeCompra(problema);
       cosmeticosEntregues = doCosmetico.itens;
       extra = { cosmeticos: [...(eu.cosmeticos ?? []), ...cosmeticosEntregues] };
