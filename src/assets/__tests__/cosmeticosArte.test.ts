@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { ARTE_DAS_AURAS, ARTE_DAS_MOLDURAS, ARTE_DAS_SKINS, ARTE_DOS_EFEITOS, arteDaAura, arteDaMoldura, arteDaSkin } from '@/assets/cosmeticosArte';
 import { ITENS_COSMETICOS } from '@/rules/lojaPaga';
+import { SKINS_DO_VIP } from '@/rules/cosmeticos';
 
 const idsDe = (tipo: string) => ITENS_COSMETICOS.filter((i) => i.tipo === tipo).map((i) => i.id);
 
@@ -50,7 +51,7 @@ describe('artes dos cosméticos pagos (Yuri)', () => {
     expect(Object.keys(ARTE_DAS_AURAS).sort()).toEqual(idsDe('aura').sort());
     expect(Object.keys(ARTE_DOS_EFEITOS).sort()).toEqual(idsDe('efeito').sort());
     expect(Object.keys(ARTE_DAS_MOLDURAS).sort()).toEqual(idsDe('moldura').sort());
-    expect(Object.keys(ARTE_DAS_SKINS).sort()).toEqual(idsDe('skin').sort());
+    expect(Object.keys(ARTE_DAS_SKINS).sort()).toEqual([...idsDe('skin'), ...SKINS_DO_VIP.map((i) => i.id)].sort());
   });
   it('id inventado não vira arte (nem __proto__ nem constructor)', () => {
     for (const v of ['nada', '__proto__', 'constructor', undefined, 3]) {

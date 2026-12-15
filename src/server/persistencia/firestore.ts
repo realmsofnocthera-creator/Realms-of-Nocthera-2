@@ -1,4 +1,4 @@
-import { cosmeticosDoDocumento, equipadosDoDocumento } from '@/rules/cosmeticos';
+import { cosmeticosDoDocumento, equipadosDoDocumento, possuidosDaConta } from '@/rules/cosmeticos';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firestore';
 import { AVATARES_DISPONIVEIS, getAvatarById } from '@/rules/avatars';
@@ -334,6 +334,12 @@ function emblemasDoDocumento(data: Record<string, unknown>): { emblemasItens?: E
   };
 }
 
+/** O que está equipado, só se o jogador ainda tem: o comprado e as skins do VIP resgatadas de um nível que ele mantém. */
+function cosmeticosEquipadosDoDocumento(data: Record<string, unknown>) {
+  const possuidos = possuidosDaConta({ cosmeticos: cosmeticosDoDocumento(data.cosmeticos), gastoReal: typeof data.gastoReal === 'number' ? data.gastoReal : undefined, vipResgatados: resgatadosDoDocumento(data.vipResgatados) });
+  return equipadosDoDocumento(data.cosmeticosEquipados, possuidos);
+}
+
 export function personagemDoFirestore(uid: string, data: DocumentData): CharacterDocument {
   const classeIdResolvido =
     typeof data.classeId === 'string' && data.classeId ? data.classeId : 'barbaro';
@@ -470,7 +476,8 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(passesDoDocumento(data.passes) ? { passes: passesDoDocumento(data.passes) } : {}),
     ...(data.iniciantePago === true ? { iniciantePago: true } : {}),
     ...(Number.isInteger(data.mochilaExpandida) && (data.mochilaExpandida as number) > 0 ? { mochilaExpandida: Math.min(10, data.mochilaExpandida as number) } : {}),
-    ...(cosmeticosDoDocumento(data.cosmeticos) ? { cosmeticos: cosmeticosDoDocumento(data.cosmeticos), ...(equipadosDoDocumento(data.cosmeticosEquipados, cosmeticosDoDocumento(data.cosmeticos)) ? { cosmeticosEquipados: equipadosDoDocumento(data.cosmeticosEquipados, cosmeticosDoDocumento(data.cosmeticos)) } : {}) } : {}),
+    ...(cosmeticosDoDocumento(data.cosmeticos) ? { cosmeticos: cosmeticosDoDocumento(data.cosmeticos) } : {}),
+    ...(cosmeticosEquipadosDoDocumento(data) ? { cosmeticosEquipados: cosmeticosEquipadosDoDocumento(data) } : {}),
     ...(typeof data.vagaExtraDeExpedicaoAte === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.vagaExtraDeExpedicaoAte) ? { vagaExtraDeExpedicaoAte: data.vagaExtraDeExpedicaoAte } : {}),
     ...(aceiteLegalDoDocumento(data.aceiteLegal) ? { aceiteLegal: aceiteLegalDoDocumento(data.aceiteLegal) } : {}),
     ...(comprasNaLojaDoDocumento(data.comprasMoedasVip) ? { comprasMoedasVip: comprasNaLojaDoDocumento(data.comprasMoedasVip) } : {}),

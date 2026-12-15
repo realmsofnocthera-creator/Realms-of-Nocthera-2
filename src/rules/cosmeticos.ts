@@ -1,3 +1,4 @@
+import { nivelDoVip } from './vip';
 import { CONJUNTOS, ITENS_COSMETICOS, TIPOS_DE_COSMETICO, type Conjunto, type ItemCosmetico, type TipoDeCosmetico } from './lojaPaga';
 
 /**
@@ -6,7 +7,30 @@ import { CONJUNTOS, ITENS_COSMETICOS, TIPOS_DE_COSMETICO, type Conjunto, type It
  * compra do Conjunto é recusada (para ele não pagar de novo por algo que já tem). Regras puras; o servidor aplica.
  */
 
-export const COSMETICO_MAP: Readonly<Record<string, ItemCosmetico>> = Object.fromEntries(ITENS_COSMETICOS.map((i) => [i.id, i]));
+/**
+ * As skins do VIP (pacote do Yuri, 24/11/2026): VIP 4, 7 e 10. Não se compram: a posse vem do baú da tela VIP (a recompensa `vip-<nível>-skin` resgatada) e dura
+ * enquanto o jogador tem o nível (um estorno que o faça cair tira a skin e desequipa). Servem a qualquer classe. Nomes provisórios.
+ */
+export const SKINS_DO_VIP: readonly ItemCosmetico[] = [
+  { nivel: 4, nome: 'Skin VIP', raridade: 'epico' as const },
+  { nivel: 7, nome: 'Skin VIP exclusiva', raridade: 'lendario' as const },
+  { nivel: 10, nome: 'Skin mítica VIP', raridade: 'lendario' as const },
+].map((v): ItemCosmetico => ({ id: `skin-vip-${v.nivel}`, tipo: 'skin', raridade: v.raridade, tema: 'VIP', nome: v.nome, precoCentavos: 0, aVenda: false, vipNivel: v.nivel }));
+
+export const COSMETICO_MAP: Readonly<Record<string, ItemCosmetico>> = Object.fromEntries([...ITENS_COSMETICOS, ...SKINS_DO_VIP].map((i) => [i.id, i]));
+
+interface FichaDeCosmeticos {
+  cosmeticos?: readonly string[];
+  gastoReal?: number;
+  vipResgatados?: readonly string[];
+}
+
+/** O que o jogador tem: o comprado mais as skins do VIP que ele já resgatou e cujo nível ainda tem. */
+export function possuidosDaConta(c: FichaDeCosmeticos): string[] {
+  const nivel = nivelDoVip(c.gastoReal);
+  const doVip = SKINS_DO_VIP.filter((s) => nivel >= s.vipNivel! && !!c.vipResgatados?.includes(`vip-${s.vipNivel}-skin`)).map((s) => s.id);
+  return [...(c.cosmeticos ?? []), ...doVip];
+}
 export const CONJUNTO_MAP: Readonly<Record<string, Conjunto>> = Object.fromEntries(CONJUNTOS.map((c) => [c.id, c]));
 const tem = (o: object, k: unknown): k is string => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 

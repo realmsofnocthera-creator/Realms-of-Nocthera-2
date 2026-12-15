@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Frame, MessageSquare, Palette, Shirt, Sparkles, UserSquare2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Frame, MessageSquare, Palette, Shirt, Sparkles, Wand2 } from 'lucide-react';
 import { ARENA_UI, peca } from '@/assets/arenaUi';
 import { EFEITOS, PASTA_DOS_EFEITOS, type NomeDoEfeito } from '@/assets/efeitosPixelfx';
 import { getAvatarFaceStyle, resolveAvatarSrc } from '@/assets/avatars';
@@ -39,7 +39,6 @@ const CREME = '#F5E3B3';
 
 const ICONE_DO_TIPO: Readonly<Record<TipoDeCosmetico, React.ReactNode>> = {
   moldura: <Frame className="w-7 h-7" />,
-  avatar: <UserSquare2 className="w-7 h-7" />,
   efeito: <Wand2 className="w-7 h-7" />,
   aura: <Sparkles className="w-7 h-7" />,
   skin: <Shirt className="w-7 h-7" />,
@@ -359,14 +358,6 @@ function PreviaDoCosmetico({ item, indice }: { item: ItemCosmetico; indice: numb
         </div>
       );
     }
-    case 'avatar':
-      return (
-        <div className="absolute inset-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={resolveAvatarSrc(undefined, classe)} alt="" aria-hidden="true" draggable={false} className="w-full h-full object-cover object-top" style={{ filter: `hue-rotate(${(t.matiz % 40) - 20}deg) saturate(1.1)` }} />
-          <div className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: `linear-gradient(0deg, ${t.cor}88, transparent)` }} />
-        </div>
-      );
     case 'efeito':
       // o efeito de entrada de verdade (o mesmo da luta, arte do Yuri), tocando em laço em volta do herói
       return (

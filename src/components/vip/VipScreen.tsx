@@ -29,7 +29,10 @@ const ESTILOS = `
 const GEMA_POR_TIPO: Readonly<Record<TipoDeRecompensaVip, string>> = { moldura: '▣', titulo: '✦', skin: '♜', aura: '✺', efeito: '✧', emblema: '❖', decoracao: '❝' };
 
 /** Uma recompensa do nível: medalhão com a moldura da Coleção, o tipo e o nome, e o estado (resgatada, pronta, arte em produção ou bloqueada). */
-function CartaoDeRecompensa({ x, nivelDoJogador, resgatada }: { x: RecompensaDoVip; nivelDoJogador: number; resgatada: boolean }) {
+function CartaoDeRecompensa({ x, nivelDoJogador, resgatada, skinEquipada, aoEquiparSkin }: { x: RecompensaDoVip; nivelDoJogador: number; resgatada: boolean; skinEquipada?: string; aoEquiparSkin?: (id: string | null) => Promise<void> }) {
+  const idDaSkin = x.entrega && 'cosmetico' in x.entrega ? x.entrega.cosmetico : undefined;
+  const equipada = !!idDaSkin && skinEquipada === idDaSkin;
+  const [ocupado, setOcupado] = useState(false);
   const aberto = x.nivel <= nivelDoJogador;
   const previa = previaDaRecompensa(x);
   const pronta = aberto && recompensaDisponivel(x) && !resgatada;
@@ -53,6 +56,23 @@ function CartaoDeRecompensa({ x, nivelDoJogador, resgatada }: { x: RecompensaDoV
       <span className="text-[8px] font-black uppercase tracking-widest" style={{ color: OURO }}>{NOME_DO_TIPO_DE_RECOMPENSA[x.tipo]}</span>
       <span className="text-[10px] font-bold leading-tight" style={{ color: CREME }}>{x.nome}</span>
       <span className="text-[8px] uppercase tracking-wider" style={{ color: pronta ? '#9fd4a0' : '#9a8f78' }}>{estado}</span>
+      {resgatada && idDaSkin && aoEquiparSkin && (
+        <button
+          type="button"
+          disabled={ocupado}
+          aria-pressed={equipada}
+          aria-label={`${equipada ? 'Tirar' : 'Equipar'} ${x.nome}`}
+          onClick={async () => {
+            setOcupado(true);
+            await aoEquiparSkin(equipada ? null : idDaSkin);
+            setOcupado(false);
+          }}
+          className="mt-0.5 px-2 py-0.5 rounded-sm text-[9px] font-black uppercase tracking-wider cursor-pointer disabled:opacity-60"
+          style={{ backgroundColor: equipada ? '#2F6B3A' : '#3b2a14', color: '#FFF1CC', border: `1px solid ${equipada ? '#7BC47F' : OURO}` }}
+        >
+          {ocupado ? '...' : equipada ? 'Equipada · tirar' : 'Equipar'}
+        </button>
+      )}
     </li>
   );
 }
@@ -61,10 +81,13 @@ function CartaoDeRecompensa({ x, nivelDoJogador, resgatada }: { x: RecompensaDoV
  * A tela do VIP: o nível do jogador e, com as setas, as recompensas e os bônus de cada nível (sem dizer quantos pontos faltam para chegar neles).
  * Quando há recompensas para resgatar, aparece o baú com o botão "Resgatar" embaixo delas.
  */
-export function VipScreen({ gastoCentavos, vipResgatados, aoResgatar }: {
+export function VipScreen({ gastoCentavos, vipResgatados, aoResgatar, skinEquipada, aoEquiparSkin }: {
   gastoCentavos: number | undefined;
   vipResgatados: readonly string[] | undefined;
   aoResgatar: () => Promise<{ ok: boolean; mensagem: string }>;
+  /** A skin equipada agora (id do cosmético) e como equipar ou tirar uma; sem isso, os cartões das skins não mostram o botão. */
+  skinEquipada?: string;
+  aoEquiparSkin?: (id: string | null) => Promise<void>;
 }) {
   const nivelDoJogador = nivelDoVip(gastoCentavos);
   const [visto, setVisto] = useState(nivelDoJogador);
@@ -144,7 +167,7 @@ export function VipScreen({ gastoCentavos, vipResgatados, aoResgatar }: {
             <h3 className="font-cinzel font-black uppercase tracking-widest text-[11px] mb-1.5" style={{ color: OURO }}>Recompensas exclusivas</h3>
             {recompensas.length ? (
               <ul className={`grid gap-2 ${recompensas.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                {recompensas.map((x) => <CartaoDeRecompensa key={x.id} x={x} nivelDoJogador={nivelDoJogador} resgatada={feitas.has(x.id)} />)}
+                {recompensas.map((x) => <CartaoDeRecompensa key={x.id} x={x} nivelDoJogador={nivelDoJogador} resgatada={feitas.has(x.id)} skinEquipada={skinEquipada} aoEquiparSkin={aoEquiparSkin} />)}
               </ul>
             ) : <p className="text-[11px]" style={{ color: '#9a8f78' }}>Este nível só traz os bônus acima.</p>}
           </div>

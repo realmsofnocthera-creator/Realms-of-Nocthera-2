@@ -8,6 +8,9 @@ import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
 import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
+import { VipScreen } from '@/components/vip/VipScreen';
+import { NIVEIS_DO_VIP } from '@/rules/vip';
+import { RECOMPENSAS_DO_VIP } from '@/rules/vipRecompensas';
 import type { CharacterDocument } from '@/server/characterService';
 import { BestiarioScreen } from '@/components/bestiario/BestiarioScreen';
 import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
@@ -182,6 +185,12 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
   if (cena === 'mochila') {
     const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3, 'fragmento-de-raizes': 12, 'nucleo-de-raizes': 1, 'seiva-abissal': 7, 'amago-da-arvore-morta': 1 };
     return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;
+  }
+  if (cena === 'vip') {
+    // a tela do VIP sem login: nivel=<0-10> (o nível do jogador), skin=<id> (a skin equipada), resgatadas=1 (as do nível já resgatadas)
+    const nivel = Math.max(0, Math.min(10, Number(opcoes.nivel ?? 4)));
+    const resgatadas = opcoes.resgatadas === '1' ? RECOMPENSAS_DO_VIP.filter((x) => x.nivel <= nivel).map((x) => x.id) : [];
+    return <VipScreen gastoCentavos={NIVEIS_DO_VIP[nivel].gastoCentavos} vipResgatados={resgatadas} aoResgatar={async () => ({ ok: true, mensagem: 'Resgatado.' })} skinEquipada={opcoes.skin} aoEquiparSkin={async () => {}} />;
   }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação

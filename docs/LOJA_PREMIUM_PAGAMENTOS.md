@@ -9,8 +9,8 @@ Estado em 15/12/2026. Decisões do Yuri: o provedor é o **Mercado Pago** (Pix e
 | Diamantes (6 pacotes), Pacote do Iniciante, Pacotes mensais, Passes | Já existiam (provedor de teste); agora também pelo Mercado Pago | Já existia: tira o que entregou; o que já foi gasto vira dívida de Diamantes |
 | **Vaga Extra de Expedição** (R$ 9,99) | +1 vaga por 30 dias (o dia da compra conta); comprar de novo antes do fim soma mais 30; **nunca passa de 5 vagas** (se a maestria já dá as 5, a compra é recusada); se a vaga acaba com uma expedição nela, essa ainda pode ser coletada | Tira os 30 dias do fim; sem nada antes, a vaga some |
 | **Expansão da Mochila** (10 pacotes, R$ 2,99 a R$ 11,99) | Em ordem, +20 espaços por pacote, **nas três mochilas (cartas, armas e armaduras)**: proposta, a confirmar (o plano deixava "qual mochila" em aberto); soma com os +20 do VIP 3; o pacote conta no gasto do VIP | Tira um pacote; o que já passou do limite continua com o jogador (só não dá para guardar mais) |
-| **Cosméticos** (molduras, avatares, efeitos, auras, skins, decorações) | Cada item só 1 vez; um item de cada tipo pode ficar equipado | Tira só os itens daquela compra e desequipa |
-| **Conjuntos** (Raro, Épico, Lendário, 25% de desconto) | Entrega todos os itens do Conjunto. **Se o jogador já tem algum item dele, a compra é recusada** (para não pagar de novo por algo que já tem): ele compra os que faltam avulsos | Tira os itens do Conjunto |
+| **Cosméticos** (molduras, efeitos, auras, skins, decorações; o avatar alternativo saiu da loja por decisão do Yuri em 15/12/2026) | Cada item só 1 vez; um item de cada tipo pode ficar equipado | Tira só os itens daquela compra e desequipa |
+| **Conjuntos** (Raro R$ 20,99, Épico R$ 62,99, Lendário R$ 121,99: moldura + efeito (+ aura no Épico e no Lendário), cerca de 25% de desconto; preços recalculados sem o avatar, **proposta, a confirmar**) | Entrega todos os itens do Conjunto. **Se o jogador já tem algum item dele, a compra é recusada** (para não pagar de novo por algo que já tem): ele compra os que faltam avulsos | Tira os itens do Conjunto |
 
 Ainda **em breve**: o **Passe do Iniciante** (R$ 14,99), porque o que ele entrega por dia continua sem definição.
 
@@ -36,7 +36,9 @@ O modo de teste (entrega na hora) **não funciona** quando o ambiente está em `
 
 ## 4. O que ainda falta (antes de vender cosméticos)
 
-- **Moldura, aura, efeito de entrada e skin já aparecem no jogo (15/12/2026).** A moldura equipada vira a moldura do perfil (animada, no Hub, no perfil público e nos rankings); a aura, o efeito de entrada e a skin aparecem em toda luta do jogador. Estorno remove e desequipa. **Limites:** (1) as skins só têm arte para o **Samurai**, então só são vendidas a ele; (2) **avatar alternativo e decoração de chat** ainda não têm arte e aparecem como "Em breve"; (3) por incluírem um avatar, os **3 Conjuntos** ficam "Em breve" até haver avatares; (4) o chat ainda não mostra decoração.
+- **Moldura, aura, efeito de entrada e skin já aparecem no jogo (15/12/2026).** A moldura equipada vira a moldura do perfil (animada, no Hub, no perfil público e nos rankings); a aura, o efeito de entrada e a skin aparecem em toda luta do jogador. Estorno remove e desequipa. Os 3 Conjuntos já estão à venda.
+- **Skins do VIP (15/12/2026):** VIP 4, 7 e 10 dão uma skin cada (arte do Yuri em `public/images/vip`). Resgata-se no baú da tela VIP e equipa-se ali mesmo; servem a **qualquer classe**. A posse é derivada do nível: se um estorno fizer o jogador cair abaixo do nível, a skin some e é desequipada. Todo valor pago (cosmético, Conjunto, utilidade) entra no gasto que define o nível do VIP, e o estorno desconta.
+- **Limites:** (1) as skins **da loja** só têm arte para o **Samurai**, então só ele as compra; (2) a **decoração de chat** ainda não tem arte ("Em breve"); (3) aura, efeito e emblema do VIP ainda esperam ligação (a arte existe).
 - Os nomes dos cosméticos são provisórios.
 - Passe do Iniciante: definir o que dá por dia.
 - Tabela dos Diamantes: o Yuri confirmou a ordem de grandeza; os pacotes seguem como proposta até ele fechar.

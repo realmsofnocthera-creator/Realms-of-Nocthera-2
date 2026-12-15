@@ -1,4 +1,5 @@
 import manifesto from './cosmeticosManifesto.json';
+import vipManifesto from './vipArteManifesto.json';
 import { ANIMACAO_DO_HEROI, type AnimacaoDoHeroi } from '@/lib/cacadaArte';
 
 /**
@@ -62,34 +63,38 @@ export const ARTE_DAS_MOLDURAS: Readonly<Record<string, ArteDaMoldura>> = Object
 export const arteDaMoldura = (id: unknown): ArteDaMoldura | undefined => (tem(ARTE_DAS_MOLDURAS, id) ? ARTE_DAS_MOLDURAS[id] : undefined);
 
 export interface ArteDaSkin {
-  /** A classe do herói a que esta skin pertence (a arte foi desenhada em cima dela). */
-  classe: string;
+  /** A classe do herói a que esta skin pertence (a arte foi desenhada em cima dela); `null` = serve a qualquer classe (as skins do VIP). */
+  classe: string | null;
   frente: AnimacaoDoHeroi;
   costas: AnimacaoDoHeroi;
 }
 
 type LadoDaSkin = { idle: { quadros: number; largura: number; altura: number; ms: number[] }; ataque: { quadros: number; largura: number; altura: number; ms: number[] } };
 
-function montarSkin(k: string, classe: string, lados: { frente: LadoDaSkin; costas: LadoDaSkin }): ArteDaSkin {
+/** Os tempos das skins do VIP são os do Samurai (mesmas folhas de 61 x 103): o golpe acerta no mesmo instante em qualquer classe. */
+const CLASSE_DOS_TEMPOS_DO_VIP = 'samurai';
+
+function montarSkin(k: string, classe: string | null, lados: { frente: LadoDaSkin; costas: LadoDaSkin }, pasta = PASTA, prefixo = `skin-${k}`): ArteDaSkin {
   const lado = (l: 'frente' | 'costas'): AnimacaoDoHeroi => {
     const m = lados[l];
     return {
-      parado: { src: `${PASTA}/skin-${k}-${l}-idle.webp`, quadros: m.idle.quadros, ms: m.idle.ms },
-      ataque: { src: `${PASTA}/skin-${k}-${l}-ataque.webp`, quadros: m.ataque.quadros, ms: m.ataque.ms },
+      parado: { src: `${pasta}/${prefixo}-${l}-idle.webp`, quadros: m.idle.quadros, ms: m.idle.ms },
+      ataque: { src: `${pasta}/${prefixo}-${l}-ataque.webp`, quadros: m.ataque.quadros, ms: m.ataque.ms },
       largura: m.idle.largura,
       altura: m.idle.altura,
       proporcao: m.idle.largura / m.idle.altura,
       // os tempos do ataque são os mesmos do herói da classe: o golpe acerta no mesmo instante
-      impacto: ANIMACAO_DO_HEROI[classe][l].impacto,
+      impacto: ANIMACAO_DO_HEROI[classe ?? CLASSE_DOS_TEMPOS_DO_VIP][l].impacto,
     };
   };
   return { classe, frente: lado('frente'), costas: lado('costas') };
 }
 
-/** As skins feitas até agora: todas em cima do Samurai. */
-export const ARTE_DAS_SKINS: Readonly<Record<string, ArteDaSkin>> = Object.fromEntries(
-  Object.entries((manifesto as Tipos).skins).map(([k, v]) => [`skin-${k}`, montarSkin(k, 'samurai', v as unknown as { frente: LadoDaSkin; costas: LadoDaSkin })])
-);
+/** As skins da loja: todas em cima do Samurai. As do VIP (`skin-vip-<nível>`, pacote do Yuri em `public/images/vip`) servem a qualquer classe. */
+export const ARTE_DAS_SKINS: Readonly<Record<string, ArteDaSkin>> = Object.fromEntries([
+  ...Object.entries((manifesto as Tipos).skins).map(([k, v]) => [`skin-${k}`, montarSkin(k, 'samurai', v as unknown as { frente: LadoDaSkin; costas: LadoDaSkin })]),
+  ...Object.entries((vipManifesto as unknown as { skins: Record<string, { frente: LadoDaSkin; costas: LadoDaSkin }> }).skins).map(([n, v]) => [`skin-vip-${n}`, montarSkin(n, null, v, '/images/vip', `skin-${n}`)]),
+]);
 export const arteDaSkin = (id: unknown): ArteDaSkin | undefined => (tem(ARTE_DAS_SKINS, id) ? ARTE_DAS_SKINS[id] : undefined);
 
 export { chave as chaveDoCosmetico };

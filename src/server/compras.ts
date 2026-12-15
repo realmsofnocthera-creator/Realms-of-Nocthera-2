@@ -45,7 +45,7 @@ import {
   type PassesDoJogador,
 } from '@/rules/passes';
 import { TIPOS_DE_COSMETICO, type TipoDeCosmetico } from '@/rules/lojaPaga';
-import { cosmeticoDoCatalogo, cosmeticosDoProduto, equipadosSem, problemaDaCompraDeCosmetico, type CosmeticosEquipados } from '@/rules/cosmeticos';
+import { cosmeticoDoCatalogo, cosmeticosDoProduto, equipadosSem, possuidosDaConta, problemaDaCompraDeCosmetico, type CosmeticosEquipados } from '@/rules/cosmeticos';
 import { bonusDaMaestriaDeExpedicao } from '@/rules/maestrias';
 import { VAGA_EXTRA_DE_EXPEDICAO } from '@/rules/lojaPaga';
 import { diasRestantesDaVagaExtra, ehVagaExtraDeExpedicao, janelaDaVagaExtra, vagaExtraAtiva, pacoteDaMochila, proximaExpansaoDaMochila, semAJanelaDaVagaExtra, vagaExtraInutil } from '@/rules/utilidadesPagas';
@@ -240,7 +240,7 @@ export async function estadoDaLojaVip(uid: string, agora = new Date()): Promise<
       .map((b) => ({ id: b.id, tipo: b.tipo, nome: NOME_DO_BAU[b.tipo] ?? 'Baú de escolha', origem: b.origem, opcoes: opcoesDoBau(b.tipo).map((o) => ({ id: o.id, nome: o.nome.replace(/^(Carta|Emblema): /, '') })) })),
     bonusDosPasses: bonusDosPasses(c.passes, hoje),
     moedasVip: c.moedasVip ?? 0,
-    cosmeticos: { possuidos: c.cosmeticos ?? [], equipados: equipadosDaConta(c) },
+    cosmeticos: { possuidos: possuidosDaConta(c), equipados: equipadosDaConta(c) },
     classeId: c.classeId,
     utilidades: {
       mochila: (() => {
@@ -643,8 +643,10 @@ export async function mandarOuroDoVip(uid: string, agora = new Date()): Promise<
 }
 
 /** O que está equipado: os tipos de cosmeticosEquipados mais a moldura do perfil, se for uma da Loja Premium que o jogador tem. */
-export function equipadosDaConta(c: Pick<CharacterDocument, 'cosmeticos' | 'cosmeticosEquipados' | 'molduraId'>): CosmeticosEquipados {
-  const saida: CosmeticosEquipados = { ...(c.cosmeticosEquipados ?? {}) };
+export function equipadosDaConta(c: Pick<CharacterDocument, 'cosmeticos' | 'cosmeticosEquipados' | 'molduraId' | 'gastoReal' | 'vipResgatados'>): CosmeticosEquipados {
+  const possuidos = possuidosDaConta(c);
+  // só vale o que o jogador ainda tem (uma skin do VIP some se o nível cair)
+  const saida: CosmeticosEquipados = Object.fromEntries(Object.entries(c.cosmeticosEquipados ?? {}).filter(([, id]) => possuidos.includes(id)));
   if (c.molduraId && c.cosmeticos?.includes(c.molduraId) && cosmeticoDoCatalogo(c.molduraId)?.tipo === 'moldura') saida.moldura = c.molduraId;
   return saida;
 }
@@ -658,7 +660,7 @@ export async function equiparCosmetico(uid: string, tipoBruto: unknown, idBruto:
   if (!tirar && (!item || item.tipo !== tipo)) throw new ErroDeCompra('Esse cosmético não existe.');
   return repositorio.executarTransacao('cosmeticos:equipar', async (ctx) => {
     const eu = await carregarPersonagem(ctx, uid);
-    if (item && !(eu.cosmeticos ?? []).includes(item.id)) throw new ErroDeCompra('Você não tem esse cosmético.');
+    if (item && !possuidosDaConta(eu).includes(item.id)) throw new ErroDeCompra('Você não tem esse cosmético.');
     // a moldura vive no perfil (molduraId, a mesma das molduras do jogo); os outros tipos ficam em cosmeticosEquipados
     if (tipo === 'moldura') {
       const atual = eu.molduraId && cosmeticoDoCatalogo(eu.molduraId) ? eu.molduraId : undefined;

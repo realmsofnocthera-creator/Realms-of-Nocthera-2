@@ -212,7 +212,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
   const idUltimate = ultimateAgora ? idDaUltimate(ultimateAgora.nome) : undefined;
   const aguardandoUltimate = !!idUltimate && !ultimatesTocadas.includes(indice);
   const arteDaSkinEquipada = arteDaSkin(skin);
-  const animacaoHeroi = (arteDaSkinEquipada && arteDaSkinEquipada.classe === personagem.classeId ? arteDaSkinEquipada : animacaoDoHeroi(personagem.classeId, personagem.subclasseAtualId))?.costas;
+  const animacaoHeroi = (arteDaSkinEquipada && (arteDaSkinEquipada.classe === null || arteDaSkinEquipada.classe === personagem.classeId) ? arteDaSkinEquipada : animacaoDoHeroi(personagem.classeId, personagem.subclasseAtualId))?.costas;
   const base = temposDoQuadro(rapido, lenta);
   // o golpe do herói acerta no momento do impacto da animação dele, e o quadro dura até ela terminar
   const velocidadeHeroi = animacaoHeroi ? animacaoHeroi.impacto / base.impacto : 1;
