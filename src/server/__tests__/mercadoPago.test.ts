@@ -5,7 +5,7 @@ import { POST as aviso } from '@/app/api/compras/mercadopago/route';
 import { POST as comprasPost } from '@/app/api/compras/route';
 import { createCharacter, getCharacterByUid, updateCharacter } from '@/server/characterService';
 import { comprarNoTeste, criarPedido } from '@/server/compras';
-import { assinaturaValida, iniciarCheckout, lerReferencia, processarAvisoDePagamento, referenciaDoPedido } from '@/server/mercadoPago';
+import { assinaturaValida, iniciarCheckout, lerReferencia, processarAvisoDeContestacao, processarAvisoDePagamento, referenciaDoPedido } from '@/server/mercadoPago';
 import { limparCacheDoCorreio } from '@/server/correio';
 import { repositorio } from '@/server/persistencia';
 import { limparCacheDeSistemas } from '@/server/sistemasLeitura';
@@ -111,6 +111,18 @@ describe('Mercado Pago: checkout e entrega', () => {
     expect(c.pedidosDeCompra![0]).toMatchObject({ estado: 'pago', referencia: 'mp_777' });
   });
 
+  it('a conferência do jogador (ao voltar do pagamento) só vale para o pagamento dele e não duplica o aviso', async () => {
+    const pedido = await criarPedido('u1', 'diamantes-2', AGORA);
+    const fetcher = vi.fn(async () => resposta(pagamento('u1', pedido.id))) as unknown as typeof fetch;
+    // outro jogador não consegue disparar a entrega do pagamento alheio
+    expect(await processarAvisoDePagamento('777', AGORA, fetcher, cfg, 'outro-jogador')).toBe('ignorado');
+    expect((await getCharacterByUid('u1'))!.diamantes).toBe(0);
+    expect(await processarAvisoDePagamento('777', AGORA, fetcher, cfg, 'u1')).toBe('entregue');
+    // o aviso que chega depois não entrega de novo
+    expect(await processarAvisoDePagamento('777', AGORA, fetcher, cfg)).toBe('ja_entregue');
+    expect((await getCharacterByUid('u1'))!.diamantes).toBe(440);
+  });
+
   it('valor diferente, moeda diferente, pedido desconhecido, pagamento pendente: nada é entregue', async () => {
     const pedido = await criarPedido('u1', 'diamantes-2', AGORA);
     const com = (extra: Record<string, unknown>, uid = 'u1', id = pedido.id) => vi.fn(async () => resposta(pagamento(uid, id, extra))) as unknown as typeof fetch;
@@ -154,6 +166,24 @@ describe('Mercado Pago: checkout e entrega', () => {
     expect(c.pedidosDeCompra![0].estado).toBe('estornado');
     expect(c.diamantes ?? 0).toBe(0);
     expect(c.gastoReal ?? 0).toBe(0);
+  });
+
+  it('a contestação (chargeback) estorna a compra na hora, mesmo com o pagamento ainda aprovado, e só uma vez', async () => {
+    const pedido = await criarPedido('u1', 'diamantes-2', AGORA);
+    await processarAvisoDePagamento('777', AGORA, vi.fn(async () => resposta(pagamento('u1', pedido.id))) as unknown as typeof fetch, cfg);
+    const urls: string[] = [];
+    const api = vi.fn(async (url: string) => {
+      urls.push(url);
+      return url.includes('/v1/chargebacks/') ? resposta({ id: 55, payments: [777] }) : resposta(pagamento('u1', pedido.id, { status: 'in_mediation' }));
+    }) as unknown as typeof fetch;
+    expect(await processarAvisoDeContestacao('55', AGORA, api, cfg)).toBe('estornado');
+    expect(urls[0]).toContain('/v1/chargebacks/55');
+    expect(await processarAvisoDeContestacao('55', AGORA, api, cfg)).toBe('ignorado');
+    const c = (await getCharacterByUid('u1'))!;
+    expect(c.pedidosDeCompra![0].estado).toBe('estornado');
+    expect(c.diamantes ?? 0).toBe(0);
+    expect(c.gastoReal ?? 0).toBe(0);
+    expect(await processarAvisoDeContestacao('abc', AGORA, api, cfg)).toBe('ignorado');
   });
 
   it('o pagamento duplicado de um pacote que já foi entregue vai para o log e não entrega de novo', async () => {

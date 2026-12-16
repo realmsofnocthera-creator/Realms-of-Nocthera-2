@@ -121,12 +121,20 @@ describe('Passes (8.5): servidor', () => {
     expect((await estadoDaLojaVip('u1', DIA1)).bonusDosPasses).toEqual({ xp: 0, ouro: 0, desconto: 0 });
   });
 
-  it('comprar de novo soma 30 dias e a segunda compra não repete a entrega de hoje', async () => {
+  it('com o Passe ativo e dias sobrando, não deixa comprar de novo (nem criar pedido)', async () => {
     await comprarNoTeste('u1', 'passe-premium', DIA1);
+    await expect(comprarNoTeste('u1', 'passe-premium', DIA1)).rejects.toThrow(/já está ativo/);
+    await expect(comprarNoTeste('u1', 'passe-premium', diaDepois(26))).rejects.toThrow(/já está ativo/);
+    const c = (await getCharacterByUid('u1'))!;
+    expect(c.pedidosDeCompra).toHaveLength(1);
+    expect(c.gastoReal).toBe(1_999);
+  });
+
+  it('comprar de novo soma 30 dias (renovação nos últimos dias) e a segunda compra não repete a entrega de hoje', async () => {
     await comprarNoTeste('u1', 'passe-premium', DIA1);
+    await comprarNoTeste('u1', 'passe-premium', diaDepois(27));
     const c = (await getCharacterByUid('u1'))!;
     expect(c.passes!.premium).toMatchObject({ inicio: '2026-10-27', fim: '2026-12-25' });
-    expect(await entregasDo('u1', DIA1, 'Passe Premium')).toHaveLength(1);
     expect(c.pedidosDeCompra![1].passe).toEqual({ id: 'premium', desde: '2026-11-26', ate: '2026-12-25' });
     expect(c.gastoReal).toBe(3_998);
   });
@@ -157,9 +165,9 @@ describe('Passes (8.5): servidor', () => {
 
   it('estornar a renovação tira só os 30 dias dela', async () => {
     await comprarNoTeste('u1', 'passe-diamantes', DIA1);
-    await comprarNoTeste('u1', 'passe-diamantes', DIA1);
+    await comprarNoTeste('u1', 'passe-diamantes', diaDepois(27));
     const [, segundo] = (await getCharacterByUid('u1'))!.pedidosDeCompra!;
-    await estornarPedido('u1', segundo.id, DIA1);
+    await estornarPedido('u1', segundo.id, diaDepois(27));
     const c = (await getCharacterByUid('u1'))!;
     expect(c.passes!.diamantes).toMatchObject({ inicio: '2026-10-27', fim: '2026-11-25' });
     expect(c.gastoReal).toBe(1_999);

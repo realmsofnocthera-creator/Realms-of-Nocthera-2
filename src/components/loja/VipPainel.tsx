@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { DIAS_PARA_RENOVAR_O_PASSE } from '@/rules/passes';
 import { formatarPontosVip, formatarReais, pontosDoVip } from '@/rules/vip';
 import type { EstadoDaLojaVip } from '@/server/compras';
 import { NOCTHERA_THEME } from '@/theme/theme';
@@ -171,8 +172,8 @@ export function VipPainel({ tokenFresco }: { tokenFresco: Token }) {
                 {p.diasRestantes > 0 && p.fim && (
                   <span className="text-[11px] font-semibold" style={{ color: '#7BC47F' }}>Ativo: {p.diasRestantes} {p.diasRestantes === 1 ? 'dia' : 'dias'} restantes (até {p.fim.split('-').reverse().join('/')})</span>
                 )}
-                <button type="button" onClick={() => void comprar(p.produto)} disabled={ocupado || !estado.podeComprar || estado.dividaDeDiamantes > 0} className="rounded-sm border px-2 py-1.5 text-xs font-bold disabled:opacity-50" style={{ borderColor: OURO, backgroundColor: '#3A2F18', color: '#F5E3B3' }}>
-                  {p.diasRestantes > 0 ? `Renovar +30 dias · ${formatarReais(p.precoCentavos)}` : `Comprar · ${formatarReais(p.precoCentavos)}`}
+                <button type="button" onClick={() => void comprar(p.produto)} disabled={ocupado || !estado.podeComprar || estado.dividaDeDiamantes > 0 || p.diasRestantes > DIAS_PARA_RENOVAR_O_PASSE} className="rounded-sm border px-2 py-1.5 text-xs font-bold disabled:opacity-50" style={{ borderColor: OURO, backgroundColor: '#3A2F18', color: '#F5E3B3' }}>
+                  {p.diasRestantes > DIAS_PARA_RENOVAR_O_PASSE ? `Já ativo · renove com ${DIAS_PARA_RENOVAR_O_PASSE} dias ou menos` : p.diasRestantes > 0 ? `Renovar +30 dias · ${formatarReais(p.precoCentavos)}` : `Comprar · ${formatarReais(p.precoCentavos)}`}
                 </button>
               </li>
             ))}

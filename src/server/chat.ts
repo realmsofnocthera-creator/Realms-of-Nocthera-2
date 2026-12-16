@@ -17,6 +17,7 @@ import {
   type CanalDoChat,
   type MensagemDoChat,
 } from '@/rules/chat';
+import { distintivosDoChat } from '@/rules/vipChat';
 import { silencioEmVigor } from '@/rules/sancoes';
 import { carregarPersonagem, salvarPersonagem } from '@/server/characterService';
 import { repositorio } from '@/server/persistencia';
@@ -98,6 +99,8 @@ export interface MensagemNaTela {
   texto: string;
   em: string;
   minha: boolean;
+  emblema?: true;
+  decoracao?: true;
 }
 
 export interface EstadoDoChat {
@@ -151,7 +154,7 @@ export async function estadoDoChat(uid: string, canalPedido: unknown, depois?: u
       { id: 'global', nome: NOME_DO_CANAL.global, disponivel: true },
       { id: 'guilda', nome: NOME_DO_CANAL.guilda, disponivel: !!perfil.guildaId },
     ],
-    mensagens: novas.map((m) => ({ id: m.id, nome: m.nome, texto: m.texto, em: m.em, minha: m.uid === uid })),
+    mensagens: novas.map((m) => ({ id: m.id, nome: m.nome, texto: m.texto, em: m.em, minha: m.uid === uid, ...(m.emblema ? { emblema: true as const } : {}), ...(m.decoracao ? { decoracao: true as const } : {}) })),
     ids: visiveis.map((m) => m.id),
     podeEnviar: !semEnvio,
     motivoSemEnvio: semEnvio,
@@ -185,13 +188,13 @@ export async function enviarMensagem(uid: string, canalPedido: unknown, textoBru
     const minha = [...doc.mensagens].reverse().find((m) => m.uid === uid);
     const espera = minha ? INTERVALO_DO_CANAL_MS[canal] - (agora.getTime() - Date.parse(minha.em)) : 0;
     if (espera > 0) throw new ErroDoChat(`Espere ${Math.ceil(espera / 1000)} s para falar de novo.`, 429);
-    const nova: MensagemDoChat = { id: `${agora.getTime().toString(36)}${randomUUID().replace(/-/g, '').slice(0, 8)}`, uid, nome: eu.nome, texto: preparado.texto, em: agora.toISOString() };
+    const nova: MensagemDoChat = { id: `${agora.getTime().toString(36)}${randomUUID().replace(/-/g, '').slice(0, 8)}`, uid, nome: eu.nome, texto: preparado.texto, em: agora.toISOString(), ...distintivosDoChat(eu) };
     const salvo = { id, mensagens: [...doc.mensagens, nova].slice(-MENSAGENS_POR_CANAL) };
     ctx.gravarCanalDoChat(salvo);
     return { salvo, nova };
   });
   guardarCanal(r.salvo, agora.getTime());
-  return { mensagem: { id: r.nova.id, nome: r.nova.nome, texto: r.nova.texto, em: r.nova.em, minha: true }, filtrada: preparado.mudou };
+  return { mensagem: { id: r.nova.id, nome: r.nova.nome, texto: r.nova.texto, em: r.nova.em, minha: true, ...(r.nova.emblema ? { emblema: true as const } : {}), ...(r.nova.decoracao ? { decoracao: true as const } : {}) }, filtrada: preparado.mudou };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

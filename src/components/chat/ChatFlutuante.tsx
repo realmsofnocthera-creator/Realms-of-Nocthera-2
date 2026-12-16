@@ -6,10 +6,12 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { Ban, Flag, MessageCircle, Send, X } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import type { CanalDoChat } from '@/rules/chat';
+import { COR_DO_NOME_DECORADO } from '@/rules/vipChat';
 import type { EstadoDoChat, MensagemNaTela } from '@/server/chat';
 import { NOCTHERA_THEME } from '@/theme/theme';
 
 const OURO = '#C8A656';
+const BALAO_VIP_8 = '/images/vip/decoracao-8-balao.webp';
 const VERMELHO = '#E5484D';
 const VERDE = '#7BC47F';
 /** Com o painel aberto e a aba visível, o chat pergunta de 5 em 5 segundos (e só traz o que é novo). */
@@ -39,6 +41,24 @@ async function chamar(tokenFresco: Token, corpo?: Record<string, unknown>, consu
  * O botão flutuante do chat em todas as telas do jogo (menos login, Painel do Mestre e outras de tela cheia). Só
  * aparece para quem está logado.
  */
+/** O balão de uma mensagem: hora, emblema VIP 7, nome (com a cor da decoração VIP 8) e texto. */
+export function LinhaDeMensagem({ m, aoClicar, filho }: { m: MensagemNaTela; aoClicar?: () => void; filho?: React.ReactNode }) {
+  return (
+    <div className="text-[13px] leading-snug" style={m.decoracao ? { borderStyle: 'solid', borderWidth: 12, borderImage: `url(${BALAO_VIP_8}) 12 fill / 12px / 0 stretch`, imageRendering: 'pixelated' } : undefined}>
+      <button type="button" onClick={aoClicar} className="text-left w-full">
+        <span className="text-[10px]" style={{ color: NOCTHERA_THEME.colors.text.secondary }}>{hora(m.em)} </span>
+        {m.emblema && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/images/vip/emblema-7.webp" alt="Emblema VIP" width={16} height={16} draggable={false} className="inline-block align-text-bottom mr-0.5" style={{ imageRendering: 'pixelated' }} />
+        )}
+        <b style={m.decoracao ? { color: COR_DO_NOME_DECORADO.cor, textShadow: `0 1px 0 ${COR_DO_NOME_DECORADO.sombra}, 0 0 3px ${COR_DO_NOME_DECORADO.sombra}` } : { color: m.minha ? OURO : '#F5E3B3' }}>{m.nome}</b>
+        <span>: {m.texto}</span>
+      </button>
+      {filho}
+    </div>
+  );
+}
+
 export function ChatFlutuante() {
   const caminho = usePathname();
   const [logado, setLogado] = useState(false);
@@ -206,19 +226,14 @@ export function ChatDoJogo({ tokenFresco }: { tokenFresco: Token }) {
             {erro && <p role="alert" className="text-xs" style={{ color: VERMELHO }}>{erro}</p>}
             {!erro && estado && mensagens.length === 0 && <p className="text-xs" style={{ color: colors.text.secondary }}>Ninguém falou ainda. Seja o primeiro!</p>}
             {mensagens.map((m) => (
-              <div key={m.id} className="text-[13px] leading-snug">
-                <button type="button" onClick={() => !m.minha && setMenu(menu === m.id ? null : m.id)} className="text-left w-full">
-                  <span className="text-[10px]" style={{ color: colors.text.secondary }}>{hora(m.em)} </span>
-                  <b style={{ color: m.minha ? OURO : '#F5E3B3' }}>{m.nome}</b>
-                  <span>: {m.texto}</span>
-                </button>
-                {menu === m.id && (
+              <LinhaDeMensagem key={m.id} m={m} aoClicar={() => !m.minha && setMenu(menu === m.id ? null : m.id)} filho={
+                menu === m.id ? (
                   <div className="flex gap-3 mt-0.5 text-[11px]">
                     <button type="button" disabled={ocupado} onClick={() => void acao({ acao: 'denunciar', mensagem: m.id })} className="inline-flex items-center gap-1 underline" style={{ color: OURO }}><Flag className="w-3 h-3" /> Denunciar</button>
                     <button type="button" disabled={ocupado} onClick={() => void acao({ acao: 'bloquear', mensagem: m.id })} className="inline-flex items-center gap-1 underline" style={{ color: VERMELHO }}><Ban className="w-3 h-3" /> Bloquear</button>
                   </div>
-                )}
-              </div>
+                ) : null
+              } />
             ))}
             <div ref={fim} />
           </div>

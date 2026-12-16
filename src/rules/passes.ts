@@ -112,6 +112,11 @@ export type PassesDoJogador = Partial<Record<PasseId, PasseDoJogador>>;
 export const passeAtivo = (p: PasseDoJogador | undefined, hoje: string): p is PasseDoJogador => !!p && hoje >= p.inicio && hoje <= p.fim;
 export const diasRestantesDoPasse = (p: PasseDoJogador | undefined, hoje: string) => (passeAtivo(p, hoje) ? diasEntre(hoje, p.fim) + 1 : 0);
 
+/** Só dá para comprar o mesmo Passe de novo (renovar) quando restam este tanto de dias ou menos (proposta, a confirmar). */
+export const DIAS_PARA_RENOVAR_O_PASSE = 3;
+/** Passe ativo com muitos dias sobrando não vende de novo: evita pagar duas vezes sem querer. */
+export const passeRenovavel = (p: PasseDoJogador | undefined, hoje: string) => diasRestantesDoPasse(p, hoje) <= DIAS_PARA_RENOVAR_O_PASSE;
+
 /** A janela de 30 dias que uma compra feita hoje acrescenta (depois do fim, se o Passe ainda vale). */
 export function janelaDaCompra(p: PasseDoJogador | undefined, hoje: string): { desde: string; ate: string } {
   const desde = p && hoje <= p.fim ? somarDias(p.fim, 1) : hoje;

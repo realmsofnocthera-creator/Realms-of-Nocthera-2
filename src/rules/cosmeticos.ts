@@ -17,6 +17,7 @@ export const COSMETICOS_DO_VIP: readonly ItemCosmetico[] = (
     { nivel: 4, tipo: 'skin', nome: 'Skin VIP', raridade: 'epico' },
     { nivel: 6, tipo: 'efeito', nome: 'Efeito de entrada VIP', raridade: 'epico' },
     { nivel: 7, tipo: 'skin', nome: 'Skin VIP exclusiva', raridade: 'lendario' },
+    { nivel: 8, tipo: 'decoracao', nome: 'Decoração VIP do chat', raridade: 'lendario' },
     { nivel: 9, tipo: 'aura', nome: 'Aura VIP', raridade: 'lendario' },
     { nivel: 10, tipo: 'skin', nome: 'Skin mítica VIP', raridade: 'lendario' },
     { nivel: 10, tipo: 'efeito', nome: 'Efeito VIP especial', raridade: 'lendario' },
