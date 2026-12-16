@@ -25,6 +25,8 @@ export interface ConfiguracoesProps {
   previa?: boolean;
   /** Prévia: abre a confirmação de exclusão já preenchida. */
   previaExcluindo?: boolean;
+  /** Prévia: o código já digitado no campo dos códigos de presente. */
+  previaCodigo?: string;
 }
 
 interface Privacidade {
@@ -55,13 +57,14 @@ function Linha({ icone, titulo, apoio, botao, aoClicar, rotulo, desligado, perig
   );
 }
 
-export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFresco, previa = false, previaExcluindo = false }: ConfiguracoesProps) {
+export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFresco, previa = false, previaExcluindo = false, previaCodigo = '' }: ConfiguracoesProps) {
   const router = useRouter();
   const audio = useSyncExternalStore(observarAudio, preferenciasAtuais, () => PREFERENCIAS_PADRAO);
   const [reduzir, setReduzir] = useState(false);
   const [privacidade, setPrivacidade] = useState<Privacidade | null>(previa ? { escondidoNoRanking: false, escondidoNaBusca: true } : null);
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [codigo, setCodigo] = useState(previaCodigo);
   const [excluindo, setExcluindo] = useState(previaExcluindo);
   const [confirmar, setConfirmar] = useState(previaExcluindo ? nomeDoPersonagem : '');
 
@@ -113,6 +116,37 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
       setOcupado(false);
     }
   }, [previa, privacidade, tokenFresco]);
+
+  const resgatarCodigo = useCallback(async () => {
+    const digitado = codigo.trim();
+    if (!digitado) return;
+    setAviso(null);
+    if (previa) {
+      setAviso({ texto: 'Presente enviado ao seu Correio.', erro: false });
+      setCodigo('');
+      return;
+    }
+    setOcupado(true);
+    try {
+      const token = await tokenFresco();
+      const res = await fetch('/api/codigos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` },
+        body: JSON.stringify({ codigo: digitado }),
+      });
+      const dados = (await res.json().catch(() => ({}))) as { error?: string; mensagem?: string };
+      if (!res.ok) {
+        setAviso({ texto: dados.error ?? 'Não foi possível resgatar agora. Tente de novo.', erro: true });
+        return;
+      }
+      setCodigo('');
+      setAviso({ texto: dados.mensagem ?? 'Presente enviado ao seu Correio.', erro: false });
+    } catch {
+      setAviso({ texto: 'Sem conexão. Tente de novo.', erro: true });
+    } finally {
+      setOcupado(false);
+    }
+  }, [codigo, previa, tokenFresco]);
 
   const sair = useCallback(async () => {
     if (previa) return;
@@ -172,10 +206,25 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
   return (
     <PalcoPixel fundo={TELAS_UI.fundoPerfil}>
       <Cabecalho titulo="Configurações" voltar="/hub" rotuloVoltar="Voltar ao Hub" />
-      <Texto x={180} y={79} tamanho={6.4} caixaAlta largura={300} cor={SUB} negrito={false}>Som, conta, privacidade e suporte</Texto>
+      <Texto x={180} y={79} tamanho={6.4} caixaAlta largura={300} cor={SUB} negrito={false}>Presentes, som, conta, privacidade e suporte</Texto>
       <AvisoDaTela aviso={aviso} y={86} />
 
       <AreaQueRola topo={92} base={532} rotulo="Configurações">
+        <Grupo>Códigos de presente</Grupo>
+        <FaixaDeArte src={ARENA_UI.card.neutro} a={ALTURA} esq={85} dir={22}>
+          <Icone src={TELAS_UI.presente} x={10} y={6} l={30} a={30} />
+          <input
+            value={codigo}
+            onChange={(e) => setCodigo(e.target.value.toUpperCase())}
+            onKeyDown={(e) => { if (e.key === 'Enter') void resgatarCodigo(); }}
+            maxLength={24} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+            aria-label="Código de presente" placeholder="DIGITE O CÓDIGO"
+            className="absolute"
+            style={{ ...CAMPO, ...pixel, left: u(60), top: u(11), width: u(170), height: u(20), letterSpacing: '0.12em' }}
+          />
+          <BotaoPequeno direita={14} y={11} largura={84} altura={20} onClick={() => void resgatarCodigo()} rotulo="Resgatar código" desligado={ocupado || !codigo.trim()}>Resgatar</BotaoPequeno>
+        </FaixaDeArte>
+
         <Grupo>Som</Grupo>
         {CANAIS.filter((c) => c !== 'ambiente').map((c) => (
           <FaixaDeArte key={c} src={ARENA_UI.card.neutro} a={ALTURA} esq={85} dir={22}>

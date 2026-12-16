@@ -23,6 +23,7 @@ import type { EntradaDoChefeSemanal } from '@/rules/chefeSemanal';
 import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
 import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
+import type { CodigoDePresente } from '@/rules/codigosDePresente';
 import type { PartyDocumento } from '@/rules/testeEquipe';
 import type {
   ConteudoDocumento,
@@ -58,6 +59,7 @@ interface Estado {
   chefeMundial: Map<string, EntradaDoChefeMundial>;
   pocoDoDia: Map<string, EntradaDoPoco>;
   correioGeral: Map<string, MensagemGeral>;
+  codigosDePresente: Map<string, CodigoDePresente>;
   revisoes: Map<string, EntradaDeRevisao>;
   cadastrosDaRede: Map<string, CadastrosDaRede>;
   historias: Map<string, EstadoDaHistoria>;
@@ -90,6 +92,7 @@ const estado: Estado = {
   chefeMundial: new Map(),
   pocoDoDia: new Map(),
   correioGeral: new Map(),
+  codigosDePresente: new Map(),
   revisoes: new Map(),
   cadastrosDaRede: new Map(),
   historias: new Map(),
@@ -263,6 +266,14 @@ class ContextoMemoria implements ContextoTransacao {
   gravarHistoria(uid: string, h: EstadoDaHistoria) {
     this.historias.set(uid, structuredClone(h));
   }
+  codigosDePresente = new Map<string, CodigoDePresente>();
+  async lerCodigoDePresente(codigo: string) {
+    const c = this.codigosDePresente.get(codigo) ?? estado.codigosDePresente.get(codigo);
+    return c ? structuredClone(c) : null;
+  }
+  gravarCodigoDePresente(c: CodigoDePresente) {
+    this.codigosDePresente.set(c.codigo, structuredClone(c));
+  }
   cadastrosDaRede = new Map<string, CadastrosDaRede>();
   async lerCadastrosDaRede(marca: string) {
     const c = this.cadastrosDaRede.get(marca) ?? estado.cadastrosDaRede.get(marca);
@@ -359,6 +370,7 @@ export const repositorio: Repositorio = {
         for (const [chave, n] of ctx.nomesDeGuilda) (n ? estado.nomesDeGuilda.set(chave, n) : estado.nomesDeGuilda.delete(chave));
         estado.transacoes.push(...extrato.transacoes);
         for (const r of revisoes) estado.revisoes.set(r.id, structuredClone(r));
+        for (const [codigo, c] of ctx.codigosDePresente) estado.codigosDePresente.set(codigo, c);
         for (const [marca, c] of ctx.cadastrosDaRede) estado.cadastrosDaRede.set(marca, c);
         for (const [uid, h] of ctx.historias) estado.historias.set(uid, h);
         for (const [id, a] of ctx.anuncios) (a ? estado.anuncios.set(id, a) : estado.anuncios.delete(id));
@@ -595,6 +607,10 @@ export const repositorio: Repositorio = {
     return [...estado.correioGeral.values()].filter((m) => m.criadaEm >= desde).sort((a, b) => b.criadaEm.localeCompare(a.criadaEm)).slice(0, limite).map((m) => structuredClone(m));
   },
 
+  async listarCodigosDePresente(limite: number) {
+    return [...estado.codigosDePresente.values()].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).slice(0, limite).map((c) => structuredClone(c));
+  },
+
   async gravarMensagemGeral(mensagem: MensagemGeral) {
     estado.correioGeral.set(mensagem.id, structuredClone(mensagem));
   },
@@ -715,6 +731,7 @@ export function resetCharacterStore(): void {
   estado.chefeMundial.clear();
   estado.pocoDoDia.clear();
   estado.correioGeral.clear();
+  estado.codigosDePresente.clear();
   estado.revisoes.clear();
   estado.cadastrosDaRede.clear();
   estado.historias.clear();

@@ -14,6 +14,7 @@ import type { PartyDocumento } from '@/rules/testeEquipe';
 import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
 import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
+import type { CodigoDePresente } from '@/rules/codigosDePresente';
 import type { AnuncioDoMercado } from '@/rules/mercado';
 import type { LeilaoDoDia } from '@/rules/leilao';
 import type { EntradaDeRevisao } from '@/rules/integridade';
@@ -161,6 +162,9 @@ export interface ContextoTransacao {
   gravarEntradaDoPoco(entrada: EntradaDoPoco): void;
   /** Correio: uma mensagem para todos (para resgatar o presente dela). */
   lerMensagemGeral(id: string): Promise<MensagemGeral | null>;
+  /** Códigos de presente: o código (já normalizado) e a gravação junto com o resto da transação. */
+  lerCodigoDePresente(codigo: string): Promise<CodigoDePresente | null>;
+  gravarCodigoDePresente(codigo: CodigoDePresente): void;
   /** Contas criadas numa rede nas últimas 24 horas (6.5-6). */
   lerCadastrosDaRede(marca: string): Promise<CadastrosDaRede | null>;
   gravarCadastrosDaRede(c: CadastrosDaRede): void;
@@ -353,6 +357,8 @@ export interface Repositorio {
   /** Correio: as mensagens para todos criadas a partir de `desde` (ISO), das mais novas para as mais antigas. */
   listarMensagensGerais(desde: string, limite: number): Promise<MensagemGeral[]>;
   gravarMensagemGeral(mensagem: MensagemGeral): Promise<void>;
+  /** Códigos de presente: os mais novos primeiro (painel do Mestre). */
+  listarCodigosDePresente(limite: number): Promise<CodigoDePresente[]>;
   /** Fila de revisão (6.5-4): as entradas ainda não revisadas, das mais novas para as mais antigas. */
   listarRevisoesPendentes(limite: number): Promise<EntradaDeRevisao[]>;
   /** Grava uma entrada fora de transação (ex.: a conta barrada pelo limite da rede). */

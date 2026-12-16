@@ -444,7 +444,7 @@ const ID_VALIDO = /^[a-zA-Z0-9_-]{1,128}$/;
 const LIMITE_DO_PRESENTE = 1_000_000;
 
 /** Monta o presente a partir dos campos do painel (os nomes dos ajustes do Mestre). */
-function presenteDoPedido(campos: unknown, materiais: unknown, titulos?: unknown): PresenteDoCorreio | undefined {
+export function presenteDoPedido(campos: unknown, materiais: unknown, titulos?: unknown): PresenteDoCorreio | undefined {
   const c = campos && typeof campos === 'object' && !Array.isArray(campos) ? (campos as Record<string, unknown>) : {};
   const bruto: Record<string, unknown> = { selos: {} };
   for (const [campo, valor] of Object.entries(c)) {

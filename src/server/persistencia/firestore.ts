@@ -45,6 +45,7 @@ import { revisaoDoDocumento, ritmoDoDocumento, type EntradaDeRevisao } from '@/r
 import { anuncioDoDocumento, type AnuncioDoMercado } from '@/rules/mercado';
 import { leilaoDoDocumento, type LeilaoDoDia } from '@/rules/leilao';
 import { ELEMENTOS, type Elemento } from '@/rules/elements';
+import { codigoDoDocumento, type CodigoDePresente } from '@/rules/codigosDePresente';
 import { correioGeralDoDocumento, mensagemDoDocumento, mensagensDoDocumento, type MensagemGeral } from '@/rules/correio';
 import { entradaDoPocoDoDocumento, participacoesDoPocoDoDocumento, type EntradaDoPoco } from '@/rules/pocoRanking';
 import { entradaMundialDoDocumento, participacoesMundiaisDoDocumento, type EntradaDoChefeMundial } from '@/rules/chefeMundial';
@@ -708,6 +709,7 @@ class ContextoFirestore implements ContextoTransacao {
   private chefeSemanal = new Map<string, EntradaDoChefeSemanal>();
   private chefeMundial = new Map<string, EntradaDoChefeMundial>();
   private pocoDoDia = new Map<string, EntradaDoPoco>();
+  private codigosDePresente = new Map<string, CodigoDePresente>();
   /** null = apagar. */
   private partys = new Map<string, PartyDocumento | null>();
 
@@ -789,6 +791,17 @@ class ContextoFirestore implements ContextoTransacao {
   async lerMensagemGeral(id: string): Promise<MensagemGeral | null> {
     const snap = await this.tx.get(this.db.collection('correioGeral').doc(id));
     return snap.exists ? mensagemDoDocumento(snap.data()) : null;
+  }
+
+  async lerCodigoDePresente(codigo: string): Promise<CodigoDePresente | null> {
+    const pendente = this.codigosDePresente.get(codigo);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('codigosDePresente').doc(codigo));
+    return snap.exists ? codigoDoDocumento(snap.data()) : null;
+  }
+
+  gravarCodigoDePresente(c: CodigoDePresente): void {
+    this.codigosDePresente.set(c.codigo, structuredClone(c));
   }
 
   async lerCadastrosDaRede(marca: string): Promise<CadastrosDaRede | null> {
@@ -947,6 +960,7 @@ class ContextoFirestore implements ContextoTransacao {
     const revisoes = observarJogadores(operacao, this.lidos, this.personagens, extrato.transacoes, extrato.divergencias);
     for (const r of revisoes) this.tx.set(this.db.collection('revisao').doc(r.id), semUndefined(r));
     for (const [uid, h] of this.historias) this.tx.set(this.db.collection('historias').doc(uid), semUndefined(h));
+    for (const c of this.codigosDePresente.values()) this.tx.set(this.db.collection('codigosDePresente').doc(c.codigo), semUndefined(c));
     for (const c of this.cadastrosDaRede.values()) this.tx.set(this.db.collection('cadastrosDaRede').doc(c.marca), { contas: c.contas });
     for (const [id, a] of this.anuncios) {
       const ref = this.db.collection('mercado').doc(id);
@@ -1166,6 +1180,13 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
       return lerComRetry('listarMensagensGerais', async () => {
         const snap = await db.collection('correioGeral').where('criadaEm', '>=', desde).orderBy('criadaEm', 'desc').limit(limite).get();
         return snap.docs.flatMap((d) => mensagemDoDocumento(d.data()) ?? []);
+      });
+    },
+
+    async listarCodigosDePresente(limite: number) {
+      return lerComRetry('listarCodigosDePresente', async () => {
+        const snap = await db.collection('codigosDePresente').orderBy('criadoEm', 'desc').limit(limite).get();
+        return snap.docs.flatMap((d) => codigoDoDocumento(d.data()) ?? []);
       });
     },
 
