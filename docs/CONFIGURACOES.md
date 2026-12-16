@@ -1,6 +1,6 @@
 # Configurações (16/12/2026)
 
-A tela `/configuracoes` abre pelo botão de engrenagem do topo da tela inicial (ao lado do Correio). Pedido do Yuri em 16/12/2026; contato do suporte: realmsofnocthera@gmail.com.
+A tela `/configuracoes` (feita com a arte do jogo: fundo, placa do título, cartões, botões dourados e pergaminho, na grade de pixel das telas sociais) abre pelo botão de engrenagem do topo da tela inicial (ao lado do Correio). Pedido do Yuri em 16/12/2026; contato do suporte: realmsofnocthera@gmail.com.
 
 ## O que tem
 

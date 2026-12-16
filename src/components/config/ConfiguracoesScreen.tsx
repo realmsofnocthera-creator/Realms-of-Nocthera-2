@@ -1,20 +1,19 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { sendPasswordResetEmail } from 'firebase/auth';
-import { ArrowLeft } from 'lucide-react';
-import { PainelDeSom } from '@/components/audio/PainelDeSom';
-import { PrivacidadeSocial } from '@/components/social/PrivacidadeSocial';
+import { ARENA_UI } from '@/assets/arenaUi';
+import { TELAS_UI } from '@/assets/telasSociaisUi';
+import { PalcoPixel, Texto, pixel, u } from '@/components/pixel/GradePixel';
+import {
+  AreaQueRola, AvisoDaTela, BotaoLargo, BotaoPequeno, Cabecalho, CAMPO, DOURADO, FaixaDeArte, Icone, PergaminhoAberto, Rotulo, SUB,
+} from '@/components/pixel/PecasDeTela';
 import { ASSUNTO_DO_SUPORTE, EMAIL_DO_SUPORTE } from '@/content/suporte';
 import { auth, logoutUser } from '@/lib/firebase';
+import { definirMudo, definirVolume, observarAudio, preferenciasAtuais, tocar } from '@/lib/audio/motor';
 import { definirReduzirMovimento, EVENTO_DE_MOVIMENTO, preferenciaDeMovimento } from '@/lib/movimento';
-
-const OURO = '#C8A656';
-const CREME = '#F5E3B3';
-const VERMELHO = '#E5484D';
-const VERDE = '#7BC47F';
+import { CANAIS, PREFERENCIAS_PADRAO, ROTULO_DO_CANAL } from '@/rules/audio';
 
 export interface ConfiguracoesProps {
   nomeDoPersonagem: string;
@@ -28,20 +27,39 @@ export interface ConfiguracoesProps {
   previaExcluindo?: boolean;
 }
 
-function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+interface Privacidade {
+  escondidoNoRanking: boolean;
+  escondidoNaBusca: boolean;
+}
+
+/** O título de um grupo de faixas. */
+function Grupo({ children }: { children: React.ReactNode }) {
   return (
-    <section aria-label={titulo} className="w-full flex flex-col gap-2 p-3 border font-cinzel" style={{ borderColor: OURO, backgroundColor: 'rgba(20,14,10,.85)', color: CREME }}>
-      <h2 className="text-xs font-bold uppercase tracking-wider">{titulo}</h2>
-      {children}
-    </section>
+    <h2 className="font-cinzel font-black uppercase shrink-0" style={{ fontSize: u(7.4), color: DOURADO, textShadow: '0 1px 0 #000, 0 0 3px #000', letterSpacing: '0.08em', padding: `${u(3)} ${u(4)} 0` }}>{children}</h2>
   );
 }
 
-const botao = 'px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider border cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+const ALTURA = 42;
+
+/** Uma faixa com ícone, título, linha de apoio e (opcional) um botão de arte à direita. */
+function Linha({ icone, titulo, apoio, botao, aoClicar, rotulo, desligado, perigo, direita = 14 }: {
+  icone: string; titulo: string; apoio?: React.ReactNode; botao?: string; aoClicar?: () => void; rotulo?: string; desligado?: boolean; perigo?: boolean; direita?: number;
+}) {
+  return (
+    <FaixaDeArte src={ARENA_UI.card.neutro} a={ALTURA} esq={85} dir={22}>
+      <Icone src={icone} x={10} y={6} l={30} a={30} />
+      <Rotulo x={60} y={apoio ? 15 : 21} tamanho={8} largura={botao ? 170 : 270}>{titulo}</Rotulo>
+      {apoio && <Rotulo x={60} y={28} tamanho={5.6} largura={botao ? 170 : 270} cor="#D9CBB0" negrito={false}>{apoio}</Rotulo>}
+      {botao && aoClicar && <BotaoPequeno direita={direita} y={11} largura={84} altura={20} onClick={aoClicar} rotulo={rotulo ?? titulo} desligado={desligado} perigo={perigo}>{botao}</BotaoPequeno>}
+    </FaixaDeArte>
+  );
+}
 
 export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFresco, previa = false, previaExcluindo = false }: ConfiguracoesProps) {
   const router = useRouter();
+  const audio = useSyncExternalStore(observarAudio, preferenciasAtuais, () => PREFERENCIAS_PADRAO);
   const [reduzir, setReduzir] = useState(false);
+  const [privacidade, setPrivacidade] = useState<Privacidade | null>(previa ? { escondidoNoRanking: false, escondidoNaBusca: true } : null);
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [excluindo, setExcluindo] = useState(previaExcluindo);
@@ -53,6 +71,48 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
     window.addEventListener(EVENTO_DE_MOVIMENTO, ler);
     return () => window.removeEventListener(EVENTO_DE_MOVIMENTO, ler);
   }, []);
+
+  useEffect(() => {
+    if (previa) return;
+    let cancelado = false;
+    void (async () => {
+      try {
+        const token = await tokenFresco();
+        const res = await fetch('/api/character/privacidade', { headers: { Authorization: `Bearer ${token ?? ''}` } });
+        if (res.ok && !cancelado) setPrivacidade((await res.json()) as Privacidade);
+      } catch {
+        // sem os interruptores de privacidade até a próxima visita
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previa]);
+
+  const mudarPrivacidade = useCallback(async (campo: keyof Privacidade) => {
+    if (!privacidade) return;
+    const novo = { ...privacidade, [campo]: !privacidade[campo] };
+    if (previa) {
+      setPrivacidade(novo);
+      return;
+    }
+    setOcupado(true);
+    try {
+      const token = await tokenFresco();
+      const res = await fetch('/api/character/privacidade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` },
+        body: JSON.stringify({ [campo]: novo[campo] }),
+      });
+      if (!res.ok) throw new Error('falhou');
+      setPrivacidade((await res.json()) as Privacidade);
+    } catch {
+      setAviso({ texto: 'Não foi possível salvar agora. Tente de novo.', erro: true });
+    } finally {
+      setOcupado(false);
+    }
+  }, [previa, privacidade, tokenFresco]);
 
   const sair = useCallback(async () => {
     if (previa) return;
@@ -70,7 +130,7 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
     setAviso(null);
     try {
       if (!previa) await sendPasswordResetEmail(auth, email);
-      setAviso({ texto: `Enviamos um e-mail para ${email} com o link para criar uma senha nova. Veja também o spam.`, erro: false });
+      setAviso({ texto: 'Enviamos o link para criar uma senha nova no seu e-mail. Veja também o spam.', erro: false });
     } catch {
       setAviso({ texto: 'Não foi possível enviar o e-mail agora. Tente de novo em alguns minutos.', erro: true });
     } finally {
@@ -107,104 +167,87 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
     }
   }, [confirmar, previa, router, tokenFresco]);
 
-  const mailto = `mailto:${EMAIL_DO_SUPORTE}?subject=${encodeURIComponent(ASSUNTO_DO_SUPORTE)}`;
+  const abrir = (url: string) => () => router.push(url);
 
   return (
-    <main className="min-h-screen px-3 py-4 flex flex-col items-center" style={{ backgroundColor: '#14110d', color: CREME }}>
-      <div className="w-full max-w-md flex flex-col gap-3">
-        <header className="flex items-center gap-2 font-cinzel">
-          <Link href="/hub" aria-label="Voltar" className="p-1.5 border cursor-pointer" style={{ borderColor: OURO }}>
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <h1 className="text-sm font-bold uppercase tracking-widest">Configurações</h1>
-        </header>
+    <PalcoPixel fundo={TELAS_UI.fundoPerfil}>
+      <Cabecalho titulo="Configurações" voltar="/hub" rotuloVoltar="Voltar ao Hub" />
+      <Texto x={180} y={79} tamanho={6.4} caixaAlta largura={300} cor={SUB} negrito={false}>Som, conta, privacidade e suporte</Texto>
+      <AvisoDaTela aviso={aviso} y={86} />
 
-        <PainelDeSom />
+      <AreaQueRola topo={92} base={532} rotulo="Configurações">
+        <Grupo>Som</Grupo>
+        {CANAIS.filter((c) => c !== 'ambiente').map((c) => (
+          <FaixaDeArte key={c} src={ARENA_UI.card.neutro} a={ALTURA} esq={85} dir={22}>
+            <Icone src={ARENA_UI.selo} x={10} y={6} l={30} a={30} />
+            <Rotulo x={60} y={14} tamanho={8} largura={120}>{ROTULO_DO_CANAL[c]}</Rotulo>
+            <input
+              type="range" min={0} max={100} step={5}
+              value={Math.round(audio.volumes[c] * 100)} disabled={audio.mudo}
+              aria-label={`Volume: ${ROTULO_DO_CANAL[c]}`}
+              onChange={(e) => definirVolume(c, Number(e.target.value) / 100)}
+              onPointerUp={() => tocar(c === 'efeitos' ? 'sfx_espada_golpe' : 'ui_selecao')}
+              className="absolute accent-[#F3C769] cursor-pointer disabled:opacity-40"
+              style={{ left: u(60), top: u(23), width: u(208), height: u(12) }}
+            />
+            <Rotulo x={30} y={29} tamanho={7} largura={40} alinhar="right" cor={DOURADO}>{`${Math.round(audio.volumes[c] * 100)}%`}</Rotulo>
+          </FaixaDeArte>
+        ))}
+        <Linha icone={ARENA_UI.selo} titulo="Mudo" apoio="Silencia todo o jogo neste aparelho" botao={audio.mudo ? 'Ligado' : 'Desligado'} aoClicar={() => definirMudo(!audio.mudo)} rotulo="Alternar mudo" />
 
-        <Secao titulo="Acessibilidade">
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-[11px] leading-snug">
-              <b>Reduzir movimento</b>
-              <p style={{ color: '#CDBE96' }}>Para animações, vídeos de efeito e brilhos. Fica só neste aparelho.</p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={reduzir}
-              onClick={() => definirReduzirMovimento(!reduzir)}
-              className={botao}
-              style={{ borderColor: OURO, backgroundColor: reduzir ? '#2F6B3A' : 'transparent' }}
-            >
-              {reduzir ? 'Ligado' : 'Desligado'}
-            </button>
-          </div>
-        </Secao>
+        <Grupo>Acessibilidade</Grupo>
+        <Linha icone={ARENA_UI.ampulheta} titulo="Reduzir movimento" apoio="Para animações, vídeos de efeito e brilhos" botao={reduzir ? 'Ligado' : 'Desligado'} aoClicar={() => definirReduzirMovimento(!reduzir)} rotulo="Alternar reduzir movimento" />
 
-        <Secao titulo="Privacidade">
-          <p className="text-[11px]" style={{ color: '#CDBE96' }}>O que os outros jogadores veem de você.</p>
-          <PrivacidadeSocial tokenFresco={tokenFresco} campo="escondidoNoRanking" />
-          <PrivacidadeSocial tokenFresco={tokenFresco} campo="escondidoNaBusca" />
-          <p className="text-[11px]" style={{ color: '#CDBE96' }}>Para ver e desbloquear quem você bloqueou no chat, abra o chat e toque em &quot;Bloqueados&quot;.</p>
-        </Secao>
+        {privacidade && (
+          <>
+            <Grupo>Privacidade</Grupo>
+            <Linha icone={TELAS_UI.sigilo} titulo="Aparecer no ranking" apoio="Seu nome nas listas de melhores" botao={privacidade.escondidoNoRanking ? 'Escondido' : 'Visível'} aoClicar={() => void mudarPrivacidade('escondidoNoRanking')} desligado={ocupado} rotulo="Alternar aparecer no ranking" />
+            <Linha icone={TELAS_UI.sigilo} titulo="Aparecer na busca" apoio="Outros jogadores acham você pelo nome" botao={privacidade.escondidoNaBusca ? 'Escondido' : 'Visível'} aoClicar={() => void mudarPrivacidade('escondidoNaBusca')} desligado={ocupado} rotulo="Alternar aparecer na busca" />
+            <p className="font-cinzel shrink-0" style={{ fontSize: u(5.6), color: '#D9CBB0', textShadow: '0 1px 0 #000, 0 0 3px #000', padding: `0 ${u(4)}` }}>Para desbloquear quem você bloqueou, abra o chat e toque em &quot;Bloqueados&quot;.</p>
+          </>
+        )}
 
-        <Secao titulo="Conta">
-          <p className="text-[11px]">Personagem: <b>{nomeDoPersonagem}</b></p>
-          <p className="text-[11px] break-all">Entrada: <b className="font-sans">{email ?? 'sem e-mail'}</b>{entrada === 'google' ? ' (conectado com o Google)' : ''}</p>
-          <div className="flex flex-wrap gap-2">
-            {entrada === 'senha' && email && (
-              <button type="button" disabled={ocupado} onClick={() => void trocarSenha()} className={botao} style={{ borderColor: OURO }}>Trocar a senha por e-mail</button>
-            )}
-            <button type="button" disabled={ocupado} onClick={() => void sair()} className={botao} style={{ borderColor: OURO }}>Sair da conta</button>
-          </div>
-          {entrada === 'google' && <p className="text-[11px]" style={{ color: '#CDBE96' }}>A senha da sua conta é a do Google.</p>}
-          {aviso && <p role={aviso.erro ? 'alert' : 'status'} className="text-[11px] font-semibold" style={{ color: aviso.erro ? VERMELHO : VERDE }}>{aviso.texto}</p>}
-        </Secao>
+        <Grupo>Conta</Grupo>
+        <Linha icone={ARENA_UI.louros} titulo={nomeDoPersonagem} apoio={`Entrada: ${email ?? 'sem e-mail'}${entrada === 'google' ? ' (Google)' : ''}`} />
+        {entrada === 'senha' && email && (
+          <Linha icone={TELAS_UI.cadeado} titulo="Trocar a senha" apoio="Enviamos um link para o seu e-mail" botao="Enviar" aoClicar={() => void trocarSenha()} desligado={ocupado} rotulo="Trocar a senha por e-mail" />
+        )}
+        <Linha icone={ARENA_UI.voltar} titulo="Sair da conta" apoio="Volta para a tela de entrada" botao="Sair" aoClicar={() => void sair()} desligado={ocupado} />
 
-        <Secao titulo="Termos, privacidade e reembolso">
-          <ul className="flex flex-col gap-1 text-[12px] underline" style={{ color: OURO }}>
-            <li><Link href="/termos?de=configuracoes">Termos de Uso</Link></li>
-            <li><Link href="/privacidade?de=configuracoes">Política de Privacidade</Link></li>
-            <li><Link href="/reembolso?de=configuracoes">Política de Reembolso</Link></li>
-          </ul>
-        </Secao>
+        <Grupo>Termos e suporte</Grupo>
+        <Linha icone={TELAS_UI.pergaminho} titulo="Termos de Uso" botao="Ler" aoClicar={abrir('/termos?de=configuracoes')} />
+        <Linha icone={TELAS_UI.pergaminho} titulo="Política de Privacidade" botao="Ler" aoClicar={abrir('/privacidade?de=configuracoes')} />
+        <Linha icone={TELAS_UI.pergaminho} titulo="Política de Reembolso" botao="Ler" aoClicar={abrir('/reembolso?de=configuracoes')} />
+        <Linha icone={TELAS_UI.presente} titulo="Suporte" apoio={EMAIL_DO_SUPORTE} botao="Escrever" aoClicar={() => { window.location.href = `mailto:${EMAIL_DO_SUPORTE}?subject=${encodeURIComponent(ASSUNTO_DO_SUPORTE)}`; }} rotulo="Escrever para o suporte" />
 
-        <Secao titulo="Suporte">
-          <p className="text-[11px]" style={{ color: '#CDBE96' }}>Problema com uma compra, bug ou dúvida? Escreva para:</p>
-          <a href={mailto} className="text-[12px] font-bold underline break-all font-sans" style={{ color: OURO }}>{EMAIL_DO_SUPORTE}</a>
-          <p className="text-[11px]" style={{ color: '#CDBE96' }}>Conte o nome do seu personagem e o que aconteceu (e, se foi compra, o horário aproximado).</p>
-        </Secao>
+        <Grupo>Zona de perigo</Grupo>
+        <Linha icone={TELAS_UI.cadeado} titulo="Excluir conta" apoio="Apaga o personagem e o login. Não tem volta" botao="Excluir" perigo aoClicar={() => setExcluindo(true)} rotulo="Excluir minha conta" />
+        <div className="shrink-0" style={{ height: u(8) }} />
+      </AreaQueRola>
 
-        <Secao titulo="Excluir conta">
-          {!excluindo ? (
+      {excluindo && (
+        <PergaminhoAberto
+          src={TELAS_UI.pergaminho}
+          titulo="Excluir conta"
+          aoFechar={() => { setExcluindo(false); setConfirmar(''); setAviso(null); }}
+          rotuloFechar="Cancelar"
+          rodape={
             <>
-              <p className="text-[11px] leading-snug" style={{ color: '#CDBE96' }}>
-                Apaga o personagem, o progresso, as mensagens do chat e o seu login. Não tem volta. Compras com dinheiro real não são devolvidas por excluir a conta: se for o caso,
-                peça o reembolso antes pelo suporte.
-              </p>
-              <button type="button" disabled={ocupado} onClick={() => setExcluindo(true)} className={botao} style={{ borderColor: VERMELHO, color: '#FFB4B6' }}>Quero excluir minha conta</button>
+              <BotaoLargo largura={140} perigo desligado={ocupado || confirmar.trim() !== nomeDoPersonagem} onClick={() => void excluir()}>Excluir</BotaoLargo>
+              <BotaoLargo largura={110} onClick={() => { setExcluindo(false); setConfirmar(''); setAviso(null); }}>Cancelar</BotaoLargo>
             </>
-          ) : (
-            <>
-              <p className="text-[11px] leading-snug" style={{ color: '#FFB4B6' }}>
-                Isso apaga <b>{nomeDoPersonagem}</b> para sempre. Para confirmar, digite o nome do personagem exatamente como ele é:
-              </p>
-              <input
-                value={confirmar}
-                onChange={(e) => setConfirmar(e.target.value)}
-                aria-label="Nome do personagem para confirmar"
-                autoComplete="off"
-                className="w-full px-2 py-1.5 text-[12px] border bg-black/40"
-                style={{ borderColor: VERMELHO, color: CREME }}
-              />
-              <div className="flex gap-2">
-                <button type="button" disabled={ocupado || confirmar.trim() !== nomeDoPersonagem} onClick={() => void excluir()} className={botao} style={{ borderColor: VERMELHO, backgroundColor: '#5a1518', color: '#FFE0E1' }}>Excluir para sempre</button>
-                <button type="button" disabled={ocupado} onClick={() => { setExcluindo(false); setConfirmar(''); setAviso(null); }} className={botao} style={{ borderColor: OURO }}>Cancelar</button>
-              </div>
-              {aviso && <p role={aviso.erro ? 'alert' : 'status'} className="text-[11px] font-semibold" style={{ color: aviso.erro ? VERMELHO : VERDE }}>{aviso.texto}</p>}
-            </>
-          )}
-        </Secao>
-      </div>
-    </main>
+          }
+        >
+          <div style={{ paddingRight: u(10) }}>
+          <p>Isto apaga <b>{nomeDoPersonagem}</b>, o progresso, as mensagens do chat e o seu login. <b>Não tem volta.</b></p>
+          <p style={{ marginTop: u(5) }}>Compras com dinheiro real não são devolvidas ao excluir. Se for o caso, peça o reembolso antes, pelo suporte.</p>
+          <p style={{ marginTop: u(5) }}>Para confirmar, digite o nome do personagem exatamente como é:</p>
+          <input value={confirmar} onChange={(e) => setConfirmar(e.target.value)} aria-label="Nome do personagem para confirmar" autoComplete="off" className="w-full" style={{ ...CAMPO, marginTop: u(4), ...pixel }} />
+          {aviso?.erro && <p role="alert" style={{ marginTop: u(4), color: '#8a1d12', fontWeight: 800 }}>{aviso.texto}</p>}
+          </div>
+        </PergaminhoAberto>
+      )}
+    </PalcoPixel>
   );
 }
+
