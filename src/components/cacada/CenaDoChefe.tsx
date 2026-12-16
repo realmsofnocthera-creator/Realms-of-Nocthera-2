@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TIPO_AV1, TIPO_H264 } from '@/assets/mapasDaCacada';
 import { ESTADOS_DO_CHEFE_MUNDIAL, type ArteDoChefeMundial, type EstadoDoChefeMundial } from '@/assets/chefesMundiaisArte';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** Um acontecimento da luta que o chefe mostra uma vez: ele ataca ou leva um golpe. O `id` muda a cada vez. */
 export interface EventoDoChefe {
@@ -39,7 +40,7 @@ export function CenaDoChefe({ arte, evento, furia, taxaDoAtaque, taxaDoGolpe, no
   const ativo = clipeAtivo(eventoAtivo, furia);
 
   useEffect(() => {
-    setReduzir(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setReduzir(reduzirMovimento());
   }, []);
 
   // um evento novo: o clipe volta ao começo e toca na velocidade pedida

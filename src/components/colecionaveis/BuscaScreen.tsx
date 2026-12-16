@@ -10,6 +10,7 @@ import { BUSCAS_PARA_GARANTIA, NOME_DO_SELO, RARIDADE_DO_SELO, SELOS_DE_BUSCA, S
 import { chamarColecionaveis, type EstadoDosColecionaveis, type Token } from './api';
 import { InfoDaBusca } from './InfoDaBusca';
 import { RevelacaoDaBusca } from './RevelacaoDaBusca';
+import { reduzirMovimento } from '@/lib/movimento';
 
 const VERMELHO = '#E5484D';
 const SOMBRA = '[text-shadow:1px_1px_0_#1A120B]';
@@ -26,7 +27,7 @@ const FAISCAS = [
 /** A volta da roleta dura pelo menos isto, para a expectativa crescer (e acaba quando a resposta chegar). */
 const GIRO_MINIMO_MS = 1600;
 const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const semMovimento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const semMovimento = () => reduzirMovimento();
 
 /**
  * Buscar em tela cheia, no estilo gacha: a roleta gira e brilha na cor da raridade do selo escolhido, a carta vira e

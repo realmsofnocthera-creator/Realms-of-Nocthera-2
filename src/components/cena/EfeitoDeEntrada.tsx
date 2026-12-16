@@ -3,13 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import { ALTURA_DE_REFERENCIA, arteDaAura, arteDaMoldura, arteDoEfeito, videoDeEntradaDoVip, type ArteEmCamadas, type FolhaDeCosmetico } from '@/assets/cosmeticosArte';
 import { efeitoDeEntrada } from '@/rules/efeitosDeEntrada';
+import { reduzirMovimento } from '@/lib/movimento';
 
 const ESTILOS = `
 @keyframes cos-folha { from { background-position-x: 0%; } to { background-position-x: 100%; } }
 `;
 
 function usaMenosMovimento(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return reduzirMovimento();
 }
 
 /** Uma tira de quadros tocando por CSS (`steps`). Parada no primeiro quadro com "reduzir movimento". */

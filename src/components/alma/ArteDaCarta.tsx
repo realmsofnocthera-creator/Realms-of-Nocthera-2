@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { arteDaCarta, personagemDaCarta } from '@/assets/cartasDaAlma';
 import { EMBLEMA_RARIDADE_MAP } from '@/rules/emblemas';
 import { NOME_DA_CATEGORIA, TIPO_DE_CARTA_MAP, textoDoEfeito, valorFixoDaCarta, valorFixoDaRaridade, type CartaItem } from '@/rules/almas';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** A cor do brilho de cada carta mítica (combina com o personagem e o fundo). */
 const COR_DA_MITICA: Readonly<Record<string, string>> = {
@@ -117,7 +118,7 @@ export function VisualizadorDaCarta({ tipoId, carta, aoFechar }: { tipoId: strin
   const fixo = carta ? valorFixoDaCarta(carta) : valorFixoDaRaridade(tipo.fixo, tipo.raridade);
 
   function mover(e: React.PointerEvent<HTMLButtonElement>) {
-    if (!mitica || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!mitica || reduzirMovimento()) return;
     const r = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;

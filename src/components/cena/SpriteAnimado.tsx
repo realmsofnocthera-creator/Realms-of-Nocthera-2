@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** Uma animação em folha de quadros (todos lado a lado, mesmo tamanho): o arquivo, quantos quadros e quanto cada um dura (ms). */
 export interface FolhaDeQuadros {
@@ -27,7 +28,7 @@ export function SpriteAnimado({ parado, ataque, golpe, velocidade = 1, espelhado
   const reduzir = useRef(false);
 
   useEffect(() => {
-    reduzir.current = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reduzir.current = reduzirMovimento();
     // as folhas já ficam baixadas antes do primeiro golpe
     for (const f of [parado, ataque]) {
       const img = new Image();

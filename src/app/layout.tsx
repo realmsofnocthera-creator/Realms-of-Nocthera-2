@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { FirebaseInit } from '@/components/FirebaseInit';
 import { ChatFlutuante } from '@/components/chat/ChatFlutuante';
+import { AplicaMovimento } from '@/components/config/AplicaMovimento';
 import { AudioDoJogo } from '@/components/audio/AudioDoJogo';
 import { TutorialGuia } from '@/components/tutorial/TutorialGuia';
 
@@ -71,6 +72,7 @@ export default function RootLayout({
         <ChatFlutuante />
         <TutorialGuia />
         <AudioDoJogo />
+        <AplicaMovimento />
       </body>
     </html>
   );

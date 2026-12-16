@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { MOLDURAS_DA_PRACA, PRACA_DA_GUILDA, type MolduraDaPraca } from '@/assets/guildaUi';
 import { CONTORNO_PIXEL } from '@/components/ficha/PlacaPixel';
+import { EVENTO_DE_MOVIMENTO, reduzirMovimento } from '@/lib/movimento';
 
 /** O que a placa mostra (o rótulo, um aviso numérico opcional e se está apagada). */
 export interface PlacaDaPraca {
@@ -78,12 +79,16 @@ export function PracaDaGuilda({ placas, aoAbrir, quadro, quadroAria, quadroAtivo
     v.muted = true; // o navegador só deixa tocar sozinho se estiver mudo
     const reduzir = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const ajustar = () => {
-      if (reduzir?.matches) v.pause();
+      if (reduzirMovimento()) v.pause();
       else void v.play().catch(() => undefined);
     };
     ajustar();
     reduzir?.addEventListener?.('change', ajustar);
-    return () => reduzir?.removeEventListener?.('change', ajustar);
+    window.addEventListener(EVENTO_DE_MOVIMENTO, ajustar);
+    return () => {
+      reduzir?.removeEventListener?.('change', ajustar);
+      window.removeEventListener(EVENTO_DE_MOVIMENTO, ajustar);
+    };
   }, []);
 
   const molduras = ['placa1', 'placa2', 'placa3', 'placa4', 'losango', 'redonda'] as const;

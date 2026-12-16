@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { videoDaUltimate, type ModoDaUltimate } from '@/assets/ultimates';
 import { TEXTOS_DA_ULTIMATE as T } from '@/rules/textosDoCombate';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /**
  * A ultimate (vídeo do Yuri) por cima da luta: a cinematográfica completa toma a tela inteira; o corte da cara aparece sobre a
@@ -20,7 +21,7 @@ export function UltimateCinematica({ id, modo, rapido, aoTerminar }: { id: strin
 
   useEffect(() => {
     const v = video.current;
-    const reduzir = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = reduzirMovimento();
     if (!v || reduzir) {
       terminar();
       return;

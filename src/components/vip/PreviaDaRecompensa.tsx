@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import type { PreviaDaRecompensa as Previa } from '@/assets/vipArte';
+import { reduzirMovimento } from '@/lib/movimento';
 
 const ESTILOS = `@keyframes vp-quadros { from { background-position-x: 0%; } to { background-position-x: 100%; } }`;
 
 function usaMenosMovimento(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return reduzirMovimento();
 }
 
 /** A prévia da arte de uma recompensa do VIP dentro do medalhão: imagem, folha de quadros (skin, aura) ou vídeo (efeito). Parada com "reduzir movimento". */

@@ -592,3 +592,13 @@
   box-shadow: 0 0 0 1px rgb(61 38 23 / .8), 1px 2px 2px rgb(10 6 3 / .5);
 }
 @media (prefers-reduced-motion: reduce) { .papel-escolha, .papel-botao, .papel-disco { transition: none; } }
+
+/* Configurações > "Reduzir movimento": para animações e transições do jogo (vídeos de efeito checam a mesma escolha no código). */
+html[data-reduzir-movimento] *,
+html[data-reduzir-movimento] *::before,
+html[data-reduzir-movimento] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

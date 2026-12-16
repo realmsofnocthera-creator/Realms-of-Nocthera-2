@@ -6,15 +6,17 @@ import { FundoDoPortal } from './FundoDoPortal';
 interface PaginaLegalProps {
   titulo: string;
   secoes: readonly SecaoDeTexto[];
+  /** Para onde o "Voltar" leva (o login, ou as Configurações para quem já joga). */
+  voltarPara?: string;
 }
 
 /** Página de texto legal. Com `secoes` vazia, mostra o aviso de "em elaboração" (os textos ainda serão publicados). */
-export function PaginaLegal({ titulo, secoes }: PaginaLegalProps) {
+export function PaginaLegal({ titulo, secoes, voltarPara = '/login' }: PaginaLegalProps) {
   return (
     <main className="relative min-h-screen px-4 py-10 text-[#E2D6B6]">
       <FundoDoPortal />
       <div className="relative z-10 max-w-3xl mx-auto">
-        <Link href="/login" className="inline-block mb-6 font-[family-name:var(--font-silk)] text-xs uppercase tracking-widest text-[#D5C7A4] hover:text-[#ED8A0C]">
+        <Link href={voltarPara} className="inline-block mb-6 font-[family-name:var(--font-silk)] text-xs uppercase tracking-widest text-[#D5C7A4] hover:text-[#ED8A0C]">
           ← Voltar
         </Link>
         <article className="border-4 border-[#1A120B] shadow-[0_0_0_2px_#B2A66C] bg-[#1C1B18]/92 p-5 sm:p-8">

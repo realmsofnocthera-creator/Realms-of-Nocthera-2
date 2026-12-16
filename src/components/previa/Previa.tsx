@@ -9,6 +9,7 @@ import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
 import { LinhaDeMensagem } from '@/components/chat/ChatFlutuante';
+import { ConfiguracoesScreen } from '@/components/config/ConfiguracoesScreen';
 import { HudScreen } from '@/components/hud/HudScreen';
 import { VipScreen } from '@/components/vip/VipScreen';
 import { NIVEIS_DO_VIP } from '@/rules/vip';
@@ -109,6 +110,9 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
       for (const p of historia.tela.cena.passos) if (p.tipo === 'luta' && p.combate) p.combate = { ...p.combate, personagem: heroi({ nivel: 30, classeId: 'cavaleiro' }) };
     }
     return <HistoriaScreen tokenFresco={async () => null} visaoInicial={historia.visao} telaInicial={historia.tela} resumoInicial={historia.resumo} passoInicial={historia.passo} arenaInicial={opcoes.arena === '1'} semAnimacao avatar={opcoes.avatar ?? 'barbaro'} />;
+  }
+  if (cena === 'configuracoes') {
+    return <ConfiguracoesScreen nomeDoPersonagem="Aldric" email="jogador@exemplo.com" entrada={opcoes.entrada === 'google' ? 'google' : 'senha'} tokenFresco={async () => null} previa previaExcluindo={opcoes.excluir === '1'} />;
   }
   if (cena === 'chat') {
     const em = '2026-12-16T15:00:00.000Z';

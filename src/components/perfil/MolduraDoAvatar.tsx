@@ -6,10 +6,11 @@ import { HUD_IMAGES } from '@/assets/hud';
 import { MOLDURA_MAP } from '@/rules/molduras';
 import { MolduraAnimada } from '@/components/cena/EfeitoDeEntrada';
 import { arteDaMoldura } from '@/assets/cosmeticosArte';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** Quem pediu "reduzir movimento" vê a moldura parada. */
 function usaMenosMovimento(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return reduzirMovimento();
 }
 
 /**

@@ -17,6 +17,7 @@ import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
 import { ANIMACAO_DO_GUARDIAO, ICONE_DA_SALA, ICONE_DO_ITEM_DO_LABIRINTO, iconeDaBencao, posicoesDasPortas } from '@/assets/labirintoUi';
 import { MapaDaCacada } from '@/components/cacada/MapaDaCacada';
 import { SpriteAnimado } from '@/components/cena/SpriteAnimado';
+import { reduzirMovimento } from '@/lib/movimento';
 
 interface LabirintoScreenProps {
   character: CharacterDocument;
@@ -43,7 +44,7 @@ const ESTILOS = `
 `;
 
 const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const semMovimento = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const semMovimento = () => reduzirMovimento();
 
 function Icone({ src, tamanho = 34, alt = '' }: { src: string; tamanho?: number; alt?: string }) {
   // eslint-disable-next-line @next/next/no-img-element

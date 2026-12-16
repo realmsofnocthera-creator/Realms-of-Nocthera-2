@@ -6,6 +6,7 @@ import { ArrowLeft, Gem, Shield, Swords } from 'lucide-react';
 import { FUNDO_DA_FERRARIA, SPRITES_DO_FERREIRO } from '@/assets/ferreiro';
 import { FALAS_SOLTAS_DO_FERREIRO, falaComNome, NOME_DO_FERREIRO, SAUDACOES_DO_FERREIRO } from '@/rules/falasDoFerreiro';
 import type { CharacterDocument } from '@/server/characterService';
+import { reduzirMovimento } from '@/lib/movimento';
 
 const SOMBRA = '[text-shadow:1px_1px_0_#1A120B]';
 const MS_POR_LETRA = 26;
@@ -31,7 +32,7 @@ const OPCOES = [
   { id: 'gemas', nome: 'Gemas', Icone: Gem, href: '/gemas' },
 ];
 
-const semMovimento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const semMovimento = () => reduzirMovimento();
 
 interface Fala {
   linhas: string[];

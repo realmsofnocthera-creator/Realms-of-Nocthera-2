@@ -6,6 +6,7 @@ import type { CategoriaArma, RaridadeArma } from '@/rules/armas';
 import { BRILHO_DA_ARMA } from './IconeDeCategoria';
 import { BotaoDoKit, PlacaDeRaridade, TEXTO_PIXEL } from './KitDaForja';
 import { SlotComIcone } from './PopupsDaForja';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** Uma linha do resultado: o que mudou, com o antes (se houver) e o depois; `subiu` pinta de verde ou de vermelho. */
 export interface LinhaDoResultado {
@@ -29,7 +30,7 @@ export interface AnimacaoDeForjaProps {
 
 /** O tempo mínimo da martelada antes de mostrar o resultado (zero com movimento reduzido). */
 export const TEMPO_DA_MARTELADA_MS = 2300;
-export const semMovimento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const semMovimento = () => reduzirMovimento();
 
 /** As faíscas que voam da bigorna a cada martelada (posição em % do ferreiro, atraso e direção fixos). */
 const FAISCAS = [

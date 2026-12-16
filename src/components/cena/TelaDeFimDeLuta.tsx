@@ -5,6 +5,7 @@ import { tocar } from '@/lib/audio/motor';
 import { tirarOVerde } from './AberturaDeBatalha';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DO_FIM_DA_LUTA as T } from '@/rules/textosDoCombate';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** Os vídeos de vitória e de derrota (arte do Yuri, 1024 x 1536 reduzido a 576 x 864, fundo verde que vira transparente). */
 export const VIDEOS_DO_FIM = {
@@ -113,7 +114,7 @@ export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso,
     const ctx = c?.getContext('2d', { willReadFrequently: true });
     if (!v || !c || !ctx) return;
     v.muted = true;
-    const reduzir = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = reduzirMovimento();
     let quadro = 0;
     const desenhar = () => {
       if (v.readyState >= 2) {

@@ -16,6 +16,7 @@ import { NOCTHERA_THEME } from '@/theme/theme';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
 import { SpriteAnimado } from '@/components/cena/SpriteAnimado';
 import { ANIMACAO_DO_MONSTRO } from '@/lib/cacadaArte';
+import { reduzirMovimento } from '@/lib/movimento';
 
 interface TorreCelestialScreenProps {
   character: CharacterDocument;
@@ -79,7 +80,7 @@ function useFaseDaSubida(subidaDe: number | null): FaseDaSubida {
   const [estado, setEstado] = useState<{ de: number | null; fase: FaseDaSubida }>({ de: null, fase: 'fim' });
   useEffect(() => {
     if (subidaDe === null) return;
-    const reduzir = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = reduzirMovimento();
     if (reduzir) {
       setEstado({ de: subidaDe, fase: 'fim' });
       return;
