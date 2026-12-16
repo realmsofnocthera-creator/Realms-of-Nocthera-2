@@ -5,7 +5,7 @@ import { POST as aviso } from '@/app/api/compras/mercadopago/route';
 import { POST as comprasPost } from '@/app/api/compras/route';
 import { createCharacter, getCharacterByUid, updateCharacter } from '@/server/characterService';
 import { comprarNoTeste, criarPedido } from '@/server/compras';
-import { assinaturaValida, iniciarCheckout, lerReferencia, processarAvisoDePagamento, referenciaDoPedido } from '@/server/mercadoPago';
+import { assinaturaValida, iniciarCheckout, lerReferencia, processarAvisoDeContestacao, processarAvisoDePagamento, referenciaDoPedido } from '@/server/mercadoPago';
 import { limparCacheDoCorreio } from '@/server/correio';
 import { repositorio } from '@/server/persistencia';
 import { limparCacheDeSistemas } from '@/server/sistemasLeitura';
@@ -166,6 +166,24 @@ describe('Mercado Pago: checkout e entrega', () => {
     expect(c.pedidosDeCompra![0].estado).toBe('estornado');
     expect(c.diamantes ?? 0).toBe(0);
     expect(c.gastoReal ?? 0).toBe(0);
+  });
+
+  it('a contestação (chargeback) estorna a compra na hora, mesmo com o pagamento ainda aprovado, e só uma vez', async () => {
+    const pedido = await criarPedido('u1', 'diamantes-2', AGORA);
+    await processarAvisoDePagamento('777', AGORA, vi.fn(async () => resposta(pagamento('u1', pedido.id))) as unknown as typeof fetch, cfg);
+    const urls: string[] = [];
+    const api = vi.fn(async (url: string) => {
+      urls.push(url);
+      return url.includes('/v1/chargebacks/') ? resposta({ id: 55, payments: [777] }) : resposta(pagamento('u1', pedido.id, { status: 'in_mediation' }));
+    }) as unknown as typeof fetch;
+    expect(await processarAvisoDeContestacao('55', AGORA, api, cfg)).toBe('estornado');
+    expect(urls[0]).toContain('/v1/chargebacks/55');
+    expect(await processarAvisoDeContestacao('55', AGORA, api, cfg)).toBe('ignorado');
+    const c = (await getCharacterByUid('u1'))!;
+    expect(c.pedidosDeCompra![0].estado).toBe('estornado');
+    expect(c.diamantes ?? 0).toBe(0);
+    expect(c.gastoReal ?? 0).toBe(0);
+    expect(await processarAvisoDeContestacao('abc', AGORA, api, cfg)).toBe('ignorado');
   });
 
   it('o pagamento duplicado de um pacote que já foi entregue vai para o log e não entrega de novo', async () => {

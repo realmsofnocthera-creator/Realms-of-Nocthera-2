@@ -41,6 +41,10 @@ export interface MensagemDoChat {
   nome: string;
   texto: string;
   em: string;
+  /** Emblema VIP 7 ao lado do nome (gravado na hora do envio). */
+  emblema?: true;
+  /** Decoração VIP 8: balão e cor do nome (gravado na hora do envio). */
+  decoracao?: true;
 }
 
 /** chat/{canal}: as últimas mensagens do canal. */
@@ -61,7 +65,7 @@ export function canalDoDocumento(id: string, bruto: unknown): CanalDocumento | n
   const mensagens = (Array.isArray(lista) ? lista : []).flatMap((m): MensagemDoChat[] => {
     const o = m as Record<string, unknown> | null;
     return o && typeof o.id === 'string' && typeof o.uid === 'string' && typeof o.nome === 'string' && typeof o.texto === 'string' && typeof o.em === 'string'
-      ? [{ id: o.id, uid: o.uid, nome: o.nome, texto: o.texto, em: o.em }]
+      ? [{ id: o.id, uid: o.uid, nome: o.nome, texto: o.texto, em: o.em, ...(o.emblema === true ? { emblema: true as const } : {}), ...(o.decoracao === true ? { decoracao: true as const } : {}) }]
       : [];
   });
   return { id, mensagens: mensagens.slice(-MENSAGENS_POR_CANAL) };

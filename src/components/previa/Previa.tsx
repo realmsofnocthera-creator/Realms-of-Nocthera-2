@@ -8,6 +8,7 @@ import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
 import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
+import { LinhaDeMensagem } from '@/components/chat/ChatFlutuante';
 import { HudScreen } from '@/components/hud/HudScreen';
 import { VipScreen } from '@/components/vip/VipScreen';
 import { NIVEIS_DO_VIP } from '@/rules/vip';
@@ -108,6 +109,22 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
       for (const p of historia.tela.cena.passos) if (p.tipo === 'luta' && p.combate) p.combate = { ...p.combate, personagem: heroi({ nivel: 30, classeId: 'cavaleiro' }) };
     }
     return <HistoriaScreen tokenFresco={async () => null} visaoInicial={historia.visao} telaInicial={historia.tela} resumoInicial={historia.resumo} passoInicial={historia.passo} arenaInicial={opcoes.arena === '1'} semAnimacao avatar={opcoes.avatar ?? 'barbaro'} />;
+  }
+  if (cena === 'chat') {
+    const em = '2026-12-16T15:00:00.000Z';
+    const msgs = [
+      { id: '1', nome: 'Aldrik', texto: 'Alguém para a Torre hoje?', em, minha: false },
+      { id: '2', nome: 'Seraphine', texto: 'Eu vou! Já passei do andar 40.', em, minha: false, emblema: true as const },
+      { id: '3', nome: 'Valkyr', texto: 'Obrigado pela ajuda ontem, pessoal.', em, minha: false, emblema: true as const, decoracao: true as const },
+      { id: '4', nome: 'Você', texto: 'Bora!', em, minha: true },
+    ];
+    return (
+      <div className="min-h-screen flex items-start justify-center p-4" style={{ backgroundColor: '#14110d', color: '#F5E3B3' }}>
+        <div className="w-full max-w-sm flex flex-col gap-1.5 rounded-sm border p-2.5" style={{ borderColor: '#C8A65655', backgroundColor: '#1d1812' }}>
+          {msgs.map((m) => <LinhaDeMensagem key={m.id} m={m} />)}
+        </div>
+      </div>
+    );
   }
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;

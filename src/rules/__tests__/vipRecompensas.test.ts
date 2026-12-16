@@ -27,12 +27,11 @@ describe('recompensas do VIP', () => {
     expect(recompensasDoNivel(0)).toEqual([]);
   });
 
-  it('as 16 já têm arte (pacote do Yuri): títulos, molduras, skins, aura e efeitos se resgatam agora; emblema e decoração (chat) esperam', () => {
+  it('as 16 já têm arte (pacote do Yuri): títulos, molduras, skins, aura e efeitos se resgatam agora; emblema e decoração (chat) também', () => {
     expect(tabela).toHaveLength(16);
     const entregaveis = tabela.filter(recompensaDisponivel);
-    expect(entregaveis.map((x) => x.tipo).sort()).toEqual(['aura', 'efeito', 'efeito', 'moldura', 'moldura', 'moldura', 'moldura', 'moldura', 'skin', 'skin', 'skin', 'titulo', 'titulo', 'titulo']);
-    expect(tabela.filter((x) => !recompensaDisponivel(x)).every((x) => x.arte === true)).toBe(true);
-    expect(tabela.filter((x) => !recompensaDisponivel(x)).map((x) => x.tipo).sort()).toEqual(['decoracao', 'emblema']);
+    expect(entregaveis.map((x) => x.tipo).sort()).toEqual(['aura', 'decoracao', 'efeito', 'efeito', 'emblema', 'moldura', 'moldura', 'moldura', 'moldura', 'moldura', 'skin', 'skin', 'skin', 'titulo', 'titulo', 'titulo']);
+    expect(tabela.filter((x) => !recompensaDisponivel(x))).toEqual([]);
     // o título e a moldura de cada uma existem no jogo
     for (const x of entregaveis) {
       if ('titulo' in x.entrega!) expect(TITULOS.some((t) => t.id === (x.entrega as { titulo: string }).titulo)).toBe(true);

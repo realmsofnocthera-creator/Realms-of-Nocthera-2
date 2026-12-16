@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { modoDePagamento } from '@/server/compras';
-import { assinaturaValida, configuracaoDoMercadoPago, processarAvisoDePagamento } from '@/server/mercadoPago';
+import { assinaturaValida, configuracaoDoMercadoPago, processarAvisoDeContestacao, processarAvisoDePagamento } from '@/server/mercadoPago';
 import { descreverErro, registrarLog } from '@/server/log';
 
 export const dynamic = 'force-dynamic';
@@ -19,8 +19,9 @@ export async function POST(req: NextRequest) {
     const valido = assinaturaValida({ assinatura: req.headers.get('x-signature'), requestId: req.headers.get('x-request-id'), dataId: req.nextUrl.searchParams.get('data.id'), segredo: cfg.segredo });
     if (!valido) return NextResponse.json({ error: 'Assinatura inválida.' }, { status: 401 });
     const tipo = req.nextUrl.searchParams.get('type') ?? (typeof corpo.type === 'string' ? corpo.type : '');
-    if (tipo !== 'payment' || !dataId) return NextResponse.json({ ok: true, ignorado: true });
-    const resultado = await processarAvisoDePagamento(dataId);
+    const contestacao = tipo === 'topic_chargebacks_wh' || tipo === 'chargebacks';
+    if ((tipo !== 'payment' && !contestacao) || !dataId) return NextResponse.json({ ok: true, ignorado: true });
+    const resultado = contestacao ? await processarAvisoDeContestacao(dataId) : await processarAvisoDePagamento(dataId);
     return NextResponse.json({ ok: true, resultado });
   } catch (error) {
     registrarLog('ERROR', 'mercadopago.aviso_falhou', descreverErro(error));

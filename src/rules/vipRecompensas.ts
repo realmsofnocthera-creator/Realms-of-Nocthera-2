@@ -27,7 +27,7 @@ export interface RecompensaDoVip {
   /** Nome provisório. */
   nome: string;
   /** O que o resgate entrega quando o item existir: um título ou uma moldura (a moldura abre quando o id da recompensa entra em `vipResgatados`). */
-  entrega?: { titulo: string } | { moldura: string } | { cosmetico: string };
+  entrega?: { titulo: string } | { moldura: string } | { cosmetico: string } | { chat: 'emblema' };
   /** A arte já está pronta (a entrega espera o inventário de cosméticos): a tela mostra a arte e "Arte pronta". Ver `vipArte.ts`. */
   arte?: true;
 }
@@ -42,9 +42,9 @@ export const RECOMPENSAS_DO_VIP: readonly RecompensaDoVip[] = [
   r(4, 'skin', 'Skin VIP', { entrega: { cosmetico: 'skin-vip-4' } }),
   r(5, 'moldura', 'Moldura animada VIP', { entrega: { moldura: 'vip-5' } }),
   r(6, 'efeito', 'Efeito de entrada em combate VIP', { entrega: { cosmetico: 'efeito-vip-6' } }),
-  r(7, 'emblema', 'Emblema VIP do chat e da guilda', ARTE),
+  r(7, 'emblema', 'Emblema VIP do chat e da guilda', { ...ARTE, entrega: { chat: 'emblema' } }),
   r(7, 'skin', 'Skin VIP exclusiva', { entrega: { cosmetico: 'skin-vip-7' } }),
-  r(8, 'decoracao', 'Decoração VIP do chat', ARTE),
+  r(8, 'decoracao', 'Decoração VIP do chat', { ...ARTE, entrega: { cosmetico: 'decoracao-vip-8' } }),
   r(8, 'moldura', 'Moldura lendária animada VIP', { entrega: { moldura: 'vip-8' } }),
   r(9, 'aura', 'Aura VIP', { entrega: { cosmetico: 'aura-vip-9' } }),
   r(9, 'titulo', 'Título VIP especial', { entrega: { titulo: 'vip-especial' } }),
@@ -58,7 +58,7 @@ export const recompensasDoNivel = (nivel: number): RecompensaDoVip[] => RECOMPEN
 
 /** A recompensa já pode ser entregue (existe o item no jogo)? Senão aparece "arte em produção". */
 export const recompensaDisponivel = (x: RecompensaDoVip): boolean =>
-  !!x.entrega && ('titulo' in x.entrega ? ehTitulo(x.entrega.titulo) : 'moldura' in x.entrega ? ehMoldura(x.entrega.moldura) : !!x.entrega.cosmetico);
+  !!x.entrega && ('titulo' in x.entrega ? ehTitulo(x.entrega.titulo) : 'moldura' in x.entrega ? ehMoldura(x.entrega.moldura) : 'chat' in x.entrega ? true : !!x.entrega.cosmetico);
 
 /** Os títulos que as recompensas dadas entregam. */
 export const titulosDasRecompensas = (lista: readonly RecompensaDoVip[]): string[] => lista.flatMap((x) => (x.entrega && 'titulo' in x.entrega ? [x.entrega.titulo] : []));

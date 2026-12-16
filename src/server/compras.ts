@@ -39,6 +39,8 @@ import {
   passeAtivo,
   passeDoProduto,
   presenteDosDias,
+  DIAS_PARA_RENOVAR_O_PASSE,
+  passeRenovavel,
   somarDias,
   type DefinicaoDoPasse,
   type EntregaDoDia,
@@ -374,6 +376,9 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
     if (cosmetico) {
       const problema = problemaDaCompraDeCosmetico(cosmetico, eu.cosmeticos);
       if (problema) throw new ErroDeCompra(problema);
+    }
+    if (passe && !passeRenovavel(eu.passes?.[passe.id], diaDeBrasilia(agora))) {
+      throw new ErroDeCompra(`${passe.nome} já está ativo. Você só pode renová-lo quando faltarem ${DIAS_PARA_RENOVAR_O_PASSE} dias ou menos.`);
     }
     if (iniciante && eu.iniciantePago) throw new ErroDeCompra('O Pacote do Iniciante só pode ser comprado uma vez por conta.');
     const pedido: PedidoDeCompra = { id: `ped_${randomUUID()}`, produto: produto.id, nome: produto.nome, valorCentavos: produto.precoCentavos, estado: 'criado', provedor, criadoEm: agora.toISOString() };
