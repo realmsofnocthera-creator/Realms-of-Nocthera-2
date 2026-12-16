@@ -175,6 +175,16 @@ export const NIVEL_DA_MOCHILA_DO_VIP = 3;
 export const ESPACOS_EXTRAS_DA_MOCHILA = 20;
 export const espacosExtrasDoVip = (gastoCentavos: unknown) => (nivelDoVip(gastoCentavos) >= NIVEL_DA_MOCHILA_DO_VIP ? ESPACOS_EXTRAS_DA_MOCHILA : 0);
 
+/** Expansão da Mochila (Loja Premium, 14/12/2026, proposta a confirmar): 10 pacotes de +20 espaços, em cada uma das três mochilas. */
+export const ESPACOS_POR_PACOTE_DA_MOCHILA = 20;
+export const PACOTES_DA_MOCHILA_MAXIMOS = 10;
+const pacotesValidos = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n > 0 ? Math.min(PACOTES_DA_MOCHILA_MAXIMOS, n) : 0);
+/** Todos os espaços extras da conta: os do VIP 3 mais os dos pacotes comprados. */
+export const espacosExtrasDaConta = (gastoCentavos: unknown, pacotesDaMochila: unknown) =>
+  espacosExtrasDoVip(gastoCentavos) + pacotesValidos(pacotesDaMochila) * ESPACOS_POR_PACOTE_DA_MOCHILA;
+/** O maior número de espaços extras que uma conta pode ter (para ler o que está gravado sem cortar nada). */
+export const ESPACOS_EXTRAS_MAXIMOS = ESPACOS_EXTRAS_DA_MOCHILA + PACOTES_DA_MOCHILA_MAXIMOS * ESPACOS_POR_PACOTE_DA_MOCHILA;
+
 /** A partir de que nível o VIP dá +1 tentativa por dia em cada provação. */
 export const NIVEL_DA_TENTATIVA_EXTRA = { guerreiro: 2, batalhaSangrenta: 5, testeEquipe: 6 } as const;
 export type ProvacaoComTentativaExtra = keyof typeof NIVEL_DA_TENTATIVA_EXTRA;

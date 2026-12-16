@@ -41,7 +41,7 @@ export function HudMenu({
     if (onNavigateHistoria) {
       onNavigateHistoria();
     } else {
-      router.push('/campanha');
+      router.push('/historia');
     }
   };
 

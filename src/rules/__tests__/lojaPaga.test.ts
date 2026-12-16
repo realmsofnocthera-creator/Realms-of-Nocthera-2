@@ -23,25 +23,24 @@ describe('catálogo da Loja Premium (vitrine)', () => {
 
   it('os cosméticos seguem a tabela de preços (cada tipo só nas raridades que existem)', () => {
     expect(PRECOS_DOS_COSMETICOS.moldura).toEqual({ comum: 599, raro: 1199, epico: 2399, lendario: 4799 });
-    expect(PRECOS_DOS_COSMETICOS.avatar).toEqual({ raro: 999, epico: 1999, lendario: 3999 });
     expect(PRECOS_DOS_COSMETICOS.efeito).toEqual({ raro: 1599, epico: 2799, lendario: 5499 });
     expect(PRECOS_DOS_COSMETICOS.aura).toEqual({ epico: 3199, lendario: 5999 });
     expect(PRECOS_DOS_COSMETICOS.skin).toEqual({ epico: 5999, lendario: 9999 });
     expect(PRECOS_DOS_COSMETICOS.decoracao).toEqual({ comum: 399, raro: 999 });
     for (const i of ITENS_COSMETICOS) expect(i.precoCentavos).toBe(PRECOS_DOS_COSMETICOS[i.tipo][i.raridade]);
     const celulas = TIPOS_DE_COSMETICO.reduce((t, tipo) => t + RARIDADES_DA_LOJA.filter((r) => PRECOS_DOS_COSMETICOS[tipo][r] !== undefined).length, 0);
-    expect(celulas).toBe(16);
-    expect(ITENS_COSMETICOS).toHaveLength(32);
-    expect(new Set(ITENS_COSMETICOS.map((i) => i.id)).size).toBe(32);
+    expect(celulas).toBe(13);
+    expect(ITENS_COSMETICOS).toHaveLength(26);
+    expect(new Set(ITENS_COSMETICOS.map((i) => i.id)).size).toBe(26);
   });
 
   it('os Conjuntos: o conteúdo, a soma avulsa e o preço do Yuri (cerca de 25% de desconto)', () => {
     const [raro, epico, lendario] = CONJUNTOS;
-    expect(raro.itens.map((i) => i.tipo)).toEqual(['moldura', 'avatar', 'efeito']);
-    expect(epico.itens.map((i) => i.tipo)).toEqual(['moldura', 'avatar', 'efeito', 'aura']);
-    expect(lendario.itens.map((i) => i.tipo)).toEqual(['moldura', 'avatar', 'efeito', 'aura']);
-    expect([raro, epico, lendario].map((c) => c.precoAvulsoCentavos)).toEqual([3797, 10396, 20296]);
-    expect([raro, epico, lendario].map((c) => c.precoCentavos)).toEqual([2899, 7799, 14999]);
+    expect(raro.itens.map((i) => i.tipo)).toEqual(['moldura', 'efeito']);
+    expect(epico.itens.map((i) => i.tipo)).toEqual(['moldura', 'efeito', 'aura']);
+    expect(lendario.itens.map((i) => i.tipo)).toEqual(['moldura', 'efeito', 'aura']);
+    expect([raro, epico, lendario].map((c) => c.precoAvulsoCentavos)).toEqual([2798, 8397, 16297]);
+    expect([raro, epico, lendario].map((c) => c.precoCentavos)).toEqual([2099, 6299, 12199]);
     for (const c of CONJUNTOS) {
       expect(c.itens.every((i) => i.raridade === c.raridade)).toBe(true);
       expect(c.economiaCentavos / c.precoAvulsoCentavos).toBeGreaterThan(0.22);
@@ -49,9 +48,28 @@ describe('catálogo da Loja Premium (vitrine)', () => {
     }
   });
 
-  it('nada é vendido ainda (só a vitrine) e todos os ids dos itens novos são diferentes', () => {
-    expect(ITENS_COSMETICOS.every((i) => i.aVenda === false)).toBe(true);
+  it('à venda: só o que tem arte e efeito no jogo (moldura, efeito, aura, skin); a decoração e o Passe do Iniciante esperam', () => {
+    expect(ITENS_COSMETICOS.every((i) => i.aVenda === ['moldura', 'efeito', 'aura', 'skin'].includes(i.tipo))).toBe(true);
+    expect(CONJUNTOS.every((c) => c.aVenda)).toBe(true); // sem o avatar (tirado em 15/12), todo item dos Conjuntos tem arte
+    expect(PASSE_DO_INICIANTE.aVenda).toBe(false);
     expect(new Set(TODOS_OS_ITENS_NOVOS.map((i) => i.id)).size).toBe(TODOS_OS_ITENS_NOVOS.length);
-    expect(TODOS_OS_ITENS_NOVOS).toHaveLength(2 + 10 + 32 + 3);
+    expect(TODOS_OS_ITENS_NOVOS).toHaveLength(2 + 10 + 26 + 3);
+  });
+});
+
+describe('cosméticos à venda têm arte', () => {
+  it('todo item aVenda tem arte no jogo', async () => {
+    const { ITENS_COSMETICOS } = await import('@/rules/lojaPaga');
+    const arte = await import('@/assets/cosmeticosArte');
+    const busca: Record<string, (id: string) => unknown> = {
+      moldura: arte.arteDaMoldura,
+      aura: arte.arteDaAura,
+      efeito: arte.arteDoEfeito,
+      skin: arte.arteDaSkin,
+    };
+    for (const item of ITENS_COSMETICOS.filter((i) => i.aVenda)) {
+      expect(busca[item.tipo], `tipo ${item.tipo}`).toBeDefined();
+      expect(busca[item.tipo](item.id), item.id).toBeDefined();
+    }
   });
 });

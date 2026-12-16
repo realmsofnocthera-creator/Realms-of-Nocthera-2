@@ -9,7 +9,7 @@ describe('Loja Premium (vitrine)', () => {
 
   it('mostra as cinco seções, os preços novos e o saldo', () => {
     for (const s of ['Diamantes', 'Pacotes', 'Passes', 'Cosméticos', 'Conjuntos']) expect(html).toContain(`>${s}<`);
-    for (const preco of ['R$&nbsp;14,99', 'R$&nbsp;9,99', 'R$&nbsp;79,90', 'R$&nbsp;149,99', 'R$&nbsp;77,99', 'R$&nbsp;28,99', 'R$&nbsp;99,99', 'R$&nbsp;59,99']) expect(html.replace(/ /g, '&nbsp;')).toContain(preco);
+    for (const preco of ['R$&nbsp;14,99', 'R$&nbsp;9,99', 'R$&nbsp;79,90', 'R$&nbsp;121,99', 'R$&nbsp;62,99', 'R$&nbsp;20,99', 'R$&nbsp;99,99', 'R$&nbsp;59,99']) expect(html.replace(/ /g, '&nbsp;')).toContain(preco);
     expect(html).toContain('Passe do Iniciante');
     expect(html).toContain('Expansão da Mochila');
     expect(html).toContain('1.250');

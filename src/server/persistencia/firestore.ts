@@ -1,3 +1,4 @@
+import { cosmeticosDoDocumento, equipadosDoDocumento, possuidosDaConta } from '@/rules/cosmeticos';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firestore';
 import { AVATARES_DISPONIVEIS, getAvatarById } from '@/rules/avatars';
@@ -19,6 +20,7 @@ import type { Attributes } from '@/rules/attributes';
 import type { CharacterDocument, TransactionDocument } from '@/server/characterService';
 import { descreverErro, registrarLog } from '@/server/log';
 import { fecharExtrato, tratarDivergencias } from '@/server/extrato';
+import { historiaDoDocumento, type EstadoDaHistoria } from '@/game/historia/estado';
 import { cadastrosDaRedeDoDocumento, observarJogadores, type CadastrosDaRede } from '@/server/integridade';
 import { ehPapelMestre } from '@/rules/mestre';
 import { ehTipoDeConteudo } from '@/rules/conteudo';
@@ -332,6 +334,12 @@ function emblemasDoDocumento(data: Record<string, unknown>): { emblemasItens?: E
   };
 }
 
+/** O que está equipado, só se o jogador ainda tem: o comprado e as skins do VIP resgatadas de um nível que ele mantém. */
+function cosmeticosEquipadosDoDocumento(data: Record<string, unknown>) {
+  const possuidos = possuidosDaConta({ cosmeticos: cosmeticosDoDocumento(data.cosmeticos), gastoReal: typeof data.gastoReal === 'number' ? data.gastoReal : undefined, vipResgatados: resgatadosDoDocumento(data.vipResgatados) });
+  return equipadosDoDocumento(data.cosmeticosEquipados, possuidos);
+}
+
 export function personagemDoFirestore(uid: string, data: DocumentData): CharacterDocument {
   const classeIdResolvido =
     typeof data.classeId === 'string' && data.classeId ? data.classeId : 'barbaro';
@@ -467,6 +475,10 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(comprasMensaisDoDocumento(data.comprasMensais) ? { comprasMensais: comprasMensaisDoDocumento(data.comprasMensais) } : {}),
     ...(passesDoDocumento(data.passes) ? { passes: passesDoDocumento(data.passes) } : {}),
     ...(data.iniciantePago === true ? { iniciantePago: true } : {}),
+    ...(Number.isInteger(data.mochilaExpandida) && (data.mochilaExpandida as number) > 0 ? { mochilaExpandida: Math.min(10, data.mochilaExpandida as number) } : {}),
+    ...(cosmeticosDoDocumento(data.cosmeticos) ? { cosmeticos: cosmeticosDoDocumento(data.cosmeticos) } : {}),
+    ...(cosmeticosEquipadosDoDocumento(data) ? { cosmeticosEquipados: cosmeticosEquipadosDoDocumento(data) } : {}),
+    ...(typeof data.vagaExtraDeExpedicaoAte === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.vagaExtraDeExpedicaoAte) ? { vagaExtraDeExpedicaoAte: data.vagaExtraDeExpedicaoAte } : {}),
     ...(aceiteLegalDoDocumento(data.aceiteLegal) ? { aceiteLegal: aceiteLegalDoDocumento(data.aceiteLegal) } : {}),
     ...(comprasNaLojaDoDocumento(data.comprasMoedasVip) ? { comprasMoedasVip: comprasNaLojaDoDocumento(data.comprasMoedasVip) } : {}),
     ...(quantidadePositiva(data.moedasVip) ? { moedasVip: quantidadePositiva(data.moedasVip) } : {}),
@@ -598,6 +610,10 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     ...(char.passes ? { passes: char.passes } : {}),
     ...(char.moedasVip ? { moedasVip: char.moedasVip } : {}),
     ...(char.iniciantePago ? { iniciantePago: true } : {}),
+    ...(char.mochilaExpandida ? { mochilaExpandida: char.mochilaExpandida } : {}),
+    ...(char.vagaExtraDeExpedicaoAte ? { vagaExtraDeExpedicaoAte: char.vagaExtraDeExpedicaoAte } : {}),
+    ...(char.cosmeticos?.length ? { cosmeticos: char.cosmeticos } : {}),
+    ...(char.cosmeticosEquipados && Object.keys(char.cosmeticosEquipados).length ? { cosmeticosEquipados: char.cosmeticosEquipados } : {}),
     ...(char.aceiteLegal ? { aceiteLegal: char.aceiteLegal } : {}),
     ...(char.comprasMoedasVip ? { comprasMoedasVip: char.comprasMoedasVip } : {}),
     ...(char.primeiraCompraFeita ? { primeiraCompraFeita: true } : {}),
@@ -674,6 +690,7 @@ class ContextoFirestore implements ContextoTransacao {
   /** Como cada personagem estava no banco antes desta transação (para fechar o extrato, 6.5-3). */
   private lidos = new Map<string, CharacterDocument | null>();
   private cadastrosDaRede = new Map<string, CadastrosDaRede>();
+  private historias = new Map<string, EstadoDaHistoria>();
   /** null = apagar. */
   private anuncios = new Map<string, AnuncioDoMercado | null>();
   private precos = new Map<string, number[]>();
@@ -779,6 +796,17 @@ class ContextoFirestore implements ContextoTransacao {
     if (pendente) return structuredClone(pendente);
     const snap = await this.tx.get(this.db.collection('cadastrosDaRede').doc(marca));
     return snap.exists ? cadastrosDaRedeDoDocumento(marca, snap.data()) : null;
+  }
+
+  async lerHistoria(uid: string): Promise<EstadoDaHistoria> {
+    const pendente = this.historias.get(uid);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('historias').doc(uid));
+    return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+  }
+
+  gravarHistoria(uid: string, estado: EstadoDaHistoria): void {
+    this.historias.set(uid, structuredClone(estado));
   }
 
   gravarCadastrosDaRede(c: CadastrosDaRede): void {
@@ -918,6 +946,7 @@ class ContextoFirestore implements ContextoTransacao {
     tratarDivergencias(operacao, extrato.divergencias);
     const revisoes = observarJogadores(operacao, this.lidos, this.personagens, extrato.transacoes, extrato.divergencias);
     for (const r of revisoes) this.tx.set(this.db.collection('revisao').doc(r.id), semUndefined(r));
+    for (const [uid, h] of this.historias) this.tx.set(this.db.collection('historias').doc(uid), semUndefined(h));
     for (const c of this.cadastrosDaRede.values()) this.tx.set(this.db.collection('cadastrosDaRede').doc(c.marca), { contas: c.contas });
     for (const [id, a] of this.anuncios) {
       const ref = this.db.collection('mercado').doc(id);
@@ -1039,6 +1068,13 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
         });
         throw new ErroPersistencia(operacao, error);
       }
+    },
+
+    async lerHistoria(uid: string) {
+      return lerComRetry(`lerHistoria:${uid}`, async () => {
+        const snap = await db.collection('historias').doc(uid).get();
+        return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+      });
     },
 
     async lerPersonagem(uid: string) {

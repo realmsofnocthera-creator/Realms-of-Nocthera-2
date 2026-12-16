@@ -8,7 +8,7 @@ import type { ComprasNaLoja } from '@/rules/loja';
 import type { ComprasMensais, PedidoDeCompra } from '@/rules/compras';
 import type { PassesDoJogador } from '@/rules/passes';
 import { bonusDosPasses, comDescontoDoPasse } from '@/rules/passes';
-import { bonusDoVip, espacosExtrasDoVip, tentativaExtraDoVip } from '@/rules/vip';
+import { bonusDoVip, espacosExtrasDaConta, tentativaExtraDoVip } from '@/rules/vip';
 import type { ExpedicaoEmAndamento } from '@/rules/expedicao';
 import type { CorreioGeralDoJogador, MensagemDoCorreio } from '@/rules/correio';
 import type { ParticipacaoNoChefeMundial } from '@/rules/chefeMundial';
@@ -43,6 +43,7 @@ import {
   MENSAGEM_BLOQUEIO_CACADA,
   sortearDrops,
   sortearDropsExtras,
+  sortearMateriaisDeMundo,
   sortearSeloDoGrau2,
   sorteioDeDrops,
   validarEntradaCacada,
@@ -186,6 +187,7 @@ import { semanaDe } from '@/rules/chefeSemanal';
 import { conquistasEmDestaque, somarEstatisticas, type ConquistasDoJogador, type Contador, type EstatisticasDoJogador } from '@/rules/conquistas';
 import { detalheDaVitoria, type DetalheDaVitoria } from '@/game/resumoDaLuta';
 import { molduraEscolhida } from '@/rules/molduras';
+import type { CosmeticosEquipados } from '@/rules/cosmeticos';
 import type { ChaveGuardada } from '@/rules/idempotencia';
 import { TITULO_MAP } from '@/rules/titulos';
 import { somarVitoriasNoBestiario } from '@/rules/bestiario';
@@ -367,6 +369,13 @@ export interface CharacterDocument {
   moedasVip?: number;
   /** Pacote do Iniciante já comprado (1 por conta; o estorno não devolve o direito). */
   iniciantePago?: boolean;
+  /** Expansão da Mochila comprada (Loja Premium): quantos pacotes de +20 espaços (0 a 10). O estorno tira um. */
+  mochilaExpandida?: number;
+  /** Vaga Extra de Expedição comprada: o último dia (AAAA-MM-DD, Brasília) em que ela vale. */
+  vagaExtraDeExpedicaoAte?: string;
+  /** Cosméticos da Loja Premium que a conta tem (ids do catálogo) e o que está equipado em cada tipo. */
+  cosmeticos?: string[];
+  cosmeticosEquipados?: CosmeticosEquipados;
   /** Aceite dos Termos e confirmação da idade mínima (16 anos) feitos na criação do personagem. Contas antigas não têm. */
   aceiteLegal?: AceiteLegal;
   /** Loja de Moedas VIP: quantas unidades de cada item foram compradas no mês. */
@@ -2121,6 +2130,7 @@ export async function executarCacada(
           sorteio,
           bonusDiversoDeArmadura(combatentePersonagem.equipamento?.habilidadesArmadura)
         ),
+        ...sortearMateriaisDeMundo(dados.drops, dados.estrela, sorteio),
         ...sortearOrbesDaCacada(dados.drops, sorteio, (current.bonusChanceDrop ?? 0) + (current.bonusDeGuilda?.materiais ?? 0) + (economiaDeGemasDe(current)?.materialRaro ?? 0)),
         ...sortearSeloDoGrau2(dados.estrela, sorteio, current),
         ...sortearDropsDeGema(dados.estrela, sorteio),
@@ -2932,7 +2942,7 @@ export interface RespostaForja {
 }
 
 function estadoForja(char: CharacterDocument): EstadoForja {
-  return { inventario: char.inventario ?? {}, ouro: char.ouro, armas: char.armas ?? [], espacosExtras: espacosExtrasDoVip(char.gastoReal) };
+  return { inventario: char.inventario ?? {}, ouro: char.ouro, armas: char.armas ?? [], espacosExtras: espacosExtrasDaConta(char.gastoReal, char.mochilaExpandida) };
 }
 
 /**
@@ -3077,7 +3087,7 @@ export interface RespostaArmadura {
 }
 
 function estadoArmaduras(char: CharacterDocument): EstadoArmaduras {
-  return { inventario: char.inventario ?? {}, ouro: char.ouro, armaduras: char.armaduras ?? [], espacosExtras: espacosExtrasDoVip(char.gastoReal) };
+  return { inventario: char.inventario ?? {}, ouro: char.ouro, armaduras: char.armaduras ?? [], espacosExtras: espacosExtrasDaConta(char.gastoReal, char.mochilaExpandida) };
 }
 
 /** Fabrica uma peça de armadura: paga a receita e sorteia o atributo. Tudo numa transação. */

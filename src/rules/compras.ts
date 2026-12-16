@@ -13,7 +13,7 @@ import { PASSES, type PasseId } from './passes';
 
 export type EstadoDoPedido = 'criado' | 'pago' | 'estornado' | 'cancelado';
 
-export const PROVEDORES = ['teste'] as const;
+export const PROVEDORES = ['teste', 'mercadopago'] as const;
 export type ProvedorDePagamento = (typeof PROVEDORES)[number];
 
 export interface PacoteDeDiamantes {
@@ -67,6 +67,10 @@ export interface PedidoDeCompra {
   entrega?: EntregaDoPacote;
   /** Passe comprado: qual e os 30 dias que esta compra acrescentou (para o estorno desfazer). */
   passe?: { id: PasseId; desde: string; ate: string };
+  /** Utilidade comprada (Loja Premium): o estorno desfaz uma expansão da mochila ou os 30 dias da Vaga Extra. */
+  utilidade?: 'mochila' | 'vaga';
+  /** Cosméticos que esta compra entregou (para o estorno tirar só esses). */
+  cosmeticos?: string[];
 }
 
 const ESTADOS: readonly EstadoDoPedido[] = ['criado', 'pago', 'estornado', 'cancelado'];
@@ -92,6 +96,8 @@ export function pedidosDoDocumento(bruto: unknown): PedidoDeCompra[] | undefined
     const diamantes = inteiroPositivo(o.diamantes);
     const entrega = entregaDoDocumento(o.entrega);
     const passe = passeDoPedido(o.passe);
+    const cosmeticos = Array.isArray(o.cosmeticos) ? o.cosmeticos.filter((v): v is string => typeof v === 'string').slice(0, 8) : [];
+    const utilidade = o.utilidade === 'mochila' || o.utilidade === 'vaga' ? o.utilidade : undefined;
     lista.push({
       id,
       produto,
@@ -106,6 +112,8 @@ export function pedidosDoDocumento(bruto: unknown): PedidoDeCompra[] | undefined
       ...(diamantes ? { diamantes } : {}),
       ...(entrega ? { entrega } : {}),
       ...(passe ? { passe } : {}),
+      ...(utilidade ? { utilidade } : {}),
+      ...(cosmeticos.length ? { cosmeticos } : {}),
     });
   }
   return lista.length ? lista.slice(-PEDIDOS_GUARDADOS) : undefined;

@@ -1,3 +1,4 @@
+import { MATERIAIS_MUNDO_MAP } from '@/rules/materiaisArmas';
 import { describe, it, expect } from 'vitest';
 import {
   ArmaPersonagem,
@@ -14,7 +15,7 @@ import {
   planejarFabricacao,
   planejarReforja,
 } from '@/game/forja';
-import { CHANCE_DIVERSO_PERCENTUAL, sortearDropsExtras } from '@/game/cacada';
+import { CHANCE_DIVERSO_PERCENTUAL, CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL, sortearDropsExtras, sortearMateriaisDeMundo } from '@/game/cacada';
 import { ARMAS_BASE, ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { RARIDADES_ARMA_MAP } from '@/rules/armas';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
@@ -154,6 +155,29 @@ describe('Customização', () => {
     expect(motivo(rico(arma(mitica.id, { dano: 15, atributo: 5 })), 'status')).toBe('customizacaoNoMaximo');
     expect(motivo({ ...rico(arma(mitica.id)), inventario: {} }, 'dano')).toBe('bilheteInsuficiente');
     expect(motivo({ ...rico(arma(mitica.id)), ouro: 19999 }, 'dano')).toBe('ouroInsuficiente');
+  });
+});
+
+describe('Materiais de mundo na Caçada (14/12/2026)', () => {
+  it('osso, minério ou planta por raridade do monstro; Míticos nos 10★ e 11★; Divinos nos 12★', () => {
+    const rato = DADOS_CACADA_MAP['rato-da-floresta'];
+    expect(sortearMateriaisDeMundo(rato.drops, 1, () => 99)).toEqual([]);
+    const todos = sortearMateriaisDeMundo(rato.drops, 1, () => 0).map((d) => MATERIAIS_MUNDO_MAP[d.materialId]);
+    expect(todos.map((m) => m.raridade)).toEqual(['comum', 'raro', 'muitoRaro']);
+    expect(todos.every((m) => m.tipo !== 'diverso')).toBe(true);
+    // a chance cai com a raridade
+    expect(sortearMateriaisDeMundo(rato.drops, 1, (i) => ((i - 140) % 3 === 0 ? 4.5 : 0)).map((d) => MATERIAIS_MUNDO_MAP[d.materialId].raridade)).toEqual(['comum']);
+    const gravoskar = DADOS_CACADA_MAP['gravoskar'];
+    const dez = sortearMateriaisDeMundo(gravoskar.drops, 10, () => 0).map((d) => MATERIAIS_MUNDO_MAP[d.materialId]);
+    expect(dez.filter((m) => m.raridade === 'mitico').map((m) => m.tipo)).toContain('osso');
+    expect(dez.filter((m) => m.raridade === 'mitico' && m.tipo === 'diverso')).toHaveLength(1);
+    expect(sortearMateriaisDeMundo(DADOS_CACADA_MAP['oryndrak'].drops, 9, () => 0).some((d) => MATERIAIS_MUNDO_MAP[d.materialId].raridade === 'mitico')).toBe(false);
+    const doze = sortearMateriaisDeMundo(DADOS_CACADA_MAP['ozrakhael'].drops, 12, () => 0).map((d) => MATERIAIS_MUNDO_MAP[d.materialId]);
+    expect(doze.some((m) => m.raridade === 'divino' && m.tipo === 'osso')).toBe(true);
+    expect(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL.divino).toBe(1);
+    // de 1 a 3 unidades por drop
+    const qtd = (n: number) => sortearMateriaisDeMundo(rato.drops, 1, (i) => ((i - 140) % 3 === 2 ? n : (i - 140) % 3 === 0 ? 0 : 0))[0].quantidade;
+    expect([qtd(0), qtd(33), qtd(34), qtd(66), qtd(67), qtd(99.9)]).toEqual([1, 1, 2, 2, 3, 3]);
   });
 });
 

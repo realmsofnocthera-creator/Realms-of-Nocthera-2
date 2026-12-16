@@ -16,6 +16,7 @@ export const SISTEMAS = [
   { id: 'guerreiro', nome: 'Provação do Guerreiro' },
   { id: 'forja', nome: 'Forja e Ferreiro (armas e armaduras)' },
   { id: 'campanha', nome: 'Campanha (explorar o mundo)' },
+  { id: 'historia', nome: 'Modo História' },
   { id: 'guildas', nome: 'Guildas' },
   { id: 'testeEquipe', nome: 'Provação do Teste de Equipe (party)' },
   { id: 'colecionaveis', nome: 'Buscar e Colecionáveis' },

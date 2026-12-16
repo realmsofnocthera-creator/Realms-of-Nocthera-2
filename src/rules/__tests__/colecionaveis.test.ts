@@ -29,7 +29,7 @@ describe('Colecionáveis: catálogo e regras', () => {
     expect(porId['RI-M02']).toBe('O Selo de Lautrec');
     expect(porId['SO-M01']).toBe('A Canção Antes da Criação');
     expect(porId['ME-L02']).toBe('O Despertar de Lana');
-    expect(porId['EE-M01']).toBe('Nimb, o Caos Primordial');
+    expect(porId['EE-M01']).toBe('Vulkhar, o Caos Primordial');
     expect(porId['EE-MR09']).toBe('Espectro da Coroa Partida');
   });
 

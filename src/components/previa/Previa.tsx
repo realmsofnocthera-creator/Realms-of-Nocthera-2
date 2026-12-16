@@ -8,6 +8,10 @@ import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
 import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
+import { HudScreen } from '@/components/hud/HudScreen';
+import { VipScreen } from '@/components/vip/VipScreen';
+import { NIVEIS_DO_VIP } from '@/rules/vip';
+import { RECOMPENSAS_DO_VIP } from '@/rules/vipRecompensas';
 import type { CharacterDocument } from '@/server/characterService';
 import { BestiarioScreen } from '@/components/bestiario/BestiarioScreen';
 import { LivroDaCacada, lugarInicial, primeiroMonstro, type LugarNoLivro } from '@/components/cacada/LivroDaCacada';
@@ -25,6 +29,7 @@ import { minhaPecaTela } from '@/lib/armaduraTela';
 import { detalheDaMinhaArma } from '@/lib/forjaTela';
 import { FichaEquipamentoPixel } from '@/components/ficha/FichaEquipamentoPixel';
 import { detalheDaArma } from '@/lib/forjaTela';
+import { PersonalizarPerfil } from '@/components/perfil/PersonalizarPerfil';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
 import type { ResultadoCombate } from '@/game/combat';
 import type { MonsterDefinition } from '@/rules/monsters';
@@ -38,6 +43,8 @@ import type { RespostaDoPoco } from '@/server/poco';
 import type { EspacoDaRuna } from '@/rules/runas';
 import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
+import type { HistoriaDaPrevia } from '@/game/historia/roteiroDeTeste';
+import { HistoriaScreen } from '@/components/historia/HistoriaScreen';
 
 /** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
 function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
@@ -92,8 +99,16 @@ function RunasDaPrevia({ inicial, aba, runa }: { inicial: CharacterDocument; aba
   return <RunasPanel character={c} idToken="previa" onCharacterChange={setC} abaInicial={aba} runaInicial={runa} />;
 }
 
-export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition } }) {
+export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition }; historia?: HistoriaDaPrevia }) {
   const n = (k: string, padrao: number) => Number(opcoes[k] ?? padrao);
+  // o modo História sem login: historia?tela=continente|regiao|local|cena|resumo&ate=<cenas jogadas>&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N
+  if (cena === 'historia' && historia) {
+    // a luta da história (se houver) recebe o personagem de teste aqui; ?arena=1 abre a arena direto
+    if (historia.tela.tipo === 'cena') {
+      for (const p of historia.tela.cena.passos) if (p.tipo === 'luta' && p.combate) p.combate = { ...p.combate, personagem: heroi({ nivel: 30, classeId: 'cavaleiro' }) };
+    }
+    return <HistoriaScreen tokenFresco={async () => null} visaoInicial={historia.visao} telaInicial={historia.tela} resumoInicial={historia.resumo} passoInicial={historia.passo} arenaInicial={opcoes.arena === '1'} semAnimacao avatar={opcoes.avatar ?? 'barbaro'} />;
+  }
   if (cena === 'livro') return <Livro estrela={n('e', 10)} nivel={n('nivel', 40)} />;
   if (cena === 'bestiario') return <BestiarioScreen personagem={heroi({ nivel: n('nivel', 40) })} />;
   if (cena === 'ficha' || cena === 'arma' || cena === 'minha-arma' || cena === 'minha-peca') {
@@ -172,9 +187,26 @@ export function Previa({ cena, opcoes, luta }: { cena: string; opcoes: Record<st
     const inv = { 'pelo-de-rato': 14, 'escama-celeste': 3, 'coracao-celeste': 1, 'casca-primordial': 2, 'seiva-fossilizada': 1, [GRAU_2.SELO_ID]: n('selos', 4), 'mundo-osso-bruto': 8, 'mundo-minerio-de-adamante': 3, 'mundo-seiva-de-yggdrasil': 1, 'mundo-gema-divina': 2, 'essencia-do-serafim-caido': 1, 'bilhete-divino': 5, 'punho-de-rocha-viva': 3, 'fragmento-de-raizes': 12, 'nucleo-de-raizes': 1, 'seiva-abissal': 7, 'amago-da-arvore-morta': 1 };
     return <MochilaScreen character={heroi({ inventario: inv, nivel: 30 })} />;
   }
+  if (cena === 'vip') {
+    // a tela do VIP sem login: nivel=<0-10> (o nível do jogador), skin=<id> (a skin equipada), resgatadas=1 (as do nível já resgatadas)
+    const nivel = Math.max(0, Math.min(10, Number(opcoes.nivel ?? 4)));
+    const resgatadas = opcoes.resgatadas === '1' ? RECOMPENSAS_DO_VIP.filter((x) => x.nivel <= nivel).map((x) => x.id) : [];
+    return <VipScreen gastoCentavos={NIVEIS_DO_VIP[nivel].gastoCentavos} vipResgatados={resgatadas} aoResgatar={async () => ({ ok: true, mensagem: 'Resgatado.' })} equipados={{ ...(opcoes.skin ? { skin: opcoes.skin } : {}), ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}) }} aoEquipar={async () => {}} />;
+  }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
-    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: 'cavaleiro' })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
+    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: { ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}), ...(opcoes.skin ? { skin: opcoes.skin } : {}) } })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
+  }
+  if (cena === 'hub') {
+    // a tela inicial com os cosméticos equipados: classe=, skin=, aura=, moldura=, vip=<0-10> (a moldura da loja ou do VIP)
+    const eq = { ...(opcoes.skin ? { skin: opcoes.skin } : {}), ...(opcoes.aura ? { aura: opcoes.aura } : {}) };
+    return <HudScreen personagem={heroi({ atributos: { vigor: 20, sorte: 15, forca: 30, vitalidade: 25, arcano: 10, inteligencia: 10, agilidade: 20 }, nivel: 45, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: eq, ...(opcoes.vip ? { gastoReal: NIVEIS_DO_VIP[Math.min(10, Number(opcoes.vip))].gastoCentavos } : {}), ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [opcoes.moldura] } : {}) })} />;
+  }
+  if (cena === 'perfil') {
+    // personalizar o perfil com as molduras da Loja Premium (moldura=<id> equipa uma; cosmeticos=<ids separados por vírgula> são os que o jogador tem)
+    const meus = (opcoes.cosmeticos ?? '').split(',').filter(Boolean);
+    const c = heroi({ nivel: 45, cosmeticos: meus, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
+    return <Moldura><PersonalizarPerfil personagem={c} abaInicial="moldura" aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
   }
   if (cena === 'labirinto') {
     // o Labirinto das Raízes sem login: o estado da corrida vem montado aqui (estado=inicio|portas|altar|mercador|fim, d=normal|infernal)

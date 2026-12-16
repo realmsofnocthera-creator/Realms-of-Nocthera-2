@@ -24,7 +24,7 @@ describe('EfeitoDeEntrada', () => {
 
 describe('AuraDePersonagem e MolduraAnimada', () => {
   it('a aura toca em laço, com 24 quadros, atrás e na frente', () => {
-    for (const id of Object.keys(ARTE_DAS_AURAS)) {
+    for (const id of Object.keys(ARTE_DAS_AURAS).filter((i) => !i.startsWith('aura-vip'))) {
       const html = renderToStaticMarkup(<AuraDePersonagem id={id} />);
       expect(html).toContain(`${id}-atras.webp`);
       expect(html).toContain(`${id}-frente.webp`);
@@ -32,6 +32,13 @@ describe('AuraDePersonagem e MolduraAnimada', () => {
       expect(html).toContain('infinite');
     }
     expect(renderToStaticMarkup(<AuraDePersonagem id="aura-nada" />)).toBe('');
+  });
+  it('a aura do VIP tem uma camada só (6 quadros de 128 x 160), em laço', () => {
+    const html = renderToStaticMarkup(<AuraDePersonagem id="aura-vip-9" />);
+    expect(html).toContain('/images/vip/aura-9.webp');
+    expect(html).not.toContain('atras');
+    expect(html).toContain('steps(6, jump-none)');
+    expect(html).toContain('infinite');
   });
   it('a moldura animada tem 16 quadros e cobre o buraco do rosto (128 px com buraco de 52 px)', () => {
     for (const id of Object.keys(ARTE_DAS_MOLDURAS)) {

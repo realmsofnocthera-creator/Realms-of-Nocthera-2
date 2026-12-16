@@ -225,7 +225,7 @@ export const TIPOS_EMBLEMA: readonly TipoEmblema[] = [
     ],
   },
   {
-    id: 'nimb', nome: 'Nimb, o Senhor das Tempestades', raridade: 'mitico', estrelasMax: 4, atributos: ['agilidade', 'inteligencia', 'sorte'],
+    id: 'nimb', nome: 'Vulkhar, o Senhor das Tempestades', raridade: 'mitico', estrelasMax: 4, atributos: ['agilidade', 'inteligencia', 'sorte'],
     lore: 'Um deus das tempestades cuja velocidade e poder elétrico ultrapassam os limites dos mortais.',
     habilidades: [
       { nome: 'Coração Trovejante', descricao: 'Aumenta a iniciativa em 10%.' },

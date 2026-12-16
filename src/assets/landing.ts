@@ -83,10 +83,10 @@ export interface DeusDaPagina {
 export const DEUSES_DA_PAGINA: readonly DeusDaPagina[] = [
   { id: 'lautrec', nome: 'Lautrec', src: `${PASTA}deus-lautrec.webp`, cartao: true },
   { id: 'lana', nome: 'Lana', src: `${PASTA}deus-lana.webp` },
-  { id: 'azgher', nome: 'Azgher', src: `${PASTA}deus-azgher.webp` },
-  { id: 'nimb', nome: 'Nimb', src: `${PASTA}deus-nimb.webp` },
+  { id: 'azgher', nome: 'Heliodar', src: `${PASTA}deus-azgher.webp` },
+  { id: 'nimb', nome: 'Vulkhar', src: `${PASTA}deus-nimb.webp` },
   { id: 'yggdrasil', nome: 'Yggdrasil', src: `${PASTA}deus-yggdrasil.webp` },
-  { id: 'gwyndolin', nome: 'Gwyndolin', src: `${PASTA}deus-gwyndolin.webp` },
+  { id: 'gwyndolin', nome: 'Gorthuun', src: `${PASTA}deus-gwyndolin.webp` },
 ];
 
 /** Cenas das Provações na página inicial (a moldura dourada já faz parte da arte). Chave = id em `PROVACOES`. */

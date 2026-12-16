@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Frame, MessageSquare, Palette, Shirt, Sparkles, UserSquare2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Frame, MessageSquare, Palette, Shirt, Sparkles, Wand2 } from 'lucide-react';
 import { ARENA_UI, peca } from '@/assets/arenaUi';
 import { EFEITOS, PASTA_DOS_EFEITOS, type NomeDoEfeito } from '@/assets/efeitosPixelfx';
 import { getAvatarFaceStyle, resolveAvatarSrc } from '@/assets/avatars';
@@ -16,9 +16,10 @@ import { BANNER_DO_PASSE, ILUSTRACAO_DA_LOJA, MOLDURA_DO_MENSAL, type MolduraDaL
 import { DEFINICOES_DOS_PASSES } from '@/rules/passes';
 import { formatarReais } from '@/rules/vip';
 import { PACOTES_MENSAIS, NOME_DA_CADEIA, CADEIAS_MENSAIS } from '@/rules/compras';
+import type { EstadoDaLojaVip } from '@/server/compras';
 import {
   CONJUNTOS, DADOS_DO_TIPO, DIAMANTES_NA_VITRINE, EXPANSOES_DA_MOCHILA, ITENS_COSMETICOS, NOME_DA_RARIDADE, PACOTE_DO_INICIANTE_NA_VITRINE, PASSE_DO_INICIANTE, PASSES_NA_VITRINE,
-  RARIDADES_DA_LOJA, SECOES_DA_LOJA, TEMAS_PROVISORIOS, TIPOS_DE_COSMETICO, TOTAL_DA_EXPANSAO_DA_MOCHILA_CENTAVOS, TOTAL_DE_ESPACOS_DA_EXPANSAO, VAGA_EXTRA_DE_EXPEDICAO,
+  RARIDADES_DA_LOJA, SECOES_DA_LOJA, ESPACOS_POR_PACOTE_DA_MOCHILA, TEMAS_PROVISORIOS, TIPOS_DE_COSMETICO, TOTAL_DA_EXPANSAO_DA_MOCHILA_CENTAVOS, TOTAL_DE_ESPACOS_DA_EXPANSAO, VAGA_EXTRA_DE_EXPEDICAO,
   type Conjunto, type ItemCosmetico, type RaridadeDaLoja, type SecaoDaLoja, type TipoDeCosmetico,
 } from '@/rules/lojaPaga';
 
@@ -38,7 +39,6 @@ const CREME = '#F5E3B3';
 
 const ICONE_DO_TIPO: Readonly<Record<TipoDeCosmetico, React.ReactNode>> = {
   moldura: <Frame className="w-7 h-7" />,
-  avatar: <UserSquare2 className="w-7 h-7" />,
   efeito: <Wand2 className="w-7 h-7" />,
   aura: <Sparkles className="w-7 h-7" />,
   skin: <Shirt className="w-7 h-7" />,
@@ -87,15 +87,183 @@ function Cabecalho({ id, nome, subtitulo }: { id: string; nome: string; subtitul
   );
 }
 
+// ---- A compra: o estado da loja e o botão que compra (só liga quando o servidor diz que há um provedor de pagamento) ----
+
+type Token = () => Promise<string | null>;
+interface ContextoDaCompra {
+  estado: EstadoDaLojaVip | null;
+  ocupado: boolean;
+  comprar: (produto: string) => Promise<void>;
+  equipar: (tipo: TipoDeCosmetico, id: string | null) => Promise<void>;
+}
+const CompraCtx = createContext<ContextoDaCompra | null>(null);
+
+async function chamarCompras(tokenFresco: Token, corpo?: unknown): Promise<{ ok: boolean; dados: Record<string, unknown> }> {
+  try {
+    const token = await tokenFresco();
+    const res = await fetch('/api/compras', {
+      method: corpo ? 'POST' : 'GET',
+      headers: { Authorization: `Bearer ${token ?? ''}`, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+    return { ok: res.ok, dados: (await res.json().catch(() => ({}))) as Record<string, unknown> };
+  } catch {
+    return { ok: false, dados: { error: 'Sem conexão. Tente de novo.' } };
+  }
+}
+
+/** Busca o estado da loja e oferece `comprar`; o resultado da compra vira o aviso de baixo da tela. */
+function CompraProvider({ tokenFresco, children, aoMudar }: { tokenFresco: Token; children: React.ReactNode; aoMudar: (aviso: { texto: string; linhas?: string[]; erro: boolean }) => void }) {
+  const [estado, setEstado] = useState<EstadoDaLojaVip | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const carregar = useCallback(async () => {
+    const r = await chamarCompras(tokenFresco);
+    if (r.ok) setEstado(r.dados as unknown as EstadoDaLojaVip);
+  }, [tokenFresco]);
+  useEffect(() => {
+    void carregar();
+    // de volta do Mercado Pago: a entrega vem pelo aviso do servidor, que pode demorar alguns segundos
+    const volta = new URLSearchParams(window.location.search).get('pagamento');
+    if (!volta) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (volta === 'falhou') return aoMudar({ texto: 'O pagamento não foi concluído. Nada foi cobrado.', erro: true });
+    aoMudar({ texto: volta === 'ok' ? 'Pagamento recebido! Seus itens chegam em instantes.' : 'Pagamento pendente. Os itens chegam assim que ele for confirmado (Pix leva alguns minutos).', erro: false });
+    const tentativas = [3000, 6000, 12000, 24000].map((ms) => setTimeout(() => void carregar(), ms));
+    return () => tentativas.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carregar]);
+  const comprar = useCallback(
+    async (produto: string) => {
+      setOcupado(true);
+      const r = await chamarCompras(tokenFresco, { produto });
+      setOcupado(false);
+      const destino = typeof r.dados.checkoutUrl === 'string' ? r.dados.checkoutUrl : null;
+      if (r.ok && destino) {
+        // dinheiro real: leva o jogador ao pagamento do Mercado Pago (só aceita endereço do próprio Mercado Pago)
+        if (/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.br)?\//.test(destino)) {
+          aoMudar({ texto: 'Abrindo o pagamento...', erro: false });
+          window.location.assign(destino);
+        } else aoMudar({ texto: 'Não foi possível abrir o pagamento agora.', erro: true });
+      } else if (r.ok) aoMudar({ texto: `${String(r.dados.nome ?? 'Compra')} confirmada`, linhas: Array.isArray(r.dados.recebido) ? (r.dados.recebido as string[]) : [], erro: false });
+      else aoMudar({ texto: String(r.dados.error ?? 'Não foi possível comprar agora.'), erro: true });
+      await carregar();
+    },
+    [tokenFresco, carregar, aoMudar]
+  );
+  const equipar = useCallback(
+    async (tipo: TipoDeCosmetico, id: string | null) => {
+      setOcupado(true);
+      const r = await chamarCompras(tokenFresco, { acao: 'equipar', tipo, id });
+      setOcupado(false);
+      aoMudar({ texto: String(r.dados.mensagem ?? r.dados.error ?? (r.ok ? 'Feito.' : 'Não foi possível agora.')), erro: !r.ok });
+      await carregar();
+    },
+    [tokenFresco, carregar, aoMudar]
+  );
+  return <CompraCtx.Provider value={{ estado, ocupado, comprar, equipar }}>{children}</CompraCtx.Provider>;
+}
+
+/**
+ * O botão de compra. Sem provedor de pagamento (ou fora do provider) vira o "Em breve". Com dinheiro envolvido, o primeiro toque
+ * só pede a confirmação ("Toque de novo para comprar"); o segundo compra.
+ */
+function BotaoDeCompra({ produto, preco, cor = OURO, indisponivel }: { produto: string; preco: string; cor?: string; indisponivel?: string }) {
+  const ctx = useContext(CompraCtx);
+  const [confirmando, setConfirmando] = useState(false);
+  useEffect(() => {
+    if (!confirmando) return;
+    const t = setTimeout(() => setConfirmando(false), 4000);
+    return () => clearTimeout(t);
+  }, [confirmando]);
+  if (!ctx?.estado?.podeComprar || !ctx.estado.aberta) return <BotaoEmBreve preco={preco} cor={cor} />;
+  if (indisponivel) return <BotaoEmBreve preco={preco} cor={cor} rotulo={indisponivel} />;
+  const toque = () => {
+    if (ctx.ocupado) return;
+    if (!confirmando) return setConfirmando(true);
+    setConfirmando(false);
+    void ctx.comprar(produto);
+  };
+  return (
+    <button type="button" onClick={toque} disabled={ctx.ocupado} aria-label={`${confirmando ? 'Confirmar compra' : 'Comprar'} por ${preco}`} className="relative w-full h-9 cursor-pointer font-cinzel" style={{ color: '#FFF1CC' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={ARENA_UI.botao} alt="" aria-hidden="true" draggable={false} className="lp-pix absolute inset-0 w-full h-full" style={{ filter: `drop-shadow(0 0 6px ${cor}aa)` }} />
+      <span className="relative flex items-center justify-between pl-[17%] pr-[15%] h-full">
+        <span className="text-[13px] font-black" style={{ textShadow: '0 1px 0 #000' }}>{preco}</span>
+        <span className="text-[8px] font-black uppercase tracking-widest" style={{ textShadow: '0 1px 0 #000' }}>{ctx.ocupado ? 'Comprando...' : confirmando ? 'Toque de novo' : 'Comprar'}</span>
+      </span>
+    </button>
+  );
+}
+
+/** Um item de cosmético: comprar, ou (depois de comprado) equipar e tirar. */
+function BotaoDeCosmetico({ item, cor }: { item: ItemCosmetico; cor: string }) {
+  const ctx = useContext(CompraCtx);
+  const tem = !!ctx?.estado?.cosmeticos.possuidos.includes(item.id);
+  const equipado = ctx?.estado?.cosmeticos.equipados[item.tipo] === item.id;
+  if (!tem) {
+    const indisponivel = !item.aVenda ? 'Em breve' : undefined;
+    return <BotaoDeCompra produto={item.id} preco={formatarReais(item.precoCentavos)} cor={cor} indisponivel={indisponivel} />;
+  }
+  return (
+    <button
+      type="button"
+      disabled={ctx!.ocupado}
+      onClick={() => void ctx!.equipar(item.tipo, equipado ? null : item.id)}
+      aria-pressed={equipado}
+      aria-label={`${equipado ? 'Tirar' : 'Equipar'} ${item.nome}`}
+      className="w-full h-9 rounded-sm font-cinzel font-black text-[12px] uppercase tracking-widest cursor-pointer"
+      style={{ backgroundColor: equipado ? '#2F6B3A' : '#3b2a14', color: '#FFF1CC', border: `1.5px solid ${equipado ? '#7BC47F' : cor}`, textShadow: '0 1px 0 #000' }}
+    >
+      {ctx!.ocupado ? '...' : equipado ? 'Equipado · tirar' : 'Equipar'}
+    </button>
+  );
+}
+
+/** O saldo do topo: o da página, até a loja carregar o estado (depois de uma compra ele já vem atualizado). */
+function SaldoDeDiamantes({ inicial }: { inicial: number }) {
+  const estado = useContext(CompraCtx)?.estado;
+  return <>{(estado?.diamantes ?? inicial).toLocaleString('pt-BR')}</>;
+}
+
+/** Dentro das molduras de arte (Passes e pacotes mensais): o texto pequeno "Em breve" ou o toque para comprar. */
+function RodapeDeCompra({ produto, preco, indisponivel }: { produto: string; preco: string; indisponivel?: string }) {
+  const ctx = useContext(CompraCtx);
+  const [confirmando, setConfirmando] = useState(false);
+  useEffect(() => {
+    if (!confirmando) return;
+    const t = setTimeout(() => setConfirmando(false), 4000);
+    return () => clearTimeout(t);
+  }, [confirmando]);
+  const livre = !!ctx?.estado?.podeComprar && ctx.estado.aberta;
+  if (!livre) return <span className="text-[6px] font-black uppercase tracking-widest opacity-80" style={{ color: '#E9D9AE', textShadow: SOMBRA }}>Em breve</span>;
+  if (indisponivel) return <span className="text-[7px] font-black uppercase tracking-wider" style={{ color: '#E9D9AE', textShadow: SOMBRA }}>{indisponivel}</span>;
+  return (
+    <button
+      type="button"
+      disabled={ctx!.ocupado}
+      aria-label={`${confirmando ? 'Confirmar compra' : 'Comprar'} por ${preco}`}
+      onClick={() => {
+        if (!confirmando) return setConfirmando(true);
+        setConfirmando(false);
+        void ctx!.comprar(produto);
+      }}
+      className="mt-0.5 px-2 py-0.5 rounded-sm text-[8px] font-black uppercase tracking-wider cursor-pointer"
+      style={{ backgroundColor: confirmando ? '#C0392B' : '#B8862B', color: '#FFF1CC', border: '1px solid #FFE08A', textShadow: '0 1px 0 #000' }}
+    >
+      {ctx!.ocupado ? '...' : confirmando ? 'Toque de novo' : 'Comprar'}
+    </button>
+  );
+}
+
 /** O botão da vitrine: a placa cinza da Arena (a dourada fica para quando a compra for ligada). */
-function BotaoEmBreve({ preco, cor = OURO }: { preco: string; cor?: string }) {
+function BotaoEmBreve({ preco, cor = OURO, rotulo = 'Em breve' }: { preco: string; cor?: string; rotulo?: string }) {
   return (
     <button type="button" disabled aria-disabled="true" className="relative w-full h-9 cursor-not-allowed font-cinzel" style={{ color: '#EFE2BE' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={ARENA_UI.botaoOff} alt="" aria-hidden="true" draggable={false} className="lp-pix absolute inset-0 w-full h-full" style={{ filter: `drop-shadow(0 0 4px ${cor}66)` }} />
       <span className="relative flex items-center justify-between pl-[17%] pr-[15%] h-full">
         <span className="text-[13px] font-black" style={{ textShadow: '0 1px 0 #000' }}>{preco}</span>
-        <span className="text-[8px] font-black uppercase tracking-widest opacity-80" style={{ textShadow: '0 1px 0 #000' }}>Em breve</span>
+        <span className="text-[8px] font-black uppercase tracking-widest opacity-80" style={{ textShadow: '0 1px 0 #000' }}>{rotulo}</span>
       </span>
     </button>
   );
@@ -190,14 +358,6 @@ function PreviaDoCosmetico({ item, indice }: { item: ItemCosmetico; indice: numb
         </div>
       );
     }
-    case 'avatar':
-      return (
-        <div className="absolute inset-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={resolveAvatarSrc(undefined, classe)} alt="" aria-hidden="true" draggable={false} className="w-full h-full object-cover object-top" style={{ filter: `hue-rotate(${(t.matiz % 40) - 20}deg) saturate(1.1)` }} />
-          <div className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: `linear-gradient(0deg, ${t.cor}88, transparent)` }} />
-        </div>
-      );
     case 'efeito':
       // o efeito de entrada de verdade (o mesmo da luta, arte do Yuri), tocando em laço em volta do herói
       return (
@@ -275,7 +435,7 @@ function CartaoCosmetico({ item, indice = 0 }: { item: ItemCosmetico; indice?: n
         <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: c.principal }}>{NOME_DA_RARIDADE[item.raridade]}</span>
         <span className="text-[11px] font-bold" style={{ color: CREME }}>{DADOS_DO_TIPO[item.tipo].nome} · {item.tema}</span>
       </div>
-      <BotaoEmBreve preco={formatarReais(item.precoCentavos)} cor={c.principal} />
+      <BotaoDeCosmetico item={item} cor={c.principal} />
     </article>
   );
 }
@@ -356,7 +516,7 @@ function Diamantes() {
               <p className="font-cinzel font-black text-base" style={{ color: CREME }}>{total.toLocaleString('pt-BR')} <span className="text-[10px] font-bold">{total === 1 ? 'Diamante' : 'Diamantes'}</span></p>
               <p className="text-[10px]" style={{ color: '#9fd4a0' }}>{p.bonus > 0 ? `${p.base} + ${p.bonus} de bônus` : p.nome}</p>
             </div>
-            <BotaoEmBreve preco={formatarReais(p.precoCentavos)} cor={i >= 4 ? '#F3B13C' : '#5AA7F0'} />
+            <BotaoDeCompra produto={p.id} preco={formatarReais(p.precoCentavos)} cor={i >= 4 ? '#F3B13C' : '#5AA7F0'} />
           </Moldura>
         );
       })}
@@ -366,6 +526,11 @@ function Diamantes() {
 }
 
 function PacotesMensais() {
+  const est = useContext(CompraCtx)?.estado;
+  const mensalIndisponivel = (id: string, cadeia: string): string | undefined => {
+    const situacao = est?.mensais.find((c) => c.id === cadeia)?.pacotes.find((q) => q.id === id)?.estado;
+    return situacao === 'comprado' ? 'Comprado' : situacao === 'trancado' ? 'Compre o anterior' : undefined;
+  };
   return (
     <div className="flex flex-col gap-4">
       {CADEIAS_MENSAIS.map((cadeia) => (
@@ -386,7 +551,7 @@ function PacotesMensais() {
                     {linhasDaEntrega(x.entrega).map((t) => <span key={t}>{t}</span>)}
                   </span>
                   <span className="mt-1 font-cinzel font-black text-[13px]" style={{ color: '#FFE08A', textShadow: SOMBRA }}>{formatarReais(x.precoCentavos)}</span>
-                  <span className="text-[6px] font-black uppercase tracking-widest opacity-80" style={{ color: '#E9D9AE', textShadow: SOMBRA }}>Em breve</span>
+                  <RodapeDeCompra produto={x.id} preco={formatarReais(x.precoCentavos)} indisponivel={mensalIndisponivel(x.id, x.cadeia)} />
                 </Quadro>
               );
             })}
@@ -398,6 +563,9 @@ function PacotesMensais() {
 }
 
 function Pacotes() {
+  const est = useContext(CompraCtx)?.estado;
+  const mochila = est?.utilidades.mochila;
+  const vaga = est?.utilidades.vagaExtra;
   return (
     <div className="flex flex-col gap-3">
       <Moldura cor="#7BC47F" selo="Para começar">
@@ -412,7 +580,7 @@ function Pacotes() {
           </ul>
           <p className="text-[10px] mt-1" style={{ color: '#C8A25A' }}>1 por conta.</p>
         </div>
-        <BotaoEmBreve preco={formatarReais(PACOTE_DO_INICIANTE_NA_VITRINE.precoCentavos)} cor="#7BC47F" />
+        <BotaoDeCompra produto={PACOTE_DO_INICIANTE_NA_VITRINE.id} preco={formatarReais(PACOTE_DO_INICIANTE_NA_VITRINE.precoCentavos)} cor="#7BC47F" indisponivel={est?.iniciante.comprado ? 'Já comprado' : undefined} />
       </Moldura>
 
       <Moldura cor="#F3B13C" brilho selo="Novo">
@@ -436,7 +604,8 @@ function Pacotes() {
             </ul>
           </div>
         </div>
-        <BotaoEmBreve preco={formatarReais(VAGA_EXTRA_DE_EXPEDICAO.precoCentavos)} cor="#5AA7F0" />
+        {vaga && vaga.diasRestantes > 0 && <p className="text-[10px] text-center" style={{ color: '#9fd4a0' }}>Ativa: faltam {vaga.diasRestantes} {vaga.diasRestantes === 1 ? 'dia' : 'dias'}. Comprar de novo soma mais {VAGA_EXTRA_DE_EXPEDICAO.duracaoEmDias} dias.</p>}
+        <BotaoDeCompra produto={VAGA_EXTRA_DE_EXPEDICAO.id} preco={formatarReais(VAGA_EXTRA_DE_EXPEDICAO.precoCentavos)} cor="#5AA7F0" indisponivel={vaga?.bloqueada ? 'Já tem 5 vagas' : undefined} />
       </Moldura>
 
       <Moldura cor="#C27BF0" selo="Novo">
@@ -462,7 +631,12 @@ function Pacotes() {
           ))}
         </ol>
         <p className="text-[10px] text-center" style={{ color: '#C8A25A' }}>O 1º pacote ({formatarReais(EXPANSOES_DA_MOCHILA[0].precoCentavos)}) é barato de propósito. Você só compra o pacote seguinte depois do anterior.</p>
-        <BotaoEmBreve preco={`A partir de ${formatarReais(EXPANSOES_DA_MOCHILA[0].precoCentavos)}`} cor="#C27BF0" />
+        {mochila && mochila.comprados > 0 && <p className="text-[10px] text-center" style={{ color: '#9fd4a0' }}>Você já comprou {mochila.comprados} de 10 pacotes (+{mochila.comprados * ESPACOS_POR_PACOTE_DA_MOCHILA} espaços).</p>}
+        {mochila && !mochila.proximo ? (
+          <BotaoEmBreve preco="Completa" cor="#C27BF0" rotulo="10 de 10" />
+        ) : (
+          <BotaoDeCompra produto={mochila?.proximo?.id ?? EXPANSOES_DA_MOCHILA[0].id} preco={mochila?.proximo ? `${mochila.proximo.nome.replace('Expansão da Mochila ', '')} · ${formatarReais(mochila.proximo.precoCentavos)}` : `A partir de ${formatarReais(EXPANSOES_DA_MOCHILA[0].precoCentavos)}`} cor="#C27BF0" />
+        )}
       </Moldura>
 
       <PacotesMensais />
@@ -496,7 +670,7 @@ function Passes() {
             </span>
             <span className="mt-1.5 font-cinzel font-black text-[13px]" style={{ color: '#FFE08A', textShadow: SOMBRA }}>{formatarReais(p.precoCentavos)}</span>
             <span className="text-[7px] font-bold" style={{ color: '#E9D9AE', textShadow: SOMBRA }}>30 dias</span>
-            <span className="text-[6px] font-black uppercase tracking-widest opacity-80" style={{ color: '#E9D9AE', textShadow: SOMBRA }}>Em breve</span>
+            <RodapeDeCompra produto={p.produto} preco={formatarReais(p.precoCentavos)} />
           </Quadro>
         );
       })}
@@ -526,6 +700,16 @@ function Cosmeticos() {
   );
 }
 
+/** O Conjunto: comprar (recusado se o jogador já tem algum item dele) ou, depois de comprado, só mostra que é dele. */
+function BotaoDoConjunto({ c, cor }: { c: Conjunto; cor: string }) {
+  const possuidos = useContext(CompraCtx)?.estado?.cosmeticos.possuidos;
+  const tem = c.itens.filter((i) => possuidos?.includes(i.id)).length;
+  if (!c.aVenda && tem === 0) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo="Em breve" />;
+  if (tem === c.itens.length) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo="Você tem" />;
+  if (tem > 0) return <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor} rotulo={`Já tem ${tem} (compre os outros avulsos)`} />;
+  return <BotaoDeCompra produto={c.id} preco={formatarReais(c.precoCentavos)} cor={cor} />;
+}
+
 function CartaoConjunto({ c }: { c: Conjunto }) {
   const cor = COR[c.raridade];
   const pct = Math.round((c.economiaCentavos / c.precoAvulsoCentavos) * 100);
@@ -552,7 +736,7 @@ function CartaoConjunto({ c }: { c: Conjunto }) {
       <p className="text-[10px] text-center" style={{ color: '#C8A25A' }}>
         Avulso <span className="line-through">{formatarReais(c.precoAvulsoCentavos)}</span> · você economiza <b style={{ color: '#9fd4a0' }}>{formatarReais(c.economiaCentavos)}</b>
       </p>
-      <BotaoEmBreve preco={formatarReais(c.precoCentavos)} cor={cor.principal} />
+      <BotaoDoConjunto c={c} cor={cor.principal} />
     </article>
   );
 }
@@ -566,8 +750,9 @@ function Conjuntos() {
 }
 
 /** A tela da Loja Premium: o banner, a faixa de seções e as seções. */
-export function LojaPagaScreen({ nome, diamantes, gastoCentavos }: { nome?: string; diamantes?: number; gastoCentavos?: number }) {
+export function LojaPagaScreen({ nome, diamantes, gastoCentavos, tokenFresco }: { nome?: string; diamantes?: number; gastoCentavos?: number; tokenFresco?: Token }) {
   const [secao, setSecao] = useState<SecaoDaLoja>('diamantes');
+  const [aviso, setAviso] = useState<{ texto: string; linhas?: string[]; erro: boolean } | null>(null);
   const topo = useRef<HTMLDivElement>(null);
   const irPara = (s: SecaoDaLoja) => {
     setSecao(s);
@@ -576,7 +761,7 @@ export function LojaPagaScreen({ nome, diamantes, gastoCentavos }: { nome?: stri
   const destaque = CONJUNTOS[CONJUNTOS.length - 1];
   const SECAO: Record<SecaoDaLoja, React.ReactNode> = { diamantes: <Diamantes />, pacotes: <Pacotes />, passes: <Passes />, cosmeticos: <Cosmeticos />, conjuntos: <Conjuntos /> };
 
-  return (
+  const conteudo = (
     <main className="min-h-dvh w-full flex flex-col items-center px-2.5 sm:px-5 pb-10" style={{ backgroundColor: '#0D0A07', backgroundImage: `radial-gradient(ellipse at top, rgba(194,123,240,.28) 0%, rgba(13,10,7,0) 55%), linear-gradient(rgba(10,7,5,.8), rgba(10,7,5,.93)), url(${TELAS_UI.fundoMercado})`, backgroundSize: 'cover', backgroundPosition: 'center top', backgroundAttachment: 'fixed', color: CREME }}>
       <style>{ESTILOS}</style>
       <div ref={topo} className="w-full max-w-[520px] flex flex-col gap-4">
@@ -587,7 +772,7 @@ export function LojaPagaScreen({ nome, diamantes, gastoCentavos }: { nome?: stri
             <span className="ml-auto flex items-center gap-1 text-[12px] font-bold px-2 py-0.5 rounded-sm" style={{ border: `1px solid ${OURO}88`, backgroundColor: 'rgba(28,20,12,.9)' }} aria-label={`${diamantes} Diamantes`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={ARENA_UI.diamante} alt="" aria-hidden="true" style={{ width: 14, imageRendering: 'pixelated' }} />
-              {diamantes.toLocaleString('pt-BR')}
+              <SaldoDeDiamantes inicial={diamantes} />
             </span>
           )}
         </div>
@@ -608,7 +793,7 @@ export function LojaPagaScreen({ nome, diamantes, gastoCentavos }: { nome?: stri
             </div>
           </div>
         </section>
-        {nome && <p className="text-[11px] text-center -mt-2" style={{ color: '#C8A25A' }}>Bem-vindo, {nome}. As compras serão ligadas em breve: por enquanto é só a vitrine.</p>}
+        {nome && <p className="text-[11px] text-center -mt-2" style={{ color: '#C8A25A' }}>Bem-vindo, {nome}. O que ainda não está à venda aparece como “Em breve”.</p>}
 
         {/* a faixa de seções */}
         <nav aria-label="Seções da loja" className="sticky top-0 z-20 -mx-2.5 px-2.5 py-1.5 flex gap-1.5 overflow-x-auto" style={{ backgroundColor: 'rgba(13,10,7,.94)', backdropFilter: 'blur(4px)', borderBottom: `1px solid ${OURO}44`, scrollbarWidth: 'none' }}>
@@ -634,6 +819,14 @@ export function LojaPagaScreen({ nome, diamantes, gastoCentavos }: { nome?: stri
           </p>
         </footer>
       </div>
+      {aviso && (
+        <div role={aviso.erro ? 'alert' : 'status'} className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[min(92vw,480px)] rounded-sm p-3 text-center" style={{ backgroundColor: 'rgba(20,14,8,.97)', border: `1.5px solid ${aviso.erro ? '#E5484D' : '#7BC47F'}`, color: '#FFF1CC' }}>
+          <p className="font-cinzel font-black text-sm">{aviso.texto}</p>
+          {aviso.linhas?.map((l) => <p key={l} className="text-[11px]" style={{ color: '#E9D9AE' }}>{l}</p>)}
+          <button type="button" onClick={() => setAviso(null)} className="mt-1.5 text-[10px] font-cinzel font-bold uppercase tracking-widest px-3 py-1 rounded-sm cursor-pointer" style={{ border: '1px solid #C8A656', color: '#FFE2A3' }}>Fechar</button>
+        </div>
+      )}
     </main>
   );
+  return tokenFresco ? <CompraProvider tokenFresco={tokenFresco} aoMudar={setAviso}>{conteudo}</CompraProvider> : conteudo;
 }

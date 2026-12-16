@@ -24,6 +24,7 @@ import {
   type PacoteDeDiamantes,
   type PacoteMensal,
   type PedidoDeCompra,
+  type ProvedorDePagamento,
   MULTIPLICADOR_DA_PRIMEIRA_COMPRA,
 } from '@/rules/compras';
 import {
@@ -43,7 +44,12 @@ import {
   type EntregaDoDia,
   type PassesDoJogador,
 } from '@/rules/passes';
-import { bonusDoVip, definicaoDoVip, NIVEIS_DO_VIP, OURO_DIARIO_DO_VIP, progressoDoVip, type NivelDoVip } from '@/rules/vip';
+import { TIPOS_DE_COSMETICO, type TipoDeCosmetico } from '@/rules/lojaPaga';
+import { cosmeticoDoCatalogo, cosmeticosDoProduto, equipadosSem, possuidosDaConta, problemaDaCompraDeCosmetico, type CosmeticosEquipados } from '@/rules/cosmeticos';
+import { bonusDaMaestriaDeExpedicao } from '@/rules/maestrias';
+import { VAGA_EXTRA_DE_EXPEDICAO } from '@/rules/lojaPaga';
+import { diasRestantesDaVagaExtra, ehVagaExtraDeExpedicao, janelaDaVagaExtra, vagaExtraAtiva, pacoteDaMochila, proximaExpansaoDaMochila, semAJanelaDaVagaExtra, vagaExtraInutil } from '@/rules/utilidadesPagas';
+import { ESPACOS_POR_PACOTE_DA_MOCHILA, bonusDoVip, definicaoDoVip, NIVEIS_DO_VIP, OURO_DIARIO_DO_VIP, progressoDoVip, type NivelDoVip } from '@/rules/vip';
 import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { comMensagem, novaMensagem } from '@/server/correio';
 import { repositorio, type ContextoTransacao } from '@/server/persistencia';
@@ -66,7 +72,19 @@ export class ErroDeCompra extends Error {
   }
 }
 
+/** A mochila e a Vaga Extra só podem ser compradas nas condições do catálogo (vale no pedido e de novo na hora de pagar). */
+function conferirUtilidade(c: CharacterDocument, mochila: ReturnType<typeof pacoteDaMochila>, vaga: boolean) {
+  if (mochila) {
+    const proximo = proximaExpansaoDaMochila(c.mochilaExpandida);
+    if (!proximo) throw new ErroDeCompra('Você já comprou os 10 pacotes da Expansão da Mochila.');
+    if (proximo.id !== mochila.id) throw new ErroDeCompra(`Compre antes a ${proximo.nome}: cada pacote só aparece depois do anterior.`);
+  }
+  if (vaga && vagaExtraInutil(bonusDaMaestriaDeExpedicao(c.maestrias).vagasExtras)) throw new ErroDeCompra('Você já tem as 5 vagas de expedição. A Vaga Extra não passa desse limite.');
+}
+
 export const pagamentosDeTesteLigados = () => process.env.PAGAMENTOS_MODO === 'teste';
+/** Qual provedor está ligado no ambiente (PAGAMENTOS_MODO): o de teste (entrega na hora, sem dinheiro) ou o Mercado Pago (dinheiro real). */
+export const modoDePagamento = (): ProvedorDePagamento | null => (process.env.PAGAMENTOS_MODO === 'teste' ? 'teste' : process.env.PAGAMENTOS_MODO === 'mercadopago' ? 'mercadopago' : null);
 
 const reais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -124,7 +142,7 @@ export interface EstadoDaLojaVip {
   aberta: boolean;
   /** Existe um provedor de pagamento ligado (por ora, só o de teste). */
   podeComprar: boolean;
-  provedor: 'teste' | null;
+  provedor: 'teste' | 'mercadopago' | null;
   diamantes: number;
   dividaDeDiamantes: number;
   primeiraCompra: boolean;
@@ -144,6 +162,14 @@ export interface EstadoDaLojaVip {
   /** O bônus que os Passes dão agora (o maior entre eles; soma com o do VIP). */
   bonusDosPasses: { xp: number; ouro: number; desconto: number };
   moedasVip: number;
+  /** Utilidades da Loja Premium: a Expansão da Mochila (o próximo pacote) e a Vaga Extra de Expedição. */
+  cosmeticos: { possuidos: string[]; equipados: CosmeticosEquipados };
+  /** A classe do jogador (as skins só têm arte do Samurai por enquanto). */
+  classeId: string;
+  utilidades: {
+    mochila: { comprados: number; proximo: { id: string; nome: string; precoCentavos: number } | null };
+    vagaExtra: { diasRestantes: number; fim: string | null; bloqueada: boolean };
+  };
   pedidos: PedidoDeCompra[];
 }
 
@@ -172,8 +198,8 @@ export async function estadoDaLojaVip(uid: string, agora = new Date()): Promise<
   const primeiraCompra = !c.primeiraCompraFeita;
   return {
     aberta: config.sistemas.lojaVip.ativo,
-    podeComprar: pagamentosDeTesteLigados(),
-    provedor: pagamentosDeTesteLigados() ? 'teste' : null,
+    podeComprar: modoDePagamento() !== null,
+    provedor: modoDePagamento(),
     diamantes: c.diamantes ?? 0,
     dividaDeDiamantes: c.dividaDeDiamantes ?? 0,
     primeiraCompra,
@@ -214,6 +240,19 @@ export async function estadoDaLojaVip(uid: string, agora = new Date()): Promise<
       .map((b) => ({ id: b.id, tipo: b.tipo, nome: NOME_DO_BAU[b.tipo] ?? 'Baú de escolha', origem: b.origem, opcoes: opcoesDoBau(b.tipo).map((o) => ({ id: o.id, nome: o.nome.replace(/^(Carta|Emblema): /, '') })) })),
     bonusDosPasses: bonusDosPasses(c.passes, hoje),
     moedasVip: c.moedasVip ?? 0,
+    cosmeticos: { possuidos: possuidosDaConta(c), equipados: equipadosDaConta(c) },
+    classeId: c.classeId,
+    utilidades: {
+      mochila: (() => {
+        const proximo = proximaExpansaoDaMochila(c.mochilaExpandida);
+        return { comprados: c.mochilaExpandida ?? 0, proximo: proximo ? { id: proximo.id, nome: proximo.nome, precoCentavos: proximo.precoCentavos } : null };
+      })(),
+      vagaExtra: {
+        diasRestantes: diasRestantesDaVagaExtra(c.vagaExtraDeExpedicaoAte, hoje),
+        fim: vagaExtraAtiva(c.vagaExtraDeExpedicaoAte, hoje) ? c.vagaExtraDeExpedicaoAte! : null,
+        bloqueada: vagaExtraInutil(bonusDaMaestriaDeExpedicao(c.maestrias).vagasExtras),
+      },
+    },
     pedidos: [...(c.pedidosDeCompra ?? [])].reverse().slice(0, 20),
   };
 }
@@ -299,13 +338,23 @@ function retirarPacote(ctx: ContextoTransacao, c: CharacterDocument, e: EntregaD
 /** Cria o pedido (estado "criado"). O pagamento só vale quando o provedor confirmar. */
 export async function criarPedido(uid: string, produtoBruto: unknown, agora = new Date()): Promise<PedidoDeCompra> {
   await exigirSistemaLigado(uid, 'lojaVip');
-  if (!pagamentosDeTesteLigados()) throw new ErroDeCompra('As compras ainda não estão disponíveis.');
+  const provedor = modoDePagamento();
+  if (!provedor) throw new ErroDeCompra('As compras ainda não estão disponíveis.');
   const diamantes = pacoteDeDiamantes(produtoBruto);
   const mensal = pacoteMensal(produtoBruto);
   const passe = passeDoProduto(produtoBruto);
   const iniciante = ehPacoteDoIniciante(produtoBruto);
-  if (!diamantes && !mensal && !passe && !iniciante) throw new ErroDeCompra('Esse produto não existe.');
-  const produto = iniciante
+  const mochila = pacoteDaMochila(produtoBruto);
+  const vaga = ehVagaExtraDeExpedicao(produtoBruto);
+  const cosmetico = cosmeticosDoProduto(produtoBruto);
+  if (!diamantes && !mensal && !passe && !iniciante && !mochila && !vaga && !cosmetico) throw new ErroDeCompra('Esse produto não existe.');
+  const produto = cosmetico
+    ? { id: String(produtoBruto), nome: cosmetico.nome, precoCentavos: cosmetico.precoCentavos }
+    : mochila
+    ? { id: mochila.id, nome: mochila.nome, precoCentavos: mochila.precoCentavos }
+    : vaga
+    ? { id: VAGA_EXTRA_DE_EXPEDICAO.id, nome: VAGA_EXTRA_DE_EXPEDICAO.nome, precoCentavos: VAGA_EXTRA_DE_EXPEDICAO.precoCentavos }
+    : iniciante
     ? { id: PACOTE_DO_INICIANTE.id, nome: PACOTE_DO_INICIANTE.nome, precoCentavos: PACOTE_DO_INICIANTE.precoCentavos }
     : diamantes
     ? { id: diamantes.id, nome: `Pacote ${diamantes.nome} (Diamantes)`, precoCentavos: diamantes.precoCentavos }
@@ -321,8 +370,13 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
       return eu.dividaDeDiamantes;
     }
     if (mensal) conferirDisponibilidade(eu, mensal, agora);
+    conferirUtilidade(eu, mochila, vaga);
+    if (cosmetico) {
+      const problema = problemaDaCompraDeCosmetico(cosmetico, eu.cosmeticos);
+      if (problema) throw new ErroDeCompra(problema);
+    }
     if (iniciante && eu.iniciantePago) throw new ErroDeCompra('O Pacote do Iniciante só pode ser comprado uma vez por conta.');
-    const pedido: PedidoDeCompra = { id: `ped_${randomUUID()}`, produto: produto.id, nome: produto.nome, valorCentavos: produto.precoCentavos, estado: 'criado', provedor: 'teste', criadoEm: agora.toISOString() };
+    const pedido: PedidoDeCompra = { id: `ped_${randomUUID()}`, produto: produto.id, nome: produto.nome, valorCentavos: produto.precoCentavos, estado: 'criado', provedor, criadoEm: agora.toISOString() };
     // no máximo 5 pedidos abertos: os mais antigos viram "cancelado"
     const abertos = (eu.pedidosDeCompra ?? []).filter((p) => p.estado === 'criado');
     const cancelar = new Set(abertos.slice(0, Math.max(0, abertos.length + 1 - PEDIDOS_ABERTOS_MAXIMOS)).map((p) => p.id));
@@ -338,7 +392,7 @@ export async function criarPedido(uid: string, produtoBruto: unknown, agora = ne
  * Confirma o pagamento de um pedido: entrega os Diamantes (o dobro na primeira compra da conta), soma o valor ao gasto
  * do VIP e guarda o recibo. Confirmar de novo um pedido já pago não faz nada.
  */
-export async function confirmarPagamento(uid: string, pedidoId: unknown, referencia: string, agora = new Date()): Promise<{ pedido: PedidoDeCompra; jaEstavaPago: boolean; recebido: string[] }> {
+export async function confirmarPagamento(uid: string, pedidoId: unknown, referencia: string, agora = new Date(), opcoes: { pagamentoVerificado?: boolean } = {}): Promise<{ pedido: PedidoDeCompra; jaEstavaPago: boolean; recebido: string[] }> {
   if (typeof pedidoId !== 'string' || !pedidoId) throw new ErroDeCompra('Pedido inválido.');
   return repositorio.executarTransacao('compra:pagar', async (ctx) => {
     let eu = await carregarPersonagem(ctx, uid);
@@ -347,19 +401,43 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
     if (!pedido) throw new ErroDeCompra('Pedido não encontrado.');
     if (pedido.estado === 'pago') return { pedido, jaEstavaPago: true, recebido: linhasDaEntrega(pedido.entrega, pedido.diamantes) };
     if (pedido.estado === 'estornado') throw new ErroDeCompra('Esse pedido foi estornado.');
-    if (pedido.estado === 'cancelado') throw new ErroDeCompra('Esse pedido foi cancelado.');
+    // um pedido cancelado por excesso de pedidos abertos ainda vale se o provedor confirmou o pagamento (o dinheiro entrou)
+    if (pedido.estado === 'cancelado' && !opcoes.pagamentoVerificado) throw new ErroDeCompra('Esse pedido foi cancelado.');
     const dePacoteDiamantes = pacoteDeDiamantes(pedido.produto);
     const mensal = pacoteMensal(pedido.produto);
     const dePasse = passeDoProduto(pedido.produto);
     const doIniciante = ehPacoteDoIniciante(pedido.produto);
-    if (!dePacoteDiamantes && !mensal && !dePasse && !doIniciante) throw new ErroDeCompra('O produto desse pedido não existe mais.');
+    const daMochila = pacoteDaMochila(pedido.produto);
+    const daVaga = ehVagaExtraDeExpedicao(pedido.produto);
+    const doCosmetico = cosmeticosDoProduto(pedido.produto);
+    if (!dePacoteDiamantes && !mensal && !dePasse && !doIniciante && !daMochila && !daVaga && !doCosmetico) throw new ErroDeCompra('O produto desse pedido não existe mais.');
     let diamantes = 0;
     let entrega: EntregaDoPacote | undefined;
     let extra: Partial<CharacterDocument> = {};
     let infoDoPasse: PedidoDeCompra['passe'];
     let linhasDoPasse: string[] = [];
+    let linhasDaUtilidade: string[] = [];
+    let utilidade: PedidoDeCompra['utilidade'];
+    let cosmeticosEntregues: string[] = [];
     let correioDoPasse = eu.correio;
-    if (doIniciante) {
+    if (doCosmetico) {
+      const problema = problemaDaCompraDeCosmetico(doCosmetico, eu.cosmeticos);
+      if (problema) throw new ErroDeCompra(problema);
+      cosmeticosEntregues = doCosmetico.itens;
+      extra = { cosmeticos: [...(eu.cosmeticos ?? []), ...cosmeticosEntregues] };
+      linhasDaUtilidade = doCosmetico.conjunto ? [`${doCosmetico.nome}: ${cosmeticosEntregues.length} cosméticos (equipe em Loja Premium > Cosméticos)`] : [`${doCosmetico.nome} (equipe em Loja Premium > Cosméticos)`];
+    } else if (daMochila) {
+      conferirUtilidade(eu, daMochila, false);
+      extra = { mochilaExpandida: daMochila.ordem };
+      utilidade = 'mochila';
+      linhasDaUtilidade = [`+${ESPACOS_POR_PACOTE_DA_MOCHILA} espaços em cada mochila (cartas, armas e armaduras)`];
+    } else if (daVaga) {
+      conferirUtilidade(eu, undefined, true);
+      const janela = janelaDaVagaExtra(eu.vagaExtraDeExpedicaoAte, diaDeBrasilia(agora));
+      extra = { vagaExtraDeExpedicaoAte: janela.ate };
+      utilidade = 'vaga';
+      linhasDaUtilidade = [`+1 vaga de expedição por ${VAGA_EXTRA_DE_EXPEDICAO.duracaoEmDias} dias (até ${janela.ate.split('-').reverse().join('/')})`];
+    } else if (doIniciante) {
       if (eu.iniciantePago) throw new ErroDeCompra('O Pacote do Iniciante só pode ser comprado uma vez por conta.');
       diamantes = PACOTE_DO_INICIANTE.diamantes;
       eu = alterarSaldoEm(ctx, eu, 'ouro', PACOTE_DO_INICIANTE.ouro, `Compra: ${pedido.nome}`).character;
@@ -388,8 +466,8 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
       eu = entregarPacote(ctx, eu, entrega, `Compra: ${pedido.nome}`);
       extra = { comprasMensais: comCompraMensal(eu.comprasMensais, mensal!, agora), selosDeBusca: eu.selosDeBusca, avancosDeExpedicao: eu.avancosDeExpedicao };
     }
-    const recebido = dePasse ? linhasDoPasse : linhasDaEntrega(entrega, diamantes);
-    const pago: PedidoDeCompra = { ...pedido, estado: 'pago', referencia: referencia.slice(0, 128), pagoEm: agora.toISOString(), ...(diamantes ? { diamantes } : {}), ...(entrega ? { entrega } : {}), ...(infoDoPasse ? { passe: infoDoPasse } : {}) };
+    const recebido = daMochila || daVaga || doCosmetico ? linhasDaUtilidade : dePasse ? linhasDoPasse : linhasDaEntrega(entrega, diamantes);
+    const pago: PedidoDeCompra = { ...pedido, estado: 'pago', referencia: referencia.slice(0, 128), pagoEm: agora.toISOString(), ...(diamantes ? { diamantes } : {}), ...(entrega ? { entrega } : {}), ...(infoDoPasse ? { passe: infoDoPasse } : {}), ...(utilidade ? { utilidade } : {}), ...(cosmeticosEntregues.length ? { cosmeticos: cosmeticosEntregues } : {}) };
     const correio = comMensagem(
       correioDoPasse,
       novaMensagem({ titulo: 'Compra confirmada', texto: `${pedido.nome} (${reais(pedido.valorCentavos)}): ${recebido.join(', ')}. ${dePasse ? 'Os itens diários chegam pelo Correio.' : 'Já está na sua conta.'} Obrigado por apoiar o jogo!`, de: 'Loja VIP' }, agora),
@@ -444,6 +522,16 @@ export async function estornarPedido(uid: string, pedidoId: unknown, agora = new
       naoRecuperado = [...naoRecuperado, ...linhasDaEntrega({ ...r.faltou, diamantes: 0 })];
       dividaDoPasse = r.faltou.diamantes ?? 0;
     }
+    let utilidadeDepois: Partial<CharacterDocument> = {};
+    if (pedido.cosmeticos?.length) {
+      const restantes = (eu.cosmeticos ?? []).filter((id) => !pedido.cosmeticos!.includes(id));
+      utilidadeDepois = { cosmeticos: restantes.length ? restantes : undefined, cosmeticosEquipados: equipadosSem(eu.cosmeticosEquipados, pedido.cosmeticos), ...(eu.molduraId && pedido.cosmeticos.includes(eu.molduraId) ? { molduraId: undefined } : {}) };
+    }
+    if (pedido.utilidade === 'mochila') {
+      utilidadeDepois = { mochilaExpandida: Math.max(0, (eu.mochilaExpandida ?? 0) - 1) || undefined };
+    } else if (pedido.utilidade === 'vaga') {
+      utilidadeDepois = { vagaExtraDeExpedicaoAte: semAJanelaDaVagaExtra(eu.vagaExtraDeExpedicaoAte, diaDeBrasilia(new Date(pedido.pagoEm ?? pedido.criadoEm))) };
+    }
     const estornado: PedidoDeCompra = { ...pedido, estado: 'estornado', estornadoEm: agora.toISOString() };
     const correio = comMensagem(
       eu.correio,
@@ -454,7 +542,7 @@ export async function estornarPedido(uid: string, pedidoId: unknown, agora = new
       ctx,
       eu,
       pedidos.map((p) => (p.id === pedido.id ? estornado : p)),
-      { gastoReal: Math.max(0, (eu.gastoReal ?? 0) - pedido.valorCentavos) || undefined, dividaDeDiamantes: (eu.dividaDeDiamantes ?? 0) + dividaGerada + dividaDoPasse || undefined, correio, selosDeBusca: eu.selosDeBusca, avancosDeExpedicao: eu.avancosDeExpedicao, moedasVip: eu.moedasVip || undefined, passes: passesDepois, bausDeEscolha: eu.bausDeEscolha?.length ? eu.bausDeEscolha : undefined }
+      { gastoReal: Math.max(0, (eu.gastoReal ?? 0) - pedido.valorCentavos) || undefined, dividaDeDiamantes: (eu.dividaDeDiamantes ?? 0) + dividaGerada + dividaDoPasse || undefined, correio, selosDeBusca: eu.selosDeBusca, avancosDeExpedicao: eu.avancosDeExpedicao, moedasVip: eu.moedasVip || undefined, passes: passesDepois, bausDeEscolha: eu.bausDeEscolha?.length ? eu.bausDeEscolha : undefined, ...utilidadeDepois }
     );
     return { pedido: estornado, jaEstavaEstornado: false, dividaGerada: dividaGerada + dividaDoPasse, naoRecuperado };
   });
@@ -526,6 +614,8 @@ export async function mandarEntregasDosPasses(uid: string, agora = new Date()): 
 
 /** Compra no provedor de teste: cria o pedido e confirma o pagamento na hora. */
 export async function comprarNoTeste(uid: string, produto: unknown, agora = new Date()): Promise<{ mensagem: string; recebido: string[]; nome: string }> {
+  // com dinheiro real ligado, NUNCA entrega sem o aviso assinado do provedor
+  if (!pagamentosDeTesteLigados()) throw new ErroDeCompra('As compras ainda não estão disponíveis.');
   const pedido = await criarPedido(uid, produto, agora);
   const { pedido: pago, recebido } = await confirmarPagamento(uid, pedido.id, `teste_${pedido.id}`, agora);
   return { mensagem: `Compra de teste confirmada: ${recebido.join(', ')}.`, recebido, nome: pago.nome };
@@ -549,5 +639,38 @@ export async function mandarOuroDoVip(uid: string, agora = new Date()): Promise<
       agora
     );
     salvarPersonagem(ctx, eu, { correio, vipOuroDiario: hoje });
+  });
+}
+
+/** O que está equipado: os tipos de cosmeticosEquipados mais a moldura do perfil, se for uma da Loja Premium que o jogador tem. */
+export function equipadosDaConta(c: Pick<CharacterDocument, 'cosmeticos' | 'cosmeticosEquipados' | 'molduraId' | 'gastoReal' | 'vipResgatados'>): CosmeticosEquipados {
+  const possuidos = possuidosDaConta(c);
+  // só vale o que o jogador ainda tem (uma skin do VIP some se o nível cair)
+  const saida: CosmeticosEquipados = Object.fromEntries(Object.entries(c.cosmeticosEquipados ?? {}).filter(([, id]) => possuidos.includes(id)));
+  if (c.molduraId && c.cosmeticos?.includes(c.molduraId) && cosmeticoDoCatalogo(c.molduraId)?.tipo === 'moldura') saida.moldura = c.molduraId;
+  return saida;
+}
+
+/** Equipa um cosmético que o jogador tem (um por tipo), ou tira o que está equipado quando `id` vem vazio. */
+export async function equiparCosmetico(uid: string, tipoBruto: unknown, idBruto: unknown): Promise<{ mensagem: string; equipados: CosmeticosEquipados }> {
+  const tipo = (TIPOS_DE_COSMETICO as readonly unknown[]).includes(tipoBruto) ? (tipoBruto as TipoDeCosmetico) : null;
+  if (!tipo) throw new ErroDeCompra('Esse tipo de cosmético não existe.');
+  const tirar = idBruto === null || idBruto === undefined || idBruto === '';
+  const item = tirar ? undefined : cosmeticoDoCatalogo(idBruto);
+  if (!tirar && (!item || item.tipo !== tipo)) throw new ErroDeCompra('Esse cosmético não existe.');
+  return repositorio.executarTransacao('cosmeticos:equipar', async (ctx) => {
+    const eu = await carregarPersonagem(ctx, uid);
+    if (item && !possuidosDaConta(eu).includes(item.id)) throw new ErroDeCompra('Você não tem esse cosmético.');
+    // a moldura vive no perfil (molduraId, a mesma das molduras do jogo); os outros tipos ficam em cosmeticosEquipados
+    if (tipo === 'moldura') {
+      const atual = eu.molduraId && cosmeticoDoCatalogo(eu.molduraId) ? eu.molduraId : undefined;
+      salvarPersonagem(ctx, eu, { molduraId: item ? item.id : atual ? undefined : eu.molduraId });
+      return { mensagem: item ? `${item.nome} equipado.` : 'Moldura removida.', equipados: equipadosDaConta({ ...eu, molduraId: item ? item.id : atual ? undefined : eu.molduraId }) };
+    }
+    const equipados: CosmeticosEquipados = { ...(eu.cosmeticosEquipados ?? {}) };
+    if (item) equipados[tipo] = item.id;
+    else delete equipados[tipo];
+    salvarPersonagem(ctx, eu, { cosmeticosEquipados: Object.keys(equipados).length ? equipados : undefined });
+    return { mensagem: item ? `${item.nome} equipado.` : 'Cosmético removido.', equipados: equipadosDaConta({ ...eu, cosmeticosEquipados: equipados }) };
   });
 }

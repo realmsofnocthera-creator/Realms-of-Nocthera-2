@@ -4,8 +4,8 @@ import { MOLDURA_MAP } from '@/rules/molduras';
 
 /**
  * As artes das recompensas do VIP (pacote do Yuri, 24/11/2026), em `public/images/vip`, `public/images/molduras`, `public/images/titulos` e `public/videos/vip`
- * (geradas por `scripts/vip/converter.py`). Cada recompensa tem a sua prévia para a tela do VIP; títulos e molduras já se resgatam de verdade, e as skins, a aura,
- * o emblema, a decoração e os efeitos esperam o inventário de cosméticos.
+ * (geradas por `scripts/vip/converter.py`). Cada recompensa tem a sua prévia para a tela do VIP; títulos, molduras e skins já se resgatam de verdade (a skin entra como cosmético `skin-vip-<nível>`), e a aura,
+ * o emblema, a decoração e os efeitos ainda esperam ligação.
  */
 export type PreviaDaRecompensa =
   | { tipo: 'imagem'; src: string; largura: number; altura: number }
