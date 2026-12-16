@@ -111,6 +111,18 @@ describe('Mercado Pago: checkout e entrega', () => {
     expect(c.pedidosDeCompra![0]).toMatchObject({ estado: 'pago', referencia: 'mp_777' });
   });
 
+  it('a conferência do jogador (ao voltar do pagamento) só vale para o pagamento dele e não duplica o aviso', async () => {
+    const pedido = await criarPedido('u1', 'diamantes-2', AGORA);
+    const fetcher = vi.fn(async () => resposta(pagamento('u1', pedido.id))) as unknown as typeof fetch;
+    // outro jogador não consegue disparar a entrega do pagamento alheio
+    expect(await processarAvisoDePagamento('777', AGORA, fetcher, cfg, 'outro-jogador')).toBe('ignorado');
+    expect((await getCharacterByUid('u1'))!.diamantes).toBe(0);
+    expect(await processarAvisoDePagamento('777', AGORA, fetcher, cfg, 'u1')).toBe('entregue');
+    // o aviso que chega depois não entrega de novo
+    expect(await processarAvisoDePagamento('777', AGORA, fetcher, cfg)).toBe('ja_entregue');
+    expect((await getCharacterByUid('u1'))!.diamantes).toBe(440);
+  });
+
   it('valor diferente, moeda diferente, pedido desconhecido, pagamento pendente: nada é entregue', async () => {
     const pedido = await criarPedido('u1', 'diamantes-2', AGORA);
     const com = (extra: Record<string, unknown>, uid = 'u1', id = pedido.id) => vi.fn(async () => resposta(pagamento(uid, id, extra))) as unknown as typeof fetch;

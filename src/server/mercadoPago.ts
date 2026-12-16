@@ -107,7 +107,11 @@ export type ResultadoDoAviso = 'entregue' | 'ja_entregue' | 'estornado' | 'ignor
  * Trata um aviso de pagamento já autenticado (assinatura conferida): consulta o pagamento no Mercado Pago e entrega ou estorna.
  * Erro de rede ou do Mercado Pago lança (o aviso volta a chegar). Pagamento que não bate com o pedido é recusado e fica no log.
  */
-export async function processarAvisoDePagamento(dataId: string, agora = new Date(), fetcher: Fetcher = fetch, cfg = configuracaoDoMercadoPago()): Promise<ResultadoDoAviso> {
+/**
+ * `uidEsperado`: quando o pedido de conferência vem do próprio jogador (ao voltar do pagamento), só vale se o pagamento for dele.
+ * O valor, a moeda e o pedido continuam sendo conferidos na API do Mercado Pago; a entrega é idempotente (o aviso que chegar depois não duplica).
+ */
+export async function processarAvisoDePagamento(dataId: string, agora = new Date(), fetcher: Fetcher = fetch, cfg = configuracaoDoMercadoPago(), uidEsperado?: string): Promise<ResultadoDoAviso> {
   if (!cfg) throw new Error('Mercado Pago não configurado.');
   if (!/^\d{1,20}$/.test(dataId)) return 'ignorado';
   const resposta = await fetcher(`${API}/v1/payments/${dataId}`, { headers: { Authorization: `Bearer ${cfg.token}` } });
@@ -115,7 +119,7 @@ export async function processarAvisoDePagamento(dataId: string, agora = new Date
   if (!resposta.ok) throw new Error(`Mercado Pago respondeu ${resposta.status} ao consultar o pagamento.`);
   const pagamento = (await resposta.json()) as PagamentoDoMercadoPago;
   const ref = lerReferencia(pagamento.external_reference);
-  if (!ref) return 'ignorado';
+  if (!ref || (uidEsperado !== undefined && ref.uid !== uidEsperado)) return 'ignorado';
   const personagem = await repositorio.lerPersonagem(ref.uid);
   const pedido = personagem?.pedidosDeCompra?.find((p) => p.id === ref.pedidoId);
   if (!pedido || pedido.provedor !== 'mercadopago') {

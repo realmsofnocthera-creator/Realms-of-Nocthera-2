@@ -34,6 +34,13 @@ O modo de teste (entrega na hora) **não funciona** quando o ambiente está em `
 5. Ligar a **Loja VIP** no Painel do Mestre (ela nasce desligada).
 6. Termos de uso, política de reembolso e o direito de arrependimento (7 dias, Código de Defesa do Consumidor) revisados por quem entende do assunto antes de vender.
 
+## 3.1. Estado dos testes (16/12/2026)
+
+- **Testado em produção com credenciais de teste do Mercado Pago:** compra com cartão de teste (`APRO`), aviso assinado aceito, entrega e reembolso com estorno, tudo funcionando.
+- **Entrega na volta do pagamento:** o Mercado Pago devolve `payment_id` na URL de retorno; o jogo chama `{ acao: 'conferirPagamento', pagamentoId }` e o servidor confere o pagamento na API (só o do próprio jogador) e entrega na hora. O aviso (webhook) continua valendo e não duplica.
+- **Armadilhas encontradas no teste:** (1) no celular o link abre o app do Mercado Pago com a conta real do jogador, e a conta real não paga um vendedor de teste (use computador e janela anônima); (2) o 401 do webhook vinha da assinatura secreta errada: ela é diferente no modo teste e no de produção e muda se for recarregada no painel.
+- **Falta para produção:** trocar para o Access Token e a assinatura de **produção** no Cloud Run, cadastrar o webhook na aba de produção (`https://realmsofnochtera.com/api/compras/mercadopago`, só **Pagamentos (legacy)**), uma compra real de centavos (cartão e Pix, com reembolso), ligar a Loja VIP, termos de uso e política de reembolso.
+
 ## 4. O que ainda falta (antes de vender cosméticos)
 
 - **Moldura, aura, efeito de entrada e skin já aparecem no jogo (15/12/2026).** A moldura equipada vira a moldura do perfil (animada, no Hub, no perfil público e nos rankings); a aura, o efeito de entrada e a skin aparecem em toda luta do jogador. Estorno remove e desequipa. Os 3 Conjuntos já estão à venda.

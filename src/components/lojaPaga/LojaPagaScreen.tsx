@@ -123,9 +123,13 @@ function CompraProvider({ tokenFresco, children, aoMudar }: { tokenFresco: Token
   useEffect(() => {
     void carregar();
     // de volta do Mercado Pago: a entrega vem pelo aviso do servidor, que pode demorar alguns segundos
-    const volta = new URLSearchParams(window.location.search).get('pagamento');
+    const params = new URLSearchParams(window.location.search);
+    const volta = params.get('pagamento');
+    // o Mercado Pago devolve o número do pagamento: confere na hora, sem esperar o aviso (que continua valendo e não duplica a entrega)
+    const pagamentoId = params.get('payment_id') ?? params.get('collection_id');
     if (!volta) return;
     window.history.replaceState(null, '', window.location.pathname);
+    if (pagamentoId && /^\d{1,20}$/.test(pagamentoId) && volta !== 'falhou') void chamarCompras(tokenFresco, { acao: 'conferirPagamento', pagamentoId }).then(() => carregar());
     if (volta === 'falhou') return aoMudar({ texto: 'O pagamento não foi concluído. Nada foi cobrado.', erro: true });
     aoMudar({ texto: volta === 'ok' ? 'Pagamento recebido! Seus itens chegam em instantes.' : 'Pagamento pendente. Os itens chegam assim que ele for confirmado (Pix leva alguns minutos).', erro: false });
     const tentativas = [3000, 6000, 12000, 24000].map((ms) => setTimeout(() => void carregar(), ms));
