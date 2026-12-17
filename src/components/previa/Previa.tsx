@@ -9,6 +9,7 @@ import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
 import { LinhaDeMensagem } from '@/components/chat/ChatFlutuante';
+import { TemporadaScreen } from '@/components/temporada/TemporadaScreen';
 import { ConfiguracoesScreen } from '@/components/config/ConfiguracoesScreen';
 import { HudScreen } from '@/components/hud/HudScreen';
 import { VipScreen } from '@/components/vip/VipScreen';
@@ -113,6 +114,9 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
   }
   if (cena === 'configuracoes') {
     return <ConfiguracoesScreen nomeDoPersonagem="Aldric" email="jogador@exemplo.com" entrada={opcoes.entrada === 'google' ? 'google' : 'senha'} tokenFresco={async () => null} previa previaExcluindo={opcoes.excluir === '1'} previaCodigo={opcoes.codigo ?? ''} />;
+  }
+  if (cena === 'temporada') {
+    return <TemporadaScreen agora={new Date('2026-12-17T15:00:00Z')} />;
   }
   if (cena === 'chat') {
     const em = '2026-12-16T15:00:00.000Z';

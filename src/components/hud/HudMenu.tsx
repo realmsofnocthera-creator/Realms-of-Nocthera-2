@@ -6,6 +6,7 @@ import { Lock } from 'lucide-react';
 import { NOCTHERA_THEME } from '@/theme/theme';
 import { HUD_ICONS } from '@/assets/hud';
 import { useAvisos } from '@/lib/useAvisos';
+import { BotaoTemporada } from './BotaoTemporada';
 import { NotificationBadge } from './NotificationBadge';
 
 export interface HudMenuProps {
@@ -147,20 +148,20 @@ export function HudMenu({
           </span>
         </button>
 
-        {/* Direita abaixo das moedas: Eventos / Temporada (travados) */}
-        <div className="pointer-events-auto flex items-center">
+        {/* Direita abaixo das moedas: Eventos (travado) e, embaixo dele, a Temporada */}
+        <div className="pointer-events-auto flex flex-col items-end gap-1 sm:gap-1.5">
           <button
             type="button"
             disabled
             aria-disabled="true"
-            title="Eventos e Temporada (Em breve)"
-            aria-label="Eventos e Temporada (Em breve)"
+            title="Eventos (Em breve)"
+            aria-label="Eventos (Em breve)"
             className="relative flex items-center opacity-85 cursor-not-allowed"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={HUD_ICONS.menuEventos}
-              alt="Eventos e Temporada"
+              alt="Eventos"
               className="w-32 sm:w-48 md:w-56 h-auto object-contain drop-shadow-lg select-none pointer-events-none"
             />
             <span
@@ -175,6 +176,7 @@ export function HudMenu({
               <Lock className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
             </span>
           </button>
+          <BotaoTemporada />
         </div>
       </div>
 

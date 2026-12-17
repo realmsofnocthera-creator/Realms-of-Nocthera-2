@@ -602,3 +602,15 @@ html[data-reduzir-movimento] *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Botão da Temporada no Hub: a folha de 12 quadros (largura 1200%) anda um quadro a cada 100 ms; o laço dura 1,2 s. */
+@keyframes folha-temporada {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+.botao-temporada-folha {
+  animation: folha-temporada 1.2s steps(12, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .botao-temporada-folha { animation: none; }
+}
