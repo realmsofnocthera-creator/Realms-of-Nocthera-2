@@ -21,7 +21,7 @@ describe('textos legais', () => {
 
   it('a política de privacidade cobre o que a LGPD pede', () => {
     const texto = POLITICA_DE_PRIVACIDADE.map((s) => s.titulo).join('|').toLowerCase();
-    for (const tema of ['responsável', 'dados', 'compartilhamos', 'guardamos', 'direitos', 'adolescentes']) expect(texto).toContain(tema);
+    for (const tema of ['responsável', 'dados', 'compartilhamos', 'guardamos', 'direitos', 'menores']) expect(texto).toContain(tema);
   });
 
   it('a idade mínima dos textos é a do jogo', async () => {

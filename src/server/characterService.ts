@@ -376,7 +376,7 @@ export interface CharacterDocument {
   /** Cosméticos da Loja Premium que a conta tem (ids do catálogo) e o que está equipado em cada tipo. */
   cosmeticos?: string[];
   cosmeticosEquipados?: CosmeticosEquipados;
-  /** Aceite dos Termos e confirmação da idade mínima (16 anos) feitos na criação do personagem. Contas antigas não têm. */
+  /** Aceite dos Termos e confirmação da idade mínima (18 anos) feitos na criação do personagem. Contas antigas não têm. */
   aceiteLegal?: AceiteLegal;
   /** Loja de Moedas VIP: quantas unidades de cada item foram compradas no mês. */
   comprasMoedasVip?: ComprasNaLoja;

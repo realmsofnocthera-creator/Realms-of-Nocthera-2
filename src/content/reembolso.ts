@@ -31,7 +31,7 @@ export const POLITICA_DE_REEMBOLSO: readonly SecaoDeTexto[] = [
     titulo: '4. Depois dos 7 dias',
     paragrafos: [
       'Passados os 7 dias, as compras de itens virtuais já entregues não são reembolsadas por simples arrependimento, porque o item foi entregue e está em uso. Isso não afeta os seus direitos quando houver defeito.',
-      'Reembolsamos a qualquer tempo, em qualquer prazo, nestes casos: cobrança em duplicidade; pagamento feito sem que o item tenha sido entregue; cobrança sem a sua autorização; e compra feita por menor de 18 anos sem a autorização do responsável. Nesses casos, escreva para o suporte o quanto antes.',
+      'Reembolsamos a qualquer tempo, em qualquer prazo, nestes casos: cobrança em duplicidade; pagamento feito sem que o item tenha sido entregue; cobrança sem a sua autorização; e compra feita por menor de 18 anos (que não poderia ter criado a conta), a pedido do responsável. Nesses casos, escreva para o suporte o quanto antes.',
     ],
   },
   {
@@ -57,7 +57,7 @@ export const POLITICA_DE_REEMBOLSO: readonly SecaoDeTexto[] = [
     paragrafos: [
       'Código de Defesa do Consumidor (Lei nº 8.078/1990): art. 49, direito de arrependimento em 7 dias nas compras feitas pela internet, com devolução imediata dos valores pagos; arts. 18 a 20, vício do produto ou do serviço; art. 42, parágrafo único, devolução em dobro do que foi cobrado indevidamente.',
       'Decreto nº 7.962/2013: informação clara sobre o fornecedor, o preço e como exercer o arrependimento, e atendimento por meio eletrônico.',
-      'Código Civil (Lei nº 10.406/2002), arts. 3º e 4º: o menor de 18 anos pode ter a compra desfeita quando feita sem a autorização do responsável.',
+      'Código Civil (Lei nº 10.406/2002), arts. 3º e 4º: o menor de 18 anos é incapaz ou relativamente incapaz, e o negócio feito sem a representação do responsável pode ser desfeito.',
       `Fornecedor: ${RESPONSAVEL.nome}, ${RESPONSAVEL.documento}, ${RESPONSAVEL.cidadeUf}.`,
     ],
   },

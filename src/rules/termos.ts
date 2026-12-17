@@ -5,7 +5,7 @@
  * `VERSAO_DOS_TERMOS` é gravada no personagem junto com a data do aceite. Quando os textos reais forem publicados,
  * troque a versão (por exemplo, para "2026-11-01"): o servidor passa a exigir o aceite da versão nova.
  */
-export const VERSAO_DOS_TERMOS = '2026-12-17';
+export const VERSAO_DOS_TERMOS = '2026-12-17b';
 
 export interface AceiteLegal {
   termosVersao: string;

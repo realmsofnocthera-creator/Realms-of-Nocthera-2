@@ -18,7 +18,7 @@ export const POLITICA_DE_PRIVACIDADE: readonly SecaoDeTexto[] = [
     titulo: '2. Que dados coletamos',
     paragrafos: [
       'Dados da conta: seu e-mail e a senha (a senha fica guardada de forma protegida pelo Firebase Authentication, do Google; nós não vemos a senha). Se você entrar com o Google, recebemos o e-mail e o identificador da conta Google.',
-      'Idade: no cadastro você informa a data de nascimento, só para conferir a idade mínima de 16 anos. A data não é guardada. Guardamos apenas a versão dos Termos que você aceitou e a data e hora do aceite.',
+      'Idade: no cadastro você informa a data de nascimento, só para conferir a idade mínima de 18 anos. A data não é guardada. Guardamos apenas a versão dos Termos que você aceitou e a data e hora do aceite.',
       'Dados do jogo: nome do personagem, raça, classe, nível, progresso, itens, moedas, histórico de transações do jogo, combates, conquistas, guilda, anúncios no Mercado, mensagens do Correio, mensagens do chat e as suas preferências de privacidade (aparecer ou não no ranking e na busca). O nome do personagem e do que você publica no jogo podem ser vistos por outros jogadores.',
       'Compras: o produto, o valor, o estado do pedido e os identificadores do pagamento. Os dados do cartão, do Pix e do seu cadastro no Mercado Pago ficam com o Mercado Pago; não os recebemos. Ao Mercado Pago enviamos só o nome do produto, o valor e uma referência interna do pedido.',
       'Dados de segurança: para impedir abusos, guardamos por 24 horas uma marca curta calculada a partir do seu endereço de rede (IP), que não permite voltar ao IP original, para limitar a criação de várias contas; registros técnicos do servidor (com o identificador da conta e dados do erro ou da ação); punições aplicadas, com o motivo; e um registro das ações da equipe do jogo.',
@@ -59,10 +59,9 @@ export const POLITICA_DE_PRIVACIDADE: readonly SecaoDeTexto[] = [
     ],
   },
   {
-    titulo: '7. Crianças e adolescentes',
+    titulo: '7. Menores de 18 anos',
     paragrafos: [
-      'O jogo é permitido a partir de 16 anos. Não coletamos conscientemente dados de menores de 16 anos. Se soubermos que uma conta é de alguém abaixo dessa idade, podemos encerrá-la e apagar os dados.',
-      'Adolescentes de 16 a 17 anos devem usar o jogo com o conhecimento do responsável, que pode pedir a revisão e a exclusão dos dados pelo mesmo contato acima.',
+      'O jogo é permitido apenas para maiores de 18 anos, e não coletamos conscientemente dados de menores. Se soubermos que uma conta é de alguém abaixo dessa idade, podemos encerrá-la e apagar os dados. Um responsável pode pedir a exclusão dos dados pelo contato acima.',
     ],
   },
   {
@@ -74,7 +73,7 @@ export const POLITICA_DE_PRIVACIDADE: readonly SecaoDeTexto[] = [
   {
     titulo: '9. Leis em que esta política se apoia',
     paragrafos: [
-      'Lei Geral de Proteção de Dados (Lei nº 13.709/2018): define os direitos do titular (art. 18), as bases legais (art. 7º), a transferência internacional (arts. 33 e 34), o tratamento de dados de crianças e adolescentes (art. 14) e o aviso de incidentes (art. 48).',
+      'Lei Geral de Proteção de Dados (Lei nº 13.709/2018): define os direitos do titular (art. 18), as bases legais (art. 7º), a transferência internacional (arts. 33 e 34), o tratamento de dados de crianças e adolescentes (art. 14, que não se aplica a um jogo só para maiores, mas protege caso um menor se cadastre) e o aviso de incidentes (art. 48).',
       'Marco Civil da Internet (Lei nº 12.965/2014): trata da guarda de registros de conexão e de acesso a aplicações (arts. 13 e 15) e do dever de cumprir ordens judiciais de fornecimento de dados. Podemos guardar os registros de acesso pelo prazo de 6 meses, como prevê a lei, e entregá-los apenas por ordem judicial.',
       'Código de Defesa do Consumidor (Lei nº 8.078/1990) e Decreto nº 7.962/2013: informação clara sobre quem vende e como falar com o fornecedor. ECA (Lei nº 8.069/1990) e ECA Digital (Lei nº 15.211/2025): proteção de crianças e adolescentes no ambiente digital.',
     ],

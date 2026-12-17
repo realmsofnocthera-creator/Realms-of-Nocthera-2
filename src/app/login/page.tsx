@@ -53,7 +53,7 @@ export default function LoginPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  // Idade mínima (16 anos) e aceite dos Termos: pedidos no cadastro, ou na confirmação para quem entrou sem cadastro (Google)
+  // Idade mínima (18 anos) e aceite dos Termos: pedidos no cadastro, ou na confirmação para quem entrou sem cadastro (Google)
   const [dataNascimento, setDataNascimento] = useState('');
   const [aceitouTermos, setAceitouTermos] = useState(false);
   const [aceite, setAceite] = useState<AceiteDoCliente | null>(null);
@@ -147,7 +147,7 @@ export default function LoginPage() {
     return () => unsubscribe();
   }, [router]);
 
-  /** Mensagem de erro se a data de nascimento não chega a 16 anos ou os Termos não foram aceitos; senão null. */
+  /** Mensagem de erro se a data de nascimento não chega a 18 anos ou os Termos não foram aceitos; senão null. */
   const erroDoAceite = (): string | null => {
     const erroIdade = validarIdadeMinima(dataNascimento);
     if (erroIdade) return erroIdade;

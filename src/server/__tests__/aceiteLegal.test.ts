@@ -37,12 +37,12 @@ describe('Idade mínima e aceite dos Termos na criação do personagem', () => {
     expect(await getCharacterByUid('aceite_falta')).toBeNull();
   });
 
-  it('recusa menor de 16 anos', async () => {
+  it('recusa menor de 18 anos', async () => {
     const agora = new Date();
-    const nasceu = `${agora.getUTCFullYear() - 15}-01-01`;
+    const nasceu = `${agora.getUTCFullYear() - 17}-01-01`;
     const res = await criarRota(pedir('aceite_menor', 'Menorzinho', { ...ACEITE_DE_TESTE, dataNascimento: nasceu }));
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toMatch(/16 anos/);
+    expect((await res.json()).error).toMatch(/18 anos/);
     expect(await getCharacterByUid('aceite_menor')).toBeNull();
   });
 

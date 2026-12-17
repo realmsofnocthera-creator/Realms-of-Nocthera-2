@@ -6,7 +6,7 @@ Pedido do Yuri em 17/12/2026: escrever os Termos de Uso, a Política de Privacid
 
 | Documento | Arquivo | Cobre |
 | --- | --- | --- |
-| Termos de Uso | `src/content/termos.ts` | quem somos, idade mínima (16) e menores, conta (uma por pessoa, sem venda de conta, exclusão), itens e moedas virtuais (licença de uso, sem valor fora do jogo), compras, conduta, punições, propriedade intelectual, limites de responsabilidade, mudanças, lei e foro |
+| Termos de Uso | `src/content/termos.ts` | quem somos, idade mínima (18), conta (uma por pessoa, sem venda de conta, exclusão), itens e moedas virtuais (licença de uso, sem valor fora do jogo), compras, conduta, punições, propriedade intelectual, limites de responsabilidade, mudanças, lei e foro |
 | Política de Privacidade | `src/content/privacidade.ts` | controlador, dados coletados, finalidades e bases legais, compartilhamento (Google, Mercado Pago, outros jogadores), transferência internacional, retenção, direitos do titular (LGPD art. 18), crianças e adolescentes, segurança |
 | Política de Reembolso | `src/content/reembolso.ts` | arrependimento de 7 dias (CDC art. 49), o que sai da conta no estorno, dívida de Diamantes, casos de reembolso a qualquer tempo, pagamento não entregue, contestação, prazos, exclusão da conta |
 
@@ -19,7 +19,7 @@ Em `src/content/identificacao.ts`: **Yuri Ramos Leal, CPF 714.495.841-01, Goiân
 ## 3. O que decidi por conta própria (confirmar com o advogado e com o Yuri)
 
 - **Uma conta por pessoa** e proibição de vender, comprar ou trocar conta e itens por dinheiro fora do jogo.
-- **Menores:** jogo a partir de 16 anos (já era a regra do código); de 16 a 17 anos, só com conhecimento do responsável, e compra paga de menor sem autorização é **reembolsável a qualquer tempo**. A lei do ECA Digital (Lei 15.211/2025) pode pedir mais (verificação de idade, consentimento do responsável, regras de loja e de caixas de recompensa): **pergunte ao advogado**.
+- **Idade mínima 18 anos** (decidido pelo Yuri em 17/12/2026; antes eram 16). O texto diz que o jogo é só para maiores, que conta de menor pode ser encerrada e que a compra de menor pode ser desfeita a pedido do responsável (reembolsável a qualquer tempo). Como o jogo é só para maiores, a maior parte das regras do ECA Digital (Lei 15.211/2025) sobre crianças e adolescentes deixa de ser o foco, mas o advogado deve confirmar se basta a **declaração da data de nascimento** ou se a lei exige verificação mais forte.
 - **Arrependimento de 7 dias** vale para todos os itens virtuais, mesmo já usados. É a leitura mais segura do CDC (art. 49); depois dos 7 dias só reembolsamos duplicidade, não entrega, cobrança sem autorização e compra de menor. Compras gastas viram **dívida de Diamantes** (é o que o estorno já faz hoje).
 - **Prazo de resposta** do reembolso: 5 dias úteis; dos pedidos de privacidade: 15 dias (prazo da LGPD).
 - **Dados:** a política diz que **não usamos cookies de publicidade nem análise de terceiros** (conferido no código: não há), que os servidores ficam em `us-central1` (EUA) e que as **cópias de segurança duram 14 dias** (script `configurar-backup-firestore.sh`). Se algo disso mudar, atualize o texto.

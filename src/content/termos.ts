@@ -22,9 +22,9 @@ export const TERMOS_DE_USO: readonly SecaoDeTexto[] = [
   {
     titulo: '2. Quem pode jogar',
     paragrafos: [
-      'O jogo é permitido a partir de 16 anos. Ao criar o personagem você informa sua data de nascimento, que o servidor só confere e não guarda.',
-      'Quem tem menos de 18 anos deve jogar com o conhecimento de um responsável, e só pode fazer compras com dinheiro real com a autorização dele. A compra feita por menor sem autorização pode ser desfeita, nos termos da Política de Reembolso.',
-      'Você declara que as informações da sua conta são verdadeiras e que tem capacidade para aceitar estes termos (ou a autorização de quem responde por você).',
+      'O jogo é permitido apenas para maiores de 18 anos. Ao criar o personagem você informa sua data de nascimento, que o servidor só confere e não guarda, e declara ter a idade mínima.',
+      'Se descobrirmos que uma conta pertence a alguém com menos de 18 anos, podemos encerrá-la e apagar os dados. Um responsável pode nos avisar pelo suporte, e a compra feita por menor de idade pode ser desfeita, nos termos da Política de Reembolso.',
+      'Você declara que as informações da sua conta são verdadeiras e que tem capacidade para aceitar estes termos.',
     ],
   },
   {
