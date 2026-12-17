@@ -116,7 +116,8 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     return <ConfiguracoesScreen nomeDoPersonagem="Aldric" email="jogador@exemplo.com" entrada={opcoes.entrada === 'google' ? 'google' : 'senha'} tokenFresco={async () => null} previa previaExcluindo={opcoes.excluir === '1'} previaCodigo={opcoes.codigo ?? ''} />;
   }
   if (cena === 'temporada') {
-    return <TemporadaScreen agora={new Date('2026-12-17T15:00:00Z')} />;
+    const quando = { antes: '2026-12-17T15:00:00-03:00', aberta: '2026-12-20T12:00:00-03:00', oraculo: '2026-12-28T12:00:00-03:00' }[opcoes.quando ?? 'antes'] ?? '2026-12-17T15:00:00-03:00';
+    return <TemporadaScreen agora={new Date(quando)} pontoInicial={opcoes.ponto} />;
   }
   if (cena === 'chat') {
     const em = '2026-12-16T15:00:00.000Z';

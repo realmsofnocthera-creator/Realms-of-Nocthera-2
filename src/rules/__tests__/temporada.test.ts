@@ -1,23 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { diasParaOFimDaTemporada, TEMPORADA_ATUAL, temporadaAberta, type TemporadaDefinida } from '../temporada';
+import { diasParaOFimDaTemporada, situacaoDoPonto, TEMPORADA_ATUAL as T, temporadaAberta } from '../temporada';
 
-const AGORA = new Date('2026-12-17T15:00:00Z');
-const marcada: TemporadaDefinida = { ...TEMPORADA_ATUAL, inicio: '2026-12-01T00:00:00Z', fim: '2027-01-01T00:00:00Z' };
+const ponto = (id: string) => T.pontos.find((p) => p.id === id)!;
+const em = (iso: string) => new Date(iso);
 
-describe('Temporada', () => {
-  it('a primeira é a Convergência Dracônica, com as 4 partes ainda em breve', () => {
-    expect(TEMPORADA_ATUAL.nome).toBe('Convergência Dracônica');
-    expect(TEMPORADA_ATUAL.secoes.map((s) => s.id)).toEqual(['minigames', 'modos', 'loja', 'passe']);
-    expect(TEMPORADA_ATUAL.secoes.every((s) => s.emBreve)).toBe(true);
+describe('Temporada 0: Convergência Dracônica', () => {
+  it('as datas são as do Yuri, em horário de Brasília', () => {
+    expect(T.numero).toBe(0);
+    expect(new Date(T.inicio!).toISOString()).toBe('2026-12-19T23:00:00.000Z');
+    expect(new Date(T.fim!).toISOString()).toBe('2027-01-20T03:00:00.000Z');
   });
-  it('sem datas marcadas, não está no ar', () => {
-    expect(temporadaAberta(TEMPORADA_ATUAL, AGORA)).toBe(false);
-    expect(diasParaOFimDaTemporada(TEMPORADA_ATUAL, AGORA)).toBeNull();
+
+  it('tem os 5 modos e as 2 caçadas', () => {
+    expect(T.pontos.map((p) => p.id)).toEqual(['oraculo', 'desejo', 'presentes', 'divergencia', 'abismo', 'cacada-ancestral', 'cacada-demoniaco']);
   });
-  it('com datas, abre no início, fecha no fim e conta os dias que faltam', () => {
-    expect(temporadaAberta(marcada, AGORA)).toBe(true);
-    expect(temporadaAberta(marcada, new Date('2026-11-30T23:59:59Z'))).toBe(false);
-    expect(temporadaAberta(marcada, new Date('2027-01-01T00:00:00Z'))).toBe(false);
-    expect(diasParaOFimDaTemporada(marcada, AGORA)).toBe(15);
+
+  it('abre às 20:00 de 19/12 e fecha à 0:00 de 20/01', () => {
+    expect(temporadaAberta(T, em('2026-12-19T19:59:59-03:00'))).toBe(false);
+    expect(temporadaAberta(T, em('2026-12-19T20:00:00-03:00'))).toBe(true);
+    expect(temporadaAberta(T, em('2027-01-19T23:59:59-03:00'))).toBe(true);
+    expect(temporadaAberta(T, em('2027-01-20T00:00:00-03:00'))).toBe(false);
+    expect(diasParaOFimDaTemporada(T, em('2027-01-19T12:00:00-03:00'))).toBe(1);
+  });
+
+  it('antes da temporada, tudo espera; depois, cada ponto abre na sua data', () => {
+    expect(situacaoDoPonto(T, ponto('desejo'), em('2026-12-17T12:00:00-03:00'))).toBe('antes-da-temporada');
+    expect(situacaoDoPonto(T, ponto('desejo'), em('2026-12-19T20:00:00-03:00'))).toBe('em-construcao');
+    expect(situacaoDoPonto(T, ponto('oraculo'), em('2026-12-20T12:00:00-03:00'))).toBe('bloqueado');
+    expect(situacaoDoPonto(T, ponto('oraculo'), em('2026-12-27T00:00:00-03:00'))).toBe('em-construcao');
+    expect(situacaoDoPonto(T, ponto('cacada-ancestral'), em('2026-12-25T12:00:00-03:00'))).toBe('sem-data');
+    expect(situacaoDoPonto(T, ponto('abismo'), em('2027-01-20T00:00:00-03:00'))).toBe('encerrada');
+  });
+
+  it('um modo construído aparece como aberto', () => {
+    expect(situacaoDoPonto(T, { ...ponto('abismo'), construido: true }, em('2026-12-20T12:00:00-03:00'))).toBe('aberto');
   });
 });

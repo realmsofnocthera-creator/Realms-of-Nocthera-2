@@ -16,12 +16,12 @@ export interface Retangulo {
   a: number;
 }
 
-/** O palco da tela: 2:3, do tamanho que couber, com o mesmo fundo desfocado e escuro no que sobrar em volta. */
-export function PalcoPixel({ fundo, children }: { fundo: string; children: React.ReactNode }) {
+/** O palco da tela: 2:3 (ou a proporção de `altura`), do tamanho que couber, com o mesmo fundo desfocado e escuro no que sobrar em volta. */
+export function PalcoPixel({ fundo, children, altura = 540 }: { fundo: string; children: React.ReactNode; /** Altura da grade (a largura é sempre 360): 540 é o 2:3 das telas; 640 é o 9:16 do Hub. */ altura?: number }) {
   return (
     <main className="fixed inset-0 select-none overflow-hidden" style={{ backgroundColor: '#0d0a12' }}>
       <div aria-hidden className="absolute inset-0" style={{ backgroundImage: `url(${fundo})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(8px) brightness(.45)', transform: 'scale(1.1)', ...pixel }} />
-      <div className="absolute left-1/2 top-1/2" style={{ aspectRatio: '360 / 540', height: 'min(100dvh, calc(100vw * 1.5))', transform: 'translate(-50%, -50%)', containerType: 'size', ['--u' as string]: 'calc(100cqh / 540)' }}>
+      <div className="absolute left-1/2 top-1/2" style={{ aspectRatio: `360 / ${altura}`, height: `min(100dvh, calc(100vw * ${altura / 360}))`, transform: 'translate(-50%, -50%)', containerType: 'size', ['--u' as string]: `calc(100cqh / ${altura})` }}>
         <div className="absolute inset-0 overflow-hidden" style={{ backgroundImage: `url(${fundo})`, backgroundSize: '100% 100%', ...pixel }}>
           {children}
         </div>

@@ -9,13 +9,27 @@ Começamos pela Temporada, pelo Hub.
 
 ## O que já está no jogo
 
-- **Botão no Hub**, embaixo do botão "Eventos" (`src/components/hud/BotaoTemporada.tsx`, ligado em `HudMenu.tsx`). A arte é do Yuri (zip `convergencia_draconica_botao`): 12 quadros de 100 ms em `src/assets/images/temporada/botao-folha.webp`; a animação anda a folha em passos (`globals.css`, `.botao-temporada-folha`). Com **Reduzir movimento** (Configurações) ou o pedido do aparelho, fica o 1º quadro. Leva a `/temporada`. O botão antigo passou a se chamar só "Eventos" (continua travado).
-- **Tela `/temporada`** (`src/components/temporada/TemporadaScreen.tsx`): faixa com a arte, o número e o prazo ("Datas em breve" enquanto não há datas) e as quatro partes (Minigames, Modos da temporada, Loja da temporada, Passe de temporada), todas travadas com "Em breve". Prévia: `/previa/temporada`.
-- **Definição** em `src/rules/temporada.ts`: `TEMPORADA_ATUAL` (id `convergencia-draconica`, nº 1, **Convergência Dracônica**, sem datas), `temporadaAberta` e `diasParaOFimDaTemporada`.
+- **Botão no Hub**, embaixo do botão "Eventos" (`BotaoTemporada.tsx`, arte do Yuri, 12 quadros de 100 ms; com **Reduzir movimento** fica o 1º quadro). Leva a `/temporada`.
+- **Hub da Temporada** (`src/components/temporada/TemporadaScreen.tsx`, cenário do Yuri): **Temporada 0: Convergência Dracônica**, de **19/12/2026 20:00 a 20/01/2027 00:00** (Brasília). Cada ponto do cenário é um botão que abre a ficha do modo (tipo, descrição e situação):
+
+| Ponto do cenário | Modo | Libera em |
+| --- | --- | --- |
+| Orbe | Oráculo das duas almas (minigame) | 27/12/2026 (00:00, a confirmar) |
+| Ampulheta | Desejo por tempo limitado (gacha: skin divina exclusiva, cartas únicas e outras recompensas) | 19/12/2026 |
+| Baú de presentes | Presentes da Convergência (check-in diário de 14 dias, com tickets do gacha) | 19/12/2026 |
+| Trono | Divergência maligna (boss a cada 3 dias, pódio de dano, até 2 buffs aleatórios por dia, fraqueza e mecânica por boss) | 19/12/2026 |
+| Abismo | Abismo (loja do evento: emblemas, tickets do gacha etc.) | 19/12/2026 |
+| Dragão dourado | Caçada do Dragão Ancestral | sem data |
+| Dragão vermelho | Caçada do Dragão Demoníaco | sem data |
+
+- Situações do ponto: "Libera DD/MM às HH:MM", "Em construção" (já liberado, modo ainda não feito), "Em breve" (sem data), "Aberto", "Encerrada". Os modos ainda **não estão construídos**: a ficha só informa.
+- **Definição** em `src/rules/temporada.ts` (`TEMPORADA_ATUAL`, `situacaoDoPonto`, `temporadaAberta`, `diasParaOFimDaTemporada`), com testes.
+- **Prévia**: `/previa/temporada[?quando=antes|aberta|oraculo][&ponto=<id>]`.
 
 ## Decisões em aberto (propostas, a confirmar)
 
-- **Datas** da temporada e **duração** (Diablo IV usa 2 a 3 meses).
+- **Hora** da liberação do Oráculo (27/12) e a **data** das duas Caçadas de dragão.
+- Posição de cada botão no cenário (proposta do Claude).
 - O que cada parte contém: quais minigames, quais modos, o que vende a loja e com que moeda (moeda da temporada?).
 - O que acontece no **fim** (o que some, o que fica, o que vira recompensa).
 - Quem pode entrar (nível mínimo?) e se o botão some entre temporadas.

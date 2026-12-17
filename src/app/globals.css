@@ -614,3 +614,13 @@ html[data-reduzir-movimento] *::after {
 @media (prefers-reduced-motion: reduce) {
   .botao-temporada-folha { animation: none; }
 }
+
+/* Hub da Temporada: os pontos do cenário respiram devagar (o "Reduzir movimento" desliga). */
+@keyframes respira-ponto {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 199, 105, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(243, 199, 105, 0); }
+}
+.ponto-temporada { animation: respira-ponto 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ponto-temporada { animation: none; }
+}
