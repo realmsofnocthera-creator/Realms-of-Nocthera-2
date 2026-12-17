@@ -1,11 +1,11 @@
 /**
- * Termos de Uso e Política de Privacidade. Os textos ainda não existem (roadmap 0.7.4.1): as páginas /termos e
- * /privacidade mostram um aviso até alguém preencher `src/content/termos.ts` e `src/content/privacidade.ts`.
+ * Termos de Uso e Política de Privacidade. Os textos (rascunho de 17/12/2026, a revisar com advogado) estão em
+ * `src/content/termos.ts`, `privacidade.ts` e `reembolso.ts`; quem responde pelo jogo está em `identificacao.ts`.
  *
  * `VERSAO_DOS_TERMOS` é gravada no personagem junto com a data do aceite. Quando os textos reais forem publicados,
  * troque a versão (por exemplo, para "2026-11-01"): o servidor passa a exigir o aceite da versão nova.
  */
-export const VERSAO_DOS_TERMOS = 'provisoria-1';
+export const VERSAO_DOS_TERMOS = '2026-12-17';
 
 export interface AceiteLegal {
   termosVersao: string;

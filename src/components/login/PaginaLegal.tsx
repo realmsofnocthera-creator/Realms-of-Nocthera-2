@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { SecaoDeTexto } from '@/content/termos';
+import { ATUALIZADO_EM } from '@/content/identificacao';
 import { FundoDoPortal } from './FundoDoPortal';
 
 interface PaginaLegalProps {
@@ -27,6 +28,7 @@ export function PaginaLegal({ titulo, secoes, voltarPara = '/login' }: PaginaLeg
             </p>
           ) : (
             <div className="mt-6 space-y-6">
+              <p className="text-xs text-[#D5C7A4]">Atualizado em {ATUALIZADO_EM}</p>
               {secoes.map((s) => (
                 <section key={s.titulo}>
                   <h2 className="font-[family-name:var(--font-silk)] uppercase tracking-widest text-sm text-[#F5F3E0]">{s.titulo}</h2>
