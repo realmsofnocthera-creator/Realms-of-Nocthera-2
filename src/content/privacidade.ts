@@ -72,9 +72,17 @@ export const POLITICA_DE_PRIVACIDADE: readonly SecaoDeTexto[] = [
     ],
   },
   {
-    titulo: '9. Mudanças nesta política',
+    titulo: '9. Leis em que esta política se apoia',
     paragrafos: [
-      `Podemos atualizar esta política. A versão em vigor é a desta página. Dúvidas: ${EMAIL_DO_SUPORTE}.`,
+      'Lei Geral de Proteção de Dados (Lei nº 13.709/2018): define os direitos do titular (art. 18), as bases legais (art. 7º), a transferência internacional (arts. 33 e 34), o tratamento de dados de crianças e adolescentes (art. 14) e o aviso de incidentes (art. 48).',
+      'Marco Civil da Internet (Lei nº 12.965/2014): trata da guarda de registros de conexão e de acesso a aplicações (arts. 13 e 15) e do dever de cumprir ordens judiciais de fornecimento de dados. Podemos guardar os registros de acesso pelo prazo de 6 meses, como prevê a lei, e entregá-los apenas por ordem judicial.',
+      'Código de Defesa do Consumidor (Lei nº 8.078/1990) e Decreto nº 7.962/2013: informação clara sobre quem vende e como falar com o fornecedor. ECA (Lei nº 8.069/1990) e ECA Digital (Lei nº 15.211/2025): proteção de crianças e adolescentes no ambiente digital.',
+    ],
+  },
+  {
+    titulo: '10. Mudanças nesta política',
+    paragrafos: [
+      `Podemos atualizar esta política. A versão em vigor é a desta página. Dúvidas: ${EMAIL_DO_SUPORTE}. Responsável: ${RESPONSAVEL.nome}, ${RESPONSAVEL.cidadeUf}.`,
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import { RESPONSAVEL } from './identificacao';
 import { EMAIL_DO_SUPORTE } from './suporte';
 import type { SecaoDeTexto } from './termos';
 
@@ -52,7 +53,16 @@ export const POLITICA_DE_REEMBOLSO: readonly SecaoDeTexto[] = [
     ],
   },
   {
-    titulo: '8. Exclusão da conta',
+    titulo: '8. Leis em que esta política se apoia',
+    paragrafos: [
+      'Código de Defesa do Consumidor (Lei nº 8.078/1990): art. 49, direito de arrependimento em 7 dias nas compras feitas pela internet, com devolução imediata dos valores pagos; arts. 18 a 20, vício do produto ou do serviço; art. 42, parágrafo único, devolução em dobro do que foi cobrado indevidamente.',
+      'Decreto nº 7.962/2013: informação clara sobre o fornecedor, o preço e como exercer o arrependimento, e atendimento por meio eletrônico.',
+      'Código Civil (Lei nº 10.406/2002), arts. 3º e 4º: o menor de 18 anos pode ter a compra desfeita quando feita sem a autorização do responsável.',
+      `Fornecedor: ${RESPONSAVEL.nome}, ${RESPONSAVEL.documento}, ${RESPONSAVEL.cidadeUf}.`,
+    ],
+  },
+  {
+    titulo: '9. Exclusão da conta',
     paragrafos: [
       'Excluir a conta não devolve o dinheiro de compras já feitas. Se quiser exercer o direito de arrependimento, peça o reembolso antes de excluir a conta.',
     ],

@@ -31,6 +31,6 @@ A tela `/configuracoes` (feita com a arte do jogo: fundo, placa do título, cart
 
 ## Pendências
 
-- **Os textos de Termos de Uso, Privacidade e Reembolso estão escritos como rascunho (17/12/2026, ver `docs/POLITICAS_LEGAIS.md`)**: falta o Yuri preencher quem responde pelo jogo (`src/content/identificacao.ts`) e um advogado revisar antes de abrir ao público.
+- **Os textos de Termos de Uso, Privacidade e Reembolso estão escritos como rascunho (17/12/2026, ver `docs/POLITICAS_LEGAIS.md`)**: a identificação já está em `src/content/identificacao.ts`; falta um advogado revisar antes de abrir ao público.
 - Exportar os próprios dados (portabilidade da LGPD) ainda não existe para o jogador (o Mestre exporta pelo painel).
 - Fora desta entrega: notificações, idioma, tamanho do texto e modo daltônico.

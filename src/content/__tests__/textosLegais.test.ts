@@ -33,6 +33,12 @@ describe('textos legais', () => {
   it('o prazo do arrependimento é o do CDC e o contato é o do suporte', () => {
     expect(JSON.stringify(POLITICA_DE_REEMBOLSO)).toContain('7 dias');
     expect(JSON.stringify(POLITICA_DE_REEMBOLSO)).toContain(EMAIL_DO_SUPORTE);
+    expect(JSON.stringify(TERMOS_DE_USO)).toContain('Lei nº 13.709/2018');
+  });
+
+  it('a identificação do responsável está preenchida', () => {
+    expect(camposPendentes()).toEqual([]);
+    expect(JSON.stringify(TERMOS_DE_USO)).toContain(RESPONSAVEL.nome);
   });
 
   it('o marcador dos campos pendentes é o mesmo que aparece no texto', () => {

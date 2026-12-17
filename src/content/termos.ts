@@ -54,7 +54,18 @@ export const TERMOS_DE_USO: readonly SecaoDeTexto[] = [
     ],
   },
   {
-    titulo: '6. Regras de conduta',
+    titulo: '6. Regras dos modos do jogo',
+    paragrafos: [
+      'Mercado e Leilão: jogadores podem anunciar e comprar itens uns dos outros usando Ouro ou Diamantes (a moeda é escolhida pelo vendedor), dentro do jogo e sem taxa; só se vendem itens do próprio jogador, e não se vendem Ouro, Diamantes, Essência de Soberano, colecionáveis nem itens equipados. O anúncio dura um prazo definido, e há nível mínimo (10) para vender e comprar. Preços e prazos são das telas do jogo; são proibidos acordos para manipular preços, usar várias contas para se favorecer e qualquer pagamento em dinheiro fora do jogo.',
+      'Chat, Guilda e Correio: o chat Global exige nível mínimo e tem intervalo entre mensagens; cada mensagem tem tamanho máximo. Você pode bloquear até 100 jogadores e denunciar mensagens em até 48 horas. As mensagens do Correio têm prazo de 30 dias e os presentes precisam ser resgatados dentro dele.',
+      'Rankings, Torre, Chefe Mundial, Poço sem Fundo, Arena e eventos: as posições e recompensas seguem as regras mostradas em cada tela e são calculadas pelo servidor. Quem estiver com punição, ou tiver obtido pontos de forma irregular, pode ser retirado do ranking e perder as recompensas.',
+      'Sorteios (gemas, drops, caixas e outros): o resultado é sorteado no servidor, e não pode ser influenciado por você. Algumas recompensas têm garantia progressiva, descrita na tela. Os itens sorteados são virtuais e não têm valor em dinheiro.',
+      'Códigos de presente: cada código vale uma vez por jogador, tem limite total de usos e pode ter validade. O presente chega pelo Correio. Códigos divulgados por nós podem ser desligados a qualquer momento; quem usou antes mantém o presente.',
+      'VIP e Passes: o nível de VIP é calculado pelo valor pago em compras, e muda se uma compra for estornada. Os benefícios de cada nível e a duração dos Passes aparecem na tela correspondente.',
+    ],
+  },
+  {
+    titulo: '7. Regras de conduta',
     paragrafos: [
       'Você concorda em não: usar programas, scripts, robôs ou qualquer automação para jogar por você; explorar erros do jogo em benefício próprio (avise o suporte); alterar ou tentar acessar o servidor, o banco de dados ou a conta de outra pessoa; atrapalhar o funcionamento do jogo; vender ou comprar itens, moedas ou contas por dinheiro fora do jogo.',
       'No chat, na guilda, nos nomes de personagem e de guilda, e em tudo que outros jogadores veem, não é permitido: assédio, ameaça, discriminação, discurso de ódio, conteúdo sexual, conteúdo ilegal, divulgação de dados pessoais de outras pessoas, spam e propaganda. Respeite a todos.',
@@ -62,7 +73,7 @@ export const TERMOS_DE_USO: readonly SecaoDeTexto[] = [
     ],
   },
   {
-    titulo: '7. Punições',
+    titulo: '8. Punições',
     paragrafos: [
       'Quem descumprir estes termos pode receber advertência, silêncio no chat, suspensão por um período, banimento da conta, remoção de itens ou moedas obtidos de forma irregular, e perder o acesso ao ranking. A punição leva em conta a gravidade e o histórico, e é registrada com o motivo.',
       `Se você achar que a punição foi um engano, escreva para ${EMAIL_DO_SUPORTE} com o nome do personagem e o que aconteceu. Analisaremos e responderemos.`,
@@ -70,27 +81,34 @@ export const TERMOS_DE_USO: readonly SecaoDeTexto[] = [
     ],
   },
   {
-    titulo: '8. Conteúdo do jogo e o que você cria',
+    titulo: '9. Conteúdo do jogo e o que você cria',
     paragrafos: [
       'Todo o conteúdo do jogo (textos, histórias, personagens, nomes, imagens, músicas, vídeos, programas e o conjunto da obra) pertence a nós ou a quem nos licenciou, e é protegido pela legislação de direitos autorais. Você não pode copiar, vender ou distribuir esse conteúdo, nem usar o nome e a marca do jogo para outros fins sem autorização.',
       'Ao escrever mensagens no chat ou escolher o nome do personagem e da guilda, você continua sendo o autor, mas nos dá permissão para exibir esse conteúdo no jogo, para o fim de fazer o jogo funcionar.',
     ],
   },
   {
-    titulo: '9. Disponibilidade e limites de responsabilidade',
+    titulo: '10. Disponibilidade e limites de responsabilidade',
     paragrafos: [
       'O jogo é oferecido como está. Fazemos o possível para mantê-lo no ar e seguro, mas podem ocorrer falhas, manutenções e indisponibilidades. Salvo o que a lei determinar de outra forma, não respondemos por prejuízos indiretos decorrentes dessas interrupções, nem por falhas de terceiros (internet, aparelho, serviços de pagamento ou de hospedagem).',
       'Nada nestes termos limita os seus direitos como consumidor garantidos pelo Código de Defesa do Consumidor.',
     ],
   },
   {
-    titulo: '10. Mudanças nestes termos',
+    titulo: '11. Mudanças nestes termos',
     paragrafos: [
       'Podemos atualizar estes termos. A versão em vigor é a publicada nesta página, com a data. Mudanças importantes serão avisadas no jogo ou por e-mail; continuar jogando depois do aviso significa que você aceitou a nova versão. Se não concordar, pode excluir a conta.',
     ],
   },
   {
-    titulo: '11. Lei aplicável e foro',
+    titulo: '12. Leis que nos regem',
+    paragrafos: [
+      'Estes termos e o funcionamento do jogo seguem a legislação brasileira, em especial: o Código de Defesa do Consumidor (Lei nº 8.078/1990), incluindo o direito de arrependimento nas compras pela internet (art. 49); o Decreto nº 7.962/2013, sobre contratação no comércio eletrônico; o Marco Civil da Internet (Lei nº 12.965/2014); a Lei Geral de Proteção de Dados (Lei nº 13.709/2018); o Estatuto da Criança e do Adolescente (Lei nº 8.069/1990) e a Lei nº 15.211/2025 (ECA Digital), no que cobrem a proteção de crianças e adolescentes no ambiente digital; a Lei de Direitos Autorais (Lei nº 9.610/1998); e o Código Civil (Lei nº 10.406/2002).',
+      `Informações do fornecedor, como pede a lei do comércio eletrônico: ${RESPONSAVEL.nome}, ${RESPONSAVEL.documento}, ${RESPONSAVEL.cidadeUf}. Atendimento e reclamações: ${EMAIL_DO_SUPORTE}. Respondemos em até 5 dias úteis.`,
+    ],
+  },
+  {
+    titulo: '13. Lei aplicável e foro',
     paragrafos: [
       `Estes termos seguem as leis do Brasil. Se não houver acordo, o foro é o da comarca do seu domicílio, como garante o Código de Defesa do Consumidor. Para quem não for consumidor, o foro é o de ${RESPONSAVEL.cidadeUf}.`,
     ],

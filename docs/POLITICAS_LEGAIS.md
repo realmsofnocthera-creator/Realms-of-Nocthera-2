@@ -12,16 +12,9 @@ Pedido do Yuri em 17/12/2026: escrever os Termos de Uso, a Política de Privacid
 
 A página mostra "Atualizado em 17/12/2026" (`ATUALIZADO_EM`, em `src/content/identificacao.ts`). A versão gravada no aceite (`VERSAO_DOS_TERMOS`, `src/rules/termos.ts`) passou de `provisoria-1` para `2026-12-17`: **só quem cria a conta daqui para a frente aceita essa versão**; o jogo ainda não pede novo aceite de quem já tem conta (se quiser, é uma tela a fazer).
 
-## 2. O que o Yuri precisa preencher (não inventei)
+## 2. Identificação (preenchida em 17/12/2026)
 
-Em `src/content/identificacao.ts`, campo `RESPONSAVEL`; hoje aparece "[a preencher]" nos textos:
-
-1. **Nome completo ou razão social** de quem responde pelo jogo.
-2. **CPF ou CNPJ**.
-3. **Cidade e estado** (foro).
-4. E-mail do encarregado pelos dados (hoje `realmsofnocthera@gmail.com`, o mesmo do suporte).
-
-Sem isso, **não abra ao público**: os textos saem com o marcador.
+Em `src/content/identificacao.ts`: **Yuri Ramos Leal, CPF 714.495.841-01, Goiânia, Goiás** (pessoa física, informados pelo Yuri). Aparecem nos três textos públicos. Atenção: **o CPF fica visível a qualquer visitante da página**. A lei do comércio eletrônico exige identificar o fornecedor, mas, se preferir, abra um MEI/CNPJ e troque aqui os campos (os três textos usam esses campos). O e-mail do encarregado de dados é `realmsofnocthera@gmail.com`.
 
 ## 3. O que decidi por conta própria (confirmar com o advogado e com o Yuri)
 
@@ -47,6 +40,20 @@ Sem isso, **não abra ao público**: os textos saem com o marcador.
 | Logs técnicos | Cloud Logging | expiram pela retenção do projeto |
 | Sanções, fila de revisão, log administrativo | Firestore | sanções saem na exclusão da conta |
 | Preferências de som e movimento, sessão | no navegador | nada vai ao servidor |
+
+## 4.1. Leis citadas nos textos (adicionado em 17/12/2026)
+
+| Lei | Onde entra |
+| --- | --- |
+| Código de Defesa do Consumidor (8.078/1990), arts. 18-20, 42 e 49 | arrependimento de 7 dias, vício, devolução em dobro |
+| Decreto 7.962/2013 | identificação do fornecedor e atendimento eletrônico |
+| Marco Civil da Internet (12.965/2014), arts. 13 e 15 | guarda de registros de acesso (6 meses) |
+| LGPD (13.709/2018), arts. 7, 14, 18, 33, 34, 41 e 48 | bases legais, adolescentes, direitos, transferência internacional, encarregado, incidentes |
+| ECA (8.069/1990) e ECA Digital (15.211/2025) | menores no ambiente digital |
+| Lei de Direitos Autorais (9.610/1998) | conteúdo do jogo |
+| Código Civil (10.406/2002), arts. 3 e 4 | compra de menor sem autorização |
+
+Os Termos ganharam a seção **"Regras dos modos do jogo"** (Mercado e Leilão, chat, Correio, rankings e eventos, sorteios, códigos de presente, VIP e Passes) e a seção **"Leis que nos regem"**. Dado que o registro de acesso pelo Marco Civil (6 meses) é uma **obrigação de quem explora atividade econômica organizada**: confirme com o advogado se vale para pessoa física e se os logs do Cloud Logging cobrem isso.
 
 ## 5. O que ainda falta (fora dos textos)
 
