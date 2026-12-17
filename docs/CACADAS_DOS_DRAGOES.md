@@ -1,63 +1,63 @@
 # Caçadas dos Dragões: planejamento (17/12/2026)
 
-**Proposta do Claude, a confirmar pelo Yuri.** Nada disto está implementado: o pedido foi planejar primeiro. Os números de força saem da **simulação** (o mesmo método do Labirinto) depois da aprovação; aqui estão a estrutura, as curvas e as regras.
+**Revisado em 17/12/2026 com as respostas do Yuri** (começa na 6★; 30 Entradas grátis e 30 compradas por 5 Diamantes; Varredura aprovada; 3 materiais por raridade, 21 por dragão; lista de artes completa). Os pontos em aberto estão no item 8. Nada disto está implementado: o pedido foi planejar primeiro. Os números de força saem da **simulação** (o mesmo método do Labirinto) depois da aprovação; aqui estão a estrutura, as curvas e as regras.
 
-Decidido pelo Yuri em 17/12/2026: o dragão demoníaco é **o Devorador de Essência**; o ancestral é **Kaldrun, o Dragão Ancião, "o Protetor"** (dos documentos da narrativa). Caçadas em 5★ a 12★, chance de 1% de material Divino na 12★, uma dificuldade nova a cada 3 dias, 12★ no 18º dia, Crafting dentro da própria tela.
+Decidido pelo Yuri em 17/12/2026: o dragão demoníaco é **o Devorador de Essência**; o ancestral é **Kaldrun, o Dragão Ancião, "o Protetor"** (dos documentos da narrativa). Caçadas em **6★ a 12★** (7 dificuldades, a 5★ ficou de fora), chance de 1% de material Divino na 12★, uma dificuldade nova a cada 3 dias, 12★ no 18º dia, Crafting dentro da própria tela.
 
-## 0. Dois pontos que preciso que você decida antes (a conta não fecha)
-
-1. **Você escreveu "7 níveis" e listou 8 (5★ a 12★).** Com uma nova a cada 3 dias e a 12★ no dia 18, as 8 só cabem se **a 5★ e a 6★ abrirem juntas no início**. É o que está proposto abaixo (7 aberturas: dias 0, 3, 6, 9, 12, 15 e 18). Se preferir só 7 dificuldades, a 5★ sai.
-2. **"18º dia"**: contei **18 dias depois do início** (06/01/2027 às 20:00, restando 14 dias de temporada para a 12★).
+## 0. Respostas do Yuri já aplicadas (17/12/2026)
+1. **Começa na 6★:** são **7 dificuldades (6★ a 12★)**, uma nova a cada 3 dias, e a **12★ no 18º dia** fecha a conta (dias 0, 3, 6, 9, 12, 15 e 18). Conto o 18º dia como 18 dias depois do início (06/01/2027 às 20:00, restando 14 dias de temporada).
+2. **Entradas:** 30 grátis por dia e 30 compradas por dia, a **5 Diamantes** cada.
+3. **Varredura:** aprovada.
+4. **Drops:** **cada raridade tem 3 materiais**, **21 por dragão** (42 no total).
+5. **Artes:** a minha lista anterior reaproveitava demais. Os dragões só existem como figura parada (a do botão): faltam as folhas de combate, as arenas e a interface. O item 6 foi refeito com tudo isso.
 
 ## 1. Estrutura do modo
 
 - **Entrada:** no Hub da Temporada, o botão no **dragão dourado** abre a tela com Kaldrun selecionado; o botão no **dragão vermelho**, com o Devorador. É **uma tela só** (`/temporada/cacadas`), com a troca de dragão no topo.
-- **Duas abas na mesma tela:** **Caçar** (a escada das 8 dificuldades) e **Forja do Dragão** (o Crafting). O painel de material mostra "Faltam 3 Escamas: caçar na 8★" e leva direto à dificuldade que mais dá aquele material. É assim que o Crafting não parece outro sistema.
+- **Duas abas na mesma tela:** **Caçar** (a escada das 7 dificuldades) e **Forja do Dragão** (o Crafting). O painel de material mostra "Faltam 3 Escamas: caçar na 8★" e leva direto à dificuldade que mais dá aquele material. É assim que o Crafting não parece outro sistema.
 - **A luta** é a Caçada que já existe (uma luta, por rodadas, resolvida no servidor, com replay), contra o dragão da estrela escolhida. O dragão é um chefe com as habilidades do item 2.4, **limite de rodadas** e **Fúria** (item 2.3).
-- **Requisitos para entrar na dificuldade (mostrados na tela):** data de abertura (com contagem regressiva), **nível mínimo da estrela** (5★: 16, 6★: 20, 7★: 23, 8★: 26, 9★: 30, 10★: 31, 11★: 40, 12★: 50) e Grau II da 10★ em diante, como na Caçada normal. **Não** é preciso vencer a dificuldade anterior (quem entra tarde pode pular), mas a tela mostra o **"Equipamento esperado"**.
-- **Entradas (a moeda de tempo do modo):** **8 grátis por dia** para os dois dragões juntos (reinicia às 0h de Brasília), acumulam até **24**. Extra: **15 Diamantes** cada, até **6 por dia**. O check-in "Presentes da Convergência" também pode dar entradas. Cada luta gasta 1.
-- **Varredura:** depois de vencer a dificuldade uma vez com mais de 50% da vida sobrando, libera **Varredura ×N** (N entradas, vitórias resolvidas no servidor sem replay, para farmar material). Sem ela, o 1% do Divino seria impraticável.
+- **Requisitos para entrar na dificuldade (mostrados na tela):** data de abertura (com contagem regressiva), **nível mínimo da estrela** (6★: 20, 7★: 23, 8★: 26, 9★: 30, 10★: 31, 11★: 40, 12★: 50) e Grau II da 10★ em diante, como na Caçada normal. **Não** é preciso vencer a dificuldade anterior (quem entra tarde pode pular), mas a tela mostra o **"Equipamento esperado"**.
+- **Entradas (a moeda de tempo do modo):** **30 grátis por dia** para os dois dragões juntos (reinicia às 0h de Brasília), que acumulam até **90** (3 dias). Mais **30 compradas por dia, a 5 Diamantes cada** (até 150 Diamantes por dia, valor fixo). Cada luta gasta 1. O check-in "Presentes da Convergência" também pode dar entradas.
+- **Varredura (aprovada):** depois de vencer a dificuldade uma vez com mais de 50% da vida sobrando, libera **Varredura ×N** (N entradas, vitórias resolvidas no servidor sem replay, para farmar material). O servidor sorteia cada vitória como numa luta normal.
 - **Calendário** (Brasília, a temporada começa em 19/12 às 20:00):
 
 | Dificuldade | Abre | Dia | Nível mín. | Equipamento esperado |
 | --- | --- | ---: | ---: | --- |
-| 5★ | 19/12 20:00 | 0 | 16 | o que o jogador já tem |
-| 6★ | 19/12 20:00 | 0 | 20 | peças Comum a Raro do dragão |
-| 7★ | 22/12 20:00 | 3 | 23 | Raro a Muito raro |
-| 8★ | 25/12 20:00 | 6 | 26 | Muito raro a Épico |
-| 9★ | 28/12 20:00 | 9 | 30 | Épico a Lendário |
-| 10★ | 31/12 20:00 | 12 | 31 | Lendário |
+| 6★ | 19/12 20:00 | 0 | 20 | o que o jogador já tem |
+| 7★ | 22/12 20:00 | 3 | 23 | peças Comum a Raro do dragão |
+| 8★ | 25/12 20:00 | 6 | 26 | Raro a Muito raro |
+| 9★ | 28/12 20:00 | 9 | 30 | Muito raro a Épico |
+| 10★ | 31/12 20:00 | 12 | 31 | Épico a Lendário |
 | 11★ | 03/01 20:00 | 15 | 40 | Lendário a Mítico |
 | 12★ | 06/01 20:00 | 18 | 50 | Mítico e gemas |
 
 - **Cartão de cada dificuldade:** aberta (recorde de rodadas e vitórias), vencida (✔), bloqueada por data (cadeado, "Libera em 2d 14h" e a data), bloqueada por nível ("Requer nível 40"). Tudo calculado do `agora` no servidor.
 - **Fim da temporada (20/01/2027 00:00):** equipamentos e materiais **ficam**; Entradas e Fragmentos somem (proposta; ver o item 8).
 
-## 2. As oito dificuldades
+## 2. As sete dificuldades
 
 ### 2.1 A ideia da curva
 Cada degrau multiplica a força do dragão, em vez de somar um valor fixo. A razão é calculada para o degrau pedir **cerca de 1,45× mais poder** do jogador, que é o que **uma raridade a mais do equipamento do dragão** entrega. O ciclo é: caça na estrela, forja a peça melhor, vence a estrela seguinte.
 
-| Atributo | Crescimento por degrau | 5★ → 12★ |
+| Atributo | Crescimento por degrau | 6★ → 12★ |
 | --- | ---: | ---: |
-| Vida | ×1,55 | ×21,6 |
-| Ataque | ×1,30 | ×6,3 |
-| Defesa | ×1,20 | ×3,6 |
-| Resistência ao próprio elemento | +3 pontos | 20% → 41% |
+| Vida | ×1,55 | ×13,9 |
+| Ataque | ×1,30 | ×4,8 |
+| Defesa | ×1,20 | ×3,0 |
+| Resistência ao próprio elemento | +3 pontos | 20% → 38% |
 
-A Vida cresce mais que o ataque de propósito: o jogador também cresce uns ×6 de dano por rodada do nível 16 ao 50, então a luta fica **3,5× mais longa** (de 8 para 28 rodadas), e o ataque maior cobra erros sem virar morte em um golpe.
+A Vida cresce mais que o ataque de propósito: o jogador também cresce uns ×4,8 de dano por rodada do nível 20 ao 50, então a luta fica **uns 3× mais longa** (de 8 para 24 rodadas), e o ataque maior cobra erros sem virar morte em um golpe.
 
-### 2.2 Tabela (índice 100 = o 5★; os valores absolutos saem da simulação)
+### 2.2 Tabela (índice 100 = a 6★; os valores absolutos saem da simulação)
 | ★ | Vida | Ataque | Defesa | Resist. | Rodadas-alvo | Limite (Fúria) | Vitória do jogador de referência* |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 5★ | 100 | 100 | 100 | 20% | 8 | 16 | 90% |
-| 6★ | 155 | 130 | 120 | 23% | 10 | 20 | 85% |
-| 7★ | 240 | 169 | 144 | 26% | 12 | 24 | 80% |
-| 8★ | 372 | 220 | 173 | 29% | 14 | 28 | 75% |
-| 9★ | 577 | 286 | 207 | 32% | 17 | 34 | 70% |
-| 10★ | 894 | 371 | 249 | 35% | 20 | 40 | 65% |
-| 11★ | 1.386 | 483 | 299 | 38% | 24 | 48 | 60% |
-| 12★ | 2.148 | 627 | 358 | 41% | 28 | 56 | 55% |
+| 6★ | 100 | 100 | 100 | 20% | 8 | 16 | 90% |
+| 7★ | 155 | 130 | 120 | 23% | 10 | 20 | 85% |
+| 8★ | 240 | 169 | 144 | 26% | 12 | 24 | 80% |
+| 9★ | 372 | 220 | 173 | 29% | 15 | 30 | 72% |
+| 10★ | 577 | 286 | 207 | 32% | 18 | 36 | 66% |
+| 11★ | 894 | 371 | 249 | 35% | 21 | 42 | 60% |
+| 12★ | 1.386 | 483 | 299 | 38% | 24 | 48 | 55% |
 
 \*Jogador de referência: nível mínimo da estrela, com o **equipamento esperado** da tabela do item 1 e gemas na média. A meta cai de 90% para 55% porque a 12★ é o desafio do fim; quem tem equipamento um degrau acima sobe uns 15 pontos. A simulação ajusta os números até bater nessas metas (como no Labirinto).
 
@@ -73,8 +73,8 @@ Cada habilidade abre numa estrela (a luta fica mais rica, não só mais forte). 
 
 | Abre em | Habilidade | O que faz |
 | --- | --- | --- |
-| 5★ | *Garra Dourada* | golpe sagrado básico, a cada rodada |
-| 5★ | *Escamas do Protetor* | a cada 4 rodadas ergue um Sobreescudo de 20% da vida; se **não for quebrado em 2 rodadas**, o que sobrou vira cura ⚙ |
+| 6★ | *Garra Dourada* | golpe sagrado básico, a cada rodada |
+| 6★ | *Escamas do Protetor* | a cada 4 rodadas ergue um Sobreescudo de 20% da vida; se **não for quebrado em 2 rodadas**, o que sobrou vira cura ⚙ |
 | 7★ | *Sopro Sagrado* | a cada 5 rodadas, ~220% de dano sagrado |
 | 9★ | *Tremor do Ancião* | a cada 6 rodadas, ~160% de dano de terra com Sangramento |
 | 11★ | *Despertar da Ancestralidade* | abaixo de 50% de vida: Mitigação +20% e as Escamas renovam a cada 3 rodadas ⚙ |
@@ -84,8 +84,8 @@ Cada habilidade abre numa estrela (a luta fica mais rica, não só mais forte). 
 
 | Abre em | Habilidade | O que faz |
 | --- | --- | --- |
-| 5★ | *Mordida Rubra* | golpe sombrio, cura ~15% do dano causado |
-| 5★ | *Devorar Essência* | a cada 4 rodadas remove o Sobreescudo e os bônus temporários do jogador e cura o mesmo valor ⚙ |
+| 6★ | *Mordida Rubra* | golpe sombrio, cura ~15% do dano causado |
+| 6★ | *Devorar Essência* | a cada 4 rodadas remove o Sobreescudo e os bônus temporários do jogador e cura o mesmo valor ⚙ |
 | 7★ | *Fome* | +3% de dano por rodada (até 15 acúmulos); some se o jogador causar um golpe de mais de 25% da vida dele ⚙ |
 | 9★ | *Chama Sombria* | a cada 5 rodadas, 3 golpes de ~80% (fogo e sombrio) com Maldição |
 | 11★ | *Coro das Almas* | abaixo de 50%: a cura do jogador cai 50% e cada Devorar rouba mais ⚙ |
@@ -95,14 +95,25 @@ Cada habilidade abre numa estrela (a luta fica mais rica, não só mais forte). 
 
 ## 3. Recompensas e economia
 
-### 3.1 Materiais
-Cada dragão tem **7 materiais, um por raridade** (Comum, Raro, Muito raro, Épico, Lendário, Mítico, Divino). São os mesmos em todas as estrelas: o que a estrela muda é a **chance**, e é isso que faz "subir de estrela" valer a pena. Nomes (proposta): **Kaldrun:** Escama de Ouro Gasta, Garra do Protetor, Presa Dourada, Olho do Ancião, Coração de Âmbar, Chifre Sagrado, **Essência Ancestral**. **Devorador:** Escama Carmesim, Garra Faminta, Presa Roxa, Olho de Brasa, Coração Voraz, Chifre da Fome, **Essência Devorada**.
+### 3.1 Materiais: 3 por raridade, 21 por dragão
+Cada dragão tem **7 raridades × 3 materiais = 21 materiais** (Comum, Raro, Muito raro, Épico, Lendário, Mítico, Divino). Os 3 de cada raridade são de **partes diferentes do dragão** (um de couro/escama, um de garra/presa, um de núcleo/essência), e cada peça de equipamento pede uma combinação deles (item 4.3). São os mesmos em todas as estrelas: o que a estrela muda é a **chance**, e é isso que faz "subir de estrela" valer a pena. Quando uma raridade sai, **sorteia um dos 3** (como o "um dos 5" dos materiais de mundo).
+
+Nomes (proposta; os do Mítico e do Divino carregam o tema):
+
+| Raridade | Kaldrun, o Protetor | Devorador de Essência |
+| --- | --- | --- |
+| Comum | Escama de Ouro Gasta · Garra Cega · Pó Dourado | Escama Carmesim · Garra Rubra · Cinza Faminta |
+| Raro | Escama Polida · Garra do Protetor · Brasa de Âmbar | Escama Rachada · Garra Faminta · Brasa Roxa |
+| Muito raro | Placa Ancestral · Presa Dourada · Lágrima de Sol | Placa Devorada · Presa Roxa · Lágrima de Sangue |
+| Épico | Couraça do Ancião · Olho do Ancião · Fragmento de Auréola | Couraça Voraz · Olho de Brasa · Fragmento de Eclipse |
+| Lendário | Escama Lendária de Kaldrun · Garra da Vigília · Coração de Âmbar | Escama Lendária do Devorador · Garra do Banquete · Coração Voraz |
+| Mítico | Escama Mítica da Aurora · Chifre Sagrado · Núcleo da Aurora | Escama Mítica do Eclipse · Chifre da Fome · Núcleo do Eclipse |
+| Divino | Escama Ancestral · Presa do Último Juramento · **Essência Ancestral** | Escama Devorada · Presa do Último Banquete · **Essência Devorada** |
 
 **Chance por vitória** (cada raridade sorteia à parte, como na Caçada; a Sorte do caçador soma; o Comum é garantido):
 
 | ★ | Comum | Raro | M. raro | Épico | Lendário | Mítico | Divino |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 5★ | 100% | 40% | 12% | 4% | 1% | 0,15% | 0,02% |
 | 6★ | 100% | 42% | 14% | 5% | 1,4% | 0,25% | 0,04% |
 | 7★ | 100% | 45% | 17% | 6,5% | 2% | 0,4% | 0,08% |
 | 8★ | 100% | 48% | 20% | 8,5% | 2,8% | 0,65% | 0,15% |
@@ -112,29 +123,29 @@ Cada dragão tem **7 materiais, um por raridade** (Comum, Raro, Muito raro, Épi
 | 12★ | 100% | 65% | 38% | 22% | 10% | 4% | **1%** |
 
 - **Quantidade por sorteio:** Comum 2 a 4; Raro a Lendário 1 a 3; **Mítico e Divino sempre 1.**
-- **Garantia (pity):** na 12★, a cada **80 vitórias sem Divino** a próxima dá um (contador por dragão); na 11★ e 12★, **40 sem Mítico** garantem um. Sem a garantia o 1% é pura sorte; com ela o Divino sai, na média, a cada ~65 vitórias.
-- **Alternativa de arte e economia:** se preferir sem garantia, é só tirar; o preço é o Divino depender de muita sorte.
+- **Garantia (pity), proposta:** na 12★, a cada **80 vitórias sem Divino** a próxima dá um (contador por dragão); na 11★ e 12★, **40 sem Mítico** garantem um. Sem a garantia o 1% é pura sorte; com ela o Divino sai, na média, a cada ~65 vitórias. É só tirar se preferir sem.
 
 ### 3.2 Outros ganhos por vitória
-| ★ | Fragmento do dragão | Ouro | XP |
+| ★ | Fragmento do dragão | Ouro (proposta, a calibrar) | XP |
 | --- | ---: | ---: | --- |
-| 5★ | 2 | 400 | 2,5% da base |
-| 6★ | 3 | 700 | 2,5% |
-| 7★ | 4 | 1.100 | 2,5% |
-| 8★ | 6 | 1.700 | 2,5% |
-| 9★ | 8 | 2.600 | 2,5% |
-| 10★ | 12 | 4.000 | 2,5% |
-| 11★ | 18 | 6.000 | 2,5% |
-| 12★ | 26 | 9.000 | 2,5% |
+| 6★ | 3 | 250 | 2,5% da base |
+| 7★ | 4 | 400 | 2,5% |
+| 8★ | 6 | 600 | 2,5% |
+| 9★ | 8 | 900 | 2,5% |
+| 10★ | 12 | 1.400 | 2,5% |
+| 11★ | 18 | 2.000 | 2,5% |
+| 12★ | 26 | 3.000 | 2,5% |
+
+(O ouro por vitória é menor que na proposta anterior: com 30 lutas por dia, o ouro das Caçadas viraria inflação. A simulação do ouro ajusta.)
 
 - **Fragmento do dragão** (um por dragão): entra no custo da Forja e na **Troca** (item 4.4).
-- **Primeira vitória em cada dificuldade e dragão (uma vez):** Diamantes 20, 30, 40, 60, 80, 120, 180, 300 (5★ a 12★), mais **1 Ticket do Desejo** a cada degrau a partir da 7★ (2 na 11★ e 3 na 12★). Vencer a **12★ dos dois dragões** dá o título **"Caçador de Dragões"**.
+- **Primeira vitória em cada dificuldade e dragão (uma vez):** Diamantes 30, 40, 60, 80, 120, 180 e 300 (6★ a 12★), mais **1 Ticket do Desejo** a cada degrau a partir da 8★ (2 na 11★ e 3 na 12★). Vencer a **12★ dos dois dragões** dá o título **"Caçador de Dragões"**.
 - **Primeira vitória do dia:** Fragmentos em dobro.
 
-### 3.3 Quanto isto rende (conta de cabeça, a simulação refaz)
-Um jogador que usa as 8 entradas diárias e a Varredura faz, por dia, 8 vitórias; na 12★ são 14 dias, ~112 vitórias, mais ~84 se comprar as 6 entradas extras diárias.
-- **Lendário:** na 9★ a 12★, vem em poucos dias. **Mítico:** ~4 sorteios bons na 11★ e 12★, o que fecha **um conjunto Mítico** de um dragão na temporada.
-- **Divino:** ~1,5 a 3 unidades na temporada. O Divino completo (6 peças com 1 Essência cada) de um dragão é **objetivo de mais de uma temporada**; é o topo e a razão de voltar. Se você quiser mais rápido, os botões são: unidades por peça, a garantia (80), o número de entradas.
+### 3.3 Quanto isto rende (conta de cabeça; a simulação refaz)
+Com **30 Entradas grátis por dia** e a Varredura, um jogador faz 30 vitórias por dia. Na 12★ são 14 dias: **~420 vitórias grátis** (e até ~840 comprando as 30 extras por dia).
+- **Lendário:** vem em poucos dias a partir da 9★. **Mítico:** na 11★ e 12★ são 2 a 4 por dia-útil de caça, o que fecha **vários conjuntos Míticos** na temporada.
+- **Divino (1% no 12★):** ~4 a 5 unidades grátis na temporada (com a garantia de 80, uns 5 a 6) e **10 a 12 comprando as extras**. O conjunto Divino completo de **um** dragão pede 13 unidades (item 4.3). Quem joga grátis chega a **arma Divina + 1 ou 2 peças**; quem compra as Entradas extras quase fecha o conjunto de **um** dragão; os dois dragões completos são meta de mais de uma temporada. Se for muito fácil ou difícil, os botões são: unidades por peça, a garantia (80) e o preço das Entradas.
 
 ## 4. Crafting: a Forja do Dragão
 
@@ -144,19 +155,20 @@ Para **cada dragão**: **6 armas** (uma por categoria: espada grande, katana, la
 ### 4.2 A regra de evolução (como você pediu)
 `peça da raridade anterior` + `materiais novos da raridade` + `Fragmentos` + `ouro` → `peça da raridade seguinte`. A peça anterior é **consumida**. A Comum nasce direto dos materiais. Os materiais de raridade inferior **não** são pedidos de novo.
 
-### 4.3 Receitas (unidades do material da raridade que se fabrica)
-Arma (peitoral e perneiras: ×1,5, arredondado para cima; elmo, luvas e botas: ×0,5, mínimo 1):
+### 4.3 Receitas
+Cada raridade tem 3 materiais (A, B e C, de partes diferentes do dragão). **Arma:** pede os 3, com mais do A. **Armadura:** cada peça pede o conjunto de materiais da sua parte do corpo (elmo: A e C; peitoral: A e B; luvas: B e C; perneiras: A e B; botas: B e C), nas quantidades abaixo (peitoral e perneiras ×1,5, arredondado para cima; elmo, luvas e botas ×0,5, mínimo 1 por material pedido; **no Mítico e no Divino não há ×1,5**: 1 de cada material pedido).
 
-| Fabricar | Material novo | Fragmentos | Ouro |
-| --- | ---: | ---: | ---: |
-| Comum | 8 | 10 | 1.000 |
-| Raro | 6 | 25 | 2.500 |
-| Muito raro | 4 | 60 | 6.000 |
-| Épico | 3 | 140 | 15.000 |
-| Lendário | 2 | 320 | 40.000 |
-| Mítico | 2 | 700 | 100.000 |
-| Divino | 1 | 1.400 | 250.000 |
+| Fabricar | Arma: A + B + C | Fragmentos | Ouro |
+| --- | --- | ---: | ---: |
+| Comum | 6 + 4 + 2 | 10 | 1.000 |
+| Raro | 4 + 3 + 2 | 25 | 2.500 |
+| Muito raro | 3 + 2 + 1 | 60 | 6.000 |
+| Épico | 2 + 2 + 1 | 140 | 15.000 |
+| Lendário | 2 + 1 + 1 | 320 | 40.000 |
+| Mítico | 1 + 1 + 1 | 700 | 100.000 |
+| Divino | **1 + 1 + 1** | 1.400 | 250.000 |
 
+- **Divino por dragão:** arma 3 unidades; elmo, luvas e botas 2 cada (1 + 1); peitoral e perneiras 2 cada (A e B, 1 de cada). Total ≈ **13 unidades** Divinas para o conjunto completo de um dragão (a Essência é a mais disputada). A conta do item 3.3 usa 13.
 - **Atributos por raridade:** os pontos sorteados seguem as faixas que já existem (Comum 1 a 9 … Mítico 101 a 150, Divino 151 a 220). O **dano fixo** da arma e o atributo fixo da armadura seguem a base da estrela equivalente: Comum 5★ (59), Raro 6★ (111), Muito raro 7★ (120), Épico 8★ (129), Lendário 9★ (141), Mítico 11★ (174), **Divino 12★ (204, +5%)**.
 - **Habilidades de armadura:** o conjunto soma 5 / 6 / 8 / 9 / 10 / 12 / 13 níveis de Comum a Divino (12 e 13 são os totais atuais do Mítico e do Divino).
 - **Customização:** Mítico até +20 e Divino até +40 pontos, como as outras (Bilhetes que já existem).
@@ -164,7 +176,7 @@ Arma (peitoral e perneiras: ×1,5, arredondado para cima; elmo, luvas e botas: �
 - **Bônus de conjunto:** **só no Divino**, igual aos outros conjuntos (2, 4, 5 e 6 peças; a 6ª é a passiva única do dragão, a arma Divina conta como a sexta peça).
 
 ### 4.4 A Troca de materiais (sumidouro e piso)
-Fragmentos compram material de Comum a Épico: 10, 30, 90 e 270 por unidade (limite de 30 trocas por dia para não anular a caçada). **Não** se compra Lendário, Mítico nem Divino. Isso tira a frustração das raridades baixas sem encostar no topo.
+Fragmentos compram material de Comum a Épico (qualquer um dos 3): 10, 30, 90 e 270 por unidade, limite de **100 trocas por dia** (com 30 lutas por dia o jogador junta muito Fragmento). **Não** se compra Lendário, Mítico nem Divino. Isso tira a frustração das raridades baixas sem encostar no topo.
 
 ### 4.5 A tela da Forja
 - À esquerda a lista das 11 peças do dragão com a raridade atual de cada uma (a sua melhor) e uma barrinha de 7 degraus.
@@ -227,27 +239,79 @@ Tudo isto é regra nova do motor (⚙): vão entrando uma de cada vez, com o gol
 ### 5.4 Possibilidades de build
 Kaldrun é **tanque e contra-ataque** (Sobreescudo, reflexo, regeneração; ótimo para o Cavaleiro e o Profeta). O Devorador é **dano acumulado e roubo de vida** (Bárbaro, Samurai e Feiticeiro). Misturar dá muita coisa: as habilidades de armadura se somam entre conjuntos, mas o **bônus de conjunto e a passiva única** exigem as seis peças do mesmo dragão, o que deixa a escolha entre "uma identidade completa" e "o melhor de cada".
 
-## 6. Artes: levantamento (só planejado; nada foi feito)
+## 6. Artes: levantamento completo (só planejado; nada foi feito)
 
-**Já existem e serão reaproveitadas (do Yuri):** a forma de cada dragão (parado e ataque), o cenário da temporada, o pergaminho, os botões e molduras da Torre e a arte de raridades atual.
+**O que já existe (do Yuri):** a figura parada de cada dragão (`dragao_ancestral_kaldrun_px` e `dragao_demoniaco_devorador_px`, com versão 4×), o cenário da temporada e o botão. **Isto não basta para o modo:** na luta o dragão precisa de folhas de animação (parado e ataque), a luta precisa de arena, e a tela precisa de interface própria. A lista abaixo é a de tudo o que falta.
 
-**Por código, sem arquivo novo:** estrelas ★, cartões de dificuldade, barras de chance, cadeado (já existe), contador regressivo, ticket de Entrada (SVG), moldura e halo por raridade (CSS, inclusive o halo do Divino), brilho das peças fabricadas, tinta por dragão (dourado e carmesim) nos materiais, efeitos de dano por elemento (já existem).
+**Por código (sem arquivo novo):** as estrelas ★, a contagem regressiva, o cadeado (já existe), as barras de chance, o halo por raridade e a **tinta por dragão** (dourado e carmesim) em painéis e molduras, o brilho das peças fabricadas, o ticket de Entrada (SVG) e os efeitos de dano por elemento (já existem).
 
-| # | Categoria | Arte | Onde usa | Arquivos |
-| ---: | --- | --- | --- | ---: |
-| A | Ícones de armas | 6 categorias × 2 dragões, **1 desenho por arma** (a raridade muda por moldura, halo e cor, por código) | Forja, mochila, ficha, luta | **12** |
-| B | Ícones de armaduras | 5 peças × 2 dragões, 1 desenho por peça | Forja, mochila, ficha | **10** |
-| C | Materiais | 7 formas (escama, garra, presa, olho, coração, chifre, essência), **uma só por raridade, tingida por código** em dourado ou carmesim | Forja, drops, mochila | **7** (ideal 14: um por dragão) |
-| D | Fragmentos | 1 ícone, tingido por dragão | custo da Forja, Troca | **1** |
-| E | Interface | **nenhuma**: reaproveita pergaminho, botões, cadeado e fundo da temporada (escurecido, com degradê do lado do dragão) | tela toda | 0 |
-| F | Ilustrações | **nenhuma obrigatória.** Opcional: 1 arte do conjunto completo de cada dragão (cabeçalho da Forja) | topo da Forja | 0 (ideal 2) |
-| G | Arena | reaproveita o cenário da temporada recortado (sem arquivo novo) | luta | 0 (ideal 1 arena por dragão) |
-| | | | **Mínimo** | **30** |
+### A. Dragões em combate (2 dragões)
+| Arte | Uso | Mínimo | Completo |
+| --- | --- | ---: | ---: |
+| Folha **parado** (8 quadros) | luta, cartão da dificuldade | 2 | 2 |
+| Folha **ataque** (12 quadros) | luta | 2 | 2 |
+| **Forma Enfurecida** (parado) | luta, abaixo de 50% e na Fúria | 0 (brilho vermelho por código) | 2 |
+| Retrato quadrado | ícone do dragão nas abas, cartão, Forja | 0 (recorte da figura que já existe) | 2 |
+| **Subtotal** | | **4** | **8** |
 
-- **Imagens dos equipamentos (preview):** a pré-visualização usa o próprio ícone ampliado com o halo da raridade; não há ilustração separada.
-- **Total mínimo: 30 arquivos** (12 + 10 + 7 + 1). Ideal, com variações por dragão nos materiais e as duas artes do conjunto: **34 a 38**.
-- **Como fazer:** os 22 ícones de equipamento e os materiais em pixel art, na perspectiva e no estilo das 40 armas do Grau II, **provisórios até você mandar a final** (regra do projeto). Se você tiver preferência por gerar as armas no ElevenLabs e pixelar com o codixel (como as 40 finais), é só dizer; nunca vídeo.
-- **Não há vídeo nem animação nova de monstro**: os dragões já têm.
+### B. Arenas
+| Arte | Uso | Mínimo | Completo |
+| --- | --- | ---: | ---: |
+| Arena do Kaldrun (vertical, capa + animação por código, como os mapas da 10★ a 12★) | luta | 1 | 1 |
+| Arena do Devorador | luta | 1 | 1 |
+| Variação por fase (50% e 25% da vida) | luta | 0 (escurece e tinge por código) | 2 |
+| **Subtotal** | | **2** | **4** |
+
+### C. Interface da tela das Caçadas
+| Arte | Uso | Mínimo | Completo |
+| --- | --- | ---: | ---: |
+| Cabeçalho da tela (placa com o nome, o dragão e as Entradas) | topo | 1 | 2 (um por dragão) |
+| Cartão da dificuldade (moldura que serve a aberto, bloqueado, vencido e selecionado, trocando por código) | escada de 7 degraus | 1 | 2 |
+| Abas Caçar / Forja do Dragão (acesa e apagada) | topo | 2 | 4 |
+| Painel da Forja (moldura da lista, da prévia e da receita) | Forja | 1 | 2 |
+| Seletor dos dois dragões (placa acesa e apagada) | topo | 2 | 4 |
+| Selo de vitória e selo de "Varredura" | cartões | 2 | 2 |
+| Ícone de **Entrada** | custo da luta | 1 | 1 |
+| Ícone de **Fragmento** | custo da Forja | 1 | 2 |
+| Barra de garantia (Divino e Mítico) | cartão da 11★ e 12★ | 0 (por código) | 1 |
+| **Subtotal** | | **11** | **20** |
+
+### D. Equipamentos (a mesma regra do Grau II: 1 desenho por peça, a raridade é moldura e halo por código)
+| Arte | Uso | Mínimo | Completo |
+| --- | --- | ---: | ---: |
+| Armas: 6 categorias × 2 dragões | Forja, mochila, ficha, luta | 12 | 12 |
+| Armaduras: 5 peças × 2 dragões | Forja, mochila, ficha | 10 | 10 |
+| **Ilustração do conjunto completo** (cabeçalho da Forja e prévia) | Forja | 0 | 2 |
+| **Subtotal** | | **22** | **24** |
+
+### E. Materiais (21 por dragão, 42 no total)
+| Arte | Mínimo | Completo |
+| --- | ---: | ---: |
+| 3 formas por dragão (couro/escama, garra/presa, núcleo/essência), tingidas por **raridade e por dragão por código** | 6 | |
+| 42 ícones próprios, gerados de 6 desenhos-base por troca de paleta (`base` + `swap` do pxl) e detalhe extra no Mítico e no Divino | | 42 |
+| **Subtotal** | **6** | **42** |
+
+### F. Efeitos das habilidades na luta
+| Arte | Uso | Mínimo | Completo |
+| --- | --- | ---: | ---: |
+| Escamas / Muralha de Kaldrun | Sobreescudo e Juramento Final | 0 (brilho por código) | 2 |
+| Devorar / Fome / Banquete do Devorador | Devorar Essência, Fome e Banquete | 0 (brilho por código) | 3 |
+| **Subtotal** | | **0** | **5** |
+
+### Totais
+| | Mínimo | Completo |
+| --- | ---: | ---: |
+| Dragões | 4 | 8 |
+| Arenas | 2 | 4 |
+| Interface | 11 | 20 |
+| Equipamentos | 22 | 24 |
+| Materiais | 6 | 42 |
+| Efeitos | 0 | 5 |
+| **Total** | **45** | **103** |
+
+- **Recomendação:** começar pelo mínimo (45) e subir só o que o jogador sente: o primeiro a subir é o conjunto dos Materiais para 42 (é o que o jogador mais vê na Forja e nos drops), depois a Forma Enfurecida.
+- **Quem faz:** as folhas dos dragões e as arenas são a sua arte (como os monstros e mapas do Grau II); a interface, os ícones de equipamento, de material e de Fragmento e Entrada eu faço como **provisórios** (pixel art por código, em `scripts/arte/`), até você mandar as finais. Se você preferir gerar as armas no ElevenLabs e pixelar com o codixel (como as 40 do Grau II), é só dizer; nunca vídeo.
+- **Ordem de pedido sugerida a você:** (1) as folhas parado e ataque dos dois dragões; (2) as duas arenas.
 
 ## 7. Como implementar (depois da sua aprovação)
 
@@ -262,13 +326,12 @@ Kaldrun é **tanque e contra-ataque** (Sobreescudo, reflexo, regeneração; óti
 | F7 | Simulação de balanço (6 classes, 20 dias) e ajuste dos números |
 | F8 | Arte final (a que você mandar), documentos e .docx |
 
-## 8. Decisões que preciso de você
-1. **8 dificuldades com a 5★ e a 6★ abrindo juntas** (como proposto), ou 7 sem a 5★?
-2. **Entradas:** 8 por dia (guardam até 24), extra por 15 Diamantes (até 6/dia)? Menos ou mais?
-3. **Garantia** (Divino em 80 vitórias na 12★; Mítico em 40) ou sem garantia?
-4. **Varredura** liberada depois de vencer com mais de 50% da vida?
-5. **Quantas peças Divinas** por temporada você quer que um jogador médio alcance (hoje, 1 a 3)?
-6. **Fim da temporada:** os equipamentos e materiais ficam; Entradas e Fragmentos somem. Pode?
-7. **Quantos materiais por dragão:** 7 (proposto) ou materiais diferentes por estrela?
-8. **Arte:** o mínimo (30) ou o ideal? E as armas no ElevenLabs ou pixel art por código?
-9. **Nome:** "Escama de Ouro Gasta", "Essência Ancestral", "Essência Devorada" e os nomes das peças são provisórios. O ancestral é mesmo **Kaldrun**?
+## 8. Decisões que ainda preciso de você
+Respondidas em 17/12/2026: começa na 6★; 30 Entradas grátis e 30 compradas por 5 Diamantes; Varredura; 3 materiais por raridade.
+1. **Acúmulo de Entradas:** as 30 grátis guardam até 90 (3 dias)? Ou não acumulam?
+2. **Garantia:** Divino em 80 vitórias na 12★ e Mítico em 40 na 11★ e 12★, ou sem garantia?
+3. **Divino:** o jogador grátis chega a arma + 1 ou 2 peças Divinas por temporada, e quem compra Entradas quase fecha o conjunto de um dragão (13 unidades): está no ponto, ou quer mais fácil?
+4. **Fim da temporada:** equipamentos e materiais ficam; Entradas e Fragmentos somem. Pode?
+5. **Ouro por vitória** menor (250 a 3.000) por causa das 30 lutas por dia: ok?
+6. **Artes:** começo pelo mínimo (45 arquivos) e você me manda as folhas dos dragões e as arenas? Ou você prefere que eu faça tudo provisório primeiro?
+7. **Nomes:** os 42 materiais, as peças e as habilidades são provisórios. O ancestral é mesmo **Kaldrun**?
