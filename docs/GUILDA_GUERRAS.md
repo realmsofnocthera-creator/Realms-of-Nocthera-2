@@ -1,5 +1,7 @@
 # Guerras de guilda e domínio de territórios
 
+**Confirmado pelo Yuri em 19/12/2026:** os 8 nomes, a nota por membro, os níveis de guilda por território e a Guarnição estão aprovados. O prêmio do 1º é **1 baú de emblema conforme o território** (sem Cartas Míticas). A guerra continua sendo **PvP entre os membros** das guildas (seção 5).
+
 **v2, 19/12/2026 · proposta do Claude com as respostas do Yuri aplicadas; números a confirmar.** Nada disto está no código. Vem da tabela de níveis da guilda (21/10/2026): o nível 5, **Proeminente**, desbloqueia "Guerras de guilda e domínio de territórios".
 
 ## 0. Respostas do Yuri já aplicadas (19/12/2026)
@@ -9,7 +11,7 @@
 3. **3 ataques por membro,** sem compra de extras.
 4. **Prêmios na escala do Chefe de guildas:** aprovada.
 5. **Territórios do Modo História: 8 no total**, cada um com seu bônus e sua dificuldade (quanto mais difícil, maior o bônus).
-6. **Sem Brasão.** O 1º lugar de cada território leva **3 baús de Carta da Alma Mítica**.
+6. **Sem Brasão.** O 1º lugar de cada território leva **1 baú de emblema, de raridade conforme o território** (resposta de 19/12, que trocou os 3 baús de Carta Mítica).
 7. **Calendário:** inscrição na **quarta**, batalha no **sábado**. A guilda se inscreve **num território**, e **todas as guildas inscritas no mesmo território lutam entre si**; a que fizer mais pontos leva o território e fica com o bônus.
 
 ## 1. A ideia em uma frase
@@ -72,6 +74,8 @@ Cada território tem uma **Guarnição**: 20 defensores NPC que **todas as guild
 
 ## 5. Como se luta
 
+**É PvP de verdade entre os membros:** cada ataque é de um jogador contra a ficha de um **jogador de outra guilda** (assíncrono, como a Arena: o defensor não precisa estar online). A Guarnição de NPCs é só um adversário extra do lugar, para a dificuldade e para os pontos mínimos.
+
 - O jogador abre o território em que a guilda dele está, vê a lista de adversários (membros das **outras** guildas inscritas, mais a Guarnição), com nível, classe e poder, e escolhe quem atacar. Luta pelo motor da Arena (`resolverCombatePvp`), com replay.
 - **3 ataques por membro** no sábado. Não se pode atacar a própria guilda.
 - **Ficha congelada:** a ficha de cada lutador é gravada **na primeira vez que ele ataca ou é atacado** no sábado, e vale daí até o fim da batalha, para ataque e defesa. Trocar equipamento depois não muda nada.
@@ -93,19 +97,23 @@ Cada território tem uma **Guarnição**: 20 defensores NPC que **todas as guild
 
 Cada participante (quem fez pelo menos 1 ataque) resgata o prêmio da **posição da guilda no território**. Os valores usam a escala do Chefe de guildas (1.500 a 20.000 de ouro; 300 a 3.000 de XP de guilda) e crescem com a dificuldade do território: **× (1 + 0,1 × (dificuldade − 1))**, de ×1,0 no 1º até ×1,7 no 8º.
 
-| Posição no território | Ouro por membro | XP de guilda (uma vez) | Baús de emblemas por membro | Cartas da Alma |
-| --- | ---: | ---: | --- | --- |
-| **1º (conquista o território)** | 6.000 | 2.500 | 2 Épicos | **3 baús de Carta da Alma Mítica** |
-| 2º | 4.000 | 1.500 | 1 Épico | 1 baú de Carta da Alma Lendária |
-| 3º | 3.000 | 1.000 | 1 Muito raro | |
-| Demais | 2.500 | 800 | | |
+| Posição no território | Ouro por membro | XP de guilda (uma vez) | Baú de emblema por membro |
+| --- | ---: | ---: | --- |
+| **1º (conquista o território)** | 6.000 | 2.500 | **1 baú, raridade do território** (tabela abaixo) |
+| 2º | 4.000 | 1.500 | 1 baú, uma raridade abaixo |
+| 3º | 3.000 | 1.000 | |
+| Demais | 2.500 | 800 | |
 
-- Os valores da tabela são os do **território 1**; multiplique pela fórmula acima nos outros.
+Raridade do baú do 1º lugar (**proposta**, sobe com a dificuldade):
+
+| Território | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baú de emblema | Raro | Raro | Muito raro | Muito raro | Épico | Épico | Lendário | Mítico |
+
+- Os valores de ouro e XP são os do **território 1**; multiplique pela fórmula acima nos outros.
 - **Melhor atacante** de cada guilda (mais pontos; desempate pelos ataques): **+20 Diamantes**.
 - Quem não atacou nenhuma vez não resgata nada: a guerra é de quem luta.
 - Entra pelo **Correio**, e o XP de guilda entra uma vez só, no primeiro resgate, como no Chefe de guildas.
-
-> **Atenção:** 3 baús de Carta da Alma Mítica **por membro** é muito: com guildas de até 50 membros e 8 territórios, podem sair até 1.200 cartas Míticas por semana (8 territórios × 50 membros × 3). Hoje o Chefe de guildas dá 1 carta Mítica por membro só ao 1º lugar. Como você pediu, deixei por membro; recomendo **simular a economia de Cartas** antes de valer. Alternativas se pesar: 3 baús para a **guilda** (o Líder reparte), ou 1 baú por membro e 3 para o melhor atacante.
 
 ## 7. Defesas contra abuso
 
@@ -135,7 +143,7 @@ Não há agendador no projeto; tudo é **por demanda**, como o Chefe de guildas 
 1. **F1 regras e testes** (territórios, calendário, pontuação, nota, prêmios).
 2. **F2 servidor** (inscrição, ficha congelada, ataque, resultado, bônus).
 3. **F3 tela "Sala de Guerra"** dentro da guilda: mapa dos 8 territórios, inscrição, placar ao vivo, lista de adversários, replay, prêmios (com prévia e prints).
-4. **F4 painel do Mestre e simulação** (Guarnição, mínimos e a economia das Cartas Míticas).
+4. **F4 painel do Mestre e simulação** (Guarnição, mínimos e a economia dos baús de emblema).
 5. **F5 documento final e ajustes.**
 
 ### Artes (para o Yuri decidir quem faz)
@@ -156,7 +164,7 @@ Não há agendador no projeto; tudo é **por demanda**, como o Chefe de guildas 
 ## 10. Perguntas para o Yuri
 
 1. Os **8 nomes** sugeridos servem? Quer outros, ou ligar cada Território a um capítulo da história?
-2. Os **3 baús de Carta Mítica**: por membro, por guilda, ou outro formato? (veja o aviso da seção 6)
+2. A raridade do baú de emblema por território (tabela da seção 6) está boa?
 3. A **nota por membro** (e não pontos brutos) está ok?
 4. Os **níveis de guilda** por território (5 a 8) estão ok? Isso ocupa os níveis 6 a 8.
 5. A **Guarnição**: aceita como a "dificuldade" de cada território?
