@@ -214,3 +214,13 @@ export const PRECO_DA_TROCA: Readonly<Partial<Record<RaridadeArma, number>>> = {
 export const LIMITE_DA_TROCA_POR_DIA = 100;
 
 export const TITULO_CACADOR_DE_DRAGOES = 'cacador-de-dragoes';
+
+/** O Ticket do Desejo (a primeira vitória a partir da 8★ dá um). Guardado no inventário até o gacha da temporada ficar pronto. */
+export const ID_TICKET_DO_DESEJO = 'ticket-do-desejo';
+
+/** Nome dos itens do modo que não são materiais (Fragmentos e o Ticket), para o inventário e as mensagens. */
+export const NOME_DO_ITEM_DE_DRAGAO: Readonly<Record<string, string>> = {
+  [FRAGMENTOS_DOS_DRAGOES.kaldrun.id]: FRAGMENTOS_DOS_DRAGOES.kaldrun.nome,
+  [FRAGMENTOS_DOS_DRAGOES['devorador-de-essencia'].id]: FRAGMENTOS_DOS_DRAGOES['devorador-de-essencia'].nome,
+  [ID_TICKET_DO_DESEJO]: 'Ticket do Desejo',
+};

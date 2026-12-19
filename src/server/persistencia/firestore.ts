@@ -427,6 +427,9 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(data.labirinto && typeof data.labirinto === 'object' && typeof (data.labirinto as Record<string, unknown>).dia === 'string'
       ? { labirinto: data.labirinto as NonNullable<CharacterDocument['labirinto']> }
       : {}),
+    ...(data.dragoes && typeof data.dragoes === 'object' && typeof (data.dragoes as Record<string, unknown>).dia === 'string'
+      ? { dragoes: data.dragoes as NonNullable<CharacterDocument['dragoes']> }
+      : {}),
     ...(data.poco && typeof data.poco === 'object' && typeof (data.poco as Record<string, unknown>).dia === 'string'
       ? { poco: data.poco as NonNullable<CharacterDocument['poco']> }
       : {}),
@@ -555,6 +558,7 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     cacadaChavesVencidas: char.cacadaChavesVencidas ?? [],
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),
     ...(char.labirinto ? { labirinto: char.labirinto } : {}),
+    ...(char.dragoes ? { dragoes: char.dragoes } : {}),
     ...(char.poco ? { poco: char.poco } : {}),
     ...(char.runas ? { runas: char.runas } : {}),
     ...(char.batalhaSangrentaVencidas ? { batalhaSangrentaVencidas: char.batalhaSangrentaVencidas } : {}),

@@ -21,6 +21,7 @@ export const TITULOS: readonly TituloDefinition[] = [
   { id: 'mestre-guerreiro', nome: 'Mestre Guerreiro', origem: 'Conquista Provação do Guerreiro, 5º degrau' },
   { id: 'sanguinario', nome: 'Sanguinário', origem: 'Conquista Batalha Sangrenta, 5º degrau' },
   { id: 'provado-em-equipe', nome: 'Provado em Equipe', origem: 'Conquista Teste de Equipe, 5º degrau' },
+  { id: 'cacador-de-dragoes', nome: 'Caçador de Dragões', origem: 'Vencer a 12★ dos dois Dragões da Temporada 0' },
   { id: 'cacador-de-soberanos', nome: 'Caçador de Soberanos', origem: 'Conquista Chefe Mundial, 5º degrau' },
   { id: 'mestre-ferreiro', nome: 'Mestre Ferreiro', origem: 'Conquista Forja, 5º degrau' },
   { id: 'explorador-incansavel', nome: 'Explorador Incansável', origem: 'Conquista Expedição, 5º degrau' },

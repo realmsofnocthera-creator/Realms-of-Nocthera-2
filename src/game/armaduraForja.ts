@@ -51,6 +51,7 @@ export const MAX_ARMADURAS_POR_PERSONAGEM = 300;
 export type MotivoBloqueioArmadura =
   | 'pecaInvalida'
   | 'pecaDesativada'
+  | 'pecaAnteriorAusente'
   | 'materiaisInsuficientes'
   | 'ouroInsuficiente'
   | 'limiteDeArmaduras'
@@ -62,6 +63,7 @@ export type MotivoBloqueioArmadura =
 export const MENSAGEM_BLOQUEIO_ARMADURA: Readonly<Record<MotivoBloqueioArmadura, string>> = {
   pecaInvalida: 'Peça de armadura inválida.',
   pecaDesativada: 'Esta peça não está disponível para fabricação no momento.',
+  pecaAnteriorAusente: 'Esta peça evolui a anterior: escolha a peça anterior do mesmo espaço.',
   materiaisInsuficientes: 'Materiais insuficientes para esta receita.',
   ouroInsuficiente: 'Ouro insuficiente.',
   limiteDeArmaduras: `Você já tem ${MAX_ARMADURAS_POR_PERSONAGEM} peças de armadura. Libere espaço para fabricar outra.`,
@@ -89,12 +91,20 @@ export function nivelDaArmadura(a: Pick<ArmaduraPersonagem, 'xp'>): number {
 export function planejarFabricacaoArmadura(
   estado: EstadoArmaduras,
   pecaId: unknown,
-  amb: Ambiente
+  amb: Ambiente,
+  /** Só nas peças que evoluem (Forja do Dragão): a peça anterior, consumida. */
+  armaduraAnteriorId?: unknown
 ): ResultadoArmadura<PlanoComCusto> {
   const peca = buscarNoMapa(PECAS_ARMADURA_MAP, pecaId);
   if (!peca) return { ok: false, motivo: 'pecaInvalida' };
   if (pecaDesativada(peca.id)) return { ok: false, motivo: 'pecaDesativada' };
-  if (estado.armaduras.length >= MAX_ARMADURAS_POR_PERSONAGEM + (estado.espacosExtras ?? 0)) return { ok: false, motivo: 'limiteDeArmaduras' };
+  let anterior: ArmaduraPersonagem | undefined;
+  if (peca.consome) {
+    anterior = estado.armaduras.find((a) => a.id === armaduraAnteriorId);
+    if (!anterior || anterior.pecaId !== peca.consome) return { ok: false, motivo: 'pecaAnteriorAusente' };
+  } else if (estado.armaduras.length >= MAX_ARMADURAS_POR_PERSONAGEM + (estado.espacosExtras ?? 0)) {
+    return { ok: false, motivo: 'limiteDeArmaduras' };
+  }
 
   const custo = custoDaReceita(peca.receita);
   const inventario = pagarCusto(estado.inventario, custo);
@@ -110,7 +120,7 @@ export function planejarFabricacaoArmadura(
     xp: 0,
     criadaEm: amb.agora,
   };
-  return { ok: true, inventario, ouroGasto: custo.ouro, armaduras: [...estado.armaduras, armadura], armadura, peca };
+  return { ok: true, inventario, ouroGasto: custo.ouro, armaduras: [...estado.armaduras.filter((a) => a.id !== anterior?.id), armadura], armadura, peca };
 }
 
 /** Reforjar: sorteia de novo os pontos (mantém o tipo), pagando parte da receita, como nas armas. */

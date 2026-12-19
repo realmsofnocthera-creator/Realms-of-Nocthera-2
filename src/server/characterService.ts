@@ -136,6 +136,7 @@ import {
 } from '@/game/guerreiro';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import type { RegistroDoLabirinto } from '@/game/labirinto';
+import type { RegistroDosDragoes } from '@/game/cacadaDosDragoes';
 import type { RegistroDoPoco } from '@/game/poco';
 import type { RunasDoPersonagem } from '@/rules/runas';
 import { MENSAGEM_BLOQUEIO_RECICLAGEM, planejarReciclagemArma, planejarReciclagemArmadura } from '@/game/reciclagem';
@@ -257,6 +258,8 @@ export interface CharacterDocument {
   labirinto?: RegistroDoLabirinto;
   /** Poço sem Fundo: o melhor do dia, as corridas feitas e a corrida em andamento (ou a última). */
   poco?: RegistroDoPoco;
+  /** Caçadas dos Dragões (Temporada 0): Entradas, dificuldades vencidas, Varredura, garantia e Troca. */
+  dragoes?: RegistroDosDragoes;
   /** Runas de Habilidade: as que o personagem tem (com a raridade) e as equipadas, 1 por habilidade. */
   runas?: RunasDoPersonagem;
   /** Batalha Sangrenta: dificuldades já vencidas (cada uma abre ao vencer a anterior). */
@@ -635,6 +638,7 @@ function mesclarPersonagem(
     cacadaChavesVencidas: updates.cacadaChavesVencidas ?? current.cacadaChavesVencidas ?? [],
     ...((updates.batalhaSangrenta ?? current.batalhaSangrenta) ? { batalhaSangrenta: updates.batalhaSangrenta ?? current.batalhaSangrenta } : {}),
     ...((updates.labirinto ?? current.labirinto) ? { labirinto: updates.labirinto ?? current.labirinto } : {}),
+    ...((updates.dragoes ?? current.dragoes) ? { dragoes: updates.dragoes ?? current.dragoes } : {}),
     ...((updates.poco ?? current.poco) ? { poco: updates.poco ?? current.poco } : {}),
     ...((updates.runas ?? current.runas) ? { runas: updates.runas ?? current.runas } : {}),
     ...((updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas) ? { batalhaSangrentaVencidas: updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas } : {}),
@@ -1743,7 +1747,7 @@ export function bonusDeXpEOuro(c: Pick<CharacterDocument, 'gastoReal' | 'passes'
 /** O desconto (%) dos Passes na Loja e na Forja. */
 export const descontoDosPasses = (c: Pick<CharacterDocument, 'passes'>, agora = new Date()) => bonusDosPasses(c.passes, diaDeBrasilia(agora)).desconto;
 
-function aplicarResultadoCombateEm(
+export function aplicarResultadoCombateEm(
   ctx: ContextoTransacao,
   current: CharacterDocument,
   resultado: ResultadoCombate,
@@ -3091,7 +3095,7 @@ function estadoArmaduras(char: CharacterDocument): EstadoArmaduras {
 }
 
 /** Fabrica uma peça de armadura: paga a receita e sorteia o atributo. Tudo numa transação. */
-export async function fabricarArmadura(uid: string, pecaId: unknown, opcoes: OpcoesForja = {}): Promise<RespostaArmadura> {
+export async function fabricarArmadura(uid: string, pecaId: unknown, opcoes: OpcoesForja = {}, armaduraAnteriorId?: unknown): Promise<RespostaArmadura> {
   await exigirSistemaLigado(uid, 'forja');
   return repositorio.executarTransacao('armaduraFabricar', async (ctx) => {
     const current = await carregarPersonagem(ctx, uid);
@@ -3099,7 +3103,7 @@ export async function fabricarArmadura(uid: string, pecaId: unknown, opcoes: Opc
       aleatorio: opcoes.aleatorio ?? aleatorioDoServidor,
       novoId: randomUUID,
       agora: new Date().toISOString(),
-    });
+    }, armaduraAnteriorId);
     if (!plano.ok) throw new Error(MENSAGEM_BLOQUEIO_ARMADURA[plano.motivo]);
     const { inventario, ouroGasto: ouroDaMaestria } = descontoDaForja(current.maestrias, current.inventario ?? {}, plano);
     const ouroGasto = comDescontoDoPasse(ouroDaMaestria, descontoDosPasses(current));
