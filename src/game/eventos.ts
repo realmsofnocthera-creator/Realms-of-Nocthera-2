@@ -1,6 +1,7 @@
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import {
   CRESCIMENTOS,
+  DIAS_PARA_USAR_CODIGO,
   ESPERA_DO_SEGUIR_MS,
   type CondicaoDeMissao,
   type DefinicaoDoCrescimento,
@@ -11,6 +12,18 @@ import {
 export interface RegistroDosEventos {
   /** Dias das missões já resgatadas, por evento, e se a recompensa final saiu. */
   crescimento?: Partial<Record<'crescimento7' | 'crescimento14', { dias: number[]; final?: boolean }>>;
+  recrutamento?: {
+    /** O código do jogador (a conta dona dele fica em recrutamento/codigo-<código>). */
+    codigo?: string;
+    /** Quantos recrutou, no total. */
+    recrutados?: number;
+    /** Marcos (número de recrutados) já resgatados. */
+    marcos?: number[];
+    /** O código que ele usou (só uma vez na vida). */
+    usou?: string;
+    /** Meses (AAAA-MM) cujo prêmio do pódio já foi resgatado. */
+    podios?: string[];
+  };
   seguir?: { abriu?: Partial<Record<RedeDoSeguir, string>>; resgatadas?: RedeDoSeguir[] };
 }
 
@@ -81,4 +94,34 @@ export function podeResgatarSeguir(registro: RegistroDosEventos | undefined, red
   const abriu = registro?.seguir?.abriu?.[rede];
   if (!abriu) return 'nao-abriu';
   return agora.getTime() - Date.parse(abriu) >= ESPERA_DO_SEGUIR_MS ? 'ok' : 'cedo';
+}
+
+// ───────────────────────── Recrutamento ─────────────────────────
+export interface EntradaDoPodio {
+  uid: string;
+  nome: string;
+  recrutados: number;
+  /** Quando chegou ao número atual (desempate: quem chegou antes fica na frente). */
+  em: string;
+}
+
+/** O mês em Brasília, "AAAA-MM". */
+export const mesDeBrasilia = (agora: Date): string => diaDeBrasilia(agora).slice(0, 7);
+
+export function mesAnterior(mes: string): string {
+  const [a, m] = mes.split('-').map(Number);
+  return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, '0')}`;
+}
+
+/** O pódio ordenado: mais recrutados primeiro; empate fica com quem chegou antes. */
+export function ordenarPodio(entradas: EntradaDoPodio[]): EntradaDoPodio[] {
+  return [...entradas].sort((a, b) => b.recrutados - a.recrutados || a.em.localeCompare(b.em) || a.uid.localeCompare(b.uid));
+}
+
+/** Pode usar o código de outro jogador? Só conta nova (primeiros dias), uma vez na vida e nunca o próprio. */
+export function podeUsarCodigo(c: { criadoEm: string; eventos?: RegistroDosEventos }, ehProprio: boolean, agora: Date): 'ok' | 'ja-usou' | 'proprio' | 'conta-antiga' {
+  if (c.eventos?.recrutamento?.usou) return 'ja-usou';
+  if (ehProprio) return 'proprio';
+  if (diaDaConta(c.criadoEm, agora) > DIAS_PARA_USAR_CODIGO) return 'conta-antiga';
+  return 'ok';
 }

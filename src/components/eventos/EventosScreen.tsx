@@ -20,6 +20,7 @@ const BANNER: Record<IdDoEvento, string> = {
 
 const DESTINO: Partial<Record<IdDoEvento, string>> = {
   seguir: '/eventos/seguir',
+  recrutamento: '/eventos/recrutamento',
   crescimento7: '/eventos/crescimento?e=7',
   crescimento14: '/eventos/crescimento?e=14',
 };

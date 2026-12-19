@@ -7,6 +7,8 @@ import { ehDragao } from '@/rules/cacadaDosDragoes';
 import { DragoesScreen } from '@/components/dragoes/DragoesScreen';
 import { EventosScreen } from '@/components/eventos/EventosScreen';
 import { CrescimentoScreen } from '@/components/eventos/CrescimentoScreen';
+import { RecrutamentoScreen } from '@/components/eventos/RecrutamentoScreen';
+import { MARCOS_DO_RECRUTAMENTO, PREMIOS_DO_PODIO, RECOMPENSA_DE_QUEM_ENTRA, RECOMPENSA_POR_RECRUTADO } from '@/rules/eventos';
 import { SeguirScreen } from '@/components/eventos/SeguirScreen';
 import { situacoesDoCrescimento } from '@/game/eventos';
 import { REDES_DO_SEGUIR, REDES_DO_SEGUIR_INFO, EVENTOS } from '@/rules/eventos';
@@ -242,6 +244,26 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     const meus = (opcoes.cosmeticos ?? '').split(',').filter(Boolean);
     const c = heroi({ nivel: 45, cosmeticos: meus, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
     return <Moldura><PersonalizarPerfil personagem={c} abaInicial="moldura" aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
+  }
+  if (cena === 'eventos-recrutamento') {
+    // o Recrutamento sem login: recrutados=<n> (quantos já recrutou), uso=ok|ja-usou|conta-antiga, passado=1 (ficou no pódio do mês anterior)
+    const n = Number(opcoes.recrutados ?? 7);
+    const c = heroi({});
+    const reg = { codigo: 'NOCT-7F3K-A9X2' };
+    const podio = [['Sir Valdric', 41], ['Morgana_Real', 33], ['Kael o Sombrio', 27], ['Lyra', 19], ['Thorn', 14], ['Você', n], ['Dragão Lento', 3]]
+      .sort((a, b) => (b[1] as number) - (a[1] as number)).map((e, i) => ({ posicao: i + 1, nome: String(e[0]), recrutados: Number(e[1]), voce: e[0] === 'Você' }));
+    const minha = podio.find((e) => e.voce);
+    const dados = {
+      character: c, mensagens: [],
+      recrutamento: {
+        codigo: reg.codigo, recrutados: n, uso: (opcoes.uso ?? 'ok') as 'ok' | 'ja-usou' | 'conta-antiga', diasParaUsar: 7,
+        recompensaDeQuemEntra: RECOMPENSA_DE_QUEM_ENTRA, recompensaPorRecrutado: RECOMPENSA_POR_RECRUTADO,
+        marcos: MARCOS_DO_RECRUTAMENTO.map((m) => ({ ...m, estado: (n >= m.recrutados ? (m.recrutados === 5 && opcoes.passado ? 'resgatado' : 'pronto') : 'bloqueado') as 'bloqueado' | 'pronto' | 'resgatado' })),
+        mes: '2026-12', podio, minhaPosicao: minha?.posicao ?? null, meusNoMes: n, premiosDoPodio: PREMIOS_DO_PODIO,
+        premioDoMesPassado: opcoes.passado ? { mes: '2026-11', posicao: 2, recompensa: PREMIOS_DO_PODIO[1], estado: 'pronto' as const } : null,
+      },
+    };
+    return <RecrutamentoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} />;
   }
   if (cena === 'eventos' || cena === 'eventos-crescimento' || cena === 'eventos-seguir') {
     // os Eventos sem login: dia=<1-14> (dia da conta), tudo=1 (cumpriu todas as missões), resgatadas=<n> (quantos dias já resgatados), seguidas=<redes separadas por vírgula>, abertas=<redes>, e=7|14

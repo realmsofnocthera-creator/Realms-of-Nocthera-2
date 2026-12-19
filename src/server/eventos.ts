@@ -34,6 +34,14 @@ export const MENSAGENS_DE_EVENTOS = {
   finalBloqueada: 'Resgate as 7 missões antes da recompensa final.',
   rede: 'Rede inválida.',
   semAbrir: 'Abra a página da rede e siga antes de resgatar.',
+  acao: 'Ação inválida.',
+  codigoInvalido: 'Código inválido.',
+  codigoJaUsou: 'Você já usou o código de um amigo.',
+  codigoProprio: 'Você não pode usar o seu próprio código.',
+  codigoContaAntiga: 'O código só vale para contas novas, nos primeiros dias.',
+  marco: 'Marco inválido.',
+  marcoBloqueado: 'Você ainda não recrutou o bastante para este marco.',
+  semPodio: 'Você não ficou entre os 3 primeiros do mês passado.',
   cedo: 'Aguarde alguns segundos depois de abrir a página e tente de novo.',
 } as const;
 
@@ -81,6 +89,8 @@ export function construirVisaoDosEventos(c: CharacterDocument, agora: Date): Vis
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: cresc.terminaEm, novo: cresc.missoes.some((m) => m.estado === 'pronta') || cresc.final === 'pronta' });
     } else if (e.id === 'seguir') {
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: seguir.some((r) => r.estado !== 'resgatada') });
+    } else if (e.id === 'recrutamento') {
+      eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: false });
     } else {
       eventos.push({ id: e.id, nome: e.nome, situacao: 'em-breve', terminaEm: null, novo: false });
     }

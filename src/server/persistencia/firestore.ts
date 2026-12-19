@@ -697,6 +697,7 @@ class ContextoFirestore implements ContextoTransacao {
   /** Como cada personagem estava no banco antes desta transação (para fechar o extrato, 6.5-3). */
   private lidos = new Map<string, CharacterDocument | null>();
   private cadastrosDaRede = new Map<string, CadastrosDaRede>();
+  private recrutamento = new Map<string, Record<string, unknown>>();
   private historias = new Map<string, EstadoDaHistoria>();
   /** null = apagar. */
   private anuncios = new Map<string, AnuncioDoMercado | null>();
@@ -815,6 +816,17 @@ class ContextoFirestore implements ContextoTransacao {
     if (pendente) return structuredClone(pendente);
     const snap = await this.tx.get(this.db.collection('cadastrosDaRede').doc(marca));
     return snap.exists ? cadastrosDaRedeDoDocumento(marca, snap.data()) : null;
+  }
+
+  async lerRecrutamento(id: string): Promise<Record<string, unknown> | null> {
+    const pendente = this.recrutamento.get(id);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('recrutamento').doc(id));
+    return snap.exists ? (snap.data() as Record<string, unknown>) : null;
+  }
+
+  gravarRecrutamento(id: string, dados: Record<string, unknown>): void {
+    this.recrutamento.set(id, structuredClone(dados));
   }
 
   async lerHistoria(uid: string): Promise<EstadoDaHistoria> {
@@ -967,6 +979,7 @@ class ContextoFirestore implements ContextoTransacao {
     for (const r of revisoes) this.tx.set(this.db.collection('revisao').doc(r.id), semUndefined(r));
     for (const [uid, h] of this.historias) this.tx.set(this.db.collection('historias').doc(uid), semUndefined(h));
     for (const c of this.codigosDePresente.values()) this.tx.set(this.db.collection('codigosDePresente').doc(c.codigo), semUndefined(c));
+    for (const [id, d] of this.recrutamento) this.tx.set(this.db.collection('recrutamento').doc(id), semUndefined(d));
     for (const c of this.cadastrosDaRede.values()) this.tx.set(this.db.collection('cadastrosDaRede').doc(c.marca), { contas: c.contas });
     for (const [id, a] of this.anuncios) {
       const ref = this.db.collection('mercado').doc(id);

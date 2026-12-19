@@ -168,6 +168,9 @@ export interface ContextoTransacao {
   /** Contas criadas numa rede nas últimas 24 horas (6.5-6). */
   lerCadastrosDaRede(marca: string): Promise<CadastrosDaRede | null>;
   gravarCadastrosDaRede(c: CadastrosDaRede): void;
+  /** Recrutamento: documentos soltos (`recrutamento/{id}`): o código de cada jogador e o pódio de cada mês. Sem documento = null. */
+  lerRecrutamento(id: string): Promise<Record<string, unknown> | null>;
+  gravarRecrutamento(id: string, dados: Record<string, unknown>): void;
   /** Modo História: o estado narrativo (`historias/{uid}`), que só o servidor lê. Sem documento = estado vazio. */
   lerHistoria(uid: string): Promise<EstadoDaHistoria>;
   gravarHistoria(uid: string, estado: EstadoDaHistoria): void;

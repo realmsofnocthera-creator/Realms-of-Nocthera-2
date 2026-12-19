@@ -62,6 +62,7 @@ interface Estado {
   codigosDePresente: Map<string, CodigoDePresente>;
   revisoes: Map<string, EntradaDeRevisao>;
   cadastrosDaRede: Map<string, CadastrosDaRede>;
+  recrutamento: Map<string, Record<string, unknown>>;
   historias: Map<string, EstadoDaHistoria>;
   anuncios: Map<string, AnuncioDoMercado>;
   precosDoMercado: Map<string, number[]>;
@@ -95,6 +96,7 @@ const estado: Estado = {
   codigosDePresente: new Map(),
   revisoes: new Map(),
   cadastrosDaRede: new Map(),
+  recrutamento: new Map(),
   historias: new Map(),
   anuncios: new Map(),
   precosDoMercado: new Map(),
@@ -274,6 +276,14 @@ class ContextoMemoria implements ContextoTransacao {
   gravarCodigoDePresente(c: CodigoDePresente) {
     this.codigosDePresente.set(c.codigo, structuredClone(c));
   }
+  recrutamento = new Map<string, Record<string, unknown>>();
+  async lerRecrutamento(id: string) {
+    const d = this.recrutamento.get(id) ?? estado.recrutamento.get(id);
+    return d ? structuredClone(d) : null;
+  }
+  gravarRecrutamento(id: string, dados: Record<string, unknown>) {
+    this.recrutamento.set(id, structuredClone(dados));
+  }
   cadastrosDaRede = new Map<string, CadastrosDaRede>();
   async lerCadastrosDaRede(marca: string) {
     const c = this.cadastrosDaRede.get(marca) ?? estado.cadastrosDaRede.get(marca);
@@ -372,6 +382,7 @@ export const repositorio: Repositorio = {
         for (const r of revisoes) estado.revisoes.set(r.id, structuredClone(r));
         for (const [codigo, c] of ctx.codigosDePresente) estado.codigosDePresente.set(codigo, c);
         for (const [marca, c] of ctx.cadastrosDaRede) estado.cadastrosDaRede.set(marca, c);
+        for (const [id, d] of ctx.recrutamento) estado.recrutamento.set(id, d);
         for (const [uid, h] of ctx.historias) estado.historias.set(uid, h);
         for (const [id, a] of ctx.anuncios) (a ? estado.anuncios.set(id, a) : estado.anuncios.delete(id));
         for (const [chave, p] of ctx.precos) estado.precosDoMercado.set(chave, p);
@@ -734,6 +745,7 @@ export function resetCharacterStore(): void {
   estado.codigosDePresente.clear();
   estado.revisoes.clear();
   estado.cadastrosDaRede.clear();
+  estado.recrutamento.clear();
   estado.historias.clear();
   estado.anuncios.clear();
   estado.precosDoMercado.clear();

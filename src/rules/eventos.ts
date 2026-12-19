@@ -20,7 +20,7 @@ export const EVENTOS: readonly DefinicaoDoEvento[] = [
   { id: 'crescimento7', nome: 'Crescimento de 7 dias', construido: true, permanente: false },
   { id: 'crescimento14', nome: 'Crescimento de 14 dias', construido: true, permanente: false },
   { id: 'seguir', nome: 'Evento de Seguir', construido: true, permanente: true },
-  { id: 'recrutamento', nome: 'Evento de Recrutamento (infinito)', construido: false, permanente: true },
+  { id: 'recrutamento', nome: 'Evento de Recrutamento (infinito)', construido: true, permanente: true },
   { id: 'gastos', nome: 'Evento de Gastos', construido: false, permanente: false },
   { id: 'escada', nome: 'Escada do Crescimento', construido: false, permanente: false },
 ];
@@ -63,15 +63,15 @@ export const CRESCIMENTO_7: DefinicaoDoCrescimento = {
   inicioNoDia: 0,
   dias: 7,
   missoes: [
-    { dia: 1, texto: 'Faça login no jogo', condicao: { tipo: 'login' }, recompensa: { diamantes: 100, ouro: 10000 } },
-    { dia: 2, texto: 'Chegue ao nível 5', condicao: { tipo: 'nivel', min: 5 }, recompensa: { diamantes: 100, ouro: 15000 } },
-    { dia: 3, texto: 'Vença 5 lutas', condicao: { tipo: 'vitorias', min: 5 }, recompensa: { diamantes: 150, ouro: 20000 } },
-    { dia: 4, texto: 'Forje 1 arma', condicao: { tipo: 'armasForjadas', min: 1 }, recompensa: { diamantes: 150, ouro: 25000 } },
-    { dia: 5, texto: 'Chegue ao 3º andar da Torre', condicao: { tipo: 'torre', min: 3 }, recompensa: { diamantes: 200, ouro: 30000 } },
-    { dia: 6, texto: 'Vença 20 lutas', condicao: { tipo: 'vitorias', min: 20 }, recompensa: { diamantes: 200, ouro: 40000 } },
-    { dia: 7, texto: 'Faça login e reivindique a recompensa final', condicao: { tipo: 'login' }, recompensa: { diamantes: 300, ouro: 50000 } },
+    { dia: 1, texto: 'Faça login no jogo', condicao: { tipo: 'login' }, recompensa: { diamantes: 30, ouro: 3000 } },
+    { dia: 2, texto: 'Chegue ao nível 5', condicao: { tipo: 'nivel', min: 5 }, recompensa: { diamantes: 30, ouro: 4500 } },
+    { dia: 3, texto: 'Vença 5 lutas', condicao: { tipo: 'vitorias', min: 5 }, recompensa: { diamantes: 45, ouro: 6000 } },
+    { dia: 4, texto: 'Forje 1 arma', condicao: { tipo: 'armasForjadas', min: 1 }, recompensa: { diamantes: 45, ouro: 7500 } },
+    { dia: 5, texto: 'Chegue ao 3º andar da Torre', condicao: { tipo: 'torre', min: 3 }, recompensa: { diamantes: 60, ouro: 9000 } },
+    { dia: 6, texto: 'Vença 20 lutas', condicao: { tipo: 'vitorias', min: 20 }, recompensa: { diamantes: 60, ouro: 12000 } },
+    { dia: 7, texto: 'Faça login e reivindique a recompensa final', condicao: { tipo: 'login' }, recompensa: { diamantes: 90, ouro: 15000 } },
   ],
-  final: { diamantes: 1000, ouro: 100000 },
+  final: { diamantes: 300, ouro: 30000 },
 };
 
 export const CRESCIMENTO_14: DefinicaoDoCrescimento = {
@@ -80,15 +80,15 @@ export const CRESCIMENTO_14: DefinicaoDoCrescimento = {
   inicioNoDia: 7,
   dias: 7,
   missoes: [
-    { dia: 1, texto: 'Chegue ao nível 15', condicao: { tipo: 'nivel', min: 15 }, recompensa: { diamantes: 150, ouro: 30000 } },
-    { dia: 2, texto: 'Vença 60 lutas', condicao: { tipo: 'vitorias', min: 60 }, recompensa: { diamantes: 150, ouro: 35000 } },
-    { dia: 3, texto: 'Chegue ao 8º andar da Torre', condicao: { tipo: 'torre', min: 8 }, recompensa: { diamantes: 200, ouro: 40000 } },
-    { dia: 4, texto: 'Forje 3 armas', condicao: { tipo: 'armasForjadas', min: 3 }, recompensa: { diamantes: 200, ouro: 50000 } },
-    { dia: 5, texto: 'Chegue ao nível 22', condicao: { tipo: 'nivel', min: 22 }, recompensa: { diamantes: 250, ouro: 60000 } },
-    { dia: 6, texto: 'Vença 150 lutas', condicao: { tipo: 'vitorias', min: 150 }, recompensa: { diamantes: 250, ouro: 70000 } },
-    { dia: 7, texto: 'Faça login e reivindique a recompensa final', condicao: { tipo: 'login' }, recompensa: { diamantes: 400, ouro: 100000 } },
+    { dia: 1, texto: 'Chegue ao nível 15', condicao: { tipo: 'nivel', min: 15 }, recompensa: { diamantes: 45, ouro: 9000 } },
+    { dia: 2, texto: 'Vença 60 lutas', condicao: { tipo: 'vitorias', min: 60 }, recompensa: { diamantes: 45, ouro: 10500 } },
+    { dia: 3, texto: 'Chegue ao 8º andar da Torre', condicao: { tipo: 'torre', min: 8 }, recompensa: { diamantes: 60, ouro: 12000 } },
+    { dia: 4, texto: 'Forje 3 armas', condicao: { tipo: 'armasForjadas', min: 3 }, recompensa: { diamantes: 60, ouro: 15000 } },
+    { dia: 5, texto: 'Chegue ao nível 22', condicao: { tipo: 'nivel', min: 22 }, recompensa: { diamantes: 75, ouro: 18000 } },
+    { dia: 6, texto: 'Vença 150 lutas', condicao: { tipo: 'vitorias', min: 150 }, recompensa: { diamantes: 75, ouro: 21000 } },
+    { dia: 7, texto: 'Faça login e reivindique a recompensa final', condicao: { tipo: 'login' }, recompensa: { diamantes: 120, ouro: 30000 } },
   ],
-  final: { diamantes: 2000, ouro: 250000 },
+  final: { diamantes: 600, ouro: 75000 },
 };
 
 export const CRESCIMENTOS: Readonly<Record<'crescimento7' | 'crescimento14', DefinicaoDoCrescimento>> = { crescimento7: CRESCIMENTO_7, crescimento14: CRESCIMENTO_14 };
@@ -106,3 +106,37 @@ export const REDES_DO_SEGUIR_INFO: Readonly<Record<RedeDoSeguir, { nome: string;
     return [id, { nome: r?.nome ?? id, url: r?.url ?? '' }];
   })
 ) as Record<RedeDoSeguir, { nome: string; url: string }>;
+
+// ───────────────────────── Recrutamento (infinito) ─────────────────────────
+// PROPOSTA, a confirmar pelo Yuri. Valores já reduzidos a pedido dele (19/12/2026).
+/** Quem digita o código só vale se a conta for nova (até este dia da conta). */
+export const DIAS_PARA_USAR_CODIGO = 7;
+/** Quem usa o código ganha. */
+export const RECOMPENSA_DE_QUEM_ENTRA: RecompensaDeEvento = { diamantes: 30, ouro: 3000 };
+/** Quem recruta ganha a cada recrutado (direto na hora). */
+export const RECOMPENSA_POR_RECRUTADO: RecompensaDeEvento = { diamantes: 20 };
+/** Marcas de recrutados: o prêmio sai com o botão Resgatar. */
+export const MARCOS_DO_RECRUTAMENTO: ReadonlyArray<{ recrutados: number; recompensa: RecompensaDeEvento }> = [
+  { recrutados: 5, recompensa: { diamantes: 50 } },
+  { recrutados: 10, recompensa: { diamantes: 120, ouro: 10000 } },
+  { recrutados: 25, recompensa: { diamantes: 300, ouro: 25000 } },
+  { recrutados: 50, recompensa: { diamantes: 600, ouro: 50000 } },
+  { recrutados: 100, recompensa: { diamantes: 1200, ouro: 100000 } },
+];
+/** Pódio do mês (reseta todo mês, Brasília): o prêmio do mês anterior é resgatado no mês seguinte. */
+export const PREMIOS_DO_PODIO: readonly RecompensaDeEvento[] = [{ diamantes: 500, ouro: 50000 }, { diamantes: 300, ouro: 30000 }, { diamantes: 150, ouro: 15000 }];
+export const TAMANHO_DO_PODIO_EXIBIDO = 10;
+
+const ALFABETO_DO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** NOCT-XXXX-XXXX (sem letras e números que se confundem). `sorteio` devolve 0 a 1. */
+export function gerarCodigoDeRecrutamento(sorteio: () => number = Math.random): string {
+  const bloco = () => Array.from({ length: 4 }, () => ALFABETO_DO_CODIGO[Math.floor(sorteio() * ALFABETO_DO_CODIGO.length)]).join('');
+  return `NOCT-${bloco()}-${bloco()}`;
+}
+/** Tira espaços e traços e põe em maiúsculas; devolve null se não tiver o formato do código. */
+export function normalizarCodigoDeRecrutamento(bruto: unknown): string | null {
+  if (typeof bruto !== 'string') return null;
+  const limpo = bruto.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const m = /^NOCT([A-Z0-9]{4})([A-Z0-9]{4})$/.exec(limpo);
+  return m ? `NOCT-${m[1]}-${m[2]}` : null;
+}

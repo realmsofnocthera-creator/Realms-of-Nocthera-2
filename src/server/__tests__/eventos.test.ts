@@ -34,10 +34,10 @@ describe('Eventos (servidor)', () => {
   it('resgata a missão do dia 1 (login), uma vez só, e paga Diamantes e ouro', async () => {
     await setup('e2');
     const r = await resgatarCrescimento('e2', { evento: 'crescimento7', dia: 1 });
-    expect(r.character.diamantes).toBe(100);
-    expect(r.character.ouro).toBe(10000);
+    expect(r.character.diamantes).toBe(30);
+    expect(r.character.ouro).toBe(3000);
     await expect(resgatarCrescimento('e2', { evento: 'crescimento7', dia: 1 })).rejects.toThrow(MENSAGENS_DE_EVENTOS.jaResgatada);
-    expect((await getCharacterByUid('e2'))!.diamantes).toBe(100);
+    expect((await getCharacterByUid('e2'))!.diamantes).toBe(30);
   });
 
   it('não resgata o que ainda não abriu nem o que não foi cumprido', async () => {
@@ -46,7 +46,7 @@ describe('Eventos (servidor)', () => {
     await expect(resgatarCrescimento('e3', { evento: 'crescimento7', dia: 2 }, dia(1))).rejects.toThrow(MENSAGENS_DE_EVENTOS.naoCumprida);
     await updateCharacter('e3', { nivel: 5 });
     const r = await resgatarCrescimento('e3', { evento: 'crescimento7', dia: 2 }, dia(1));
-    expect(r.character.diamantes).toBe(100);
+    expect(r.character.diamantes).toBe(30);
     await expect(resgatarCrescimento('e3', { evento: 'crescimento7', dia: 9 }, dia(1))).rejects.toThrow(MENSAGENS_DE_EVENTOS.dia);
     await expect(resgatarCrescimento('e3', { evento: 'outro', dia: 1 })).rejects.toThrow(MENSAGENS_DE_EVENTOS.evento);
   });
@@ -63,7 +63,7 @@ describe('Eventos (servidor)', () => {
     await expect(resgatarCrescimento('e5', { evento: 'crescimento7', dia: 'final' }, sete)).rejects.toThrow(MENSAGENS_DE_EVENTOS.finalBloqueada);
     for (let d = 1; d <= 7; d++) await resgatarCrescimento('e5', { evento: 'crescimento7', dia: d }, sete);
     const r = await resgatarCrescimento('e5', { evento: 'crescimento7', dia: 'final' }, sete);
-    expect(r.character.diamantes).toBe(100 + 100 + 150 + 150 + 200 + 200 + 300 + 1000);
+    expect(r.character.diamantes).toBe(30 + 30 + 45 + 45 + 60 + 60 + 90 + 300);
     await expect(resgatarCrescimento('e5', { evento: 'crescimento7', dia: 'final' }, sete)).rejects.toThrow(MENSAGENS_DE_EVENTOS.jaResgatada);
   });
 
