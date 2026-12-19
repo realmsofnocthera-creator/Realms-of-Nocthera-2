@@ -49,8 +49,8 @@ export const TEMPORADA_ATUAL: TemporadaDefinida = {
     { id: 'presentes', nome: 'Presentes da Convergência', tipo: 'checkin', descricao: 'Check-in diário de 14 dias, com recompensas diversas e tickets do gacha Desejo por tempo limitado.', liberaEm: '2026-12-19T20:00:00-03:00', construido: false },
     { id: 'divergencia', nome: 'Divergência maligna', tipo: 'boss', descricao: 'Boss battles a cada 3 dias, que recompensam o pódio de maior dano. Dá para escolher até dois buffs aleatórios por dia, conforme o Boss; cada Boss tem uma fraqueza e uma mecânica única.', liberaEm: '2026-12-19T20:00:00-03:00', construido: false },
     { id: 'abismo', nome: 'Abismo', tipo: 'loja', descricao: 'Loja especial com itens do evento, que dão itens diversos (emblemas, tickets do gacha e mais).', liberaEm: '2026-12-19T20:00:00-03:00', construido: false },
-    { id: 'cacada-ancestral', nome: 'Caçada do Dragão Ancestral', tipo: 'cacada', descricao: 'A caçada do dragão ancestral.', liberaEm: null, construido: false },
-    { id: 'cacada-demoniaco', nome: 'Caçada do Dragão Demoníaco', tipo: 'cacada', descricao: 'A caçada do dragão demoníaco.', liberaEm: null, construido: false },
+    { id: 'cacada-ancestral', nome: 'Caçada do Dragão Ancestral', tipo: 'cacada', descricao: 'Kaldrun, o Dragão Ancião, em 7 dificuldades (6★ a 12★), com materiais e equipamentos próprios.', liberaEm: '2026-12-19T20:00:00-03:00', construido: true },
+    { id: 'cacada-demoniaco', nome: 'Caçada do Dragão Demoníaco', tipo: 'cacada', descricao: 'O Devorador de Essência, o Dragão Demoníaco, em 7 dificuldades (6★ a 12★), com materiais e equipamentos próprios.', liberaEm: '2026-12-19T20:00:00-03:00', construido: true },
   ],
 };
 

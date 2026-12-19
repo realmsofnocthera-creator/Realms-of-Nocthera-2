@@ -70,7 +70,7 @@ export function monstroDoDragao(id: IdDoDragao, estrela: EstrelaDoDragao): Monst
   const nivel = dif.nivelMinimo;
   const [e1, e2] = def.elementos as Elemento[];
   return {
-    id: `dragao-${id}-${estrela}`,
+    id,
     nome: id === 'kaldrun' ? 'Kaldrun, o Protetor' : 'O Devorador de Essência',
     nivel,
     hp,

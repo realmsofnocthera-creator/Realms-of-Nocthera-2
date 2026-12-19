@@ -28,8 +28,13 @@ describe('Temporada 0: Convergência Dracônica', () => {
     expect(situacaoDoPonto(T, ponto('desejo'), em('2026-12-19T20:00:00-03:00'))).toBe('em-construcao');
     expect(situacaoDoPonto(T, ponto('oraculo'), em('2026-12-20T12:00:00-03:00'))).toBe('bloqueado');
     expect(situacaoDoPonto(T, ponto('oraculo'), em('2026-12-27T00:00:00-03:00'))).toBe('em-construcao');
-    expect(situacaoDoPonto(T, ponto('cacada-ancestral'), em('2026-12-25T12:00:00-03:00'))).toBe('sem-data');
+    expect(situacaoDoPonto(T, { ...ponto('cacada-ancestral'), liberaEm: null }, em('2026-12-25T12:00:00-03:00'))).toBe('sem-data');
     expect(situacaoDoPonto(T, ponto('abismo'), em('2027-01-20T00:00:00-03:00'))).toBe('encerrada');
+  });
+
+  it('as Caçadas dos Dragões abrem com a temporada', () => {
+    expect(situacaoDoPonto(T, ponto('cacada-ancestral'), em('2026-12-19T20:00:00-03:00'))).toBe('aberto');
+    expect(situacaoDoPonto(T, ponto('cacada-demoniaco'), em('2026-12-19T19:59:00-03:00'))).toBe('antes-da-temporada');
   });
 
   it('um modo construído aparece como aberto', () => {

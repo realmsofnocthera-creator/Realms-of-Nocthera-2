@@ -2,6 +2,10 @@
 
 import { TorreInvertidaScreen } from '@/components/torreInvertida/TorreInvertidaScreen';
 import { montarMonstroDaTorreInvertida, recompensaDoAndarInvertido } from '@/game/torreInvertida';
+import { ARENAS_DOS_DRAGOES } from '@/assets/cacadaDragoesUi';
+import { ehDragao } from '@/rules/cacadaDosDragoes';
+import { DragoesScreen } from '@/components/dragoes/DragoesScreen';
+import { idDoMaterialDoDragao, FRAGMENTOS_DOS_DRAGOES, RARIDADES_DO_DRAGAO, TIPOS_DE_MATERIAL, type IdDoDragao as IdDragaoPrevia } from '@/rules/cacadaDosDragoes';
 import { LabirintoScreen } from '@/components/labirinto/LabirintoScreen';
 import { MAPA_DO_POCO } from '@/assets/mapasDoPoco';
 import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
@@ -221,7 +225,7 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
   }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
-    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: { ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}), ...(opcoes.skin ? { skin: opcoes.skin } : {}) } })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
+    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: { ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}), ...(opcoes.skin ? { skin: opcoes.skin } : {}) } })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapaFase3={opcoes.monstro === 'dragao' && ehDragao(opcoes.dragao) ? ARENAS_DOS_DRAGOES[opcoes.dragao].fase3 : undefined} mapa={opcoes.monstro === 'dragao' && ehDragao(opcoes.dragao) ? ARENAS_DOS_DRAGOES[opcoes.dragao].fase1 : opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
   }
   if (cena === 'hub') {
     // a tela inicial com os cosméticos equipados: classe=, skin=, aura=, moldura=, vip=<0-10> (a moldura da loja ou do VIP)
@@ -233,6 +237,33 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     const meus = (opcoes.cosmeticos ?? '').split(',').filter(Boolean);
     const c = heroi({ nivel: 45, cosmeticos: meus, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
     return <Moldura><PersonalizarPerfil personagem={c} abaInicial="moldura" aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
+  }
+  if (cena === 'dragoes') {
+    // as Caçadas dos Dragões sem login: dragao=kaldrun|devorador-de-essencia, aba=cacar|forja, estado=cedo|meio|tarde (quantas dificuldades já abriram e foram vencidas), item=<categoria ou espaço da Forja>
+    const dragao = (opcoes.dragao === 'devorador-de-essencia' ? 'devorador-de-essencia' : 'kaldrun') as IdDragaoPrevia;
+    const estado = opcoes.estado ?? 'meio';
+    const abertas = estado === 'cedo' ? 1 : estado === 'tarde' ? 7 : 4;
+    const inventario: Record<string, number> = { [FRAGMENTOS_DOS_DRAGOES[dragao].id]: 340 };
+    for (const r of RARIDADES_DO_DRAGAO.slice(0, estado === 'cedo' ? 1 : 5)) for (const t of TIPOS_DE_MATERIAL) inventario[idDoMaterialDoDragao(dragao, r, t)] = estado === 'cedo' ? 3 : 14 - RARIDADES_DO_DRAGAO.indexOf(r) * 2;
+    const c = heroi({ nivel: estado === 'tarde' ? 52 : 45, grau: 2, ouro: 480000, inventario });
+    const dificuldades = ([6, 7, 8, 9, 10, 11, 12] as const).map((estrela, i) => ({
+      estrela, situacao: (i < abertas ? 'aberta' : 'aguardando') as 'aberta' | 'aguardando', abreEm: ['2026-12-19T20:00:00-03:00', '2026-12-22T00:00:00-03:00', '2026-12-25T00:00:00-03:00', '2026-12-28T00:00:00-03:00', '2026-12-31T00:00:00-03:00', '2027-01-03T00:00:00-03:00', '2027-01-06T00:00:00-03:00'][i],
+      nivelMinimo: [20, 23, 26, 30, 31, 40, 50][i], vencida: i < abertas - 1, varredura: i < abertas - 2,
+    }));
+    const dados = {
+      character: c,
+      mensagens: [],
+      visao: {
+        temporadaAberta: true,
+        entradas: { gratis: 22, compradas: 8, total: 30, podeComprarHoje: 22, custo: 5 },
+        troca: { restanteHoje: 100, limite: 100 },
+        dragoes: [
+          { id: 'kaldrun' as const, dificuldades, garantia: { semMitico: 17, semDivino: 41 } },
+          { id: 'devorador-de-essencia' as const, dificuldades, garantia: { semMitico: 5, semDivino: 12 } },
+        ],
+      },
+    };
+    return <DragoesScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} dragaoInicial={dragao} abaInicial={opcoes.aba === 'forja' ? 'forja' : 'cacar'} estadoInicial={dados} itemInicial={opcoes.item} />;
   }
   if (cena === 'labirinto') {
     // o Labirinto das Raízes sem login: o estado da corrida vem montado aqui (estado=inicio|portas|altar|mercador|fim, d=normal|infernal)

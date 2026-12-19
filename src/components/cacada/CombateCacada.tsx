@@ -40,6 +40,8 @@ interface CombateCacadaProps {
   estrela?: number;
   /** Um mapa próprio (o da Torre Celestial, a arena de um chefe do Guerreiro): no lugar do mapa da estrela. */
   mapa?: MapaAnimado;
+  /** A variação do mapa quando o monstro cai a 25% da vida ou menos (os Dragões, 3ª fase da arena). */
+  mapaFase3?: MapaAnimado;
   /** A cena de um chefe mundial (a arena com o chefe desenhado, em vídeo): no lugar do mapa e do sprite do monstro. */
   cena?: ArteDoChefeMundial;
   /** No chefe mundial a barra do chefe mostra o dano causado na partida (a vida dele é sem fim); este é o melhor dano do dia do jogador, a meta da barra. */
@@ -171,7 +173,7 @@ export function geometriaDaCena(largura: number, altura: number, alvoDoChefe?: A
  * (um por golpe) e, no crítico, a estrela, o aviso e o tremor da tela. A barra de vida desce na hora do impacto e deixa um
  * rastro claro. No último golpe tudo vai em câmera lenta e a criatura se desfaz.
  */
-export function CombateCacada({ resultado, personagem, monstro, titulo, estrela, hpInicialJogador, onFim, telaDeFim, mapa, cena, melhorDoDia, semAbertura, efeitoDeEntrada: efeitoDaProp, aura: auraDaProp, skin: skinDaProp }: CombateCacadaProps) {
+export function CombateCacada({ resultado, personagem, monstro, titulo, estrela, hpInicialJogador, onFim, telaDeFim, mapa, mapaFase3, cena, melhorDoDia, semAbertura, efeitoDeEntrada: efeitoDaProp, aura: auraDaProp, skin: skinDaProp }: CombateCacadaProps) {
   // o que o jogador equipou na Loja Premium vale em toda luta dele (as telas podem sobrescrever)
   const equipados = personagem.cosmeticosEquipados;
   const efeitoDeEntrada = efeitoDaProp ?? equipados?.efeito;
@@ -364,7 +366,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
             {cena ? (
               <CenaDoChefe arte={cena} evento={eventoDoChefe} furia={furiaDoChefe} taxaDoAtaque={taxaDoAtaqueDoChefe} taxaDoGolpe={taxaDoGolpeDoChefe} nome={monstro.nome} style={{ width: g.imgW, height: g.imgH, left: -g.esq, top: -g.topo }} />
             ) : mapa ? (
-              <MapaDaCacada estrela={0} mapa={mapa} style={{ width: g.imgW, height: g.imgH, left: -g.esq, top: -g.topo }} />
+              <MapaDaCacada estrela={0} mapa={mapaFase3 && vis.monstro.hpMax > 0 && vis.monstro.hp / vis.monstro.hpMax <= 0.25 ? mapaFase3 : mapa} style={{ width: g.imgW, height: g.imgH, left: -g.esq, top: -g.topo }} />
             ) : estrela && MAPAS_DA_CACADA[estrela] ? (
               <MapaDaCacada estrela={estrela} style={{ width: g.imgW, height: g.imgH, left: -g.esq, top: -g.topo }} />
             ) : (
@@ -385,7 +387,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
                     <div className={`w-full h-full ${mortoMonstro ? 'cacada-morte' : ''}`} style={mortoMonstro ? { animationDuration: lenta ? '1500ms' : '1000ms' } : undefined}>
                       <div className={`w-full h-full ${vis.monstro.hp > 0 && !acao && !animacaoMonstro ? 'cacada-respira' : ''} ${q.monstro.enfurecido && vis.monstro.hp > 0 ? 'cacada-furia' : ''}`} style={{ filter: tintaDosStatus(vis.monstro.status), transition: 'filter 300ms' }}>
                         {animacaoMonstro ? (
-                          <SpriteAnimado parado={animacaoMonstro.parado} ataque={animacaoMonstro.ataque} golpe={q.agiu === 'monstro' ? indice : null} velocidade={velocidadeMonstro} espelhado rotulo={monstro.nome} reacao={animacaoMonstro.reacao} reagir={acao?.de === 'jogador' && impactou && acao.dano > 0 ? indice : null} />
+                          <SpriteAnimado parado={animacaoMonstro.furia && monstro.passivas?.furiaPorDemora && q.turno > monstro.passivas.furiaPorDemora.limite ? animacaoMonstro.furia : animacaoMonstro.parado} ataque={animacaoMonstro.ataque} golpe={q.agiu === 'monstro' ? indice : null} velocidade={velocidadeMonstro} espelhado rotulo={monstro.nome} reacao={animacaoMonstro.reacao} reagir={acao?.de === 'jogador' && impactou && acao.dano > 0 ? indice : null} />
                         ) : spriteMonstro ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={spriteMonstro.src} alt={monstro.nome} className="w-full h-full object-contain" style={{ imageRendering: 'pixelated' }} draggable={false} />

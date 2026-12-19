@@ -28,6 +28,30 @@ import seletorDevorador from '@/assets/images/cacada-dragoes/interface/seletor-d
 import seletorDevoradorApagado from '@/assets/images/cacada-dragoes/interface/seletor-devorador-apagado.webp';
 import seloVarredura from '@/assets/images/cacada-dragoes/interface/selo-varredura.webp';
 import seloVitoria from '@/assets/images/cacada-dragoes/interface/selo-vitoria.webp';
+import arma_devorador_divina_cajado_eclipse_rubro from '@/assets/images/cacada-dragoes/armas/devorador-divina-cajado-eclipse-rubro.webp';
+import arma_devorador_divina_espada_e_escudo_escudo_devorador from '@/assets/images/cacada-dragoes/armas/devorador-divina-espada-e-escudo-escudo-devorador.webp';
+import arma_devorador_divina_espada_grande_mordida_voraz from '@/assets/images/cacada-dragoes/armas/devorador-divina-espada-grande-mordida-voraz.webp';
+import arma_devorador_divina_grimorio_livro_das_almas_devoradas from '@/assets/images/cacada-dragoes/armas/devorador-divina-grimorio-livro-das-almas-devoradas.webp';
+import arma_devorador_divina_katana_corte_de_essencia from '@/assets/images/cacada-dragoes/armas/devorador-divina-katana-corte-de-essencia.webp';
+import arma_devorador_divina_lanca_ferrao_da_fome from '@/assets/images/cacada-dragoes/armas/devorador-divina-lanca-ferrao-da-fome.webp';
+import arma_devorador_mitica_cajado_eclipse_rubro from '@/assets/images/cacada-dragoes/armas/devorador-mitica-cajado-eclipse-rubro.webp';
+import arma_devorador_mitica_espada_e_escudo_escudo_devorador from '@/assets/images/cacada-dragoes/armas/devorador-mitica-espada-e-escudo-escudo-devorador.webp';
+import arma_devorador_mitica_espada_grande_mordida_voraz from '@/assets/images/cacada-dragoes/armas/devorador-mitica-espada-grande-mordida-voraz.webp';
+import arma_devorador_mitica_grimorio_livro_das_almas_devoradas from '@/assets/images/cacada-dragoes/armas/devorador-mitica-grimorio-livro-das-almas-devoradas.webp';
+import arma_devorador_mitica_katana_corte_de_essencia from '@/assets/images/cacada-dragoes/armas/devorador-mitica-katana-corte-de-essencia.webp';
+import arma_devorador_mitica_lanca_ferrao_da_fome from '@/assets/images/cacada-dragoes/armas/devorador-mitica-lanca-ferrao-da-fome.webp';
+import arma_kaldrun_divina_cajado_vigilia_de_ambar from '@/assets/images/cacada-dragoes/armas/kaldrun-divina-cajado-vigilia-de-ambar.webp';
+import arma_kaldrun_divina_espada_e_escudo_baluarte_ancestral from '@/assets/images/cacada-dragoes/armas/kaldrun-divina-espada-e-escudo-baluarte-ancestral.webp';
+import arma_kaldrun_divina_espada_grande_juramento_dourado from '@/assets/images/cacada-dragoes/armas/kaldrun-divina-espada-grande-juramento-dourado.webp';
+import arma_kaldrun_divina_grimorio_cantico_do_protetor from '@/assets/images/cacada-dragoes/armas/kaldrun-divina-grimorio-cantico-do-protetor.webp';
+import arma_kaldrun_divina_katana_fio_de_aurora from '@/assets/images/cacada-dragoes/armas/kaldrun-divina-katana-fio-de-aurora.webp';
+import arma_kaldrun_divina_lanca_cravo_do_anciao from '@/assets/images/cacada-dragoes/armas/kaldrun-divina-lanca-cravo-do-anciao.webp';
+import arma_kaldrun_mitica_cajado_vigilia_de_ambar from '@/assets/images/cacada-dragoes/armas/kaldrun-mitica-cajado-vigilia-de-ambar.webp';
+import arma_kaldrun_mitica_espada_e_escudo_baluarte_ancestral from '@/assets/images/cacada-dragoes/armas/kaldrun-mitica-espada-e-escudo-baluarte-ancestral.webp';
+import arma_kaldrun_mitica_espada_grande_juramento_dourado from '@/assets/images/cacada-dragoes/armas/kaldrun-mitica-espada-grande-juramento-dourado.webp';
+import arma_kaldrun_mitica_grimorio_cantico_do_protetor from '@/assets/images/cacada-dragoes/armas/kaldrun-mitica-grimorio-cantico-do-protetor.webp';
+import arma_kaldrun_mitica_katana_fio_de_aurora from '@/assets/images/cacada-dragoes/armas/kaldrun-mitica-katana-fio-de-aurora.webp';
+import arma_kaldrun_mitica_lanca_cravo_do_anciao from '@/assets/images/cacada-dragoes/armas/kaldrun-mitica-lanca-cravo-do-anciao.webp';
 
 /** Os dois dragões da Temporada 0 (ids estáveis, usados na arte, no servidor e no jogo). */
 export type IdDoDragao = 'kaldrun' | 'devorador-de-essencia';
@@ -74,4 +98,32 @@ const arena = (id: IdDoDragao, nome: string, fase: 1 | 3, versao = 1): MapaDaCac
 export const ARENAS_DOS_DRAGOES: Readonly<Record<IdDoDragao, { fase1: MapaDaCacada; fase3: MapaDaCacada }>> = {
   kaldrun: { fase1: arena('kaldrun', 'Santuário de Kaldrun', 1), fase3: arena('kaldrun', 'Santuário de Kaldrun em ruínas', 3) },
   'devorador-de-essencia': { fase1: arena('devorador-de-essencia', 'Ninho do Devorador', 1), fase3: arena('devorador-de-essencia', 'Ninho do Devorador em brasa', 3) },
+};
+
+/** A arte das armas Míticas e Divinas dos Dragões (do Yuri), por `<curto do dragão>-<raridade>-<categoria>`. As outras raridades usam o ícone da categoria, na cor da raridade. */
+export const ARTE_DAS_ARMAS_DOS_DRAGOES: Readonly<Record<string, string>> = {
+  'devorador-divino-cajado': url(arma_devorador_divina_cajado_eclipse_rubro),
+  'devorador-divino-espadaEscudo': url(arma_devorador_divina_espada_e_escudo_escudo_devorador),
+  'devorador-divino-espadaGrande': url(arma_devorador_divina_espada_grande_mordida_voraz),
+  'devorador-divino-grimorio': url(arma_devorador_divina_grimorio_livro_das_almas_devoradas),
+  'devorador-divino-katana': url(arma_devorador_divina_katana_corte_de_essencia),
+  'devorador-divino-lanca': url(arma_devorador_divina_lanca_ferrao_da_fome),
+  'devorador-mitico-cajado': url(arma_devorador_mitica_cajado_eclipse_rubro),
+  'devorador-mitico-espadaEscudo': url(arma_devorador_mitica_espada_e_escudo_escudo_devorador),
+  'devorador-mitico-espadaGrande': url(arma_devorador_mitica_espada_grande_mordida_voraz),
+  'devorador-mitico-grimorio': url(arma_devorador_mitica_grimorio_livro_das_almas_devoradas),
+  'devorador-mitico-katana': url(arma_devorador_mitica_katana_corte_de_essencia),
+  'devorador-mitico-lanca': url(arma_devorador_mitica_lanca_ferrao_da_fome),
+  'kaldrun-divino-cajado': url(arma_kaldrun_divina_cajado_vigilia_de_ambar),
+  'kaldrun-divino-espadaEscudo': url(arma_kaldrun_divina_espada_e_escudo_baluarte_ancestral),
+  'kaldrun-divino-espadaGrande': url(arma_kaldrun_divina_espada_grande_juramento_dourado),
+  'kaldrun-divino-grimorio': url(arma_kaldrun_divina_grimorio_cantico_do_protetor),
+  'kaldrun-divino-katana': url(arma_kaldrun_divina_katana_fio_de_aurora),
+  'kaldrun-divino-lanca': url(arma_kaldrun_divina_lanca_cravo_do_anciao),
+  'kaldrun-mitico-cajado': url(arma_kaldrun_mitica_cajado_vigilia_de_ambar),
+  'kaldrun-mitico-espadaEscudo': url(arma_kaldrun_mitica_espada_e_escudo_baluarte_ancestral),
+  'kaldrun-mitico-espadaGrande': url(arma_kaldrun_mitica_espada_grande_juramento_dourado),
+  'kaldrun-mitico-grimorio': url(arma_kaldrun_mitica_grimorio_cantico_do_protetor),
+  'kaldrun-mitico-katana': url(arma_kaldrun_mitica_katana_fio_de_aurora),
+  'kaldrun-mitico-lanca': url(arma_kaldrun_mitica_lanca_cravo_do_anciao),
 };

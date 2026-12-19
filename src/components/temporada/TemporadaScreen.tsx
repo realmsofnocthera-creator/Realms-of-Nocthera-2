@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ARENA_UI, POSICAO } from '@/assets/arenaUi';
 import { TELAS_UI } from '@/assets/telasSociaisUi';
 import { TEMPORADA_UI } from '@/assets/temporadaUi';
@@ -12,6 +13,12 @@ import {
 } from '@/rules/temporada';
 
 const ALTURA_DA_GRADE = 640;
+
+/** Para onde cada ponto já construído leva (a ficha mostra o botão Entrar quando ele está aberto). */
+const DESTINO_DO_PONTO: Readonly<Record<string, string>> = {
+  'cacada-ancestral': '/temporada/cacadas?dragao=kaldrun',
+  'cacada-demoniaco': '/temporada/cacadas?dragao=devorador-de-essencia',
+};
 
 /** Onde cada ponto fica no cenário (grade 360×640; o marcador no centro, a plaquinha embaixo). */
 const POSICOES: Readonly<Record<string, { x: number; y: number }>> = {
@@ -57,6 +64,7 @@ function textoDaSituacao(s: SituacaoDoPonto, p: PontoDaTemporada, inicio: string
 export function TemporadaScreen({ agora = new Date(), pontoInicial }: { agora?: Date; pontoInicial?: string }) {
   const t = TEMPORADA_ATUAL;
   const [aberto, setAberto] = useState<string | null>(pontoInicial ?? null);
+  const roteador = useRouter();
   const noAr = temporadaAberta(t, agora);
   const dias = diasParaOFimDaTemporada(t, agora);
   const situacaoDaTemporada = noAr && dias !== null ? `Termina em ${dias} ${dias === 1 ? 'dia' : 'dias'}` : new Date(t.inicio as string) > agora ? `Começa em ${quando(t.inicio as string)}` : 'Encerrada';
@@ -108,7 +116,12 @@ export function TemporadaScreen({ agora = new Date(), pontoInicial }: { agora?: 
           titulo={ficha.nome}
           aoFechar={() => setAberto(null)}
           rotuloFechar="Fechar"
-          rodape={<BotaoLargo largura={120} onClick={() => setAberto(null)}>Fechar</BotaoLargo>}
+          rodape={
+            <>
+              {sit === 'aberto' && DESTINO_DO_PONTO[ficha.id] && <BotaoLargo largura={120} onClick={() => roteador.push(DESTINO_DO_PONTO[ficha.id])}>Entrar</BotaoLargo>}
+              <BotaoLargo largura={120} onClick={() => setAberto(null)}>Fechar</BotaoLargo>
+            </>
+          }
         >
           <p style={{ fontWeight: 800, textTransform: 'uppercase', color: '#7a4a14' }}>{ROTULO_DO_TIPO[ficha.tipo]}</p>
           <p style={{ marginTop: u(4) }}>{ficha.descricao}</p>

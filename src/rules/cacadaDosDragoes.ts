@@ -224,3 +224,28 @@ export const NOME_DO_ITEM_DE_DRAGAO: Readonly<Record<string, string>> = {
   [FRAGMENTOS_DOS_DRAGOES['devorador-de-essencia'].id]: FRAGMENTOS_DOS_DRAGOES['devorador-de-essencia'].nome,
   [ID_TICKET_DO_DESEJO]: 'Ticket do Desejo',
 };
+
+export interface HabilidadeDoDragaoNaTela {
+  nome: string;
+  /** A partir de qual estrela ela aparece. */
+  desde: EstrelaDoDragao;
+  descricao: string;
+}
+
+/**
+ * As habilidades dos dragões que o motor já tem (mostradas na tela). As que mudam as regras do motor (Escamas que renovam, Devorar Essência,
+ * Despertar, Coro das Almas, Juramento Final e Banquete Final) entram uma de cada vez e só aparecem aqui quando funcionarem de verdade.
+ */
+export const HABILIDADES_DOS_DRAGOES: Readonly<Record<IdDoDragao, readonly HabilidadeDoDragaoNaTela[]>> = {
+  kaldrun: [
+    { nome: 'Garra Dourada', desde: 6, descricao: 'Golpe sagrado em toda rodada.' },
+    { nome: 'Escamas do Protetor', desde: 6, descricao: 'Começa a luta com um Sobreescudo de 20% da vida.' },
+    { nome: 'Sopro Sagrado', desde: 7, descricao: 'A cada 5 rodadas, cerca de 220% de dano sagrado.' },
+    { nome: 'Tremor do Ancião', desde: 9, descricao: 'A cada 6 rodadas, cerca de 160% de dano de terra, com Sangramento.' },
+  ],
+  'devorador-de-essencia': [
+    { nome: 'Mordida Rubra', desde: 6, descricao: 'Golpe sombrio que cura o dragão em 15% do dano causado.' },
+    { nome: 'Fome', desde: 7, descricao: '+3% de dano por rodada, até 45%.' },
+    { nome: 'Chama Sombria', desde: 9, descricao: 'A cada 5 rodadas, 3 golpes de 80% (fogo) com Maldição.' },
+  ],
+};
