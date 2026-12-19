@@ -24,6 +24,7 @@ import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
 import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
 import type { CodigoDePresente } from '@/rules/codigosDePresente';
+import { amigosVazio, type AmigosDoJogador } from '@/rules/amigos';
 import type { PartyDocumento } from '@/rules/testeEquipe';
 import type {
   ConteudoDocumento,
@@ -64,6 +65,7 @@ interface Estado {
   cadastrosDaRede: Map<string, CadastrosDaRede>;
   recrutamento: Map<string, Record<string, unknown>>;
   historias: Map<string, EstadoDaHistoria>;
+  amigos: Map<string, AmigosDoJogador>;
   anuncios: Map<string, AnuncioDoMercado>;
   precosDoMercado: Map<string, number[]>;
   leiloes: Map<string, LeilaoDoDia>;
@@ -98,6 +100,7 @@ const estado: Estado = {
   cadastrosDaRede: new Map(),
   recrutamento: new Map(),
   historias: new Map(),
+  amigos: new Map(),
   anuncios: new Map(),
   precosDoMercado: new Map(),
   leiloes: new Map(),
@@ -268,6 +271,14 @@ class ContextoMemoria implements ContextoTransacao {
   gravarHistoria(uid: string, h: EstadoDaHistoria) {
     this.historias.set(uid, structuredClone(h));
   }
+  amigos = new Map<string, AmigosDoJogador>();
+  async lerAmigos(uid: string) {
+    const a = this.amigos.get(uid) ?? estado.amigos.get(uid);
+    return a ? structuredClone(a) : amigosVazio();
+  }
+  gravarAmigos(uid: string, a: AmigosDoJogador) {
+    this.amigos.set(uid, structuredClone(a));
+  }
   codigosDePresente = new Map<string, CodigoDePresente>();
   async lerCodigoDePresente(codigo: string) {
     const c = this.codigosDePresente.get(codigo) ?? estado.codigosDePresente.get(codigo);
@@ -384,6 +395,7 @@ export const repositorio: Repositorio = {
         for (const [marca, c] of ctx.cadastrosDaRede) estado.cadastrosDaRede.set(marca, c);
         for (const [id, d] of ctx.recrutamento) estado.recrutamento.set(id, d);
         for (const [uid, h] of ctx.historias) estado.historias.set(uid, h);
+        for (const [uid, a] of ctx.amigos) estado.amigos.set(uid, a);
         for (const [id, a] of ctx.anuncios) (a ? estado.anuncios.set(id, a) : estado.anuncios.delete(id));
         for (const [chave, p] of ctx.precos) estado.precosDoMercado.set(chave, p);
         for (const [dia, l] of ctx.leiloes) estado.leiloes.set(dia, l);
@@ -396,6 +408,11 @@ export const repositorio: Repositorio = {
     );
     fila = execucao.catch(() => undefined);
     return execucao;
+  },
+
+  async lerAmigos(uid: string) {
+    const a = estado.amigos.get(uid);
+    return a ? structuredClone(a) : amigosVazio();
   },
 
   async lerHistoria(uid: string) {
@@ -580,6 +597,8 @@ export const repositorio: Repositorio = {
     estado.transacoes = estado.transacoes.filter((t) => t.uid !== uid);
     estado.sancoes.delete(uid);
     estado.revogacoes.delete(uid);
+    estado.historias.delete(uid);
+    estado.amigos.delete(uid);
     for (const [k, e] of estado.chefeMundial) if (e.uid === uid) estado.chefeMundial.delete(k);
     for (const [k, e] of estado.pocoDoDia) if (e.uid === uid) estado.pocoDoDia.delete(k);
     for (const [id, a] of estado.anuncios) if (a.vendedorUid === uid) estado.anuncios.delete(id);
@@ -761,6 +780,7 @@ export function resetCharacterStore(): void {
   estado.cadastrosDaRede.clear();
   estado.recrutamento.clear();
   estado.historias.clear();
+  estado.amigos.clear();
   estado.anuncios.clear();
   estado.precosDoMercado.clear();
   estado.leiloes.clear();

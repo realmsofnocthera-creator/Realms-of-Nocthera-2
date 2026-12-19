@@ -15,6 +15,7 @@ import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
 import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
 import type { CodigoDePresente } from '@/rules/codigosDePresente';
+import type { AmigosDoJogador } from '@/rules/amigos';
 import type { AnuncioDoMercado } from '@/rules/mercado';
 import type { LeilaoDoDia } from '@/rules/leilao';
 import type { EntradaDeRevisao } from '@/rules/integridade';
@@ -175,6 +176,9 @@ export interface ContextoTransacao {
   lerMensagemGeral(id: string): Promise<MensagemGeral | null>;
   /** Códigos de presente: o código (já normalizado) e a gravação junto com o resto da transação. */
   lerCodigoDePresente(codigo: string): Promise<CodigoDePresente | null>;
+  /** Amigos (`amigos/{uid}`, só o servidor lê). Sem documento = listas vazias. */
+  lerAmigos(uid: string): Promise<AmigosDoJogador>;
+  gravarAmigos(uid: string, amigos: AmigosDoJogador): void;
   gravarCodigoDePresente(codigo: CodigoDePresente): void;
   /** Contas criadas numa rede nas últimas 24 horas (6.5-6). */
   lerCadastrosDaRede(marca: string): Promise<CadastrosDaRede | null>;
@@ -283,6 +287,8 @@ export interface Repositorio {
   lerPersonagem(uid: string): Promise<CharacterDocument | null>;
   lerDonoDoNome(chaveNome: string): Promise<string | null>;
   lerHistoria(uid: string): Promise<EstadoDaHistoria>;
+  /** Amigos de um jogador, fora de transação (a leitura da tela). */
+  lerAmigos(uid: string): Promise<AmigosDoJogador>;
   /**
    * Instante (epoch em segundos) do último logout no servidor, ou null se nunca houve (0.5-A4).
    * Tokens cujo auth_time seja menor ou igual a esse valor são recusados.

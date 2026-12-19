@@ -64,6 +64,9 @@ import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
 import type { HistoriaDaPrevia } from '@/game/historia/roteiroDeTeste';
 import { HistoriaScreen } from '@/components/historia/HistoriaScreen';
+import { AmigosScreen } from '@/components/amigos/AmigosScreen';
+import type { AmigosApi } from '@/components/amigos/amigosApi';
+import { LIMITE_DE_AMIGOS, type AmigoNaTela, type EstadoDosAmigos } from '@/rules/amigos';
 
 /** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
 function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
@@ -134,6 +137,45 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
   if (cena === 'temporada') {
     const quando = { antes: '2026-12-25T15:00:00-03:00', aberta: '2026-12-28T12:00:00-03:00', oraculo: '2027-01-05T12:00:00-03:00' }[opcoes.quando ?? 'antes'] ?? '2026-12-25T15:00:00-03:00';
     return <TemporadaScreen agora={new Date(quando)} pontoInicial={opcoes.ponto} />;
+  }
+  if (cena === 'amigos') {
+    const nomes: [string, string, string, number, string | undefined][] = [
+      ['Seraphine', 'feiticeiro', 'feiticeiro', 52, 'Lobos da Noite'],
+      ['Borin', 'cavaleiro', 'cavaleiro', 38, undefined],
+      ['Cyra', 'bandido', 'bandido', 27, 'Lobos da Noite'],
+      ['Dorian', 'barbaro', 'barbaro', 21, undefined],
+      ['Elowen', 'profeta', 'profeta', 44, 'Corvos'],
+    ];
+    const total = Math.min(LIMITE_DE_AMIGOS, Number(opcoes.n ?? nomes.length));
+    const pessoa = (nome: string, classeId: string, avatarId: string, nivel: number, guilda?: string) => ({ nome, avatarId, classeId, racaId: 'humano', nivel, guilda });
+    const amigos: AmigoNaTela[] = Array.from({ length: total }, (_, i) => {
+      const [nome, classeId, avatarId, nivel, guilda] = nomes[i % nomes.length];
+      return {
+        ...pessoa(i < nomes.length ? nome : `${nome}${i}`, classeId, avatarId, nivel, guilda),
+        desde: '2026-12-10T12:00:00.000Z',
+        naMinhaGuilda: guilda === 'Lobos da Noite',
+        naMinhaParty: i === 1,
+        podeChamarParaGuilda: !guilda,
+        podeChamarParaParty: i !== 1 && nivel >= 25,
+      };
+    });
+    const estado: EstadoDosAmigos = {
+      limite: LIMITE_DE_AMIGOS,
+      receboPedidos: true,
+      amigos,
+      recebidos: [{ ...pessoa('Fenrir', 'cavaleiro', 'cavaleiro', 31), em: '2026-12-18T12:00:00.000Z' }, { ...pessoa('Gwen', 'feiticeiro', 'feiticeiro', 19, 'Corvos'), em: '2026-12-19T09:00:00.000Z' }],
+      enviados: [{ ...pessoa('Hadrian', 'barbaro', 'barbaro', 40), em: '2026-12-17T12:00:00.000Z' }],
+      eu: { temGuilda: true, temParty: true },
+    };
+    const api: AmigosApi = {
+      carregar: async () => estado,
+      agir: async () => ({ mensagem: '', estado }),
+      buscar: async () => [pessoa('Aldric', 'cavaleiro', 'cavaleiro', 12), pessoa('Aldrin', 'feiticeiro', 'feiticeiro', 33)],
+      perfil: async (nome) => ({ nome, raca: 'Humano', classe: 'Cavaleiro', nivel: 38, poderTotal: 18420, sobre: 'Procuro guilda para as caçadas.' }),
+      chamar: async () => '',
+    };
+    const aba = opcoes.aba === 'pedidos' || opcoes.aba === 'adicionar' ? opcoes.aba : 'amigos';
+    return <AmigosScreen api={api} abaInicial={aba} inicial={estado} />;
   }
   if (cena === 'chat') {
     const em = '2026-12-16T15:00:00.000Z';

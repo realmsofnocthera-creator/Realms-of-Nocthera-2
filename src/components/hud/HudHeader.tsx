@@ -77,6 +77,26 @@ export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
     };
   }, [firebaseUser]);
 
+  // Amigos: quantos pedidos de amizade esperam resposta (o ponto no botão)
+  const [pedidosDeAmizade, setPedidosDeAmizade] = useState(0);
+  useEffect(() => {
+    if (!firebaseUser) return;
+    let cancelado = false;
+    void (async () => {
+      try {
+        const token = await firebaseUser.getIdToken();
+        const res = await fetch('/api/amigos?resumo=1', { headers: { Authorization: `Bearer ${token}` } });
+        const dados = (await res.json().catch(() => ({}))) as { pedidosRecebidos?: number };
+        if (!cancelado && res.ok) setPedidosDeAmizade(dados.pedidosRecebidos ?? 0);
+      } catch {
+        // sem o ponto, o botão continua funcionando
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+  }, [firebaseUser]);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setFirebaseUser(currentUser);
@@ -281,6 +301,24 @@ export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
             className="w-5 h-5 sm:w-7 sm:h-7 object-contain select-none pointer-events-none drop-shadow"
           />
           {presentesNoCorreio > 0 && <NotificationBadge />}
+        </Link>
+
+        {/* Botão de Amigos (o ponto aparece quando há pedido de amizade esperando) */}
+        <Link
+          href="/amigos"
+          data-tutorial="hub-amigos"
+          title="Amigos"
+          aria-label={pedidosDeAmizade ? `Amigos: ${pedidosDeAmizade} ${pedidosDeAmizade === 1 ? 'pedido' : 'pedidos'} de amizade` : 'Amigos'}
+          className="relative w-6 h-6 sm:w-8 sm:h-8 rounded-md flex items-center justify-center select-none"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={HUD_ICONS.amigos}
+            alt=""
+            aria-hidden="true"
+            className="w-5 h-5 sm:w-7 sm:h-7 object-contain select-none pointer-events-none drop-shadow"
+          />
+          {pedidosDeAmizade > 0 && <NotificationBadge />}
         </Link>
 
         {/* Botão Configurações */}

@@ -46,6 +46,7 @@ import { anuncioDoDocumento, type AnuncioDoMercado } from '@/rules/mercado';
 import { leilaoDoDocumento, type LeilaoDoDia } from '@/rules/leilao';
 import { ELEMENTOS, type Elemento } from '@/rules/elements';
 import { codigoDoDocumento, type CodigoDePresente } from '@/rules/codigosDePresente';
+import { amigosDoDocumento, type AmigosDoJogador } from '@/rules/amigos';
 import { correioGeralDoDocumento, mensagemDoDocumento, mensagensDoDocumento, type MensagemGeral } from '@/rules/correio';
 import { entradaDoPocoDoDocumento, participacoesDoPocoDoDocumento, type EntradaDoPoco } from '@/rules/pocoRanking';
 import { entradaMundialDoDocumento, participacoesMundiaisDoDocumento, type EntradaDoChefeMundial } from '@/rules/chefeMundial';
@@ -699,6 +700,7 @@ class ContextoFirestore implements ContextoTransacao {
   private cadastrosDaRede = new Map<string, CadastrosDaRede>();
   private recrutamento = new Map<string, Record<string, unknown>>();
   private historias = new Map<string, EstadoDaHistoria>();
+  private amigos = new Map<string, AmigosDoJogador>();
   /** null = apagar. */
   private anuncios = new Map<string, AnuncioDoMercado | null>();
   private precos = new Map<string, number[]>();
@@ -834,6 +836,17 @@ class ContextoFirestore implements ContextoTransacao {
     if (pendente) return structuredClone(pendente);
     const snap = await this.tx.get(this.db.collection('historias').doc(uid));
     return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+  }
+
+  async lerAmigos(uid: string): Promise<AmigosDoJogador> {
+    const pendente = this.amigos.get(uid);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('amigos').doc(uid));
+    return amigosDoDocumento(snap.exists ? snap.data() : undefined);
+  }
+
+  gravarAmigos(uid: string, amigos: AmigosDoJogador): void {
+    this.amigos.set(uid, structuredClone(amigos));
   }
 
   gravarHistoria(uid: string, estado: EstadoDaHistoria): void {
@@ -978,6 +991,7 @@ class ContextoFirestore implements ContextoTransacao {
     const revisoes = observarJogadores(operacao, this.lidos, this.personagens, extrato.transacoes, extrato.divergencias);
     for (const r of revisoes) this.tx.set(this.db.collection('revisao').doc(r.id), semUndefined(r));
     for (const [uid, h] of this.historias) this.tx.set(this.db.collection('historias').doc(uid), semUndefined(h));
+    for (const [uid, a] of this.amigos) this.tx.set(this.db.collection('amigos').doc(uid), semUndefined(a));
     for (const c of this.codigosDePresente.values()) this.tx.set(this.db.collection('codigosDePresente').doc(c.codigo), semUndefined(c));
     for (const [id, d] of this.recrutamento) this.tx.set(this.db.collection('recrutamento').doc(id), semUndefined(d));
     for (const c of this.cadastrosDaRede.values()) this.tx.set(this.db.collection('cadastrosDaRede').doc(c.marca), { contas: c.contas });
@@ -1107,6 +1121,13 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
       return lerComRetry(`lerHistoria:${uid}`, async () => {
         const snap = await db.collection('historias').doc(uid).get();
         return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+      });
+    },
+
+    async lerAmigos(uid: string) {
+      return lerComRetry(`lerAmigos:${uid}`, async () => {
+        const snap = await db.collection('amigos').doc(uid).get();
+        return amigosDoDocumento(snap.exists ? snap.data() : undefined);
       });
     },
 
@@ -1624,7 +1645,7 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
 
     async excluirDadosDoJogador(uid: string, chaveNome: string | null) {
       await gravarSimples(`excluirDadosDoJogador:${uid}`, async () => {
-        const refs = [db.collection('characters').doc(uid), db.collection('sancoes').doc(uid), db.collection('revogacoes').doc(uid)];
+        const refs = [db.collection('characters').doc(uid), db.collection('sancoes').doc(uid), db.collection('revogacoes').doc(uid), db.collection('historias').doc(uid), db.collection('amigos').doc(uid)];
         // O nome do jogador no ranking do Chefe Mundial (os dias em que ele lutou)
         const personagem = await db.collection('characters').doc(uid).get();
         for (const p of participacoesMundiaisDoDocumento(personagem.data()?.chefeMundial) ?? [])
