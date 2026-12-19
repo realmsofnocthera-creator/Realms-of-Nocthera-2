@@ -149,18 +149,18 @@ export function premioDaPosicao(peso: PesoDoMarco, posicao: number): number {
 
 /**
  * Extras além dos Diamantes, por grau e peso do marco (proposta do Claude, a confirmar): `podio` para o 1º, 2º e 3º e `resto` para o 4º ao 100º.
- * Selo da Origem só nos marcos mais difíceis do Grau II.
+ * Selos de 20 a 100 (pedido do Yuri em 19/12/2026: 1 selo não dá para fazer nada); Selo da Origem só nos marcos mais difíceis do Grau II.
  */
 export const EXTRAS_DA_ESCADA: Readonly<Record<GrauDoMarco, Readonly<Record<PesoDoMarco, { podio: RecompensaDeGastos; resto: RecompensaDeGastos }>>>> = {
   1: {
-    1: { podio: { selos: { encantado: 1 } }, resto: { ouro: 5000 } },
-    2: { podio: { selos: { encantado: 3 }, baus: { emblemaEpico: 1 } }, resto: { selos: { encantado: 1 } } },
-    3: { podio: { selos: { eternidade: 1 }, baus: { emblemaLendario: 1 } }, resto: { selos: { encantado: 2 }, ouro: 20000 } },
+    1: { podio: { selos: { encantado: 40 } }, resto: { selos: { encantado: 20 }, ouro: 5000 } },
+    2: { podio: { selos: { encantado: 60 }, baus: { emblemaEpico: 1 } }, resto: { selos: { encantado: 30 } } },
+    3: { podio: { selos: { eternidade: 30 }, baus: { emblemaLendario: 1 } }, resto: { selos: { encantado: 40 }, ouro: 20000 } },
   },
   2: {
-    1: { podio: { selos: { encantado: 3 }, materiais: { 'po-prismatico': 20 } }, resto: { materiais: { 'po-prismatico': 5 } } },
-    2: { podio: { selos: { eternidade: 2 }, baus: { emblemaLendario: 1 }, materiais: { 'po-prismatico': 40 } }, resto: { selos: { eternidade: 1 }, materiais: { 'po-prismatico': 10 } } },
-    3: { podio: { selos: { origem: 1 }, baus: { emblemaMitico: 1 }, materiais: { 'po-prismatico': 100, 'selo-de-fixacao': 5 } }, resto: { selos: { eternidade: 2 }, baus: { emblemaEpico: 1 }, materiais: { 'po-prismatico': 20 } } },
+    1: { podio: { selos: { encantado: 60 }, materiais: { 'po-prismatico': 20 } }, resto: { selos: { encantado: 30 }, materiais: { 'po-prismatico': 5 } } },
+    2: { podio: { selos: { eternidade: 50 }, baus: { emblemaLendario: 1 }, materiais: { 'po-prismatico': 40 } }, resto: { selos: { eternidade: 25 }, materiais: { 'po-prismatico': 10 } } },
+    3: { podio: { selos: { origem: 20, eternidade: 100 }, baus: { emblemaMitico: 1 }, materiais: { 'po-prismatico': 100, 'selo-de-fixacao': 5 } }, resto: { selos: { eternidade: 40 }, baus: { emblemaEpico: 1 }, materiais: { 'po-prismatico': 20 } } },
   },
 };
 

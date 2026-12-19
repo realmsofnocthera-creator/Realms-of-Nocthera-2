@@ -46,12 +46,12 @@ Pedido do Yuri em 19/12/2026; marcos e prêmios são propostas do Claude, a conf
 
 | Grau | Peso | 1º ao 3º | 4º ao 100º |
 | --- | --- | --- | --- |
-| 1 | 1 | 1 Selo Encantado | 5.000 de ouro |
-| 1 | 2 | 3 Selos Encantados + baú de emblema épico | 1 Selo Encantado |
-| 1 | 3 | 1 Selo da Eternidade + baú de emblema lendário | 2 Selos Encantados + 20.000 de ouro |
-| 2 | 1 | 3 Selos Encantados + 20 Pós Prismáticos | 5 Pós Prismáticos |
-| 2 | 2 | 2 Selos da Eternidade + baú de emblema lendário + 40 Pós | 1 Selo da Eternidade + 10 Pós |
-| 2 | 3 | 1 **Selo da Origem** + escolha de emblema mítico + 100 Pós + 5 Selos de Fixação | 2 Selos da Eternidade + baú de emblema épico + 20 Pós |
+| 1 | 1 | 40 Selos Encantados | 20 Selos Encantados + 5.000 de ouro |
+| 1 | 2 | 60 Selos Encantados + baú de emblema épico | 30 Selos Encantados |
+| 1 | 3 | 30 Selos da Eternidade + baú de emblema lendário | 40 Selos Encantados + 20.000 de ouro |
+| 2 | 1 | 60 Selos Encantados + 20 Pós Prismáticos | 30 Selos Encantados + 5 Pós |
+| 2 | 2 | 50 Selos da Eternidade + baú de emblema lendário + 40 Pós | 25 Selos da Eternidade + 10 Pós |
+| 2 | 3 | **20 Selos da Origem** + 100 Selos da Eternidade + escolha de emblema mítico + 100 Pós + 5 Selos de Fixação | 40 Selos da Eternidade + baú de emblema épico + 20 Pós |
 
 | Caminho | Marcos (peso) |
 | --- | --- |
