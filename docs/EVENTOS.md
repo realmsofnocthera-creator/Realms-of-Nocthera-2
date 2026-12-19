@@ -23,9 +23,16 @@ O botão **Eventos** do Hub está liberado e abre `/eventos`, com um cartão por
 - **Pódio do mês** (zera todo mês, horário de Brasília; desempate para quem chegou antes): 1º = 500 Diamantes + 50 mil de ouro; 2º = 300 + 30 mil; 3º = 150 + 15 mil. O prêmio é resgatado no mês seguinte. **O 1º lugar também leva** (pedido do Yuri em 19/12/2026): uma Caixa de 3 Emblemas Míticos (sorteados, a quantidade é proposta) e 20 Pós Prismáticos, pelo Correio.
 - Contra abuso: limite de pedidos por conta e por IP, conta nova, uma vez por conta. O nível 5 evita contas falsas.
 
-## Em breve (um por vez, cada um com prints)
-1. **Gastos**: pontos comprados com dinheiro real, na loja do evento (usa a infraestrutura do Mercado Pago).
-2. **Escada do Crescimento**: corrida para chegar primeiro a 3★, 5★, dificuldade 10 de um modo etc.
+### Evento de Gastos (mensal)
+Proposta do Claude, a confirmar (o Yuri mandou seguir com as propostas em 19/12/2026).
+- **Pontos:** 1 ponto a cada R$ 1,00 de compra **paga** na Loja Premium (Diamantes, pacotes, Passes, cosméticos). Compra estornada desconta os pontos. O evento zera todo mês (Brasília): a compra vale no mês em que foi paga.
+- **Faixas pelo gasto do mês** (acumulam, resgate pelo botão): R$ 30 = 60 Diamantes + 20 mil de ouro; R$ 60 = 150 Diamantes + 10 Pós; R$ 120 = 330 Diamantes + 30 Pós + 2 Selos de Fixação; R$ 250 = 700 + 60 Pós + 5 Selos; R$ 500 = 1.500 + 120 Pós + 10 Selos; R$ 1.000 = 3.200 + 250 Pós + 20 Selos; R$ 2.000 = 7.000 + 500 Pós + 40 Selos. A devolução em Diamantes fica em torno de 12 a 17% do valor gasto (R$ 1 compra cerca de 20 Diamantes).
+- **Loja de pontos** (limites por mês): Bolsa de ouro (50 mil) 5 pts, até 20; Pó Prismático ×10, 10 pts, até 10; Selo de Fixação, 15 pts, até 10; Diamantes ×100, 25 pts, até 10. Os pontos gastos na loja não diminuem as faixas.
+- Só Diamantes, ouro e materiais das gemas: nada que dê poder de combate direto.
+- Limite técnico: os pontos são somados na hora da entrega e do estorno do pedido (no personagem), sem depender da lista dos últimos 100 pedidos.
+
+## Em breve
+1. **Escada do Crescimento**: corrida para chegar primeiro a 3★, 5★, dificuldade 10 de um modo etc.
 
 ## Prévia
-`/previa/eventos?dia=3`, `/previa/eventos-crescimento?e=7|14&dia=<1-14>&resgatadas=<n>&tudo=1&final=1`, `/previa/eventos-seguir?abertas=youtube&seguidas=discord`, `/previa/eventos-recrutamento?recrutados=7[&passado=1][&uso=ja-usou]`.
+`/previa/eventos?dia=3`, `/previa/eventos-crescimento?e=7|14&dia=<1-14>&resgatadas=<n>&tudo=1&final=1`, `/previa/eventos-seguir?abertas=youtube&seguidas=discord`, `/previa/eventos-recrutamento?recrutados=7[&passado=1][&uso=ja-usou]`, `/previa/eventos-gastos?reais=130&usados=20`.

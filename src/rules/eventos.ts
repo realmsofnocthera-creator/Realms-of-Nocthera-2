@@ -21,7 +21,7 @@ export const EVENTOS: readonly DefinicaoDoEvento[] = [
   { id: 'crescimento14', nome: 'Crescimento de 14 dias', construido: true, permanente: false },
   { id: 'seguir', nome: 'Evento de Seguir', construido: true, permanente: true },
   { id: 'recrutamento', nome: 'Evento de Recrutamento (infinito)', construido: true, permanente: true },
-  { id: 'gastos', nome: 'Evento de Gastos', construido: false, permanente: false },
+  { id: 'gastos', nome: 'Evento de Gastos', construido: true, permanente: false },
   { id: 'escada', nome: 'Escada do Crescimento', construido: false, permanente: false },
 ];
 export const EVENTOS_MAP: Readonly<Record<IdDoEvento, DefinicaoDoEvento>> = Object.fromEntries(EVENTOS.map((e) => [e.id, e])) as Record<IdDoEvento, DefinicaoDoEvento>;
@@ -145,3 +145,40 @@ export function normalizarCodigoDeRecrutamento(bruto: unknown): string | null {
   const m = /^NOCT([A-Z0-9]{4})([A-Z0-9]{4})$/.exec(limpo);
   return m ? `NOCT-${m[1]}-${m[2]}` : null;
 }
+
+// ───────────────────────── Gastos (mensal) ─────────────────────────
+// PROPOSTA, a confirmar pelo Yuri (19/12/2026). Pontos vêm das compras pagas na Loja Premium; o evento zera todo mês (Brasília).
+/** Pontos por R$ 1,00 de compra paga (as compras estornadas descontam). */
+export const CENTAVOS_POR_PONTO = 100;
+export const pontosDaCompra = (centavos: number) => Math.floor(Math.max(0, centavos) / CENTAVOS_POR_PONTO);
+
+export interface RecompensaDeGastos extends RecompensaDeEvento {
+  /** Materiais do inventário: id → quantidade. */
+  materiais?: Record<string, number>;
+}
+
+/** As faixas por gasto total no mês (em reais). Acumulam: quem chega à de R$ 250 já recebeu as anteriores. Só Diamantes, ouro e materiais das gemas (nada que dê poder de combate direto). */
+export const FAIXAS_DE_GASTOS: ReadonlyArray<{ reais: number; recompensa: RecompensaDeGastos }> = [
+  { reais: 30, recompensa: { diamantes: 60, ouro: 20000 } },
+  { reais: 60, recompensa: { diamantes: 150, materiais: { 'po-prismatico': 10 } } },
+  { reais: 120, recompensa: { diamantes: 330, materiais: { 'po-prismatico': 30, 'selo-de-fixacao': 2 } } },
+  { reais: 250, recompensa: { diamantes: 700, materiais: { 'po-prismatico': 60, 'selo-de-fixacao': 5 } } },
+  { reais: 500, recompensa: { diamantes: 1500, materiais: { 'po-prismatico': 120, 'selo-de-fixacao': 10 } } },
+  { reais: 1000, recompensa: { diamantes: 3200, materiais: { 'po-prismatico': 250, 'selo-de-fixacao': 20 } } },
+  { reais: 2000, recompensa: { diamantes: 7000, materiais: { 'po-prismatico': 500, 'selo-de-fixacao': 40 } } },
+];
+
+/** A loja do evento: troca pontos por itens (com limite por mês). */
+export interface ItemDaLojaDeGastos {
+  id: string;
+  nome: string;
+  custo: number;
+  limiteNoMes: number;
+  recompensa: RecompensaDeGastos;
+}
+export const LOJA_DE_GASTOS: readonly ItemDaLojaDeGastos[] = [
+  { id: 'ouro', nome: 'Bolsa de ouro', custo: 5, limiteNoMes: 20, recompensa: { ouro: 50000 } },
+  { id: 'po', nome: 'Pó Prismático ×10', custo: 10, limiteNoMes: 10, recompensa: { materiais: { 'po-prismatico': 10 } } },
+  { id: 'selo', nome: 'Selo de Fixação', custo: 15, limiteNoMes: 10, recompensa: { materiais: { 'selo-de-fixacao': 1 } } },
+  { id: 'diamantes', nome: 'Diamantes ×100', custo: 25, limiteNoMes: 10, recompensa: { diamantes: 100 } },
+];

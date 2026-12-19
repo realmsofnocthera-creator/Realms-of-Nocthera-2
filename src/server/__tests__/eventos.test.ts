@@ -24,7 +24,7 @@ describe('Eventos (servidor)', () => {
     expect(ids).toContain('crescimento7');
     expect(ids).not.toContain('crescimento14');
     expect(r.visao.eventos.find((e) => e.id === 'seguir')?.terminaEm).toBeNull();
-    expect(r.visao.eventos.find((e) => e.id === 'gastos')?.situacao).toBe('em-breve');
+    expect(r.visao.eventos.find((e) => e.id === 'escada')?.situacao).toBe('em-breve');
     const depois = await estadoDosEventos('e1', dia(8));
     const idsDepois = depois.visao.eventos.map((e) => e.id);
     expect(idsDepois).toContain('crescimento14');

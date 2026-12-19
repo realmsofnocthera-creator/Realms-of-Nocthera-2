@@ -9,6 +9,8 @@ import { EventosScreen } from '@/components/eventos/EventosScreen';
 import { CrescimentoScreen } from '@/components/eventos/CrescimentoScreen';
 import { RecrutamentoScreen } from '@/components/eventos/RecrutamentoScreen';
 import { MARCOS_DO_RECRUTAMENTO, PREMIOS_DO_PODIO, RECOMPENSA_DE_QUEM_ENTRA, RECOMPENSA_POR_RECRUTADO } from '@/rules/eventos';
+import { GastosScreen } from '@/components/eventos/GastosScreen';
+import { visaoDosGastos } from '@/game/eventos';
 import { SeguirScreen } from '@/components/eventos/SeguirScreen';
 import { situacoesDoCrescimento } from '@/game/eventos';
 import { REDES_DO_SEGUIR, REDES_DO_SEGUIR_INFO, EVENTOS } from '@/rules/eventos';
@@ -264,6 +266,16 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
       },
     };
     return <RecrutamentoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} />;
+  }
+  if (cena === 'eventos-gastos') {
+    // o Evento de Gastos sem login: reais=<n> (quanto já gastou no mês), usados=<pontos já gastos na loja>
+    const reaisGastos = Number(opcoes.reais ?? 130);
+    const mes = '2026-12';
+    const faixasFeitas = [30, 60, 120, 250, 500, 1000, 2000].filter((r) => r <= reaisGastos && r < Number(opcoes.pendente === '1' ? 120 : 9999));
+    const c = heroi({ eventos: { gastos: { [mes]: { ganhos: reaisGastos, gastos: Number(opcoes.usados ?? 20), faixas: faixasFeitas, itens: { po: 2 } } } } } as never);
+    const agora = new Date('2026-12-20T15:00:00Z');
+    const dados = { character: c, mensagens: [], gastos: visaoDosGastos(c, agora) };
+    return <GastosScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} agora={agora} />;
   }
   if (cena === 'eventos' || cena === 'eventos-crescimento' || cena === 'eventos-seguir') {
     // os Eventos sem login: dia=<1-14> (dia da conta), tudo=1 (cumpriu todas as missões), resgatadas=<n> (quantos dias já resgatados), seguidas=<redes separadas por vírgula>, abertas=<redes>, e=7|14

@@ -2,6 +2,10 @@ import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import {
   CRESCIMENTOS,
   DIAS_PARA_USAR_CODIGO,
+  pontosDaCompra,
+  FAIXAS_DE_GASTOS,
+  LOJA_DE_GASTOS,
+  type RecompensaDeGastos,
   ESPERA_DO_SEGUIR_MS,
   type CondicaoDeMissao,
   type DefinicaoDoCrescimento,
@@ -28,7 +32,20 @@ export interface RegistroDosEventos {
     /** Meses (AAAA-MM) cujo prêmio do pódio já foi resgatado. */
     podios?: string[];
   };
+  /** Evento de Gastos, por mês (AAAA-MM de Brasília, o mês em que a compra foi paga). */
+  gastos?: Record<string, RegistroDosGastosNoMes>;
   seguir?: { abriu?: Partial<Record<RedeDoSeguir, string>>; resgatadas?: RedeDoSeguir[] };
+}
+
+export interface RegistroDosGastosNoMes {
+  /** Pontos ganhos (1 por R$ 1,00 de compra paga, menos os estornos). */
+  ganhos: number;
+  /** Pontos já gastos na loja do evento. */
+  gastos?: number;
+  /** Faixas (valor em reais) já resgatadas. */
+  faixas?: number[];
+  /** Itens da loja já comprados: id → quantidade. */
+  itens?: Record<string, number>;
 }
 
 /** O que as condições leem do personagem. */
@@ -129,3 +146,51 @@ export function podeUsarCodigo(c: { criadoEm: string; eventos?: RegistroDosEvent
   if (diaDaConta(c.criadoEm, agora) > DIAS_PARA_USAR_CODIGO) return 'conta-antiga';
   return 'ok';
 }
+
+// ───────────────────────── Gastos ─────────────────────────
+/** Soma (sinal +1) ou desconta (sinal -1) os pontos de uma compra no mês em que ela foi paga. */
+export function comPontosDeGasto(eventos: RegistroDosEventos | undefined, pagoEm: string, centavos: number, sinal: 1 | -1): RegistroDosEventos {
+  const mes = mesDeBrasilia(new Date(pagoEm));
+  const atual = eventos?.gastos?.[mes] ?? { ganhos: 0 };
+  const ganhos = Math.max(0, atual.ganhos + sinal * pontosDaCompra(centavos));
+  return { ...eventos, gastos: { ...eventos?.gastos, [mes]: { ...atual, ganhos } } };
+}
+
+/** Os pontos que o jogador ainda pode gastar na loja do evento neste mês. */
+export const saldoDePontos = (m: RegistroDosGastosNoMes | undefined) => Math.max(0, (m?.ganhos ?? 0) - (m?.gastos ?? 0));
+
+/** O fim do mês (começo do seguinte, 0h de Brasília), em ISO. */
+export function fimDoMes(mes: string): string {
+  const [a, m] = mes.split('-').map(Number);
+  const prox = m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`;
+  return new Date(`${prox}-01T00:00:00-03:00`).toISOString();
+}
+
+export interface VisaoDosGastos {
+  mes: string;
+  terminaEm: string;
+  /** Reais comprados no mês (1 ponto = R$ 1). */
+  ganhos: number;
+  saldo: number;
+  faixas: Array<{ reais: number; recompensa: RecompensaDeGastos; estado: 'bloqueada' | 'pronta' | 'resgatada' }>;
+  loja: Array<{ id: string; nome: string; custo: number; restantes: number; limite: number; recompensa: RecompensaDeGastos }>;
+}
+
+export function visaoDosGastos(c: { eventos?: RegistroDosEventos }, agora: Date): VisaoDosGastos {
+  const mes = mesDeBrasilia(agora);
+  const m = c.eventos?.gastos?.[mes];
+  const ganhos = m?.ganhos ?? 0;
+  return {
+    mes,
+    terminaEm: fimDoMes(mes),
+    ganhos,
+    saldo: saldoDePontos(m),
+    faixas: FAIXAS_DE_GASTOS.map((f) => ({ ...f, estado: m?.faixas?.includes(f.reais) ? 'resgatada' : ganhos >= f.reais ? 'pronta' : 'bloqueada' })),
+    loja: LOJA_DE_GASTOS.map((i) => ({ ...i, limite: i.limiteNoMes, restantes: Math.max(0, i.limiteNoMes - (m?.itens?.[i.id] ?? 0)) })),
+  };
+}
+
+const NOME_DO_MATERIAL: Record<string, string> = { 'po-prismatico': 'Pó Prismático', 'selo-de-fixacao': 'Selo de Fixação' };
+export const textoDaRecompensaDeGastos = (r: RecompensaDeGastos) =>
+  [r.diamantes ? `${r.diamantes.toLocaleString('pt-BR')} Diamantes` : '', r.ouro ? `${r.ouro.toLocaleString('pt-BR')} de ouro` : '', ...Object.entries(r.materiais ?? {}).map(([id, q]) => `${q}× ${NOME_DO_MATERIAL[id] ?? id}`)].filter(Boolean).join(', ');
+

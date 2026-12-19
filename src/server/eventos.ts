@@ -18,6 +18,7 @@ import {
 } from '@/rules/eventos';
 import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { repositorio } from '@/server/persistencia';
+import { visaoDosGastos } from '@/game/eventos';
 import { confirmarRecrutado } from '@/server/recrutamentoBase';
 import { exigirSistemaLigado } from '@/server/sistemasLeitura';
 
@@ -36,6 +37,12 @@ export const MENSAGENS_DE_EVENTOS = {
   rede: 'Rede inválida.',
   semAbrir: 'Abra a página da rede e siga antes de resgatar.',
   acao: 'Ação inválida.',
+  faixa: 'Faixa inválida.',
+  faixaBloqueada: 'Você ainda não gastou o bastante para esta faixa neste mês.',
+  itemDeGastos: 'Item inválido.',
+  quantidade: 'Quantidade inválida.',
+  limiteDoItem: 'Você já atingiu o limite deste item neste mês.',
+  pontosInsuficientes: 'Pontos insuficientes.',
   codigoInvalido: 'Código inválido.',
   codigoJaUsou: 'Você já usou o código de um amigo.',
   codigoProprio: 'Você não pode usar o seu próprio código.',
@@ -90,6 +97,9 @@ export function construirVisaoDosEventos(c: CharacterDocument, agora: Date): Vis
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: cresc.terminaEm, novo: cresc.missoes.some((m) => m.estado === 'pronta') || cresc.final === 'pronta' });
     } else if (e.id === 'seguir') {
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: seguir.some((r) => r.estado !== 'resgatada') });
+    } else if (e.id === 'gastos') {
+      const g = visaoDosGastos(c, agora);
+      eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: g.terminaEm, novo: g.faixas.some((f) => f.estado === 'pronta') });
     } else if (e.id === 'recrutamento') {
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: false });
     } else {
