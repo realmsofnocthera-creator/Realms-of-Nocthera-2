@@ -335,3 +335,13 @@ Respondidas em 17/12/2026: começa na 6★; 30 Entradas grátis e 30 compradas p
 5. **Ouro por vitória** menor (250 a 3.000) por causa das 30 lutas por dia: ok?
 6. **Artes:** começo pelo mínimo (45 arquivos) e você me manda as folhas dos dragões e as arenas? Ou você prefere que eu faça tudo provisório primeiro?
 7. **Nomes:** os 42 materiais, as peças e as habilidades são provisórios. O ancestral é mesmo **Kaldrun**?
+
+## Estado da implementação (19/12/2026)
+
+**Pronto e no jogo:** as artes (do Yuri), as regras (`src/rules/cacadaDosDragoes.ts`, `equipamentosDosDragoes.ts`), o motor do dragão (`src/game/cacadaDosDragoes.ts`: curva das 7 dificuldades, resistências, Sopro Sagrado, Tremor do Ancião, Mordida Rubra, Chama Sombria, Fome, Sobreescudo do Kaldrun e a Fúria por demora), o servidor (Entradas, luta, sorteio com garantia do Mítico e do Divino, Varredura, Troca de Fragmentos, primeira vitória), a tela `/temporada/cacadas` (abas Caçar e Forja, Troca, barras de garantia), o combate com a arena de 3 fases e a folha de Fúria, a Forja dos 70 equipamentos (armas e peças evoluem consumindo a anterior) e os dois botões do Hub da Temporada. Ícones de materiais e de peças: os de sempre, pintados pela raridade (decisão do Yuri, 19/12). Sem os efeitos de habilidade (F), também por decisão dele.
+
+**Ainda não feito (⚙ motor):** renovar as Escamas, Devorar Essência, Despertar, Coro das Almas, Juramento Final e Banquete Final; as 12 habilidades das armas, as características das peças, as exclusivas dos conjuntos (Égide de Kaldrun, Fome do Devorador) e as passivas do Divino de 6 peças; o ×1,05 de dano da arma Divina. Hoje o equipamento dá só os atributos-base e as habilidades de armadura que já existem.
+
+**Ainda não calibrado:** a vida e o ataque do dragão (`BASE_DA_6_ESTRELAS`) não passaram por simulação para as taxas de vitória alvo (90/85/80/72/66/60/55%).
+
+**Provisório:** o Ticket do Desejo cai na mochila como item (o gacha não existe); o banner do título "Caçador de Dragões" é cópia do "Caçador de Soberanos"; nomes dos materiais e dos itens; a luta ainda não tem idempotência por `combateId` (clique duplo gasta 2 Entradas).
