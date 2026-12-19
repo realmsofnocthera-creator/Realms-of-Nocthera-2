@@ -63,13 +63,13 @@ export interface DificuldadeDoDragao {
 const degrau = (i: number, base: number, fator: number) => Math.round(base * fator ** i);
 
 const PARAMETROS: ReadonlyArray<Omit<DificuldadeDoDragao, 'indiceVida' | 'indiceAtaque' | 'indiceDefesa' | 'resistenciaPercentual'>> = [
-  { estrela: 6, abreEm: '2026-12-19T20:00:00-03:00', nivelMinimo: 20, grauII: false, rodadasAlvo: 8, limiteDaFuria: 16, fragmentos: 3, ouro: 250, primeiraVitoria: { diamantes: 30, tickets: 0 } },
-  { estrela: 7, abreEm: '2026-12-22T00:00:00-03:00', nivelMinimo: 23, grauII: false, rodadasAlvo: 10, limiteDaFuria: 20, fragmentos: 4, ouro: 400, primeiraVitoria: { diamantes: 40, tickets: 0 } },
-  { estrela: 8, abreEm: '2026-12-25T00:00:00-03:00', nivelMinimo: 26, grauII: false, rodadasAlvo: 12, limiteDaFuria: 24, fragmentos: 6, ouro: 600, primeiraVitoria: { diamantes: 60, tickets: 1 } },
-  { estrela: 9, abreEm: '2026-12-28T00:00:00-03:00', nivelMinimo: 30, grauII: false, rodadasAlvo: 15, limiteDaFuria: 30, fragmentos: 8, ouro: 900, primeiraVitoria: { diamantes: 80, tickets: 1 } },
-  { estrela: 10, abreEm: '2026-12-31T00:00:00-03:00', nivelMinimo: 31, grauII: true, rodadasAlvo: 18, limiteDaFuria: 36, fragmentos: 12, ouro: 1400, primeiraVitoria: { diamantes: 120, tickets: 1 } },
-  { estrela: 11, abreEm: '2027-01-03T00:00:00-03:00', nivelMinimo: 40, grauII: true, rodadasAlvo: 21, limiteDaFuria: 42, fragmentos: 18, ouro: 2000, primeiraVitoria: { diamantes: 180, tickets: 2 } },
-  { estrela: 12, abreEm: '2027-01-06T00:00:00-03:00', nivelMinimo: 50, grauII: true, rodadasAlvo: 24, limiteDaFuria: 48, fragmentos: 26, ouro: 3000, primeiraVitoria: { diamantes: 300, tickets: 3 } },
+  { estrela: 6, abreEm: '2026-12-27T20:00:00-03:00', nivelMinimo: 20, grauII: false, rodadasAlvo: 8, limiteDaFuria: 16, fragmentos: 3, ouro: 250, primeiraVitoria: { diamantes: 30, tickets: 0 } },
+  { estrela: 7, abreEm: '2026-12-30T00:00:00-03:00', nivelMinimo: 23, grauII: false, rodadasAlvo: 10, limiteDaFuria: 20, fragmentos: 4, ouro: 400, primeiraVitoria: { diamantes: 40, tickets: 0 } },
+  { estrela: 8, abreEm: '2027-01-02T00:00:00-03:00', nivelMinimo: 26, grauII: false, rodadasAlvo: 12, limiteDaFuria: 24, fragmentos: 6, ouro: 600, primeiraVitoria: { diamantes: 60, tickets: 1 } },
+  { estrela: 9, abreEm: '2027-01-05T00:00:00-03:00', nivelMinimo: 30, grauII: false, rodadasAlvo: 15, limiteDaFuria: 30, fragmentos: 8, ouro: 900, primeiraVitoria: { diamantes: 80, tickets: 1 } },
+  { estrela: 10, abreEm: '2027-01-08T00:00:00-03:00', nivelMinimo: 31, grauII: true, rodadasAlvo: 18, limiteDaFuria: 36, fragmentos: 12, ouro: 1400, primeiraVitoria: { diamantes: 120, tickets: 1 } },
+  { estrela: 11, abreEm: '2027-01-11T00:00:00-03:00', nivelMinimo: 40, grauII: true, rodadasAlvo: 21, limiteDaFuria: 42, fragmentos: 18, ouro: 2000, primeiraVitoria: { diamantes: 180, tickets: 2 } },
+  { estrela: 12, abreEm: '2027-01-14T00:00:00-03:00', nivelMinimo: 50, grauII: true, rodadasAlvo: 24, limiteDaFuria: 48, fragmentos: 26, ouro: 3000, primeiraVitoria: { diamantes: 300, tickets: 3 } },
 ];
 
 export const DIFICULDADES_DO_DRAGAO: readonly DificuldadeDoDragao[] = PARAMETROS.map((p, i) => ({

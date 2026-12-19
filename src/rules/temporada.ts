@@ -36,21 +36,21 @@ export const ROTULO_DO_TIPO: Readonly<Record<TipoDoPonto, string>> = {
   cacada: 'Caçada',
 };
 
-/** Temporada 0: Convergência Dracônica, de 19/12/2026 20:00 a 20/01/2027 00:00 (Brasília). */
+/** Temporada 0: Convergência Dracônica, de 27/12/2026 20:00 a 20/01/2027 00:00 (Brasília). */
 export const TEMPORADA_ATUAL: TemporadaDefinida = {
   id: 'convergencia-draconica',
   numero: 0,
   nome: 'Convergência Dracônica',
-  inicio: '2026-12-19T20:00:00-03:00',
+  inicio: '2026-12-27T20:00:00-03:00',
   fim: '2027-01-20T00:00:00-03:00',
   pontos: [
-    { id: 'oraculo', nome: 'Oráculo das duas almas', tipo: 'minigame', descricao: 'Minigame da temporada.', liberaEm: '2026-12-27T00:00:00-03:00', construido: false },
-    { id: 'desejo', nome: 'Desejo por tempo limitado', tipo: 'gacha', descricao: 'Gacha para conseguir uma skin divina exclusiva, cartas únicas e outras recompensas.', liberaEm: '2026-12-19T20:00:00-03:00', construido: false },
-    { id: 'presentes', nome: 'Presentes da Convergência', tipo: 'checkin', descricao: 'Check-in diário de 14 dias, com recompensas diversas e tickets do gacha Desejo por tempo limitado.', liberaEm: '2026-12-19T20:00:00-03:00', construido: false },
-    { id: 'divergencia', nome: 'Divergência maligna', tipo: 'boss', descricao: 'Boss battles a cada 3 dias, que recompensam o pódio de maior dano. Dá para escolher até dois buffs aleatórios por dia, conforme o Boss; cada Boss tem uma fraqueza e uma mecânica única.', liberaEm: '2026-12-19T20:00:00-03:00', construido: false },
-    { id: 'abismo', nome: 'Abismo', tipo: 'loja', descricao: 'Loja especial com itens do evento, que dão itens diversos (emblemas, tickets do gacha e mais).', liberaEm: '2026-12-19T20:00:00-03:00', construido: false },
-    { id: 'cacada-ancestral', nome: 'Caçada do Dragão Ancestral', tipo: 'cacada', descricao: 'Kaldrun, o Dragão Ancião, em 7 dificuldades (6★ a 12★), com materiais e equipamentos próprios.', liberaEm: '2026-12-19T20:00:00-03:00', construido: true },
-    { id: 'cacada-demoniaco', nome: 'Caçada do Dragão Demoníaco', tipo: 'cacada', descricao: 'O Devorador de Essência, o Dragão Demoníaco, em 7 dificuldades (6★ a 12★), com materiais e equipamentos próprios.', liberaEm: '2026-12-19T20:00:00-03:00', construido: true },
+    { id: 'oraculo', nome: 'Oráculo das duas almas', tipo: 'minigame', descricao: 'Minigame da temporada.', liberaEm: '2027-01-04T00:00:00-03:00', construido: false },
+    { id: 'desejo', nome: 'Desejo por tempo limitado', tipo: 'gacha', descricao: 'Gacha para conseguir uma skin divina exclusiva, cartas únicas e outras recompensas.', liberaEm: '2026-12-27T20:00:00-03:00', construido: false },
+    { id: 'presentes', nome: 'Presentes da Convergência', tipo: 'checkin', descricao: 'Check-in diário de 14 dias, com recompensas diversas e tickets do gacha Desejo por tempo limitado.', liberaEm: '2026-12-27T20:00:00-03:00', construido: false },
+    { id: 'divergencia', nome: 'Divergência maligna', tipo: 'boss', descricao: 'Boss battles a cada 3 dias, que recompensam o pódio de maior dano. Dá para escolher até dois buffs aleatórios por dia, conforme o Boss; cada Boss tem uma fraqueza e uma mecânica única.', liberaEm: '2026-12-27T20:00:00-03:00', construido: false },
+    { id: 'abismo', nome: 'Abismo', tipo: 'loja', descricao: 'Loja especial com itens do evento, que dão itens diversos (emblemas, tickets do gacha e mais).', liberaEm: '2026-12-27T20:00:00-03:00', construido: false },
+    { id: 'cacada-ancestral', nome: 'Caçada do Dragão Ancestral', tipo: 'cacada', descricao: 'Kaldrun, o Dragão Ancião, em 7 dificuldades (6★ a 12★), com materiais e equipamentos próprios.', liberaEm: '2026-12-27T20:00:00-03:00', construido: true },
+    { id: 'cacada-demoniaco', nome: 'Caçada do Dragão Demoníaco', tipo: 'cacada', descricao: 'O Devorador de Essência, o Dragão Demoníaco, em 7 dificuldades (6★ a 12★), com materiais e equipamentos próprios.', liberaEm: '2026-12-27T20:00:00-03:00', construido: true },
   ],
 };
 

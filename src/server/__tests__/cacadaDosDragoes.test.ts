@@ -4,10 +4,10 @@ import { comprarEntradasDosDragoes, estadoDosDragoes, lutarContraODragao, trocar
 import { resetCharacterStore, setTestPersistenceFailHook } from '@/test/repositorioMemoria';
 import { FRAGMENTOS_DOS_DRAGOES, idDoMaterialDoDragao } from '@/rules/cacadaDosDragoes';
 
-const ABERTA = new Date('2026-12-20T15:00:00-03:00'); // 6★ aberta, 7★ fechada
-const ANTES = new Date('2026-12-19T10:00:00-03:00');
-const DEPOIS = new Date('2027-01-21T10:00:00-03:00');
-const DIA_8 = new Date('2027-01-07T10:00:00-03:00'); // todas abertas
+const ABERTA = new Date('2026-12-28T15:00:00-03:00'); // 6★ aberta, 7★ fechada
+const ANTES = new Date('2026-12-27T10:00:00-03:00');
+const DEPOIS = new Date('2027-01-29T10:00:00-03:00');
+const DIA_8 = new Date('2027-01-15T10:00:00-03:00'); // todas abertas
 
 const FORTE = { hpMax: 900000, hp: 900000, atributos: { vigor: 5000, sorte: 0, forca: 30000, vitalidade: 5000, arcano: 0, inteligencia: 0, agilidade: 5000 } };
 
@@ -86,9 +86,9 @@ describe('Caçadas dos Dragões (servidor)', () => {
   });
 
   it('sem Entradas não luta; as gratuitas voltam no dia seguinte (Brasília)', async () => {
-    await setup('d6', { ...FORTE, dragoes: { dia: '2026-12-20', gratisUsadas: 30, compradas: 0, compradasNoDia: 0, vencidas: {}, varredura: {}, garantia: {}, vitorias: 0 } });
+    await setup('d6', { ...FORTE, dragoes: { dia: '2026-12-28', gratisUsadas: 30, compradas: 0, compradasNoDia: 0, vencidas: {}, varredura: {}, garantia: {}, vitorias: 0 } });
     await expect(lutarContraODragao('d6', { dragao: 'kaldrun', estrela: 6 }, { agora: ABERTA })).rejects.toThrow(/Entradas/);
-    const amanha = await estadoDosDragoes('d6', { agora: new Date('2026-12-21T00:30:00-03:00') });
+    const amanha = await estadoDosDragoes('d6', { agora: new Date('2026-12-29T00:30:00-03:00') });
     expect(amanha.visao.entradas.total).toBe(30);
   });
 

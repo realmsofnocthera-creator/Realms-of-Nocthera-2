@@ -120,7 +120,7 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     return <ConfiguracoesScreen nomeDoPersonagem="Aldric" email="jogador@exemplo.com" entrada={opcoes.entrada === 'google' ? 'google' : 'senha'} tokenFresco={async () => null} previa previaExcluindo={opcoes.excluir === '1'} previaCodigo={opcoes.codigo ?? ''} />;
   }
   if (cena === 'temporada') {
-    const quando = { antes: '2026-12-17T15:00:00-03:00', aberta: '2026-12-20T12:00:00-03:00', oraculo: '2026-12-28T12:00:00-03:00' }[opcoes.quando ?? 'antes'] ?? '2026-12-17T15:00:00-03:00';
+    const quando = { antes: '2026-12-25T15:00:00-03:00', aberta: '2026-12-28T12:00:00-03:00', oraculo: '2027-01-05T12:00:00-03:00' }[opcoes.quando ?? 'antes'] ?? '2026-12-25T15:00:00-03:00';
     return <TemporadaScreen agora={new Date(quando)} pontoInicial={opcoes.ponto} />;
   }
   if (cena === 'chat') {
@@ -247,7 +247,7 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     for (const r of RARIDADES_DO_DRAGAO.slice(0, estado === 'cedo' ? 1 : 5)) for (const t of TIPOS_DE_MATERIAL) inventario[idDoMaterialDoDragao(dragao, r, t)] = estado === 'cedo' ? 3 : 14 - RARIDADES_DO_DRAGAO.indexOf(r) * 2;
     const c = heroi({ nivel: estado === 'tarde' ? 52 : 45, grau: 2, ouro: 480000, inventario });
     const dificuldades = ([6, 7, 8, 9, 10, 11, 12] as const).map((estrela, i) => ({
-      estrela, situacao: (i < abertas ? 'aberta' : 'aguardando') as 'aberta' | 'aguardando', abreEm: ['2026-12-19T20:00:00-03:00', '2026-12-22T00:00:00-03:00', '2026-12-25T00:00:00-03:00', '2026-12-28T00:00:00-03:00', '2026-12-31T00:00:00-03:00', '2027-01-03T00:00:00-03:00', '2027-01-06T00:00:00-03:00'][i],
+      estrela, situacao: (i < abertas ? 'aberta' : 'aguardando') as 'aberta' | 'aguardando', abreEm: ['2026-12-27T20:00:00-03:00', '2026-12-30T00:00:00-03:00', '2027-01-02T00:00:00-03:00', '2027-01-05T00:00:00-03:00', '2027-01-08T00:00:00-03:00', '2027-01-11T00:00:00-03:00', '2027-01-14T00:00:00-03:00'][i],
       nivelMinimo: [20, 23, 26, 30, 31, 40, 50][i], vencida: i < abertas - 1, varredura: i < abertas - 2,
     }));
     const dados = {

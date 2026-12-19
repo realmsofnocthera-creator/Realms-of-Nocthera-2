@@ -13,7 +13,7 @@ import {
 import { MATERIAIS_DOS_DRAGOES_MAP } from '@/rules/cacadaDosDragoes';
 import { sorteioDeDrops } from '@/game/cacada';
 
-const agora = new Date('2026-12-20T12:00:00-03:00');
+const agora = new Date('2026-12-28T12:00:00-03:00');
 const aleatorioFixo = (v: number) => () => v;
 const sementeria = (seed: number) => {
   const s = sorteioDeDrops(seed);
@@ -127,7 +127,7 @@ describe('Entradas e Troca', () => {
     if (!tudo.ok) throw new Error('gasto');
     expect(totalDeEntradas(tudo.registro)).toBe(0);
     expect(gastarEntradas(tudo.registro, 1).ok).toBe(false);
-    const amanha = registroDoDia(tudo.registro, new Date('2026-12-21T01:00:00-03:00'));
+    const amanha = registroDoDia(tudo.registro, new Date('2026-12-29T01:00:00-03:00'));
     expect(totalDeEntradas(amanha)).toBe(30);
     expect(amanha.compradasNoDia).toBe(0);
   });
@@ -142,9 +142,9 @@ describe('Entradas e Troca', () => {
   });
 
   it('a virada do dia usa o horário de Brasília', () => {
-    const r = { ...novoRegistroDosDragoes(new Date('2026-12-20T12:00:00-03:00')), gratisUsadas: 30 };
-    expect(totalDeEntradas(registroDoDia(r, new Date('2026-12-21T02:59:00Z')))).toBe(0); // 20/12 23:59 em Brasília
-    expect(totalDeEntradas(registroDoDia(r, new Date('2026-12-21T03:00:00Z')))).toBe(30); // 21/12 00:00 em Brasília
+    const r = { ...novoRegistroDosDragoes(new Date('2026-12-28T12:00:00-03:00')), gratisUsadas: 30 };
+    expect(totalDeEntradas(registroDoDia(r, new Date('2026-12-29T02:59:00Z')))).toBe(0); // 20/12 23:59 em Brasília
+    expect(totalDeEntradas(registroDoDia(r, new Date('2026-12-29T03:00:00Z')))).toBe(30); // 21/12 00:00 em Brasília
   });
 
   it('a Troca vende só Comum a Épico e respeita o limite diário', () => {
@@ -154,6 +154,6 @@ describe('Entradas e Troca', () => {
     expect(planejarTroca(r, 'lendario', 1, agora).ok).toBe(false);
     expect(planejarTroca(r, 'divino', 1, agora).ok).toBe(false);
     expect(planejarTroca(r, 'comum', 101, agora).ok).toBe(false);
-    expect(planejarTroca({ ...r, trocaDia: '2026-12-20', trocadasNoDia: 98 }, 'comum', 3, agora).ok).toBe(false);
+    expect(planejarTroca({ ...r, trocaDia: '2026-12-28', trocadasNoDia: 98 }, 'comum', 3, agora).ok).toBe(false);
   });
 });

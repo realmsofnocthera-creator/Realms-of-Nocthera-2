@@ -21,8 +21,8 @@ describe('Caçadas dos Dragões: regras e dados', () => {
     const abre = DIFICULDADES_DO_DRAGAO.map((d) => new Date(d.abreEm).getTime());
     for (let i = 1; i < abre.length; i++) expect(abre[i]).toBeGreaterThan(abre[i - 1]);
     // 22/12 00:00 (3 dias depois de 19/12), 25/12, 28/12, 31/12, 03/01, 06/01
-    expect(DIFICULDADES_DO_DRAGAO[1].abreEm).toBe('2026-12-22T00:00:00-03:00');
-    expect(DIFICULDADES_DO_DRAGAO[6].abreEm).toBe('2027-01-06T00:00:00-03:00');
+    expect(DIFICULDADES_DO_DRAGAO[1].abreEm).toBe('2026-12-30T00:00:00-03:00');
+    expect(DIFICULDADES_DO_DRAGAO[6].abreEm).toBe('2027-01-14T00:00:00-03:00');
   });
 
   it('a curva segue vida ×1,55, ataque ×1,30, defesa ×1,20 e +3 pontos de resistência', () => {
@@ -33,11 +33,11 @@ describe('Caçadas dos Dragões: regras e dados', () => {
   });
 
   it('a 6★ abre com a temporada e a 12★ só no dia 18', () => {
-    expect(dificuldadeAberta(6, new Date('2026-12-19T20:00:00-03:00'))).toBe(true);
-    expect(dificuldadeAberta(7, new Date('2026-12-21T23:59:00-03:00'))).toBe(false);
-    expect(dificuldadeAberta(7, new Date('2026-12-22T00:00:00-03:00'))).toBe(true);
-    expect(dificuldadeAberta(12, new Date('2027-01-05T23:59:00-03:00'))).toBe(false);
-    expect(dificuldadeAberta(12, new Date('2027-01-06T00:00:00-03:00'))).toBe(true);
+    expect(dificuldadeAberta(6, new Date('2026-12-27T20:00:00-03:00'))).toBe(true);
+    expect(dificuldadeAberta(7, new Date('2026-12-29T23:59:00-03:00'))).toBe(false);
+    expect(dificuldadeAberta(7, new Date('2026-12-30T00:00:00-03:00'))).toBe(true);
+    expect(dificuldadeAberta(12, new Date('2027-01-13T23:59:00-03:00'))).toBe(false);
+    expect(dificuldadeAberta(12, new Date('2027-01-14T00:00:00-03:00'))).toBe(true);
   });
 
   it('exige o Grau II a partir da 10★', () => {
