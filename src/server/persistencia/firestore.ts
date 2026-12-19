@@ -47,6 +47,7 @@ import { leilaoDoDocumento, type LeilaoDoDia } from '@/rules/leilao';
 import { ELEMENTOS, type Elemento } from '@/rules/elements';
 import { codigoDoDocumento, type CodigoDePresente } from '@/rules/codigosDePresente';
 import { amigosDoDocumento, type AmigosDoJogador } from '@/rules/amigos';
+import type { DocDeGuerra, FiltroDeGuerra } from '@/rules/guerraDeGuilda';
 import { correioGeralDoDocumento, mensagemDoDocumento, mensagensDoDocumento, type MensagemGeral } from '@/rules/correio';
 import { entradaDoPocoDoDocumento, participacoesDoPocoDoDocumento, type EntradaDoPoco } from '@/rules/pocoRanking';
 import { entradaMundialDoDocumento, participacoesMundiaisDoDocumento, type EntradaDoChefeMundial } from '@/rules/chefeMundial';
@@ -701,6 +702,7 @@ class ContextoFirestore implements ContextoTransacao {
   private recrutamento = new Map<string, Record<string, unknown>>();
   private historias = new Map<string, EstadoDaHistoria>();
   private amigos = new Map<string, AmigosDoJogador>();
+  private docsDeGuerra = new Map<string, DocDeGuerra>();
   /** null = apagar. */
   private anuncios = new Map<string, AnuncioDoMercado | null>();
   private precos = new Map<string, number[]>();
@@ -849,6 +851,25 @@ class ContextoFirestore implements ContextoTransacao {
     this.amigos.set(uid, structuredClone(amigos));
   }
 
+  async lerDocDeGuerra(id: string): Promise<DocDeGuerra | null> {
+    const pendente = this.docsDeGuerra.get(id);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('guerras').doc(id));
+    return snap.exists ? (snap.data() as DocDeGuerra) : null;
+  }
+
+  gravarDocDeGuerra(id: string, dados: DocDeGuerra): void {
+    this.docsDeGuerra.set(id, structuredClone(dados));
+  }
+
+  /** Lê os documentos já gravados que batem com o filtro (igualdades; não vê o que esta transação ainda vai gravar). */
+  async listarDocsDeGuerra(filtro: FiltroDeGuerra): Promise<DocDeGuerra[]> {
+    let q: FirebaseFirestore.Query = this.db.collection('guerras');
+    for (const [campo, valor] of Object.entries(filtro)) q = q.where(campo, '==', valor);
+    const snap = await this.tx.get(q);
+    return snap.docs.map((d) => d.data() as DocDeGuerra);
+  }
+
   gravarHistoria(uid: string, estado: EstadoDaHistoria): void {
     this.historias.set(uid, structuredClone(estado));
   }
@@ -992,6 +1013,7 @@ class ContextoFirestore implements ContextoTransacao {
     for (const r of revisoes) this.tx.set(this.db.collection('revisao').doc(r.id), semUndefined(r));
     for (const [uid, h] of this.historias) this.tx.set(this.db.collection('historias').doc(uid), semUndefined(h));
     for (const [uid, a] of this.amigos) this.tx.set(this.db.collection('amigos').doc(uid), semUndefined(a));
+    for (const [id, d] of this.docsDeGuerra) this.tx.set(this.db.collection('guerras').doc(id), semUndefined(d));
     for (const c of this.codigosDePresente.values()) this.tx.set(this.db.collection('codigosDePresente').doc(c.codigo), semUndefined(c));
     for (const [id, d] of this.recrutamento) this.tx.set(this.db.collection('recrutamento').doc(id), semUndefined(d));
     for (const c of this.cadastrosDaRede.values()) this.tx.set(this.db.collection('cadastrosDaRede').doc(c.marca), { contas: c.contas });
@@ -1121,6 +1143,22 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
       return lerComRetry(`lerHistoria:${uid}`, async () => {
         const snap = await db.collection('historias').doc(uid).get();
         return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+      });
+    },
+
+    async lerDocDeGuerra(id: string) {
+      return lerComRetry(`lerDocDeGuerra:${id}`, async () => {
+        const snap = await db.collection('guerras').doc(id).get();
+        return snap.exists ? (snap.data() as DocDeGuerra) : null;
+      });
+    },
+
+    async listarDocsDeGuerra(filtro: FiltroDeGuerra) {
+      return lerComRetry(`listarDocsDeGuerra:${JSON.stringify(filtro)}`, async () => {
+        let q: FirebaseFirestore.Query = db.collection('guerras');
+        for (const [campo, valor] of Object.entries(filtro)) q = q.where(campo, '==', valor);
+        const snap = await q.get();
+        return snap.docs.map((d) => d.data() as DocDeGuerra);
       });
     },
 
@@ -1666,6 +1704,9 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
         }
         const transacoes = await db.collection('transactions').where('uid', '==', uid).get();
         refs.push(...transacoes.docs.map((d) => d.ref));
+        // As fichas congeladas dele nas Guerras de guilda
+        const fichasDeGuerra = await db.collection('guerras').where('uid', '==', uid).get();
+        refs.push(...fichasDeGuerra.docs.map((d) => d.ref));
         // lotes de 400 (o limite do Firestore é 500 por lote)
         for (let i = 0; i < refs.length; i += 400) {
           const lote = db.batch();

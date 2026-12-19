@@ -1,5 +1,5 @@
 import type { EmblemaRaridade } from './emblemas';
-import { NIVEL_MAXIMO_DO_RAMO, RAMOS_DA_PESQUISA, type RamoDaPesquisa } from './pesquisa';
+import { bonusDoRamo, NIVEL_MAXIMO_DO_RAMO, RAMOS_DA_PESQUISA, type BonusDeGuilda, type PesquisaDaGuilda, type RamoDaPesquisa } from './pesquisa';
 import { semanaDe } from './chefeSemanal';
 
 /**
@@ -97,6 +97,17 @@ export function maiorBonusPorRamo(pesquisa: BonusDeTerritorio, territorio: Bonus
     if (v > 0) r[ramo.id] = v;
   }
   return r;
+}
+
+/** O que a guilda usa de bônus por ramo: o maior entre a Pesquisa e o Território que ela domina. */
+export function bonusDoRamoDaGuilda(g: { pesquisa?: PesquisaDaGuilda; territorio?: string }, ramo: RamoDaPesquisa): number {
+  return Math.max(bonusDoRamo(g.pesquisa, ramo), bonusDoTerritorio(g.territorio)[ramo] ?? 0);
+}
+
+/** O que vai para o personagem de cada membro (xp, ouro e materiais), já com o Território. */
+export function bonusDosMembrosDaGuilda(g: { pesquisa?: PesquisaDaGuilda; territorio?: string }): BonusDeGuilda | undefined {
+  const b = { xp: bonusDoRamoDaGuilda(g, 'xp'), ouro: bonusDoRamoDaGuilda(g, 'ouro'), materiais: bonusDoRamoDaGuilda(g, 'materiais') };
+  return b.xp || b.ouro || b.materiais ? b : undefined;
 }
 
 export const guildaPodeDisputar = (t: Territorio, nivelDaGuilda: number) => nivelDaGuilda >= Math.max(NIVEL_DA_GUILDA_PARA_GUERRA, t.nivelDeGuilda);
@@ -206,3 +217,8 @@ export function premioDaPosicao(t: Territorio, posicao: number): PremioDaGuerra 
   const bau = posicao === 1 ? t.bau : posicao === 2 ? raridadeAbaixo(t.bau) : undefined;
   return { ouro: Math.round(base.ouro * m), xpGuilda: Math.round(base.xpGuilda * m), ...(bau ? { bau } : {}) };
 }
+
+/** Documento genérico da coleção `guerras` (inscrição, ficha congelada, resultado fechado ou dono do território). */
+export type DocDeGuerra = Record<string, unknown>;
+/** Filtro por igualdade nos campos do documento. */
+export type FiltroDeGuerra = Record<string, string | number | boolean>;

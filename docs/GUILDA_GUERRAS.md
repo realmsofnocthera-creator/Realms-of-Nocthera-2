@@ -140,8 +140,8 @@ Não há agendador no projeto; tudo é **por demanda**, como o Chefe de guildas 
 
 ### Fases
 
-1. **F1 regras e testes** (territórios, calendário, pontuação, nota, prêmios).
-2. **F2 servidor** (inscrição, ficha congelada, ataque, resultado, bônus).
+1. **F1 regras e testes** (territórios, calendário, pontuação, nota, prêmios). *Feito.*
+2. **F2 servidor** (inscrição, ficha congelada, ataque, resultado, bônus). *Feito (19/12/2026), veja "Como ficou a F2" abaixo.*
 3. **F3 tela "Sala de Guerra"** dentro da guilda: mapa dos 8 territórios, inscrição, placar ao vivo, lista de adversários, replay, prêmios (com prévia e prints).
 4. **F4 painel do Mestre e simulação** (Guarnição, mínimos e a economia dos baús de emblema).
 5. **F5 documento final e ajustes.**
@@ -168,3 +168,19 @@ Não há agendador no projeto; tudo é **por demanda**, como o Chefe de guildas 
 3. A **nota por membro** (e não pontos brutos) está ok?
 4. Os **níveis de guilda** por território (5 a 8) estão ok? Isso ocupa os níveis 6 a 8.
 5. A **Guarnição**: aceita como a "dificuldade" de cada território?
+
+
+## 11. Como ficou a F2 (o servidor, 19/12/2026)
+
+Código em `src/server/guerraDeGuilda.ts` (rota `/api/guilda/guerra`, `GET` = a Sala de Guerra, `POST` com `acao`: `inscrever`, `retirar`, `atacar`, `resgatar`). Tudo na coleção `guerras`, sem agendador: o resultado **fecha por demanda** na primeira leitura depois de domingo 0h (transação idempotente).
+
+- **Inscrição:** só na quarta; Líder ou Oficial; a guilda precisa do nível do Território; pode trocar de Território ou retirar até a quarta acabar.
+- **Quem luta:** só quem estava na guilda quando a batalha começou (a lista é guardada no primeiro movimento do sábado). Quem entra no sábado luta na semana seguinte.
+- **Ficha congelada:** criada no primeiro ataque do jogador ou na primeira vez em que ele é atacado; vale para atacar e para defender. Quem sai da guilda mantém a ficha (continua atacável) e perde o prêmio.
+- **Ataque:** 3 por membro; o alvo é um jogador de outra guilda inscrita **no mesmo Território** ou um dos 20 defensores da Guarnição. Luta pelo motor da Arena, com replay (`?replay=0|1|2`). Vitória em conta da mesma rede não conta ponto.
+- **Guarnição (decidi sozinho, a confirmar):** cada defensor é a **ficha do atacante espelhada** e multiplicada pelo fator do Território (do defensor 1, com metade do fator, ao 20, com o fator inteiro). Assim a Guarnição acompanha o poder de quem ataca, não depende de ninguém ter lutado antes, e a dificuldade sobe com o Território. O fator de cada Território é o da tabela da seção 4.
+- **Resultado:** a nota por membro decide; o Território só muda de dono se a 1ª fez os pontos mínimos contra a Guarnição. A guilda que conquista larga o outro Território que dominava. O dono fica até alguém conquistar (se ninguém conquistar, continua com o de antes).
+- **Bônus:** o Território fica no documento da guilda e vale pelo **maior** entre ele e a Pesquisa em cada ramo (`bonusDoRamoDaGuilda`); o `bonusDeGuilda` dos membros das duas guildas é reescrito quando o dono muda.
+- **Prêmio (resgate):** ouro e XP da guilda (uma vez) pela posição, 1 baú de emblema para o 1º e o 2º lugar (raridade do Território, ou uma abaixo), +20 Diamantes ao melhor atacante da guilda. Só quem atacou pelo menos uma vez resgata.
+- **LGPD:** as fichas e os replays do jogador na coleção `guerras` são apagados na exclusão da conta.
+- **Limite conhecido:** como o fechamento é por demanda, o dono antigo só perde o bônus quando alguém abre a Sala de Guerra (ou resgata) depois do domingo; a F3 abre a Sala sempre que o jogador entra na guilda.

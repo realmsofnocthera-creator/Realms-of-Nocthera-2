@@ -25,6 +25,7 @@ import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
 import type { CodigoDePresente } from '@/rules/codigosDePresente';
 import { amigosVazio, type AmigosDoJogador } from '@/rules/amigos';
+import type { DocDeGuerra, FiltroDeGuerra } from '@/rules/guerraDeGuilda';
 import type { PartyDocumento } from '@/rules/testeEquipe';
 import type {
   ConteudoDocumento,
@@ -66,6 +67,7 @@ interface Estado {
   recrutamento: Map<string, Record<string, unknown>>;
   historias: Map<string, EstadoDaHistoria>;
   amigos: Map<string, AmigosDoJogador>;
+  docsDeGuerra: Map<string, DocDeGuerra>;
   anuncios: Map<string, AnuncioDoMercado>;
   precosDoMercado: Map<string, number[]>;
   leiloes: Map<string, LeilaoDoDia>;
@@ -101,6 +103,7 @@ const estado: Estado = {
   recrutamento: new Map(),
   historias: new Map(),
   amigos: new Map(),
+  docsDeGuerra: new Map(),
   anuncios: new Map(),
   precosDoMercado: new Map(),
   leiloes: new Map(),
@@ -116,6 +119,10 @@ const doModo = (e: EntradaDaArena, modo: ModoDaArena) => (e.modo ?? 'arena') ===
 
 /** Chefe Mundial: a entrada de quem está com limite silencioso fica à parte (como chefeMundial/{dia}/ocultos). */
 const chaveMundial = (dia: string, uid: string, oculto: boolean) => `${dia}/${uid}${oculto ? '/oculto' : ''}`;
+
+function listarGuerra(filtro: FiltroDeGuerra): DocDeGuerra[] {
+  return [...estado.docsDeGuerra.values()].filter((d) => Object.entries(filtro).every(([k, v]) => d[k] === v)).map((d) => structuredClone(d));
+}
 
 function valorDoCampo(c: CharacterDocument, campo: CampoDoRanking): number {
   switch (campo) {
@@ -271,6 +278,17 @@ class ContextoMemoria implements ContextoTransacao {
   gravarHistoria(uid: string, h: EstadoDaHistoria) {
     this.historias.set(uid, structuredClone(h));
   }
+  docsDeGuerra = new Map<string, DocDeGuerra>();
+  async lerDocDeGuerra(id: string) {
+    const d = this.docsDeGuerra.get(id) ?? estado.docsDeGuerra.get(id);
+    return d ? structuredClone(d) : null;
+  }
+  gravarDocDeGuerra(id: string, d: DocDeGuerra) {
+    this.docsDeGuerra.set(id, structuredClone(d));
+  }
+  async listarDocsDeGuerra(filtro: FiltroDeGuerra) {
+    return listarGuerra(filtro);
+  }
   amigos = new Map<string, AmigosDoJogador>();
   async lerAmigos(uid: string) {
     const a = this.amigos.get(uid) ?? estado.amigos.get(uid);
@@ -396,6 +414,7 @@ export const repositorio: Repositorio = {
         for (const [id, d] of ctx.recrutamento) estado.recrutamento.set(id, d);
         for (const [uid, h] of ctx.historias) estado.historias.set(uid, h);
         for (const [uid, a] of ctx.amigos) estado.amigos.set(uid, a);
+        for (const [id, d] of ctx.docsDeGuerra) estado.docsDeGuerra.set(id, d);
         for (const [id, a] of ctx.anuncios) (a ? estado.anuncios.set(id, a) : estado.anuncios.delete(id));
         for (const [chave, p] of ctx.precos) estado.precosDoMercado.set(chave, p);
         for (const [dia, l] of ctx.leiloes) estado.leiloes.set(dia, l);
@@ -408,6 +427,15 @@ export const repositorio: Repositorio = {
     );
     fila = execucao.catch(() => undefined);
     return execucao;
+  },
+
+  async lerDocDeGuerra(id: string) {
+    const d = estado.docsDeGuerra.get(id);
+    return d ? structuredClone(d) : null;
+  },
+
+  async listarDocsDeGuerra(filtro: FiltroDeGuerra) {
+    return listarGuerra(filtro);
   },
 
   async lerAmigos(uid: string) {
@@ -599,6 +627,7 @@ export const repositorio: Repositorio = {
     estado.revogacoes.delete(uid);
     estado.historias.delete(uid);
     estado.amigos.delete(uid);
+    for (const [id, d] of estado.docsDeGuerra) if (d.uid === uid) estado.docsDeGuerra.delete(id);
     for (const [k, e] of estado.chefeMundial) if (e.uid === uid) estado.chefeMundial.delete(k);
     for (const [k, e] of estado.pocoDoDia) if (e.uid === uid) estado.pocoDoDia.delete(k);
     for (const [id, a] of estado.anuncios) if (a.vendedorUid === uid) estado.anuncios.delete(id);
@@ -781,6 +810,7 @@ export function resetCharacterStore(): void {
   estado.recrutamento.clear();
   estado.historias.clear();
   estado.amigos.clear();
+  estado.docsDeGuerra.clear();
   estado.anuncios.clear();
   estado.precosDoMercado.clear();
   estado.leiloes.clear();
