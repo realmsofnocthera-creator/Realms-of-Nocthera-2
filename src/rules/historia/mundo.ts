@@ -88,7 +88,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'fogueira', rotulo: 'Fogueira', tipo: 'lugar', x: 50, y: 60, observacao: 'A lenha estala. Alguém deixou uma caneca de caldo esfriando na pedra.' },
       { id: 'carroca-de-viagem', rotulo: 'Carroça de viagem', tipo: 'objeto', x: 24, y: 48, observacao: 'Caixas de amostras, o relatório lacrado e cobertores. Tudo pronto para Eldervar.' },
       { id: 'edran-na-cerca', rotulo: 'Edran', tipo: 'pessoa', x: 78, y: 52, condicao: { rota: 'A' } },
-      { id: 'godric-e-vesemir', rotulo: 'Godric e Vesemir', tipo: 'pessoa', x: 30, y: 56, condicao: { rota: 'B' } },
+      { id: 'godric-e-vesemir', rotulo: 'Godric e Vesemir', tipo: 'pessoa', x: 76, y: 50, condicao: { rota: 'B' } },
     ],
   },
   {
@@ -149,7 +149,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // a Pedra da Coruja (PE-01)
       { id: 'palco-da-companhia', rotulo: 'Palco de carroça', tipo: 'lugar', x: 42, y: 90 },
       { id: 'cavalete-da-pintora', rotulo: 'Cavalete', tipo: 'objeto', x: 90, y: 62 },
-      { id: 'morro-do-lampiao', rotulo: 'Morro do lampião', tipo: 'lugar', x: 62, y: 12 },
+      { id: 'morro-do-lampiao', rotulo: 'Morro do lampião', tipo: 'lugar', x: 62, y: 12, condicao: { capitulo: { minimo: 8 } }, observacao: 'Um lampião velho num poste torto, no alto do morro. Alguém ainda sobe para acendê-lo toda noite.' },
       { id: 'pedra-da-coruja', rotulo: 'Pedra da Coruja', tipo: 'lugar', x: 22, y: 14 },
       // IN-09 (lote S8): as ruas queimadas, depois do Dia da Brasa (só aparece com cena)
       { id: 'ruas-queimadas', rotulo: 'Ruas queimadas', tipo: 'lugar', x: 82, y: 82 },
@@ -189,6 +189,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     // Cap. XI: o cerco abre Eldervar nas duas rotas
     aberta: { ou: [{ rota: 'A', vista: 'c04-a-edran-alone' }, { capitulo: { minimo: 11 } }] },
     trancada: 'O Conselho das Coroas espera em Eldervar. A estrada ainda não se abriu para você.',
+    // E6: na Rota B o Conselho já aconteceu no Cap. IV, sem você
+    variantes: [{ condicao: { rota: 'B' }, trancada: 'O Conselho já decidiu sem você. Eldervar fica longe do caminho do campo, por enquanto.' }],
     pontos: [
       { id: 'portoes-de-eldervar', rotulo: 'Portões', tipo: 'porta', x: 50, y: 82, observacao: 'Guardas, carroças e estandartes dourados. A fila para entrar não acaba nunca.' },
       { id: 'paco-real', rotulo: 'Paço real', tipo: 'porta', x: 62, y: 2 },
@@ -427,8 +429,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     nome: 'Bacia de Elaris',
     tipo: 'vila',
     descricao: 'Juncais, cais de tábua e barcas amarradas umas nas outras. Metade da aldeia mora na água e não pisa a margem.',
-    x: 56,
-    y: 34,
+    x: 46,
+    y: 30,
     fundo: 'rio',
     // os pontos seguem a arte em papel (14/12/2026)
     // NA-01 (lote S2) nos Caps. IV–VI; as missões do lote S5 (EX-03, HC-03, NA-09, PE-14, IN-02) nos Caps. VIII e IX

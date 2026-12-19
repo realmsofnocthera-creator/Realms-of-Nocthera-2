@@ -64,7 +64,7 @@ export const ROTEIRO_B5: [string, RespostaDaCena[]][] = [
 ];
 
 export const ROTEIRO_A6: [string, RespostaDaCena[]][] = [
-  ['c06-a-viagem', []],
+  ['c06-a-viagem', ['a']],
   ['c06-a-ferida', []],
   ['c06-acampamento', ['a']],
   ['c06-wren', ['a']],
@@ -74,7 +74,7 @@ export const ROTEIRO_A6: [string, RespostaDaCena[]][] = [
 ];
 export const ROTEIRO_B6: [string, RespostaDaCena[]][] = [
   ['c06-b-namar', []],
-  ['c06-b-volta', []],
+  ['c06-b-volta', ['b']],
   ['c06-b-reencontro', []],
   ['c06-acampamento', ['b']],
   ['c06-wren', ['b']],
@@ -377,7 +377,7 @@ export function respostasDoTexto(t: string | undefined): RespostaDaCena[] {
 
 export interface HistoriaDaPrevia {
   visao: VisaoDaHistoria;
-  tela: { tipo: 'continente' } | { tipo: 'regiao'; regiao: string } | { tipo: 'local'; local: string } | { tipo: 'diario'; de: { tipo: 'continente' } } | { tipo: 'cena'; local: string; cena: { cena: { id: string; titulo: string; fundo: string; capitulo: string }; passos: ReturnType<typeof executarCena>['passos']; pendente: boolean; fim: boolean }; respostas: RespostaDaCena[] };
+  tela: { tipo: 'continente' } | { tipo: 'regiao'; regiao: string } | { tipo: 'local'; local: string } | { tipo: 'diario'; de: { tipo: 'continente' } } | { tipo: 'cena'; local: string; cena: { cena: { id: string; titulo: string; fundo: string; capitulo: string; ponto: string }; passos: ReturnType<typeof executarCena>['passos']; pendente: boolean; fim: boolean }; respostas: RespostaDaCena[] };
   passo?: number;
   resumo?: { titulo: string; lembram: string[]; capituloNovo?: { romano: string; titulo: string } };
 }
@@ -400,7 +400,7 @@ export function historiaDaPrevia(o: Record<string, string | undefined>): Histori
     const r = executarCena(c, estado, respostas);
     return {
       visao,
-      tela: { tipo: 'cena', local: o.local ?? 'estacao-velaria', cena: { cena: { id: c.id, titulo: c.titulo, fundo: c.fundo, capitulo: `Capítulo ${romano(c.capitulo)}` }, passos: r.passos, pendente: r.pendente, fim: r.fim }, respostas },
+      tela: { tipo: 'cena', local: o.local ?? 'estacao-velaria', cena: { cena: { id: c.id, titulo: c.titulo, fundo: c.fundo, capitulo: `Capítulo ${romano(c.capitulo)}`, ponto: c.ponto }, passos: r.passos, pendente: r.pendente, fim: r.fim }, respostas },
       passo: o.passo !== undefined ? Number(o.passo) : r.passos.length - 1,
     };
   }

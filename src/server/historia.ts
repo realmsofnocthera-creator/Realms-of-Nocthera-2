@@ -18,9 +18,12 @@ import { exigirSistemaLigado } from '@/server/sistemasLeitura';
 export { ErroDaHistoria };
 export const ERROS_DE_REGRA_DA_HISTORIA: ReadonlySet<string> = new Set(Object.values(MENSAGEM_DA_HISTORIA));
 export const MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA = 'Personagem não encontrado. Crie um personagem antes de começar a história.';
+/** Sem personagem: as rotas respondem 404 (não 500). */
+export class ErroSemPersonagemNaHistoria extends Error {}
 
 export interface CenaNaTela {
-  cena: { id: string; titulo: string; fundo: string; capitulo: string };
+  /** `ponto`: o ponto de interesse que abre a cena (a tela encadeia a cena seguinte no mesmo ponto). */
+  cena: { id: string; titulo: string; fundo: string; capitulo: string; ponto: string };
   passos: PassoDaCena[];
   pendente: boolean;
   fim: boolean;
@@ -63,11 +66,11 @@ export async function mostrarCenaDaHistoria(uid: string, cenaId: string, respost
   const ultimo = r.passos[r.passos.length - 1];
   if (r.pendente && ultimo?.tipo === 'luta') {
     const personagem = await getCharacterByUid(uid);
-    if (!personagem) throw new Error(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
+    if (!personagem) throw new ErroSemPersonagemNaHistoria(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
     ultimo.combate = lutaDaHistoria(uid, cena.id, ultimo.id, ultimo.inimigo, personagem);
   }
   return {
-    cena: { id: cena.id, titulo: cena.titulo, fundo: cena.fundo, capitulo: `Capítulo ${romano(cena.capitulo)}` },
+    cena: { id: cena.id, titulo: cena.titulo, fundo: cena.fundo, capitulo: `Capítulo ${romano(cena.capitulo)}`, ponto: cena.ponto },
     passos: r.passos,
     pendente: r.pendente,
     fim: r.fim,
@@ -88,9 +91,8 @@ export function lutaDaHistoria(uid: string, cenaId: string, lutaId: string, inim
 /** Conclui a cena: reexecuta, aplica os efeitos, marca como vista e grava. Repetir o mesmo código não aplica de novo. */
 export async function concluirCenaDaHistoria(uid: string, cenaId: string, respostas: RespostaDaCena[], codigo: string): Promise<RespostaDaConclusao> {
   await exigirSistemaLigado(uid, 'historia');
+  // a conclusão não lê o personagem: o estado da história é do uid, e a luta (que precisa dele) é resolvida ao mostrar
   return repositorio.executarTransacao('historiaConcluirCena', async (ctx) => {
-    const personagem = await ctx.lerPersonagem(uid);
-    if (!personagem) throw new Error(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
     const estado = await ctx.lerHistoria(uid);
     const titulo = CENAS_DA_HISTORIA_MAP[cenaId]?.titulo ?? '';
 

@@ -7,6 +7,7 @@ import {
   REGIOES_DO_CONTINENTE,
   capituloDaHistoria,
   romano,
+  rotuloDoCapitulo,
   type CenaDaHistoria,
   type Rota,
   type TipoDeLocalidade,
@@ -14,6 +15,7 @@ import {
 import { avaliarCondicao, type EstadoDaHistoria } from './estado';
 import { cenaDisponivel } from './cena';
 import { diarioDaHistoria, type EntradaDoDiario } from './missoes';
+import { tipografia } from './tipografia';
 
 /**
  * O que a tela do modo História recebe: o mapa já resolvido pelo estado (o que está aberto, trancado, onde há cena).
@@ -59,9 +61,11 @@ export interface RegiaoNaTela {
 }
 
 export interface VisaoDaHistoria {
-  capitulo: { n: number; romano: string; titulo: string; ato: string };
+  /** `rotulo`: o texto do topo ("Prólogo" no Cap. I; a rota pelo nome, nunca "Rota A"). */
+  capitulo: { n: number; romano: string; titulo: string; ato: string; rotulo: string };
   rota: Rota | null;
-  objetivo: { texto: string; localidade?: string };
+  /** `localidade` e `ponto`: onde está a próxima cena da linha principal (a tira do objetivo leva até lá). */
+  objetivo: { texto: string; localidade?: string; ponto?: string };
   /** O jogador chegou ao fim do que está publicado (D5). */
   continuaEmBreve: boolean;
   regioes: RegiaoNaTela[];
@@ -81,19 +85,24 @@ export function cenaDoPonto(ponto: string, estado: EstadoDaHistoria): CenaDaHist
 export function visaoDaHistoria(estado: EstadoDaHistoria): VisaoDaHistoria {
   const localidades: LocalidadeNaTela[] = LOCALIDADES_DA_HISTORIA.filter((l) => avaliarCondicao(l.visivel, estado)).map((l) => {
     const aberta = avaliarCondicao(l.aberta, estado);
+    // o mundo muda com o estado: a primeira variante que atende troca descrição, fundo e o texto de trancada
+    const v = l.variantes?.find((x) => avaliarCondicao(x.condicao, estado));
+    const trancada = v?.trancada ?? l.trancada;
     const pontos: PontoNaTela[] = aberta
       ? l.pontos
           .filter((p) => avaliarCondicao(p.condicao, estado))
           .map((p) => {
             const cena = cenaDoPonto(p.id, estado);
+            const vp = p.variantes?.find((x) => avaliarCondicao(x.condicao, estado));
+            const observacao = tipografia(vp?.observacao ?? p.observacao ?? '');
             return {
               id: p.id,
-              rotulo: p.rotulo,
+              rotulo: vp?.rotulo ?? p.rotulo,
               tipo: p.tipo,
               x: p.x,
               y: p.y,
               ...(cena ? { cena: { id: cena.id, titulo: cena.titulo, principal: cena.principal === true, ...(cena.missao ? { missao: true } : {}) } } : {}),
-              ...(p.observacao ? { observacao: p.observacao } : {}),
+              ...(observacao ? { observacao } : {}),
             };
           })
           // um ponto sem cena e sem observação (uma pessoa que já disse tudo) não aparece
@@ -104,12 +113,12 @@ export function visaoDaHistoria(estado: EstadoDaHistoria): VisaoDaHistoria {
       regiao: l.regiao,
       nome: l.nome,
       tipo: l.tipo,
-      descricao: l.descricao,
+      descricao: tipografia(v?.descricao ?? l.descricao),
       x: l.x,
       y: l.y,
-      fundo: l.fundo,
+      fundo: v?.fundo ?? l.fundo,
       aberta,
-      ...(!aberta && l.trancada ? { trancada: l.trancada } : {}),
+      ...(!aberta && trancada ? { trancada: tipografia(trancada) } : {}),
       objetivo: pontos.some((p) => p.cena?.principal),
       novidade: pontos.some((p) => p.cena),
       pontos,
@@ -137,11 +146,12 @@ export function visaoDaHistoria(estado: EstadoDaHistoria): VisaoDaHistoria {
         // "Salgueira — Salgueira" não: quando a cena tem o nome do lugar, basta um
         texto: principal.p.cena!.titulo === principal.l.nome ? principal.l.nome : `${principal.p.cena!.titulo} — ${principal.l.nome}`,
         localidade: principal.l.id,
+        ponto: principal.p.id,
       }
     : { texto: HISTORIA_LIBERADA.texto };
 
   return {
-    capitulo: { n: cap.n, romano: romano(cap.n), titulo: cap.titulo, ato: cap.ato },
+    capitulo: { n: cap.n, romano: romano(cap.n), titulo: cap.n <= 1 ? cap.ato.replace(/^Ato I — /, 'Ato I · ') : cap.titulo, ato: cap.ato, rotulo: rotuloDoCapitulo(cap.n, estado.rota) },
     rota: estado.rota,
     objetivo,
     continuaEmBreve,

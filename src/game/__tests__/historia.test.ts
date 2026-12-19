@@ -17,6 +17,7 @@ import { existsSync } from 'node:fs';
 import { AVATARES_DO_GUARDIAO, FUNDOS_DA_HISTORIA, IMAGEM_DO_FUNDO, IMAGEM_DO_ICONE, IMAGEM_DO_RETRATO, imagemDoRetrato } from '@/components/historia/ArteDaHistoria';
 import { AVATARES_DISPONIVEIS, AVATARES_DE_SUBCLASSE } from '@/rules/avatars';
 import { EXPRESSOES } from '@/rules/historia/tipos';
+import { LIMIAR_DO_PARCEIRO_NO_CAP_V } from '@/rules/historia/cenas/cap05a';
 
 const vazio = () => estadoInicialDaHistoria();
 
@@ -429,12 +430,12 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     expect(visaoDaHistoria(e).objetivo).toMatchObject({ localidade: 'charcos-de-namar' });
   });
 
-  it('Edran dá o nome conforme a relação: "Novato" abaixo de 25, "Parceiro" a partir de 25', () => {
+  it('Edran dá o nome conforme a relação: "Novato" abaixo de 16, "Parceiro" a partir de 16 (e grava o apelido)', () => {
     const base = jogarLista(capVNaRotaA('a', 'a'), [['c05-a-decisao', ['a']], ['c05-a-namar', []]]);
     const textos = (e: EstadoDaHistoria) => executarCena(CENAS_DA_HISTORIA_MAP['c05-a-end'], e, []).passos.map((p) => ('texto' in p ? p.texto : '')).join(' ');
-    expect(textos(base)).toContain('Novato. Até você merecer outro.');
-    const amigo = { ...base, relacoes: { ...base.relacoes, edran: { valor: 25 } } };
-    expect(valorDaRelacao(amigo, 'edran')).toBe(25);
+    const frio = { ...base, relacoes: { ...base.relacoes, edran: { valor: LIMIAR_DO_PARCEIRO_NO_CAP_V - 1 } } };
+    expect(textos(frio)).toContain('Novato. Até você merecer outro.');
+    const amigo = { ...base, relacoes: { ...base.relacoes, edran: { valor: LIMIAR_DO_PARCEIRO_NO_CAP_V } } };
     expect(textos(amigo)).toContain('Parceiro. (fecha os olhos) Serve?');
   });
 
@@ -520,9 +521,14 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
   });
 });
 
+/** Desfaz a tipografia da tela (aspas curvas e o hífen sem quebra) para comparar com o texto do conteúdo. */
+function semTipografia(t: string): string {
+  return t.replace(/\u2060/g, '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+}
+
 /** Os textos que a cena mostra com as respostas dadas. */
 function textosDaCena(e: EstadoDaHistoria, id: string, respostas: (string | string[])[]): string {
-  return executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas).passos.map((p) => ('texto' in p ? p.texto : '')).join(' ');
+  return semTipografia(executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas).passos.map((p) => ('texto' in p ? p.texto : '')).join(' '));
 }
 
 const ateOAcampamentoA = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6.slice(0, 2)]);
@@ -611,7 +617,7 @@ describe('Modo História: o Cap. VI inteiro (CAP_VI.md e SISTEMAS.md 2.2, 2.4 e 
         ['c05-b-chamada2', []],
         ['c05-b-end', []],
         ['c06-b-namar', []],
-        ['c06-b-volta', []],
+        ['c06-b-volta', ['b']],
       ]);
     const segredo = ate('b');
     expect(textosDaCena(segredo, 'c06-b-namar', [])).toContain('Uma das três já veio sozinha.');
@@ -778,7 +784,7 @@ describe('Modo História: o Cap. VIII inteiro (CAP_VIII.md e SISTEMAS.md 2.4, 3.
 
   it('a voz: Edran responde "Parceiro" a partir de 25 e "Novato" abaixo; na Rota B, Rhys diz "Edran"', () => {
     const a = jogarLista(ateOCap8('A'), ROTEIRO_A8.slice(0, 2));
-    const comRelacao = (n: number) => ({ ...a, relacoes: { ...a.relacoes, edran: { valor: n } } });
+    const comRelacao = (n: number) => ({ ...a, apelidos: {}, relacoes: { ...a.relacoes, edran: { valor: n } } });
     expect(textosDaCena(comRelacao(25), 'c08-voz', ['a'])).toContain('... Parceiro.');
     expect(textosDaCena(comRelacao(24), 'c08-voz', ['a'])).toContain('... Novato.');
     const b = jogarLista(ateOCap8('B'), ROTEIRO_B8.slice(0, 2));
@@ -1220,7 +1226,8 @@ describe('Modo História: o Cap. XIV inteiro (CAP_XIV.md e SISTEMAS.md 4.1)', ()
     const final = escolhaPendente(ate, 'c14-decisao');
     expect(final.opcoes.map((o) => o.id)).toEqual(['laco', 'fuga', 'poder']);
     expect(final.opcoes.find((o) => o.id === 'laco')?.destaque).toBe(true);
-    expect(final.opcoes.find((o) => o.id === 'poder')?.trancada).toContain('Cassian');
+    // O Poder ficou sempre aberto (revisão de 19/12/2026, proposta a confirmar)
+    expect(final.opcoes.find((o) => o.id === 'poder')?.trancada).toBeUndefined();
     expect(textosDaCena(ate, 'c14-decisao', ['fuga', 'lutou'])).toContain('Lysenne já segura as rédeas.');
     expect(e.capitulo).toBe(15);
   });

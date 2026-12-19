@@ -50,6 +50,19 @@ const A_VIAGEM: CenaDaHistoria = {
     { rotulo: 'todos', tipo: 'narracao', texto: 'Vocês sobem todos juntos, com seis dias de atraso. Quando chegam, o acampamento já está montado, e as melhores tendas têm dono.' },
     { tipo: 'fala', quem: 'vesemir', texto: 'Contaram a história do jeito deles. Agora a gente conta a nossa.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Aos pés da serra, barracas e fogueiras. E, acima, a serra sem um único pássaro.' },
+    // E1 (proposta, a confirmar): uma escolha pequena com Edran no Cap. VI
+    {
+      tipo: 'escolha',
+      id: 'tenda',
+      pergunta: 'Antes de escurecer...',
+      opcoes: [
+        { id: 'a', texto: 'Ajudar Edran a armar a tenda dele, sem perguntar se ele precisa.', efeitos: [{ tipo: 'relacao', npc: 'edran', n: 2 }], ir: 'tenda-edran' },
+        { id: 'b', texto: 'Ir ver com Godric o mapa da serra.', efeitos: [{ tipo: 'relacao', npc: 'godric', n: 1 }], ir: 'tenda-godric' },
+      ],
+    },
+    { rotulo: 'tenda-edran', tipo: 'fala', quem: 'edran', texto: '(segurando a estaca torta) Eu dava conta. (pausa) Mas assim é mais rápido.' },
+    { tipo: 'fim' },
+    { rotulo: 'tenda-godric', tipo: 'fala', quem: 'godric', texto: '(sem tirar os olhos do mapa) Nenhum pássaro num raio de dois dias. Anote isso.' },
   ],
 };
 
@@ -122,6 +135,18 @@ const B_VOLTA: CenaDaHistoria = {
     { tipo: 'fala', quem: 'edran', expressao: 'medo', texto: 'Rhys. Olha o chão. Rhys. Não com pressa.' },
     { tipo: 'fala', quem: 'rhys', expressao: 'medo', texto: '(fraco) Eu tô olhando. Para de me chamar, eu já sei meu nome.' },
     { tipo: 'fala', quem: 'edran', expressao: 'raiva', texto: 'Não paro.' },
+    // E1 (proposta, a confirmar): uma escolha pequena com Edran no Cap. VI
+    {
+      tipo: 'escolha',
+      id: 'nome-de-rhys',
+      opcoes: [
+        { id: 'a', texto: 'Chamar o nome de Rhys junto com Edran, a cada dez passos.', efeitos: [{ tipo: 'relacao', npc: 'edran', n: 2 }, { tipo: 'relacao', npc: 'rhys', n: 1 }], ir: 'juntos' },
+        { id: 'b', texto: 'Ir na frente, abrindo a trilha.', ir: 'frente' },
+      ],
+    },
+    { rotulo: 'juntos', tipo: 'fala', quem: 'rhys', texto: '(quase rindo) Agora são dois. Que os deuses me ajudem.' },
+    { tipo: 'fim' },
+    { rotulo: 'frente', tipo: 'narracao', texto: 'Você abre a trilha. Atrás, a voz de Edran não para: Rhys, Rhys, Rhys.' },
   ],
 };
 
@@ -328,7 +353,8 @@ const NOITE_DOS_NOMES: CenaDaHistoria = {
       importante: true,
       pergunta: 'Quem você chama primeiro?',
       opcoes: [
-        { id: 'a', texto: 'O seu amigo, pelo nome.', efeitos: [{ tipo: 'tendencia', eixo: 'laco', n: 1 }], ir: 'amigo' },
+        // E1 (proposta): chamar o amigo primeiro aproxima Edran (na Rota A é ele; na B, ele chama Rhys junto)
+        { id: 'a', texto: 'O seu amigo, pelo nome.', efeitos: [{ tipo: 'tendencia', eixo: 'laco', n: 1 }, { tipo: 'relacao', npc: 'edran', n: 2 }], ir: 'amigo' },
         { id: 'b', texto: 'Os batedores, antes que sumam no escuro.', efeitos: [{ tipo: 'tendencia', eixo: 'laco', n: 1 }], ir: 'batedores-escolha' },
         { id: 'c', texto: 'Organizar o acampamento: cada um chamado pelo nome, pelo registro.', efeitos: [{ tipo: 'tendencia', eixo: 'laco', n: 2 }], ir: 'organizar' },
       ],
@@ -339,6 +365,7 @@ const NOITE_DOS_NOMES: CenaDaHistoria = {
     { rotulo: 'amigo-edran', tipo: 'fala', quem: 'guardiao', expressao: 'surpresa', texto: 'Edran!' },
     { tipo: 'narracao', texto: 'Ele para no meio do passo. Pisca. Olha para você como quem acorda num lugar errado.' },
     { tipo: 'fala', quem: 'edran', expressao: 'surpresa', texto: '(rouco) {apelido:edran}?' },
+    { tipo: 'efeito', efeitos: [{ tipo: 'relacao', npc: 'edran', n: 1 }] },
     { tipo: 'ir', ir: 'amigo-perdem' },
     { rotulo: 'amigo-rhys', tipo: 'fala', quem: 'edran', expressao: 'medo', texto: 'Rhys!' },
     { tipo: 'narracao', texto: 'Você grita junto com Edran. Rhys para, pisca, e senta no chão como se as pernas tivessem esquecido o que fazer.' },

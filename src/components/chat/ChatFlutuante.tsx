@@ -17,7 +17,7 @@ const VERDE = '#7BC47F';
 /** Com o painel aberto e a aba visível, o chat pergunta de 5 em 5 segundos (e só traz o que é novo). */
 const ATUALIZAR_MS = 5_000;
 /** Telas em que o botão do chat não aparece (login, painel do Mestre, mapa da Campanha e outras de tela cheia). */
-const SEM_CHAT = ['/', '/login', '/mestre', '/conta-sancionada', '/manutencao', '/campanha', '/desenvolvimento'];
+const SEM_CHAT = ['/', '/login', '/mestre', '/conta-sancionada', '/manutencao', '/campanha', '/historia', '/desenvolvimento'];
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
 

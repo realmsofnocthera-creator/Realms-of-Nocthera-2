@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuthToken } from '@/server/auth';
 import { respostaErroPersistencia } from '@/server/respostaErro';
 import { limitarPorConta, limitarPorIp } from '@/server/rateLimit';
-import { codigoDeConclusaoValido, concluirCenaDaHistoria, ErroDaHistoria, MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA, respostasValidas } from '@/server/historia';
+import { codigoDeConclusaoValido, concluirCenaDaHistoria, ErroDaHistoria, respostasValidas } from '@/server/historia';
 
 /**
  * Modo História: conclui a cena. O servidor roda a cena de novo a partir do estado salvo, confere o caminho,
@@ -27,7 +27,6 @@ export async function POST(req: NextRequest) {
     const erroBanco = respostaErroPersistencia(error);
     if (erroBanco) return erroBanco;
     if (error instanceof ErroDaHistoria) return NextResponse.json({ error: error.message }, { status: 400 });
-    if (error instanceof Error && error.message === MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA) return NextResponse.json({ error: error.message }, { status: 404 });
     return NextResponse.json({ error: 'Ocorreu um erro interno ao concluir a cena.' }, { status: 500 });
   }
 }

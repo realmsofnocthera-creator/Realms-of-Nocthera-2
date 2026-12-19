@@ -111,7 +111,8 @@ export function apelidoDoGuardiao(estado: EstadoDaHistoria, npc: string): string
 
 function compararFlag(valor: ValorDeFlag | undefined, f: NonNullable<Condicao['flag']>): boolean {
   if (f.igual !== undefined) return valor === f.igual || (f.igual === false && valor === undefined);
-  if (valor === undefined || valor === false) return false;
+  // sem limite, 0 conta como "sem a flag" (o mesmo que `semFlag`, E16 da revisão de 19/12/2026)
+  if (valor === undefined || valor === false || (valor === 0 && f.minimo === undefined)) return false;
   if (f.minimo !== undefined && !(typeof valor === 'number' && valor >= f.minimo)) return false;
   if (f.maximo !== undefined && !(typeof valor === 'number' && valor <= f.maximo)) return false;
   return true;
@@ -191,7 +192,7 @@ export function aplicarEfeito(estado: EstadoDaHistoria, ef: Efeito, origem: 'pri
       break;
     case 'tendencia':
       if (origem === 'secundaria') {
-        e.tendenciaSecundaria[ef.eixo] = Math.min(TETO_DA_TENDENCIA_SECUNDARIA, e.tendenciaSecundaria[ef.eixo] + ef.n);
+        e.tendenciaSecundaria[ef.eixo] = Math.max(0, Math.min(TETO_DA_TENDENCIA_SECUNDARIA, e.tendenciaSecundaria[ef.eixo] + ef.n));
       } else {
         e.tendencia[ef.eixo] = Math.max(0, e.tendencia[ef.eixo] + ef.n);
       }

@@ -155,6 +155,11 @@ export interface PontoDeInteresse {
   observacao?: string;
   /** O ponto só aparece quando atende. */
   condicao?: Condicao;
+  /**
+   * O mundo muda com o estado (D3 da revisão de 19/12/2026): a primeira variante que atende troca o rótulo e a
+   * observação (a casa queimada, a tenda desmontada). `observacao: ''` tira a observação (o ponto some sem cena).
+   */
+  variantes?: { condicao: Condicao; rotulo?: string; observacao?: string }[];
 }
 
 export interface Localidade {
@@ -172,6 +177,8 @@ export interface Localidade {
   aberta?: Condicao;
   /** Por que está trancada (texto ao tocar). */
   trancada?: string;
+  /** A primeira variante que atende troca a descrição, o fundo e o texto de trancada (o mundo muda com o estado). */
+  variantes?: { condicao: Condicao; descricao?: string; fundo?: string; trancada?: string }[];
   pontos: PontoDeInteresse[];
 }
 

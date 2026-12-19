@@ -359,6 +359,9 @@ const A_NAMAR: CenaDaHistoria = {
   ],
 };
 
+/** O limiar do "Parceiro" no momento do nome (Cap. V, Rota A). */
+export const LIMIAR_DO_PARCEIRO_NO_CAP_V = 16;
+
 /** "Qual é o seu nome?": o mesmo momento em Namar ou, se o Guardião seguiu com o mandato, na última noite em Salgueira. */
 function qualEOSeuNome(abertura: string, despedida: string | null, fecho: string): TelaDaCena[] {
   return [
@@ -369,11 +372,13 @@ function qualEOSeuNome(abertura: string, despedida: string | null, fecho: string
     { tipo: 'fala', quem: 'edran', expressao: 'feliz', texto: '(ri baixo, e dói) Claro que não. Então eu vou te dar um. Não gosto de ficar chamando de rapaz.' },
     {
       tipo: 'ramo',
-      // CANONE.md: "Parceiro" a partir de 25 de relação com Edran; "Novato" abaixo
-      casos: [{ condicao: { relacao: { npc: 'edran', minimo: 25 } }, ir: 'parceiro' }],
+      // E1 da revisão de 19/12/2026 (proposta, a confirmar): aqui o limiar é 16, o que quem cuidou de Edran nos
+      // Caps. IV e V alcança; o apelido fica gravado. Quem ouviu "Novato" ainda pode virar "Parceiro" com 25 (CANONE.md).
+      casos: [{ condicao: { relacao: { npc: 'edran', minimo: LIMIAR_DO_PARCEIRO_NO_CAP_V } }, ir: 'parceiro' }],
       senao: 'novato',
     },
     { rotulo: 'parceiro', tipo: 'fala', quem: 'edran', expressao: 'feliz', texto: 'Parceiro. (fecha os olhos) Serve?' },
+    { tipo: 'efeito', efeitos: [{ tipo: 'apelido', quem: 'edran', nome: 'Parceiro' }] },
     { tipo: 'ir', ir: 'zumbido' },
     { rotulo: 'novato', tipo: 'fala', quem: 'edran', expressao: 'feliz', texto: 'Novato. Até você merecer outro.' },
     { rotulo: 'zumbido', tipo: 'narracao', texto: 'Ele repete a palavra baixinho, uma vez, duas. E você vê: quando ele diz o nome, a testa dele se desfaz. Os olhos param de procurar o norte.' },

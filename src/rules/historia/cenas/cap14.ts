@@ -343,7 +343,9 @@ const DECISAO: CenaDaHistoria = {
           id: 'poder',
           texto: 'O fogo: desferir o golpe com o fogo da Igreja e canalizar a essência.',
           eixo: 'poder',
-          trancada: { condicao: PODER_ABERTO, razao: 'Exige quem pague pelo fogo: Cassian, Evelyne ou Alaric.' },
+          // D9 da revisão de 19/12/2026 (proposta, a confirmar): o fogo da Igreja fica sempre à mão no Anel, então o
+          // Poder nunca tranca; com outro final aberto, a decisão sempre tem pelo menos duas opções. Sem patrocinador,
+          // é o Poder "por omissão" (a flag continua igual).
           efeitos: [{ tipo: 'flag', id: 'final', valor: 'poder' }],
           ir: 'poder',
         },

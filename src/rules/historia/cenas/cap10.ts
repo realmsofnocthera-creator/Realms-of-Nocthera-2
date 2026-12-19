@@ -303,8 +303,9 @@ const GODRIC: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Para trás, Godric fica sozinho nas cinzas. Quando você olha uma última vez, ele já está escrevendo alguma coisa, de joelhos, num papel queimado.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'godric', tipo: 'narracao', texto: 'Você fica. Ajuda Godric a cavar, ao pé do salgueiro preto. Ele não deixa ninguém mais tocar na terra.' },
-    // SISTEMAS.md 1: com 35 ou mais, Godric "amparado" (XI)
-    { tipo: 'ramo', casos: [{ condicao: { relacao: { npc: 'godric', minimo: 35 } }, ir: 'amparado' }], senao: 'sozinho' },
+    // SISTEMAS.md 1 pedia 35, que só fazendo as missões certas se alcançava (E2 da revisão de 19/12/2026): com 30 ou
+    // mais, Godric "amparado" (XI), o que quem cuida dele na linha principal alcança (proposta, a confirmar)
+    { tipo: 'ramo', casos: [{ condicao: { relacao: { npc: 'godric', minimo: 30 } }, ir: 'amparado' }], senao: 'sozinho' },
     { rotulo: 'amparado', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'godric_amparado', valor: true }] },
     { tipo: 'fala', quem: 'godric', expressao: 'choro', texto: '(quando acaba, a mão no seu ombro, pesada) Não vá embora. Hoje não.' },
     { tipo: 'ir', ir: 'fim' },

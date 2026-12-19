@@ -30,7 +30,7 @@ const ORDEM: SituacaoDaMissao[] = ['andamento', 'disponivel', 'perdida', 'conclu
  * O Diário do modo História: as missões secundárias que o jogador conhece e os verbetes de lore. Só mostra o que o
  * servidor manda (sem condições nem números); a missão perdida aparece com "a situação mudou", sem dizer o que se perdeu.
  */
-export function DiarioDaHistoria({ visao }: { visao: VisaoDaHistoria }) {
+export function DiarioDaHistoria({ visao, onIr }: { visao: VisaoDaHistoria; onIr?: (localidade: string) => void }) {
   const [aba, setAba] = useState<'missoes' | 'verbetes'>('missoes');
   const [verbete, setVerbete] = useState<string | null>(visao.verbetes[0]?.id ?? null);
   const aberto = visao.verbetes.find((v) => v.id === verbete);

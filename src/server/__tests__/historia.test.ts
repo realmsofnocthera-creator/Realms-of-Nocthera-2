@@ -94,8 +94,9 @@ describe('Modo História (servidor)', () => {
     expect(depois?.nivel).toBe(antes?.nivel);
   });
 
-  it('sem personagem não grava', async () => {
-    await expect(concluirCenaDaHistoria('ninguem', 'c00-prologo', [], 'codigo-0020')).rejects.toThrow('Personagem não encontrado');
+  it('a conclusão não lê o personagem (C5): o estado é do uid', async () => {
+    const r = await concluirCenaDaHistoria('ninguem', 'c00-prologo', [], 'codigo-0020');
+    expect(r.repetido).toBe(false);
   });
 
   it('formato das respostas', () => {

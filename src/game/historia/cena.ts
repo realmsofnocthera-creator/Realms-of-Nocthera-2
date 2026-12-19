@@ -16,6 +16,7 @@ import type { ResultadoCombate } from '@/game/combat';
 import type { CharacterDocument } from '@/server/characterService';
 import { MISSOES_SECUNDARIAS_MAP, VERBETES_DA_HISTORIA_MAP } from '@/rules/historia/secundarias';
 import { missaoAberta } from './missoes';
+import { tipografia } from './tipografia';
 import { apelidoDoGuardiao, aplicarEfeitos, avaliarCondicao, ErroDaHistoria, MENSAGEM_DA_HISTORIA, tendenciaQueConta, valorDaRelacao, type EstadoDaHistoria } from './estado';
 
 /**
@@ -85,7 +86,7 @@ const MAXIMO_DE_PASSOS = 600;
 
 /** Troca `{apelido:<npc>}` pelo nome que aquele personagem usa para o Guardião agora. */
 export function textoDaCena(texto: string, estado: EstadoDaHistoria): string {
-  return texto.replace(/\{apelido:([a-z]+)\}/g, (_, npc: string) => apelidoDoGuardiao(estado, npc));
+  return tipografia(texto).replace(/\{apelido:([a-z]+)\}/g, (_, npc: string) => apelidoDoGuardiao(estado, npc));
 }
 
 function nomeDeQuemFala(quem: string): string {
