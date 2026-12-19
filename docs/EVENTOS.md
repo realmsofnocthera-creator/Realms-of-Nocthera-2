@@ -42,6 +42,17 @@ Pedido do Yuri em 19/12/2026; marcos e prêmios são propostas do Claude, a conf
 - **Prêmio (Diamantes), por peso do marco** (na régua do Yuri: o maior prêmio de evento é 300): leve 100 / 60 / 30 e 10; médio 200 / 120 / 60 e 20; difícil 300 / 180 / 90 e 30 (1º / 2º / 3º e do 4º ao 100º). Resgata-se uma vez por marco, em qualquer momento depois de chegar; a posição de quem chegou não muda depois.
 - **Jogador com nome escondido no ranking** aparece como "Jogador oculto" para os outros, sem avatar nem skin.
 
+- **Extras além dos Diamantes (pedido do Yuri em 19/12/2026; proposta do Claude, a confirmar)**, por **grau do marco** (1 = conteúdo até o nível 30; 2 = Grau II, nível 31 em diante) e **peso**. Valem os mesmos extras para 1º, 2º e 3º; o 4º ao 100º leva a coluna "resto". Os baús são de escolha e abrem na Loja Premium (aba VIP).
+
+| Grau | Peso | 1º ao 3º | 4º ao 100º |
+| --- | --- | --- | --- |
+| 1 | 1 | 1 Selo Encantado | 5.000 de ouro |
+| 1 | 2 | 3 Selos Encantados + baú de emblema épico | 1 Selo Encantado |
+| 1 | 3 | 1 Selo da Eternidade + baú de emblema lendário | 2 Selos Encantados + 20.000 de ouro |
+| 2 | 1 | 3 Selos Encantados + 20 Pós Prismáticos | 5 Pós Prismáticos |
+| 2 | 2 | 2 Selos da Eternidade + baú de emblema lendário + 40 Pós | 1 Selo da Eternidade + 10 Pós |
+| 2 | 3 | 1 **Selo da Origem** + escolha de emblema mítico + 100 Pós + 5 Selos de Fixação | 2 Selos da Eternidade + baú de emblema épico + 20 Pós |
+
 | Caminho | Marcos (peso) |
 | --- | --- |
 | Caçada (monstro-chave) | 3★ (1), 5★ (1), 8★ (2), 10★ (3), 11★ (3), 12★ (3) |

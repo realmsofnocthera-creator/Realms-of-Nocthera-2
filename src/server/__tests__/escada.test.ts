@@ -49,6 +49,8 @@ describe('Escada do Crescimento (servidor)', () => {
     const r2 = await resgatarMarcoDaEscada('e2', { marco: 'nivel_10' }, AGORA);
     expect(r2.character.diamantes).toBe(antes + 60);
     expect(r2.podio?.meu?.resgatado).toBe(true);
+    expect(r2.character.selosDeBusca?.encantado).toBe(1);
+    expect(r2.mensagens[0]).toContain('Selo Encantado');
     await expect(resgatarMarcoDaEscada('e2', { marco: 'nivel_10' }, AGORA)).rejects.toThrow(MENSAGENS_DE_EVENTOS.jaResgatada);
   });
 

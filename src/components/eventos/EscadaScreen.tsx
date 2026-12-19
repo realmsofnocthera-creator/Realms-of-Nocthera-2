@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { CharacterDocument } from '@/server/characterService';
 import type { EntradaDoPodioDaEscada, RespostaDaEscada, VisaoDoCaminho, VisaoDoMarco } from '@/server/escada';
 import { resolveAvatarSrc } from '@/assets/avatars';
@@ -92,6 +92,13 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marco?.id, !!dados]);
 
+  // Mantém o caminho escolhido à vista na lista horizontal.
+  const listaRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ativo = listaRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    ativo?.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'auto' });
+  }, [caminho?.id, !!dados]);
+
   const escolherCaminho = (id: string) => {
     setCaminhoId(id);
     setMarcoId(null);
@@ -111,7 +118,7 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
           <p className="text-[12px] px-1" style={{ color: '#c9b48a' }}>Chegue primeiro a cada marco. Quem chega em 1º, 2º e 3º leva o prêmio maior; do 4º ao {dados.escada.posicoesComPremio}º, um prêmio menor.</p>
 
           <nav aria-label="Caminhos" className="-mx-3 px-3 overflow-x-auto">
-            <ul className="flex gap-2 w-max pb-1">
+            <ul ref={listaRef} className="flex gap-2 w-max pb-1">
               {caminhos.map((c) => {
                 const feitos = c.marcos.filter((m) => m.atingido).length;
                 const ativo = c.id === caminho.id;
@@ -167,14 +174,18 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
 
             <div className="rounded px-3 py-3 flex flex-col gap-2" style={PAINEL}>
               <p className="text-[12px]" style={{ color: '#c9b48a' }}>
-                Prêmios: 1º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[0]}◆</b> · 2º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[1]}◆</b> · 3º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[2]}◆</b> · 4º ao {dados.escada.posicoesComPremio}º <b style={{ color: '#fff4d6' }}>{marco.premio.resto}◆</b>
+                Diamantes: 1º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[0]}◆</b> · 2º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[1]}◆</b> · 3º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[2]}◆</b> · 4º ao {dados.escada.posicoesComPremio}º <b style={{ color: '#fff4d6' }}>{marco.premio.resto}◆</b>
               </p>
+              <ul className="text-[12px] flex flex-col gap-0.5" style={{ color: '#c9b48a' }}>
+                <li>🥇🥈🥉 Também levam: <b style={{ color: '#fff4d6' }}>{marco.premio.extrasPodio}</b></li>
+                <li>4º ao {dados.escada.posicoesComPremio}º também levam: <b style={{ color: '#fff4d6' }}>{marco.premio.extrasResto}</b></li>
+              </ul>
               {podio && !podio.meu && <p className="text-[13px] font-cinzel font-bold" style={{ color: '#9d8fb0' }}>🔒 Você ainda não chegou neste marco.</p>}
               {podio?.meu && (
                 <div className="flex items-center gap-2">
                   <p className="flex-1 text-[13px] font-cinzel font-bold leading-tight" style={{ color: '#fff4d6' }}>
                     Você chegou em {podio.meu.posicao}º lugar ({hora(podio.meu.em)}).
-                    <span className="block text-[11px] font-normal" style={{ color: '#c9b48a' }}>{podio.meu.resgatado ? 'Prêmio já resgatado.' : podio.meu.premio ? `Prêmio: ${podio.meu.premio} Diamantes.` : `Fora do top ${dados.escada.posicoesComPremio}: sem prêmio.`}</span>
+                    <span className="block text-[11px] font-normal" style={{ color: '#c9b48a' }}>{podio.meu.resgatado ? 'Prêmio já resgatado.' : podio.meu.premio ? `Prêmio: ${podio.meu.premio} Diamantes${podio.meu.extras ? ` + ${podio.meu.extras}` : ''}.` : `Fora do top ${dados.escada.posicoesComPremio}: sem prêmio.`}</span>
                   </p>
                   {!podio.meu.resgatado && podio.meu.premio > 0 && (
                     <button type="button" disabled={ocupado} onClick={() => void chamar('/api/eventos/escada', 'POST', { acao: 'resgatar', marco: marco.id })} className="w-28 shrink-0 active:translate-y-px cursor-pointer" aria-label={`Resgatar prêmio de ${marco.nome}`}>

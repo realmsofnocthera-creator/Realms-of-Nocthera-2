@@ -1,3 +1,5 @@
+import type { RecompensaDeGastos } from '@/rules/eventos';
+
 /**
  * Escada do Crescimento (pedido do Yuri em 19/12/2026): uma corrida por marco. Cada modo é um caminho (lista horizontal) com
  * vários marcos; quem chega primeiro a um marco fica no pódio daquele marco (1º, 2º e 3º levam o prêmio maior e do 4º ao 100º
@@ -28,7 +30,11 @@ export type CondicaoDaEscada =
 /** 1 leve, 2 médio, 3 difícil: define o prêmio do marco. */
 export type PesoDoMarco = 1 | 2 | 3;
 
+/** 1 = conteúdo até o nível 30; 2 = Grau II (nível 31 em diante): define os extras do prêmio. */
+export type GrauDoMarco = 1 | 2;
+
 export interface MarcoDaEscada {
+  grau: GrauDoMarco;
   /** Só letras, números e "_" (vira nome de campo no banco). */
   id: string;
   caminho: IdDoCaminho;
@@ -56,7 +62,17 @@ export const CAMINHOS_DA_ESCADA: readonly CaminhoDaEscada[] = [
   { id: 'equipe', nome: 'Teste de Equipe', icone: '🤝', descricao: 'Conclua testes com a sua equipe.' },
 ];
 
-const m = (id: string, caminho: IdDoCaminho, nome: string, peso: PesoDoMarco, condicao: CondicaoDaEscada): MarcoDaEscada => ({ id, caminho, nome, peso, condicao });
+const grauDe = (c: CondicaoDaEscada): GrauDoMarco => {
+  switch (c.tipo) {
+    case 'nivel': return c.min > 30 ? 2 : 1;
+    case 'chave': return c.estrela >= 10 ? 2 : 1;
+    case 'invertida':
+    case 'labirinto':
+    case 'dragao': return 2;
+    default: return 1;
+  }
+};
+const m = (id: string, caminho: IdDoCaminho, nome: string, peso: PesoDoMarco, condicao: CondicaoDaEscada): MarcoDaEscada => ({ id, caminho, nome, peso, condicao, grau: grauDe(condicao) });
 
 export const MARCOS_DA_ESCADA: readonly MarcoDaEscada[] = [
   m('cacada_3', 'cacada', 'Monstro-chave da 3★', 1, { tipo: 'chave', estrela: 3 }),
@@ -129,4 +145,28 @@ export function premioDaPosicao(peso: PesoDoMarco, posicao: number): number {
   if (!Number.isInteger(posicao) || posicao < 1 || posicao > POSICOES_COM_PREMIO) return 0;
   const p = PREMIO_DA_ESCADA[peso];
   return posicao <= 3 ? p.podio[posicao - 1] : p.resto;
+}
+
+/**
+ * Extras além dos Diamantes, por grau e peso do marco (proposta do Claude, a confirmar): `podio` para o 1º, 2º e 3º e `resto` para o 4º ao 100º.
+ * Selo da Origem só nos marcos mais difíceis do Grau II.
+ */
+export const EXTRAS_DA_ESCADA: Readonly<Record<GrauDoMarco, Readonly<Record<PesoDoMarco, { podio: RecompensaDeGastos; resto: RecompensaDeGastos }>>>> = {
+  1: {
+    1: { podio: { selos: { encantado: 1 } }, resto: { ouro: 5000 } },
+    2: { podio: { selos: { encantado: 3 }, baus: { emblemaEpico: 1 } }, resto: { selos: { encantado: 1 } } },
+    3: { podio: { selos: { eternidade: 1 }, baus: { emblemaLendario: 1 } }, resto: { selos: { encantado: 2 }, ouro: 20000 } },
+  },
+  2: {
+    1: { podio: { selos: { encantado: 3 }, materiais: { 'po-prismatico': 20 } }, resto: { materiais: { 'po-prismatico': 5 } } },
+    2: { podio: { selos: { eternidade: 2 }, baus: { emblemaLendario: 1 }, materiais: { 'po-prismatico': 40 } }, resto: { selos: { eternidade: 1 }, materiais: { 'po-prismatico': 10 } } },
+    3: { podio: { selos: { origem: 1 }, baus: { emblemaMitico: 1 }, materiais: { 'po-prismatico': 100, 'selo-de-fixacao': 5 } }, resto: { selos: { eternidade: 2 }, baus: { emblemaEpico: 1 }, materiais: { 'po-prismatico': 20 } } },
+  },
+};
+
+/** Os extras de quem chegou na posição `posicao` (vazio fora do top 100). */
+export function extrasDaPosicao(marco: Pick<MarcoDaEscada, 'grau' | 'peso'>, posicao: number): RecompensaDeGastos {
+  if (!Number.isInteger(posicao) || posicao < 1 || posicao > POSICOES_COM_PREMIO) return {};
+  const e = EXTRAS_DA_ESCADA[marco.grau][marco.peso];
+  return posicao <= 3 ? e.podio : e.resto;
 }

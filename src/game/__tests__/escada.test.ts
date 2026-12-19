@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { carimbarMarcosDaEscada, condicaoDaEscadaCumprida } from '@/game/escada';
-import { CAMINHOS_DA_ESCADA, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, POSICOES_COM_PREMIO, premioDaPosicao } from '@/rules/escada';
+import { premioDaPosicaoCompleto } from '@/game/escadaPremios';
+import { CAMINHOS_DA_ESCADA, EXTRAS_DA_ESCADA, extrasDaPosicao, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, POSICOES_COM_PREMIO, premioDaPosicao } from '@/rules/escada';
 import { MONSTROS_CACADA_DADOS } from '@/rules/cacada';
 
 const AGORA = new Date('2026-12-20T15:00:00Z');
@@ -72,5 +73,20 @@ describe('Escada do Crescimento (regras)', () => {
     expect(condicaoDaEscadaCumprida({ nivel: 1, batalhaSangrentaVencidas: ['facil'] }, { tipo: 'sangrenta', dificuldade: 'inferno' })).toBe(false);
     expect(condicaoDaEscadaCumprida({ nivel: 1, guerreiroVencidas: [1, 3] }, { tipo: 'guerreiro', dificuldade: 3 })).toBe(true);
     expect(condicaoDaEscadaCumprida({ nivel: 1, testeEquipeConcluidas: ['a', 'b'] }, { tipo: 'equipe', min: 3 })).toBe(false);
+  });
+
+  it('extras por grau e peso do marco: pódio e resto; nada fora do top 100', () => {
+    expect(MARCO_DA_ESCADA_MAP.nivel_10.grau).toBe(1);
+    expect(MARCO_DA_ESCADA_MAP.nivel_45.grau).toBe(2);
+    expect(MARCO_DA_ESCADA_MAP.dragao_12.grau).toBe(2);
+    expect(MARCO_DA_ESCADA_MAP.cacada_8.grau).toBe(1);
+    expect(MARCO_DA_ESCADA_MAP.cacada_10.grau).toBe(2);
+    expect(extrasDaPosicao(MARCO_DA_ESCADA_MAP.dragao_12, 1)).toEqual(EXTRAS_DA_ESCADA[2][3].podio);
+    expect(extrasDaPosicao(MARCO_DA_ESCADA_MAP.dragao_12, 50)).toEqual(EXTRAS_DA_ESCADA[2][3].resto);
+    expect(extrasDaPosicao(MARCO_DA_ESCADA_MAP.dragao_12, 101)).toEqual({});
+    const p = premioDaPosicaoCompleto(MARCO_DA_ESCADA_MAP.dragao_12, 2);
+    expect(p.diamantes).toBe(180);
+    expect(p.textoDosExtras).toContain('Selo da Origem');
+    expect(p.textoDosExtras).toContain('escolha de emblema mítico');
   });
 });

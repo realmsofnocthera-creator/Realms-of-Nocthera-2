@@ -1,6 +1,8 @@
 import { carimbarMarcosDaEscada } from '@/game/escada';
-import { CAMINHOS_DA_ESCADA, ESCADA_FIM, ESCADA_INICIO, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, PREMIO_DA_ESCADA, POSICOES_COM_PREMIO, premioDaPosicao, type IdDoCaminho, type PesoDoMarco } from '@/rules/escada';
-import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
+import { premioDaPosicaoCompleto, premioDoMarcoNaTela, type PremioDoMarcoNaTela } from '@/game/escadaPremios';
+import { entregar } from '@/server/gastos';
+import { CAMINHOS_DA_ESCADA, ESCADA_FIM, ESCADA_INICIO, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, POSICOES_COM_PREMIO, premioDaPosicao, type IdDoCaminho, type PesoDoMarco } from '@/rules/escada';
+import { carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { MENSAGENS_DE_EVENTOS } from '@/server/eventos';
 import { repositorio } from '@/server/persistencia';
 import { exigirSistemaLigado } from '@/server/sistemasLeitura';
@@ -13,7 +15,7 @@ export interface VisaoDoMarco {
   id: string;
   nome: string;
   peso: PesoDoMarco;
-  premio: { podio: readonly [number, number, number]; resto: number };
+  premio: PremioDoMarcoNaTela;
   atingido: boolean;
   resgatado: boolean;
 }
@@ -38,7 +40,7 @@ export interface PodioDoMarco {
   marco: string;
   entradas: EntradaDoPodioDaEscada[];
   /** Só se o jogador atingiu o marco. */
-  meu: { posicao: number; premio: number; resgatado: boolean; em: string } | null;
+  meu: { posicao: number; premio: number; /** Os extras além dos Diamantes, em texto. */ extras: string; resgatado: boolean; em: string } | null;
 }
 export interface RespostaDaEscada {
   character: CharacterDocument;
@@ -57,7 +59,7 @@ function visaoDosCaminhos(c: CharacterDocument): VisaoDoCaminho[] {
       id: m.id,
       nome: m.nome,
       peso: m.peso,
-      premio: PREMIO_DA_ESCADA[m.peso],
+      premio: premioDoMarcoNaTela(m),
       atingido: !!c.eventos?.escada?.[m.id],
       resgatado: !!c.eventos?.escadaResgatados?.includes(m.id),
     })),
@@ -78,7 +80,7 @@ async function podioDo(uid: string, c: CharacterDocument, marcoId: string): Prom
   }));
   const em = c.eventos?.escada?.[marcoId];
   const posicao = em ? (await repositorio.contarNaEscadaAntes(marcoId, em)) + 1 : 0;
-  return { marco: marcoId, entradas, meu: em ? { posicao, premio: premioDaPosicao(marco.peso, posicao), resgatado: !!c.eventos?.escadaResgatados?.includes(marcoId), em } : null };
+  return { marco: marcoId, entradas, meu: em ? { posicao, premio: premioDaPosicao(marco.peso, posicao), extras: premioDaPosicaoCompleto(marco, posicao).textoDosExtras, resgatado: !!c.eventos?.escadaResgatados?.includes(marcoId), em } : null };
 }
 
 /** Atualiza os carimbos de quem já tinha o marco antes de a Escada existir (ou antes da primeira gravação que o contaria). */
@@ -112,13 +114,13 @@ export async function resgatarMarcoDaEscada(uid: string, pedido: { marco: unknow
   if (!em) throw new Error(MENSAGENS_DE_EVENTOS.marcoNaoAtingido);
   if (previo.eventos?.escadaResgatados?.includes(marcoId)) throw new Error(MENSAGENS_DE_EVENTOS.jaResgatada);
   const posicao = (await repositorio.contarNaEscadaAntes(marcoId, em)) + 1;
-  const diamantes = premioDaPosicao(marco.peso, posicao);
+  const { diamantes, extras, textoDosExtras } = premioDaPosicaoCompleto(marco, posicao);
   if (!diamantes) throw new Error(MENSAGENS_DE_EVENTOS.foraDoTopDaEscada);
   const c = await repositorio.executarTransacao('escada:resgatar', async (ctx) => {
     let eu = await carregarPersonagem(ctx, uid);
     if (eu.eventos?.escadaResgatados?.includes(marcoId)) throw new Error(MENSAGENS_DE_EVENTOS.jaResgatada);
-    eu = alterarSaldoEm(ctx, eu, 'diamantes', diamantes, `Escada do Crescimento: ${marco.nome} (${posicao}º lugar)`).character;
+    eu = entregar(ctx, eu, { diamantes, ...extras }, `Escada do Crescimento: ${marco.nome} (${posicao}º lugar)`, agora);
     return salvarPersonagem(ctx, eu, { eventos: { ...eu.eventos, escadaResgatados: [...(eu.eventos?.escadaResgatados ?? []), marcoId] } });
   });
-  return { character: c, escada: { caminhos: visaoDosCaminhos(c), posicoesComPremio: POSICOES_COM_PREMIO, inicio: ESCADA_INICIO, fim: ESCADA_FIM }, podio: await podioDo(uid, c, marcoId), mensagens: [`Você chegou em ${posicao}º lugar em "${marco.nome}" e recebeu ${diamantes} Diamantes.`] };
+  return { character: c, escada: { caminhos: visaoDosCaminhos(c), posicoesComPremio: POSICOES_COM_PREMIO, inicio: ESCADA_INICIO, fim: ESCADA_FIM }, podio: await podioDo(uid, c, marcoId), mensagens: [`Você chegou em ${posicao}º lugar em "${marco.nome}" e recebeu ${diamantes} Diamantes${textoDosExtras ? `, ${textoDosExtras}` : ''}.${extras.baus ? ' Abra o baú na Loja Premium (aba VIP).' : ''}`] };
 }

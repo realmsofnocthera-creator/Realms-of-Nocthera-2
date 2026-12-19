@@ -1,4 +1,5 @@
 import type { BauDeEscolhaTipo } from '@/rules/arenaRanqueada';
+import type { SelosDoJogador } from '@/rules/colecionaveis';
 import { REDES_SOCIAIS } from '@/config/redesSociais';
 
 /**
@@ -158,6 +159,8 @@ export interface RecompensaDeGastos extends RecompensaDeEvento {
   materiais?: Record<string, number>;
   /** Baús de escolha (abrem na aba VIP da Loja): tipo → quantidade. */
   baus?: Partial<Record<BauDeEscolhaTipo, number>>;
+  /** Selos de busca (Encantado, Eternidade, Origem...). */
+  selos?: SelosDoJogador;
 }
 
 /** As faixas por gasto total no mês (em reais). Acumulam: quem chega à de R$ 250 já recebeu as anteriores. Só Diamantes, ouro e materiais das gemas (nada que dê poder de combate direto). */

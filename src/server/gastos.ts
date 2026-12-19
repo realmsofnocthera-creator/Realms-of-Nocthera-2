@@ -22,7 +22,7 @@ export interface RespostaDosGastos {
 
 const resposta = (c: CharacterDocument, agora: Date, mensagens: string[] = []): RespostaDosGastos => ({ character: c, gastos: visaoDosGastos(c, agora), mensagens });
 
-function entregar(ctx: Ctx, c: CharacterDocument, r: RecompensaDeGastos, motivo: string, agora: Date): CharacterDocument {
+export function entregar(ctx: Ctx, c: CharacterDocument, r: RecompensaDeGastos, motivo: string, agora: Date): CharacterDocument {
   let novo = c;
   if (r.baus) {
     const novos: BauDeEscolha[] = Object.entries(r.baus).flatMap(([tipo, q]) => Array.from({ length: q ?? 0 }, () => ({ id: `bau-${randomUUID()}`, tipo: tipo as BauDeEscolha['tipo'], origem: 'Evento de Gastos', em: agora.toISOString() })));
@@ -30,6 +30,11 @@ function entregar(ctx: Ctx, c: CharacterDocument, r: RecompensaDeGastos, motivo:
   }
   if (r.diamantes) novo = alterarSaldoEm(ctx, novo, 'diamantes', r.diamantes, motivo).character;
   if (r.ouro) novo = alterarSaldoEm(ctx, novo, 'ouro', r.ouro, motivo).character;
+  if (r.selos) {
+    const selos = { ...(novo.selosDeBusca ?? {}) } as Record<string, number>;
+    for (const [id, q] of Object.entries(r.selos)) selos[id] = (selos[id] ?? 0) + (q ?? 0);
+    novo = salvarPersonagem(ctx, novo, { selosDeBusca: selos });
+  }
   if (r.materiais) {
     const inventario = { ...(novo.inventario ?? {}) };
     for (const [id, q] of Object.entries(r.materiais)) inventario[id] = (inventario[id] ?? 0) + q;

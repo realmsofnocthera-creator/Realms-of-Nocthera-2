@@ -198,7 +198,8 @@ export function visaoDosGastos(c: { eventos?: RegistroDosEventos }, agora: Date)
 }
 
 const NOME_DO_MATERIAL: Record<string, string> = { 'po-prismatico': 'Pó Prismático', 'selo-de-fixacao': 'Selo de Fixação', 'gema-bruta': 'Gema Bruta', 'gema-bruta-perfeita': 'Gema Bruta Perfeita' };
-const NOME_DO_BAU_DE_GASTOS: Record<string, string> = { cartaMitica: 'escolha de carta mítica', emblemaMitico: 'escolha de emblema mítico', gemaMitica: 'escolha de gema mítica', gemaDivina: 'escolha de gema divina' };
+import { NOME_DO_SELO, type SeloDeBusca } from '@/rules/colecionaveis';
+const NOME_DO_BAU_DE_GASTOS: Record<string, string> = { emblemaEpico: 'baú de emblema épico', emblemaLendario: 'baú de emblema lendário', cartaMitica: 'escolha de carta mítica', emblemaMitico: 'escolha de emblema mítico', gemaMitica: 'escolha de gema mítica', gemaDivina: 'escolha de gema divina' };
 export const textoDaRecompensaDeGastos = (r: RecompensaDeGastos) =>
-  [...Object.entries(r.baus ?? {}).map(([t, q]) => `${q}× ${NOME_DO_BAU_DE_GASTOS[t] ?? t}`), r.diamantes ? `${r.diamantes.toLocaleString('pt-BR')} Diamantes` : '', r.ouro ? `${r.ouro.toLocaleString('pt-BR')} de ouro` : '', ...Object.entries(r.materiais ?? {}).map(([id, q]) => `${q}× ${NOME_DO_MATERIAL[id] ?? id}`)].filter(Boolean).join(', ');
+  [...Object.entries(r.baus ?? {}).map(([t, q]) => `${q}× ${NOME_DO_BAU_DE_GASTOS[t] ?? t}`), r.diamantes ? `${r.diamantes.toLocaleString('pt-BR')} Diamantes` : '', ...Object.entries(r.selos ?? {}).map(([id, q]) => `${q}× ${NOME_DO_SELO[id as SeloDeBusca] ?? id}`), r.ouro ? `${r.ouro.toLocaleString('pt-BR')} de ouro` : '', ...Object.entries(r.materiais ?? {}).map(([id, q]) => `${q}× ${NOME_DO_MATERIAL[id] ?? id}`)].filter(Boolean).join(', ');
 
