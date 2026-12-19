@@ -166,6 +166,8 @@ export interface PecaArmadura {
   habilidades: readonly HabilidadeDaPeca[];
   /** Mesma forma da receita das armas (sem arma consumida). */
   receita: ReceitaArma;
+  /** Só nas peças dos Dragões: a peça anterior do mesmo espaço, consumida ao evoluir (null na primeira). */
+  consome?: string | null;
 }
 
 /** Soma os níveis de habilidade de várias peças, limitando cada habilidade ao nível máximo dela. */

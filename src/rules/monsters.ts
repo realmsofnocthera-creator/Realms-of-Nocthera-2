@@ -48,6 +48,8 @@ export interface PassivasMonstro {
   bonusDanoACada?: { rodadas: number; percentual: number; limitePercentual: number };
   /** −% de dano recebido enquanto o HP está abaixo de 50% (Noctharion). */
   reducaoDanoAbaixoMetadePercentual?: number;
+  /** Fúria por demora (Dragões): passada a rodada `limite`, +% de dano a cada rodada, sem teto. */
+  furiaPorDemora?: { limite: number; percentualPorRodada: number };
 }
 
 export interface MonsterDefinition {
