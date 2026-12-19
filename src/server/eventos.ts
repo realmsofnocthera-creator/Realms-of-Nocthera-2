@@ -18,6 +18,7 @@ import {
 } from '@/rules/eventos';
 import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { repositorio } from '@/server/persistencia';
+import { confirmarRecrutado } from '@/server/recrutamentoBase';
 import { exigirSistemaLigado } from '@/server/sistemasLeitura';
 
 /**
@@ -101,7 +102,7 @@ export function construirVisaoDosEventos(c: CharacterDocument, agora: Date): Vis
 const resposta = (c: CharacterDocument, agora: Date, mensagens: string[] = []): RespostaDosEventos => ({ character: c, visao: construirVisaoDosEventos(c, agora), mensagens });
 
 export async function estadoDosEventos(uid: string, agora = new Date()): Promise<RespostaDosEventos> {
-  return repositorio.executarTransacao('eventos:estado', async (ctx) => resposta(await carregarPersonagem(ctx, uid), agora));
+  return repositorio.executarTransacao('eventos:estado', async (ctx) => resposta(await confirmarRecrutado(ctx, await carregarPersonagem(ctx, uid), agora), agora));
 }
 
 function pagar(ctx: Parameters<typeof alterarSaldoEm>[0], c: CharacterDocument, r: RecompensaDeEvento, motivo: string): CharacterDocument {

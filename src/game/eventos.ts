@@ -21,6 +21,10 @@ export interface RegistroDosEventos {
     marcos?: number[];
     /** O código que ele usou (só uma vez na vida). */
     usou?: string;
+    /** Quem é o dono do código que ele usou. */
+    recrutadoPor?: string;
+    /** O recrutado já chegou ao nível necessário e contou para quem recrutou. */
+    confirmado?: boolean;
     /** Meses (AAAA-MM) cujo prêmio do pódio já foi resgatado. */
     podios?: string[];
   };

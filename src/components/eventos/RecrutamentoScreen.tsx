@@ -71,7 +71,7 @@ export function RecrutamentoScreen({ onCharacterChange, tokenFresco, estadoInici
               <button type="button" onClick={copiar} className="shrink-0 rounded px-3 py-2 text-[12px] font-cinzel font-bold cursor-pointer active:translate-y-px" style={{ background: 'linear-gradient(135deg,#8e1f1a,#4a0d12)', border: `1px solid ${OURO}88`, color: '#fff4d6' }}>{copiado ? 'Copiado!' : 'Copiar'}</button>
             </div>
             <p className="text-[12px] leading-snug" style={{ color: '#c9b48a' }}>
-              Para cada amigo novo que digitar o seu código, você ganha <Premio r={v.recompensaPorRecrutado} /> na hora, mais os prêmios dos marcos e do pódio do mês. O seu amigo também ganha <Premio r={v.recompensaDeQuemEntra} />
+              Para cada amigo novo que digitar o seu código e chegar ao nível {v.nivelParaContar}, você ganha <Premio r={v.recompensaPorRecrutado} />, mais os prêmios dos marcos e do pódio do mês. O seu amigo ganha <Premio r={v.recompensaDeQuemEntra} /> assim que digitar o código.
             </p>
             <p className="text-[13px] font-cinzel font-bold" style={{ color: '#fff4d6' }}>Você já recrutou {v.recrutados} {v.recrutados === 1 ? 'jogador' : 'jogadores'}</p>
           </section>
@@ -79,7 +79,7 @@ export function RecrutamentoScreen({ onCharacterChange, tokenFresco, estadoInici
           <section className="rounded px-3 py-3 flex flex-col gap-2" style={PAINEL} aria-label="Usar o código de um amigo">
             <p className="font-cinzel font-black text-sm" style={{ color: OURO }}>TEM UM CÓDIGO DE AMIGO?</p>
             {v.uso === 'ja-usou' ? (
-              <p className="text-[12px]" style={{ color: '#7BC47F' }}>✓ Você já usou o código de um amigo.</p>
+              <p className="text-[12px]" style={{ color: '#7BC47F' }}>✓ Você já usou o código de um amigo.{v.aguardandoNivel ? ` Chegue ao nível ${v.nivelParaContar} para o seu amigo ganhar a parte dele.` : ''}</p>
             ) : v.uso === 'conta-antiga' ? (
               <p className="text-[12px]" style={{ color: '#c9b48a' }}>O código de um amigo só vale nos primeiros {v.diasParaUsar} dias da conta.</p>
             ) : (
@@ -131,6 +131,7 @@ export function RecrutamentoScreen({ onCharacterChange, tokenFresco, estadoInici
                 </li>
               ))}
             </ol>
+            {v.premiosDoPodio[0]?.extras && <p className="text-[12px] rounded px-2 py-1" style={{ background: 'rgba(255,90,90,0.12)', border: '1px solid #FF5A5A66', color: '#ffd9d9' }}>🥇 O 1º lugar ainda leva: {v.premiosDoPodio[0].extras.join(' + ')}.</p>}
             <p className="text-[12px]" style={{ color: '#c9b48a' }}>{v.minhaPosicao ? `Você está em ${v.minhaPosicao}º, com ${v.meusNoMes} neste mês.` : 'Você ainda não recrutou ninguém neste mês.'}</p>
             {v.premioDoMesPassado && (
               <div className="flex items-center gap-2 rounded px-2 py-2" style={{ background: 'rgba(201,168,76,0.12)', border: `1px solid ${OURO}66` }}>

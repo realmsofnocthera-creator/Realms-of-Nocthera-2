@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createCharacter, getCharacterByUid, updateCharacter } from '@/server/characterService';
 import { MENSAGENS_DE_EVENTOS } from '@/server/eventos';
+import { estadoDosEventos } from '@/server/eventos';
 import { estadoDoRecrutamento, resgatarMarcoDoRecrutamento, resgatarPodioDoRecrutamento, usarCodigoDeRecrutamento } from '@/server/recrutamento';
 import { resetCharacterStore } from '@/test/repositorioMemoria';
 import { normalizarCodigoDeRecrutamento } from '@/rules/eventos';
@@ -15,7 +16,7 @@ describe('Recrutamento (servidor)', () => {
 
   async function setup(uid: string, extra: Record<string, unknown> = {}) {
     await createCharacter(uid, { nome: 'Rc_' + uid, racaId: 'elfo', classeId: 'cavaleiro', pontos: { vigor: 5, sorte: 0, forca: 5, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 0 } });
-    await updateCharacter(uid, { diamantes: 0, ouro: 0, criadoEm: AGORA.toISOString(), ...extra });
+    await updateCharacter(uid, { diamantes: 0, ouro: 0, criadoEm: AGORA.toISOString(), nivel: /^(novo|n2|f\d|x\d)$/.test(uid) ? 5 : 1, ...extra });
   }
 
   it('cada jogador ganha um código na primeira vez, sempre o mesmo, e o formato é normalizado', async () => {
@@ -39,6 +40,26 @@ describe('Recrutamento (servidor)', () => {
     expect(visao.recrutados).toBe(1);
     expect(visao.podio[0]).toMatchObject({ posicao: 1, recrutados: 1, voce: true });
     expect(visao.mes).toBe('2026-12');
+  });
+
+  it('o recrutador só ganha quando o amigo chega ao nível 5 (ao abrir os Eventos)', async () => {
+    await setup('d5');
+    await setup('baixo', { nivel: 1 });
+    const { codigo } = (await estadoDoRecrutamento('d5', AGORA)).recrutamento;
+    const r = await usarCodigoDeRecrutamento('baixo', { codigo }, AGORA);
+    expect(r.character.diamantes).toBe(30); // quem entra ganha na hora
+    expect(r.recrutamento.aguardandoNivel).toBe(true);
+    expect((await getCharacterByUid('d5'))!.diamantes).toBe(0);
+    expect((await estadoDoRecrutamento('d5', AGORA)).recrutamento.recrutados).toBe(0);
+    await estadoDosEventos('baixo', AGORA); // ainda no nível 1: nada muda
+    expect((await getCharacterByUid('d5'))!.diamantes).toBe(0);
+    await updateCharacter('baixo', { nivel: 5 });
+    const v = await estadoDosEventos('baixo', AGORA);
+    expect(v.character.eventos?.recrutamento?.confirmado).toBe(true);
+    expect((await getCharacterByUid('d5'))!.diamantes).toBe(20);
+    expect((await estadoDoRecrutamento('d5', AGORA)).recrutamento.podio[0]).toMatchObject({ recrutados: 1 });
+    await estadoDosEventos('baixo', AGORA); // não conta duas vezes
+    expect((await getCharacterByUid('d5'))!.diamantes).toBe(20);
   });
 
   it('não vale o próprio código, nem duas vezes, nem código errado, nem conta antiga', async () => {
@@ -89,6 +110,10 @@ describe('Recrutamento (servidor)', () => {
     const antes = (await getCharacterByUid('p1'))!.diamantes;
     const r = await resgatarPodioDoRecrutamento('p1', janeiro);
     expect(r.character.diamantes).toBe((antes ?? 0) + 500);
+    const msg = r.character.correio?.find((m) => m.presente?.emblemas?.length);
+    expect(msg?.presente?.emblemas).toHaveLength(3);
+    expect(new Set(msg?.presente?.emblemas?.map((e) => e.tipo)).size).toBe(3);
+    expect(msg?.presente?.materiais).toEqual({ 'po-prismatico': 20 });
     await expect(resgatarPodioDoRecrutamento('p1', janeiro)).rejects.toThrow(MENSAGENS_DE_EVENTOS.jaResgatada);
     await expect(resgatarPodioDoRecrutamento('x1', janeiro)).rejects.toThrow(MENSAGENS_DE_EVENTOS.semPodio);
     expect((await resgatarPodioDoRecrutamento('p2', janeiro)).character.diamantes).toBeGreaterThanOrEqual(300);

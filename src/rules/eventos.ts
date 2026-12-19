@@ -111,7 +111,9 @@ export const REDES_DO_SEGUIR_INFO: Readonly<Record<RedeDoSeguir, { nome: string;
 // PROPOSTA, a confirmar pelo Yuri. Valores já reduzidos a pedido dele (19/12/2026).
 /** Quem digita o código só vale se a conta for nova (até este dia da conta). */
 export const DIAS_PARA_USAR_CODIGO = 7;
-/** Quem usa o código ganha. */
+/** O recrutado só conta para quem recruta (prêmio, marcos e pódio) quando chega a este nível (decidido pelo Yuri em 19/12/2026). */
+export const NIVEL_PARA_CONTAR_RECRUTADO = 5;
+/** Quem usa o código ganha (na hora). */
 export const RECOMPENSA_DE_QUEM_ENTRA: RecompensaDeEvento = { diamantes: 30, ouro: 3000 };
 /** Quem recruta ganha a cada recrutado (direto na hora). */
 export const RECOMPENSA_POR_RECRUTADO: RecompensaDeEvento = { diamantes: 20 };
@@ -125,6 +127,9 @@ export const MARCOS_DO_RECRUTAMENTO: ReadonlyArray<{ recrutados: number; recompe
 ];
 /** Pódio do mês (reseta todo mês, Brasília): o prêmio do mês anterior é resgatado no mês seguinte. */
 export const PREMIOS_DO_PODIO: readonly RecompensaDeEvento[] = [{ diamantes: 500, ouro: 50000 }, { diamantes: 300, ouro: 30000 }, { diamantes: 150, ouro: 15000 }];
+/** Extras do 1º lugar do pódio (pedido do Yuri em 19/12/2026; a quantidade de emblemas é proposta): a Caixa de Emblemas Míticos e 20 Pós Prismáticos (material das gemas). */
+export const EMBLEMAS_MITICOS_DO_PRIMEIRO = 3;
+export const MATERIAL_EXTRA_DO_PRIMEIRO = { id: 'po-prismatico', quantidade: 20 } as const;
 export const TAMANHO_DO_PODIO_EXIBIDO = 10;
 
 const ALFABETO_DO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

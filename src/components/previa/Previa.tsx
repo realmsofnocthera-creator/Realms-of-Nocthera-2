@@ -256,10 +256,10 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     const dados = {
       character: c, mensagens: [],
       recrutamento: {
-        codigo: reg.codigo, recrutados: n, uso: (opcoes.uso ?? 'ok') as 'ok' | 'ja-usou' | 'conta-antiga', diasParaUsar: 7,
+        codigo: reg.codigo, recrutados: n, uso: (opcoes.uso ?? 'ok') as 'ok' | 'ja-usou' | 'conta-antiga', aguardandoNivel: opcoes.uso === 'ja-usou' && opcoes.aguardando === '1', nivelParaContar: 5, diasParaUsar: 7,
         recompensaDeQuemEntra: RECOMPENSA_DE_QUEM_ENTRA, recompensaPorRecrutado: RECOMPENSA_POR_RECRUTADO,
         marcos: MARCOS_DO_RECRUTAMENTO.map((m) => ({ ...m, estado: (n >= m.recrutados ? (m.recrutados === 5 && opcoes.passado ? 'resgatado' : 'pronto') : 'bloqueado') as 'bloqueado' | 'pronto' | 'resgatado' })),
-        mes: '2026-12', podio, minhaPosicao: minha?.posicao ?? null, meusNoMes: n, premiosDoPodio: PREMIOS_DO_PODIO,
+        mes: '2026-12', podio, minhaPosicao: minha?.posicao ?? null, meusNoMes: n, premiosDoPodio: PREMIOS_DO_PODIO.map((p, i) => (i === 0 ? { ...p, extras: ['Caixa de 3 Emblemas Míticos', '20 Pós Prismáticos'] } : p)),
         premioDoMesPassado: opcoes.passado ? { mes: '2026-11', posicao: 2, recompensa: PREMIOS_DO_PODIO[1], estado: 'pronto' as const } : null,
       },
     };

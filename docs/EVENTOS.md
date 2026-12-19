@@ -19,9 +19,9 @@ O botão **Eventos** do Hub está liberado e abre `/eventos`, com um cartão por
 ### Evento de Recrutamento (infinito)
 - Todo jogador ganha um código (`NOCT-XXXX-XXXX`) ao abrir o evento pela primeira vez. Quem é novo digita o código de um amigo e os dois ganham.
 - **Quem entra:** 30 Diamantes + 3.000 de ouro (uma vez na vida; só nos primeiros 7 dias da conta; nunca o próprio código).
-- **Quem recruta:** 20 Diamantes por recrutado, na hora, mais os marcos: 5 amigos = 50 Diamantes; 10 = 120 + 10 mil de ouro; 25 = 300 + 25 mil; 50 = 600 + 50 mil; 100 = 1.200 + 100 mil.
-- **Pódio do mês** (zera todo mês, horário de Brasília; desempate para quem chegou antes): 1º = 500 Diamantes + 50 mil de ouro; 2º = 300 + 30 mil; 3º = 150 + 15 mil. O prêmio é resgatado no mês seguinte.
-- Contra abuso: limite de pedidos por conta e por IP, conta nova, uma vez por conta. **Ponto a decidir:** hoje o recrutado conta na hora; se quiser, só conta quando ele chegar ao nível 5 (evita contas falsas).
+- **Quem recruta:** 20 Diamantes por recrutado, mais os marcos. **O recrutado só conta quando chega ao nível 5** (decidido pelo Yuri em 19/12/2026): quem entra ganha na hora, e o prêmio de quem recruta sai quando o amigo atinge o nível 5 e abre os Eventos. Marcos: 5 amigos = 50 Diamantes; 10 = 120 + 10 mil de ouro; 25 = 300 + 25 mil; 50 = 600 + 50 mil; 100 = 1.200 + 100 mil.
+- **Pódio do mês** (zera todo mês, horário de Brasília; desempate para quem chegou antes): 1º = 500 Diamantes + 50 mil de ouro; 2º = 300 + 30 mil; 3º = 150 + 15 mil. O prêmio é resgatado no mês seguinte. **O 1º lugar também leva** (pedido do Yuri em 19/12/2026): uma Caixa de 3 Emblemas Míticos (sorteados, a quantidade é proposta) e 20 Pós Prismáticos, pelo Correio.
+- Contra abuso: limite de pedidos por conta e por IP, conta nova, uma vez por conta. O nível 5 evita contas falsas.
 
 ## Em breve (um por vez, cada um com prints)
 1. **Gastos**: pontos comprados com dinheiro real, na loja do evento (usa a infraestrutura do Mercado Pago).
