@@ -412,6 +412,11 @@ export function CenaVisual({ titulo, capitulo, fundo, passos, pendente, fim, ocu
           </div>
         )}
 
+        {completo && passo.tipo === 'luta' && aguardandoResposta && passo.dificil && (
+          <p role="note" className="papel self-stretch px-3 py-2 text-xs font-semibold" style={{ color: '#8b2a1f' }}>
+            Luta difícil: este inimigo é bem mais forte que os da Caçada do seu nível. Prepare o equipamento antes.
+          </p>
+        )}
         {completo && passo.tipo === 'luta' && aguardandoResposta && (
           <button type="button" disabled={!passo.combate || ocupado} onClick={() => setNaArena(true)}
             className="papel-botao self-end px-5 py-2 text-sm">

@@ -65,7 +65,7 @@ const NOITE: CenaDaHistoria = {
       ],
     },
     { rotulo: 'matar', tipo: 'narracao', texto: 'Você desce com a lança de Odo. A velha sente a água mexer e vira o olho branco na sua direção.' },
-    { tipo: 'luta', id: 'siluro', inimigo: 'siluro', texto: 'Ela mal se defende. Só não quer sair de cima das ovas.' },
+    { tipo: 'luta', id: 'siluro', inimigo: 'siluro', texto: 'Ela mal se defende. Só não quer sair de cima das ovas.', vitoria: 'Você a tira de cima das ovas. Ela não volta.', derrota: 'Ela te arrasta para o fundo até o fôlego acabar. Odo te puxa pela gola. Quando você sobe, ela já boia.' },
     { tipo: 'narracao', texto: 'De manhã, o cabo corre livre e a balsa atravessa as três famílias antes do sol.' },
     { tipo: 'fala', quem: 'odo', texto: '(contando as vinte coroas na sua mão, uma por uma) Trabalho feito. (pausa longa) Era a última grande, sabe. Agora o rio é só nosso.' },
     { tipo: 'ir', ir: 'fim' },

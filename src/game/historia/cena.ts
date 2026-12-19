@@ -10,7 +10,7 @@ import {
   type Expressao,
   type TelaDaCena,
 } from '@/rules/historia';
-import { INIMIGOS_DA_HISTORIA_MAP } from '@/rules/historia/inimigos';
+import { INIMIGOS_DA_HISTORIA_MAP, lutaDificil } from '@/rules/historia/inimigos';
 import type { MonsterDefinition } from '@/rules/monsters';
 import type { ResultadoCombate } from '@/game/combat';
 import type { CharacterDocument } from '@/server/characterService';
@@ -69,7 +69,11 @@ export type PassoDaCena =
       inimigo: string;
       nome: string;
       texto: string;
+      /** Inimigo bem mais forte que o monstro-base (a tela avisa antes da arena). */
+      dificil?: boolean;
       lutou?: boolean;
+      /** Depois da luta, se o servidor resolveu: venceu ou não (a linha de vitória ou de derrota vem no passo seguinte). */
+      venceu?: boolean;
       /** Só no passo pendente, preenchido pelo servidor. */
       combate?: CombateDaHistoria;
     };
@@ -108,7 +112,12 @@ function npcsQueMudaram(antes: EstadoDaHistoria, depois: EstadoDaHistoria, efeit
   return [...ids].filter((npc) => valorDaRelacao(antes, npc) !== valorDaRelacao(depois, npc)).map((npc) => nomeDeQuemFala(npc));
 }
 
-export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistoria, respostas: readonly RespostaDaCena[]): ResultadoDaCena {
+/** Opções do servidor: o resultado de cada luta (resolvida com o personagem real), para a linha de vitória ou derrota. */
+export interface OpcoesDaCena {
+  resultadoDaLuta?: (lutaId: string, inimigo: string) => 'vitoria' | 'derrota';
+}
+
+export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistoria, respostas: readonly RespostaDaCena[], opcoes: OpcoesDaCena = {}): ResultadoDaCena {
   const marcas = rotulos(cena);
   const irPara = (rotulo: string): number => {
     const i = marcas.get(rotulo);
@@ -192,11 +201,18 @@ export function executarCena(cena: CenaDaHistoria, estadoInicial: EstadoDaHistor
           inimigo: tela.inimigo,
           nome: INIMIGOS_DA_HISTORIA_MAP[tela.inimigo]?.nome ?? tela.inimigo,
           texto: textoDaCena(tela.texto, estado),
+          ...(lutaDificil(tela.inimigo) ? { dificil: true } : {}),
         };
         passos.push(passo);
         if (r >= respostas.length) return { passos, estado, pendente: true, fim: false };
         if (respostas[r++] !== RESPOSTA_DA_LUTA) throw new ErroDaHistoria(MENSAGEM_DA_HISTORIA.respostaInvalida);
         passo.lutou = true;
+        const resultado = opcoes.resultadoDaLuta?.(tela.id, tela.inimigo);
+        if (resultado) {
+          passo.venceu = resultado === 'vitoria';
+          const linha = resultado === 'vitoria' ? tela.vitoria : tela.derrota;
+          if (linha) passos.push({ tipo: 'narracao', texto: textoDaCena(linha, estado) });
+        }
         i++;
         break;
       }

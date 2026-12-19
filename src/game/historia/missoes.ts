@@ -49,22 +49,49 @@ export interface EntradaDoDiario {
   texto: string;
   /** A localidade da próxima cena (para disponível e em andamento). */
   onde?: string;
-  /** Último capítulo da janela, sem dizer o que se perde (3.2). */
+  /** O id da localidade da próxima cena (o Diário leva até lá). */
+  localidade?: string;
+  /** Últimos capítulos da janela, sem dizer o que se perde (3.2): um capítulo antes, e no último. */
   aviso?: string;
+  /** Urgência para ordenar e filtrar: 2 = último capítulo da janela, 1 = penúltimo, 0 = com tempo. */
+  urgencia?: 0 | 1 | 2;
+  /**
+   * "Ainda não" (D8 e melhoria 26 da revisão de 19/12/2026): a missão está na janela, mas não dá para jogá-la agora, e
+   * o porquê, sem números (o lugar ainda não abriu, outra coisa acontece ali antes, ainda não é a hora).
+   */
+  espera?: string;
 }
 
 const ORDEM: Record<SituacaoDaMissao, number> = { andamento: 0, disponivel: 1, perdida: 2, concluida: 3 };
 
-export const AVISO_DO_DIARIO = { tempo: 'O tempo está acabando.', mudou: 'A situação mudou.' } as const;
+export const AVISO_DO_DIARIO = { tempo: 'O tempo está acabando.', ultima: 'Última chance: depois deste capítulo, a situação muda.', mudou: 'A situação mudou.' } as const;
+
+export const ESPERA_DO_DIARIO = {
+  lugar: 'O lugar ainda não se abriu para você.',
+  ocupado: 'Outra coisa acontece ali antes. Volte depois.',
+  hora: 'Ainda não é a hora.',
+} as const;
+
+/** Onde a cena está para o jogador: no mapa, num lugar trancado (ou fora do mapa) ou atrás de outra cena do mesmo ponto. */
+export type OndeEstaACena = 'mapa' | 'lugar' | 'ocupado';
 
 /** As entradas do Diário: primeiro as em andamento, depois as disponíveis, as perdidas e as concluídas. */
-export function diarioDaHistoria(estado: EstadoDaHistoria, cenaDisponivel: (cenaId: string) => boolean): EntradaDoDiario[] {
+export function diarioDaHistoria(
+  estado: EstadoDaHistoria,
+  cenaDisponivel: (cenaId: string) => boolean,
+  ondeEsta: (cenaId: string) => OndeEstaACena = () => 'mapa',
+): EntradaDoDiario[] {
   const entradas: EntradaDoDiario[] = [];
   for (const m of MISSOES_SECUNDARIAS) {
     const situacao = situacaoDaMissao(m, estado);
     if (!situacao) continue;
-    const proxima = situacao === 'disponivel' || situacao === 'andamento' ? CENAS_DA_HISTORIA.find((c) => c.missao === m.id && cenaDisponivel(c.id)) : undefined;
-    const local = proxima ? LOCALIDADES_DA_HISTORIA_MAP[LOCALIDADE_DO_PONTO[proxima.ponto]] : undefined;
+    const aberta = situacao === 'disponivel' || situacao === 'andamento';
+    const proxima = aberta ? CENAS_DA_HISTORIA.find((c) => c.missao === m.id && cenaDisponivel(c.id)) : undefined;
+    const localId = proxima ? LOCALIDADE_DO_PONTO[proxima.ponto] : undefined;
+    const local = localId ? LOCALIDADES_DA_HISTORIA_MAP[localId] : undefined;
+    const onde = proxima ? ondeEsta(proxima.id) : undefined;
+    const espera = !aberta ? undefined : !proxima ? ESPERA_DO_DIARIO.hora : onde === 'lugar' ? ESPERA_DO_DIARIO.lugar : onde === 'ocupado' ? ESPERA_DO_DIARIO.ocupado : undefined;
+    const urgencia: 0 | 1 | 2 = estado.capitulo >= m.ate ? 2 : estado.capitulo === m.ate - 1 ? 1 : 0;
     entradas.push({
       id: m.id,
       codigo: m.codigo,
@@ -72,9 +99,12 @@ export function diarioDaHistoria(estado: EstadoDaHistoria, cenaDisponivel: (cena
       categoria: m.categoria,
       situacao,
       texto: m.gancho,
-      ...(local ? { onde: local.nome } : {}),
-      ...(situacao === 'perdida' ? { aviso: AVISO_DO_DIARIO.mudou } : (situacao === 'disponivel' || situacao === 'andamento') && estado.capitulo === m.ate ? { aviso: AVISO_DO_DIARIO.tempo } : {}),
+      ...(local ? { onde: local.nome, ...(onde === 'mapa' ? { localidade: local.id } : {}) } : {}),
+      ...(situacao === 'perdida' ? { aviso: AVISO_DO_DIARIO.mudou } : aberta && urgencia === 2 ? { aviso: AVISO_DO_DIARIO.ultima } : aberta && urgencia === 1 ? { aviso: AVISO_DO_DIARIO.tempo } : {}),
+      ...(aberta ? { urgencia } : {}),
+      ...(espera ? { espera } : {}),
     });
   }
-  return entradas.sort((a, b) => ORDEM[a.situacao] - ORDEM[b.situacao]);
+  // dentro de cada grupo, as mais urgentes primeiro (melhoria 25)
+  return entradas.sort((a, b) => ORDEM[a.situacao] - ORDEM[b.situacao] || (b.urgencia ?? 0) - (a.urgencia ?? 0));
 }

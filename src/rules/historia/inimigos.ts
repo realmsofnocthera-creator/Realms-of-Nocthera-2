@@ -50,4 +50,15 @@ export const INIMIGOS_DA_HISTORIA: readonly InimigoDaHistoria[] = [
   { id: 'cabra-de-pedra', nome: 'A cabra-de-pedra', categoriaCorporal: 'rochoso', vida: 1.2, ataque: 0.7 },
 ];
 
+/**
+ * Luta difícil (melhoria 30 da revisão de 19/12/2026, proposta a confirmar): vida × ataque a partir de 1,5 vezes o
+ * monstro-base. Hoje só os dois Devoradores; a cena avisa antes da arena, para o jogador se preparar.
+ */
+export const LIMIAR_DA_LUTA_DIFICIL = 1.5;
+
+export function lutaDificil(inimigo: string): boolean {
+  const i = INIMIGOS_DA_HISTORIA_MAP[inimigo];
+  return !!i && i.vida * i.ataque >= LIMIAR_DA_LUTA_DIFICIL;
+}
+
 export const INIMIGOS_DA_HISTORIA_MAP: Readonly<Record<string, InimigoDaHistoria>> = Object.fromEntries(INIMIGOS_DA_HISTORIA.map((i) => [i.id, i]));

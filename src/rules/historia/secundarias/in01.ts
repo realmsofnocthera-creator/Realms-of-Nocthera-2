@@ -117,7 +117,7 @@ const LIMITE: CenaDaHistoria = {
       ],
     },
     { rotulo: 'segurar', tipo: 'narracao', texto: 'Você entra na água e o agarra pelos ombros. Ele se debate com uma força que não é dele, de olhos abertos, sem ver você.' },
-    { tipo: 'luta', id: 'pescador', inimigo: 'pescador-chamado', texto: 'Ele luta para voltar à água.' },
+    { tipo: 'luta', id: 'pescador', inimigo: 'pescador-chamado', texto: 'Ele luta para voltar à água.', vitoria: 'Você o segura pela cintura e não solta.', derrota: 'Ele te puxa para a água até o peito. Você quase solta. Quase.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'namar_dragged', valor: true }] },
     { tipo: 'narracao', texto: 'Você o arrasta até a margem, desacordado. Ele vai para casa vivo. Mas dorme cada vez mais, e acorda cada vez menos.' },
     { tipo: 'ir', ir: 'fim' },

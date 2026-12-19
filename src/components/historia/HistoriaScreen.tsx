@@ -8,8 +8,9 @@ import type { RespostaDaCena } from '@/game/historia/cena';
 import type { CenaNaTela, RespostaDaConclusao } from '@/server/historia';
 import { MapaDaRegiao, MapaDoContinente } from './MapasDaHistoria';
 import { CenaVisual, TelaDaLocalidade } from './CenaDaHistoria';
-import { DiarioDaHistoria } from './DiarioDaHistoria';
+import { DiarioDaHistoria, missoesParaJogar } from './DiarioDaHistoria';
 import { quemVaiLembrar } from './textosDaHistoria';
+import { FimDaCampanha } from './FimDaCampanha';
 import { NOCTHERA_THEME } from '@/theme/theme';
 
 const { colors } = NOCTHERA_THEME;
@@ -20,7 +21,9 @@ export type TelaDaHistoria =
   /** `foco`: o ponto a destacar (o objetivo, quando o jogador toca na tira). */
   | { tipo: 'local'; local: string; foco?: string }
   /** O Diário (missões secundárias e verbetes); `de` é a tela para onde voltar. */
-  | { tipo: 'diario'; de: Exclude<TelaDaHistoria, { tipo: 'diario' } | { tipo: 'cena' }> }
+  | { tipo: 'diario'; de: Exclude<TelaDaHistoria, { tipo: 'diario' } | { tipo: 'cena' } | { tipo: 'fim' }> }
+  /** O fim da campanha (D12) e o Novo Jogo+ (D11). */
+  | { tipo: 'fim' }
   /** `codigo`: o código de uso único da conclusão, gerado ao abrir a cena e reaproveitado nas tentativas (E5). */
   | { tipo: 'cena'; local: string; cena: CenaNaTela; respostas: RespostaDaCena[]; codigo?: string };
 
@@ -41,6 +44,9 @@ export interface HistoriaScreenProps {
 // guardado só no navegador (conveniência de quem joga): onde parou e o meio da cena aberta
 const CHAVE_DO_LOCAL = 'historia:local';
 const CHAVE_DA_CENA = 'historia:cena';
+const CHAVE_DA_VISITA = 'historia:visita';
+/** Depois de tantos dias longe, a tela abre com um "Anteriormente…" (melhoria 13). */
+const DIAS_PARA_O_ANTERIORMENTE = 2;
 interface CenaGuardada { cenaId: string; local: string; respostas: RespostaDaCena[]; codigo: string }
 
 function lerGuardado<T>(chave: string): T | null {
@@ -109,6 +115,7 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
   // a cena seguinte no mesmo ponto: o "Continuar" do resumo já abre ela (sem voltar ao mapa)
   const [seguinte, setSeguinte] = useState<{ local: string; cenaId: string; titulo: string } | null>(null);
   const [tentativa, setTentativa] = useState(0);
+  const [anteriormente, setAnteriormente] = useState<{ titulo: string; cenas: string[] } | null>(null);
 
   const chamar = useCallback(
     async <T,>(url: string, corpo?: unknown): Promise<T> => {
@@ -133,6 +140,14 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
       .then((d) => {
         setVisao(d.visao);
         if (!telaInicial) setTela(telaDeAbertura(d.visao));
+        // "Anteriormente…": quem volta depois de dias vê as últimas cenas antes de seguir
+        const ultima = lerGuardado<number>(CHAVE_DA_VISITA);
+        const agora = Date.now();
+        const ultimoCapitulo = d.visao.historico[d.visao.historico.length - 1];
+        if (ultima && agora - ultima > DIAS_PARA_O_ANTERIORMENTE * 86_400_000 && ultimoCapitulo) {
+          setAnteriormente({ titulo: ultimoCapitulo.titulo, cenas: ultimoCapitulo.cenas.slice(-4) });
+        }
+        guardar(CHAVE_DA_VISITA, agora);
       })
       .catch((e) => setErro(e instanceof Error ? e.message : 'Erro ao abrir a história.'));
   }, [chamar, visaoInicial, telaInicial, tentativa]);
@@ -207,6 +222,23 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
     }
   };
 
+  const recomecar = async () => {
+    if (ocupado) return;
+    setOcupado(true);
+    setErro(null);
+    try {
+      const d = await chamar<{ visao: VisaoDaHistoria }>('/api/historia/recomecar', {});
+      guardar(CHAVE_DA_CENA, null);
+      guardar(CHAVE_DO_LOCAL, null);
+      setVisao(d.visao);
+      setTela(telaDeAbertura(d.visao));
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Erro ao recomeçar a história.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
   const responder = (r: RespostaDaCena) => {
     if (tela.tipo !== 'cena') return;
     abrirCena(tela.local, tela.cena.cena.id, [...tela.respostas, r], tela.codigo);
@@ -227,6 +259,7 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
     setErro(null);
     setAviso(null);
     if (tela.tipo === 'diario') return setTela(tela.de);
+    if (tela.tipo === 'fim') return setTela(destinoSeguro(visao!, undefined));
     if (tela.tipo === 'cena') return setTela(visao ? destinoSeguro(visao, tela.local) : { tipo: 'local', local: tela.local });
     if (tela.tipo === 'local') return setTela({ tipo: 'regiao', regiao: visao?.localidades.find((l) => l.id === tela.local)?.regiao ?? 'sul' });
     if (tela.tipo === 'regiao') return setTela({ tipo: 'continente' });
@@ -252,10 +285,10 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
   const umaRegiao = regioesAbertas(visao).length <= 1;
   const local = tela.tipo === 'local' || tela.tipo === 'cena' ? visao.localidades.find((l) => l.id === tela.local) : undefined;
   const regiao = tela.tipo === 'regiao' ? visao.regioes.find((r) => r.id === tela.regiao) : undefined;
-  const titulo = tela.tipo === 'diario' ? 'Diário' : tela.tipo === 'continente' ? 'Vhaldoria' : tela.tipo === 'regiao' ? regiao?.nome : local?.nome;
-  const subtitulo = tela.tipo === 'diario' ? 'Missões e verbetes' : tela.tipo === 'continente' ? 'O Continente' : tela.tipo === 'regiao' ? regiao?.governo : local?.descricao;
+  const titulo = tela.tipo === 'fim' ? 'Fim da primeira campanha' : tela.tipo === 'diario' ? 'Diário' : tela.tipo === 'continente' ? 'Vhaldoria' : tela.tipo === 'regiao' ? regiao?.nome : local?.nome;
+  const subtitulo = tela.tipo === 'fim' ? 'O seu caminho até aqui' : tela.tipo === 'diario' ? 'Missões, personagens e verbetes' : tela.tipo === 'continente' ? 'O Continente' : tela.tipo === 'regiao' ? regiao?.governo : local?.descricao;
   // missões disponíveis ou em andamento: o botão do Diário ganha um ponto
-  const missoesAbertas = visao.diario.filter((e) => e.situacao === 'disponivel' || e.situacao === 'andamento').length;
+  const missoesAbertas = missoesParaJogar(visao);
   const voltaAoHub = tela.tipo === 'continente' || (tela.tipo === 'regiao' && umaRegiao);
   const objetivoLocal = visao.objetivo.localidade;
   const irAoObjetivo = () => objetivoLocal && setTela({ tipo: 'local', local: objetivoLocal, foco: visao.objetivo.ponto });
@@ -282,7 +315,7 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
                   {tela.tipo !== 'local' && <p className="text-[11px] font-serif italic truncate" style={{ color: '#6b4a2e' }}>{subtitulo}</p>}
                 </div>
               </div>
-              {tela.tipo !== 'diario' ? (
+              {tela.tipo !== 'diario' && tela.tipo !== 'fim' ? (
                 <button type="button" onClick={() => setTela({ tipo: 'diario', de: tela })} className="papel-disco relative w-10 h-10 shrink-0"
                   aria-label={missoesAbertas > 0 ? `Diário: ${missoesAbertas} missões abertas` : 'Diário'} title="Diário">
                   <NotebookText size={19} strokeWidth={2.2} />
@@ -315,8 +348,17 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
           </>
         )}
 
-        {tela.tipo === 'diario' && <DiarioDaHistoria visao={visao} onIr={(id) => setTela({ tipo: 'local', local: id })} />}
+        {tela.tipo === 'diario' && <DiarioDaHistoria visao={visao} avatar={avatar} onIr={(id) => setTela({ tipo: 'local', local: id })} />}
         {tela.tipo === 'continente' && <MapaDoContinente visao={visao} onRegiao={(id) => setTela({ tipo: 'regiao', regiao: id })} />}
+        {tela.tipo === 'fim' && visao.fechamento && <FimDaCampanha fechamento={visao.fechamento} ocupado={ocupado} onRecomecar={recomecar} />}
+        {(tela.tipo === 'regiao' || tela.tipo === 'continente') && visao.fechamento && (
+          <div className="isolate mx-auto w-full max-w-xl">
+            <button type="button" onClick={() => setTela({ tipo: 'fim' })} className="papel w-full px-4 py-3 text-left flex items-center gap-3">
+              <BookOpen size={18} aria-hidden style={{ color: '#8b2a1f' }} />
+              <span className="min-w-0 flex-1 text-sm font-serif"><b className="font-cinzel">A primeira campanha terminou.</b> Ver o fim, o título e recomeçar.</span>
+            </button>
+          </div>
+        )}
         {tela.tipo === 'regiao' && <MapaDaRegiao visao={visao} regiao={tela.regiao} onLocal={(id) => setTela({ tipo: 'local', local: id })} />}
         {tela.tipo === 'local' && local && <TelaDaLocalidade local={local} foco={tela.foco} carregando={ocupado} onCena={(id) => abrirCena(local.id, id)} />}
         {tela.tipo === 'cena' && (
@@ -343,6 +385,22 @@ export function HistoriaScreen({ tokenFresco, visaoInicial, telaInicial, resumoI
         {erro && tela.tipo !== 'cena' && <p className="text-sm" role="alert" style={{ color: '#f87171' }}>{erro}</p>}
       </div>
 
+      {anteriormente && !resumo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.7)' }} onClick={() => setAnteriormente(null)}>
+          <div className="isolate w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <div className="papel relative px-6 py-5" role="dialog" aria-modal="true" aria-labelledby="titulo-anteriormente">
+              <p className="text-[10px] uppercase tracking-widest font-cinzel opacity-70">{anteriormente.titulo}</p>
+              <h2 id="titulo-anteriormente" className="text-lg font-cinzel font-bold mb-2">Anteriormente…</h2>
+              <ol className="flex flex-col gap-1 text-sm font-serif list-disc pl-5">
+                {anteriormente.cenas.map((c, i) => <li key={`${c}-${i}`}>{c}</li>)}
+              </ol>
+              <div className="mt-4 flex justify-end">
+                <button type="button" autoFocus onClick={() => setAnteriormente(null)} className="papel-botao px-5 py-2 text-sm">Seguir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {resumo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.7)' }} onClick={fecharResumo}>
           <div className="isolate w-full max-w-md" onClick={(e) => e.stopPropagation()}>

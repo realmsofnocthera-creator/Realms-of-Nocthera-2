@@ -193,7 +193,7 @@ describe('Modo História: o mapa', () => {
     expect(v.continuaEmBreve).toBe(false);
     const estacao = v.localidades.find((l) => l.id === 'estacao-velaria')!;
     expect(estacao.pontos.find((p) => p.id === 'portao-da-estacao')?.cena?.id).toBe('c00-prologo');
-    expect(v.localidades.find((l) => l.id === 'acampamento-velaria')?.aberta).toBe(false);
+    expect(v.localidades.find((l) => l.id === 'acampamento-velaria')?.aberta ?? false).toBe(false);
     expect(v.regioes.find((r) => r.id === 'sul')).toMatchObject({ aberta: true, objetivo: true });
   });
 
@@ -327,11 +327,11 @@ describe('Modo História: o Cap. IV inteiro', () => {
   it('cada rota só vê o seu lado do mapa', () => {
     const a = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 3)]));
     expect(a.localidades.find((l) => l.id === 'estrada-de-eldervar')?.aberta).toBe(true);
-    expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(false);
+    expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta ?? false).toBe(false);
     const b = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B.slice(0, 2)]));
     expect(b.localidades.some((l) => l.id === 'estrada-de-eldervar')).toBe(false);
     expect(b.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(true);
-    expect(b.localidades.find((l) => l.id === 'eldervar')?.aberta).toBe(false);
+    expect(b.localidades.find((l) => l.id === 'eldervar')?.aberta ?? false).toBe(false);
   });
 
   it('a opção da carta de Godric em Salgueira só aparece com godric_letter', () => {
@@ -446,7 +446,7 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     expect(valorDaRelacao(e, 'edran')).toBe(8);
     expect(e.tendencia.poder).toBe(2);
     const v = visaoDaHistoria(e);
-    expect(v.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta).toBe(false);
+    expect(v.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta ?? false).toBe(false);
     expect(v.objetivo).toMatchObject({ localidade: 'salgueira' });
     const fim = jogarLista(e, [['c05-a-end-mandato', []]]);
     expect(fim.capitulo).toBe(6);
@@ -514,7 +514,7 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     const a = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5.slice(0, 3)]));
     expect(a.localidades.some((l) => l.id === 'serra-muda')).toBe(false);
     expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(true);
-    expect(a.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta).toBe(false);
+    expect(a.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta ?? false).toBe(false);
     const b = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B]));
     expect(b.localidades.find((l) => l.id === 'serra-muda')?.aberta).toBe(true);
     expect(b.localidades.find((l) => l.id === 'salgueira')?.pontos.some((p) => p.id === 'caravana-do-curador')).toBe(false);
@@ -1373,7 +1373,7 @@ describe('Modo História: missões secundárias (SECUNDARIAS_PLANO.md, lote S1)'
   it('a janela: no último capítulo, "o tempo está acabando"; depois, some do mapa e fica "a situação mudou"', () => {
     const capVI = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5]);
     expect(capVI.capitulo).toBe(6);
-    expect(diario(capVI).find((d) => d.codigo === 'HC-01')).toMatchObject({ situacao: 'disponivel', aviso: 'O tempo está acabando.' });
+    expect(diario(capVI).find((d) => d.codigo === 'HC-01')).toMatchObject({ situacao: 'disponivel', aviso: 'Última chance: depois deste capítulo, a situação muda.' });
     const capVII = jogarLista(capVI, ROTEIRO_A6);
     expect(capVII.capitulo).toBe(7);
     const d = diario(capVII);
@@ -1918,7 +1918,8 @@ describe('Modo História: missões secundárias (lote S6: EX-02, EX-04, EX-05, H
     return jogarLista(ateOCap8(rota), r.slice(0, r.findIndex(([c]) => c === id)));
   };
   const regresso = (rota: 'A' | 'B') => ate(rota, 'c08-lago');
-  const local = (e: EstadoDaHistoria, id: string) => visaoDaHistoria(e).localidades.find((l) => l.id === id);
+  // existe no mundo (visível pela condição), mesmo que o mapa ainda não a mostre por não ter cena (D1)
+  const local = (e: EstadoDaHistoria, id: string) => LOCALIDADES_DA_HISTORIA.find((l) => l.id === id && avaliarCondicao(l.visivel, e));
   const antesDoConselho = () => jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([id]) => id === 'c09-equipe')));
 
   it('as sete abrem no regresso da serra, nas duas rotas; Trigalva volta no Cap. VIII e Arvend existe do Cap. VIII ao XII', () => {
@@ -2339,8 +2340,8 @@ describe('Modo História: missões secundárias (lote S9: EX-06, EX-07, EX-08, N
       expect(situacao(comRelacao(e, 'piers', 5), 'EX-08'), rota).toBeUndefined();
       expect(visaoDaHistoria(e).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta, rota).toBe(true);
     }
-    expect(visaoDaHistoria(ateOCap10('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta).toBe(false);
-    expect(visaoDaHistoria(ateOCap13('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta).toBe(false);
+    expect(visaoDaHistoria(ateOCap10('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta ?? false).toBe(false);
+    expect(visaoDaHistoria(ateOCap13('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta ?? false).toBe(false);
     expect(situacao(ateOCap13('A'), 'EX-07')).not.toBe('disponivel');
   });
 

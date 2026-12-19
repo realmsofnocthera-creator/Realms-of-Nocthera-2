@@ -385,7 +385,7 @@ const DECISAO: CenaDaHistoria = {
     { tipo: 'ir', ir: 'responde' },
     { rotulo: 'quieto', tipo: 'narracao', texto: '"Quieto." É a voz de alguém. Você não sabe de quem.' },
     { rotulo: 'responde', tipo: 'narracao', texto: 'Você responde. E dá o primeiro golpe.' },
-    { tipo: 'luta', id: 'devorador', inimigo: 'devorador-de-essencia', texto: 'O Devorador de Essência, no centro do Anel dos Vigias.' },
+    { tipo: 'luta', id: 'devorador', inimigo: 'devorador-de-essencia', texto: 'O Devorador de Essência, no centro do Anel dos Vigias.', vitoria: 'Você encontra a rachadura na resina e enfia o golpe nela com tudo o que tem.', derrota: 'Ele te joga contra a borda do Anel. Você levanta sem sentir as pernas e golpeia de novo, de qualquer jeito, onde der.' },
     { tipo: 'narracao', texto: 'O golpe entra. A resina racha. Pela rachadura, uma luz que não é de fogo.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'capitulo', n: 15 }] },
   ],

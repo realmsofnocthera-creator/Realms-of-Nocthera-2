@@ -118,7 +118,7 @@ const CONGREGACAO: CenaDaHistoria = {
     ], 'chamado'),
     { rotulo: 'chamado', tipo: 'narracao', texto: 'Quando você dá o primeiro passo para dentro da bacia, um deles se vira. Só um. O rosto ressecado como o da cria da Estação, os olhos vazios. Ele vem.' },
     // proposta: o que se alimenta deles defende o que é seu (a luta na arena)
-    { tipo: 'luta', id: 'bacia', inimigo: 'chamado-esvaziado', texto: 'Um chamado, vazio demais para ser salvo, se põe entre você e os outros.' },
+    { tipo: 'luta', id: 'bacia', inimigo: 'chamado-esvaziado', texto: 'Um chamado, vazio demais para ser salvo, se põe entre você e os outros.', vitoria: 'Um golpe só. Ele não se defende.', derrota: 'Ele te derruba na neve e passa por cima de você, devagar, sem pressa nenhuma. Alguém o detém antes que chegue aos outros.' },
     { tipo: 'narracao', texto: 'Ele cai na neve sem um som. Os outros não se viram. Continuam olhando a montanha.' },
     {
       tipo: 'ramo',

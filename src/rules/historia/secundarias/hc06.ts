@@ -58,7 +58,7 @@ const GIGANTE: CenaDaHistoria = {
     { rotulo: 'lanternas', tipo: 'narracao', texto: 'Bram acende as lanternas de Namar uma a uma e as deixa na beira da poça. O gigante se abaixa para olhar a luz, como uma criança diante de um fogo. A caravana passa por trás dele, em silêncio.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'matar', tipo: 'narracao', texto: 'Você entra na poça com a arma na mão. O gigante se vira para você pela primeira vez.' },
-    { tipo: 'luta', id: 'gigante', inimigo: 'gigante-de-lama', texto: 'A lama se fecha em volta dos seus pés.' },
+    { tipo: 'luta', id: 'gigante', inimigo: 'gigante-de-lama', texto: 'A lama se fecha em volta dos seus pés.', vitoria: 'Você acerta o meio dele, onde a lama é mais funda.', derrota: 'Ele te engole até a cintura. Os condutores puxam você com uma corda, e o gigante se desfaz sozinho, cansado de segurar.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'giant_killed', valor: true }] },
     { tipo: 'narracao', texto: 'Ele se desmancha de uma vez, como um barranco que cede. A poça fica rasa e marrom, cheia de juncos quebrados. Duas carroças ficaram no fundo, e três condutores mancam até a outra margem.' },
     { rotulo: 'fim', tipo: 'narracao', texto: 'Do outro lado, o brejo fica quieto. Os sapos voltam a cantar antes de a caravana sumir na curva.' },
