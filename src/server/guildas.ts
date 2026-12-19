@@ -42,7 +42,6 @@ import {
 } from '@/rules/incursao';
 import {
   bonusDoRamo,
-  bonusDosMembros,
   custoDoNivel,
   ehRamoDaPesquisa,
   NIVEL_DA_GUILDA_PARA_PESQUISA,
@@ -52,6 +51,7 @@ import {
   RAMOS_DA_PESQUISA,
   type RamoDaPesquisa,
 } from '@/rules/pesquisa';
+import { bonusDoRamoDaGuilda, bonusDosMembrosDaGuilda } from '@/rules/guerraDeGuilda';
 import { gerarSementeCombate } from '@/server/combateSemente';
 import { comMensagem, novaMensagem } from '@/server/correio';
 import { entregarCartas, sorteadorDaSemente, sortearTipoDaRaridade } from '@/server/almas';
@@ -163,7 +163,7 @@ function entrarNoContexto(ctx: ContextoTransacao, guilda: GuildaDocumento, jogad
     convites: guilda.convites.filter((c) => c.uid !== jogador.uid),
     pedidos: guilda.pedidos.filter((p) => p.uid !== jogador.uid),
   });
-  salvarPersonagem(ctx, jogador, { guildaId: guilda.id, guildaNome: guilda.nome, guildaDesde: new Date().toISOString(), convitesDeGuilda: undefined, pedidosDeGuilda: undefined, bonusDeGuilda: bonusDosMembros(guilda.pesquisa) });
+  salvarPersonagem(ctx, jogador, { guildaId: guilda.id, guildaNome: guilda.nome, guildaDesde: new Date().toISOString(), convitesDeGuilda: undefined, pedidosDeGuilda: undefined, bonusDeGuilda: bonusDosMembrosDaGuilda(guilda) });
 }
 
 function exigirVaga(guilda: GuildaDocumento, r: RegrasDeGuilda) {
@@ -697,13 +697,13 @@ async function entregarContrato(uid: string, pedido: PedidoDeAcao): Promise<{ me
       if (inventario[contrato.alvo] <= 0) delete inventario[contrato.alvo];
     }
     for (const m of contrato.recompensa.materiais) inventario[m.id] = (inventario[m.id] ?? 0) + m.qtd;
-    const ouroDoContrato = Math.floor((contrato.recompensa.ouro * (100 + bonusDoRamo(guilda.pesquisa, 'contratos'))) / 100);
+    const ouroDoContrato = Math.floor((contrato.recompensa.ouro * (100 + bonusDoRamoDaGuilda(guilda, 'contratos'))) / 100);
     if (ouroDoContrato > 0) eu = alterarSaldoEm(ctx, eu, 'ouro', ouroDoContrato, `Contrato de guilda: ${contrato.nomeAlvo}`).character;
     const contratos = { dia: hoje, lista: eu.contratos!.lista.map((c) => (c.id === contrato.id ? { ...c, entregue: true } : c)) };
     salvarPersonagem(ctx, eu, { ouro: eu.ouro, inventario, contratos, ...contarNoPatch(eu, { contratosDeGuilda: 1 }) });
     const antes = nivelDaGuilda(guilda.xp, await regras());
     // Pesquisa da guilda: Renome (+% de XP de guilda) e Comércio (+% de ouro dos contratos)
-    const xpGuilda = Math.floor((contrato.recompensa.xpGuilda * (100 + bonusDoRamo(guilda.pesquisa, 'xpGuilda'))) / 100);
+    const xpGuilda = Math.floor((contrato.recompensa.xpGuilda * (100 + bonusDoRamoDaGuilda(guilda, 'xpGuilda'))) / 100);
     const xp = guilda.xp + xpGuilda;
     ctx.gravarGuilda({ ...guilda, xp, membros: guilda.membros.map((m) => (m.uid === uid ? { ...m, xpContribuido: (m.xpContribuido ?? 0) + xpGuilda } : m)) });
     const depois = nivelDaGuilda(xp, await regras());
@@ -841,7 +841,7 @@ export async function lutarIncursao(uid: string, r: RegrasDeGuilda, semente: num
     const quemRecebe = participantes.filter((p) => membros.has(p.uid));
     const outros = await Promise.all(quemRecebe.filter((p) => p.uid !== uid).map((p) => ctx.lerPersonagem(p.uid)));
     const docs = new Map<string, CharacterDocument>([[uid, euDepois], ...outros.flatMap((d) => (d ? [[d.uid, d] as const] : []))]);
-    const bonus = bonusDoRamo(guilda.pesquisa, 'incursao');
+    const bonus = bonusDoRamoDaGuilda(guilda, 'incursao');
     for (const [i, p] of quemRecebe.entries()) {
       let doc = docs.get(p.uid);
       if (!doc || doc.guildaId !== guilda.id) continue;
@@ -932,7 +932,7 @@ export async function doarPesquisa(uid: string, pedido: PedidoDeAcao, r: RegrasD
     const def = RAMOS_DA_PESQUISA.find((x) => x.id === ramo)!;
     if (subiu && (ramo === 'xp' || ramo === 'ouro' || ramo === 'materiais')) {
       // O bônus das lutas vive no personagem: atualiza o de todos os membros (lê todos antes de gravar)
-      const bonusDeGuilda = bonusDosMembros(pesquisa);
+      const bonusDeGuilda = bonusDosMembrosDaGuilda({ ...guilda, pesquisa });
       const outros = await Promise.all(guilda.membros.filter((m) => m.uid !== uid).map((m) => ctx.lerPersonagem(m.uid)));
       for (const o of outros) if (o && o.guildaId === guilda.id) ctx.gravarPersonagem({ ...o, bonusDeGuilda });
       salvarPersonagem(ctx, eu, { ouro: eu.ouro, inventario, bonusDeGuilda, ...contarNoPatch(eu, { doacoesDePesquisa: 1 }) });

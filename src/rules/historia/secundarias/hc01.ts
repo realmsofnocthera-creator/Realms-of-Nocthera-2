@@ -73,7 +73,7 @@ const NOITE: CenaDaHistoria = {
       ],
     },
     { rotulo: 'matar', tipo: 'narracao', texto: 'Você avança. Ela abaixa a cabeça e vem, com tudo o que tem, entre você e os filhotes.' },
-    { tipo: 'luta', id: 'javalina', inimigo: 'javalina', texto: 'Ela não recua. Nem quando devia.' },
+    { tipo: 'luta', id: 'javalina', inimigo: 'javalina', texto: 'Ela não recua. Nem quando devia.', vitoria: 'No fim, ela é que recua. Um passo, e depois não levanta mais.', derrota: 'Ela te joga na lama duas vezes. Na terceira, é o chefe da aldeia quem a acerta com o forcado, enquanto você ainda tenta respirar.' },
     { tipo: 'narracao', texto: 'Ao amanhecer, o chefe conta as quarenta coroas na sua mão, satisfeito. Os dois leitões ficam rondando a cerca por dois dias. No terceiro, não aparecem mais.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'abrir', tipo: 'narracao', texto: 'Você arranca três estacas. A javalina espera você se afastar, desconfiada, e só então passa, com os dois leitões colados na barriga. A trilha engole os três.' },

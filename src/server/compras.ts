@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { comPontosDeGasto } from '@/game/eventos';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import { NOME_DO_SELO, SELOS_DE_BUSCA, type SelosDoJogador } from '@/rules/colecionaveis';
 import { ITENS_DA_LOJA_VIP, compradasNaLojaVip } from '@/rules/lojaMoedasVip';
@@ -132,7 +133,7 @@ export interface ItemDaLojaVipNaTela {
   restantes: number;
 }
 
-const NOME_DO_BAU: Readonly<Record<string, string>> = { emblemaEpico: 'Baú de escolha de emblema épico', emblemaLendario: 'Baú de escolha de emblema lendário', cartaLendariaVip: 'Baú de escolha de carta lendária' };
+const NOME_DO_BAU: Readonly<Record<string, string>> = { emblemaEpico: 'Baú de escolha de emblema épico', emblemaLendario: 'Baú de escolha de emblema lendário', cartaLendariaVip: 'Baú de escolha de carta lendária', cartaMitica: 'Escolha de carta mítica', emblemaMitico: 'Escolha de emblema mítico', gemaMitica: 'Escolha de gema mítica', gemaDivina: 'Escolha de gema divina' };
 
 export interface NivelNaTela extends NivelDoVip {
   atual: boolean;
@@ -239,7 +240,7 @@ export async function estadoDaLojaVip(uid: string, agora = new Date()): Promise<
     }),
     baus: (c.bausDeEscolha ?? [])
       .filter((b) => TIPOS_DE_BAU_DE_COMPRA.includes(b.tipo))
-      .map((b) => ({ id: b.id, tipo: b.tipo, nome: NOME_DO_BAU[b.tipo] ?? 'Baú de escolha', origem: b.origem, opcoes: opcoesDoBau(b.tipo).map((o) => ({ id: o.id, nome: o.nome.replace(/^(Carta|Emblema): /, '') })) })),
+      .map((b) => ({ id: b.id, tipo: b.tipo, nome: NOME_DO_BAU[b.tipo] ?? 'Baú de escolha', origem: b.origem, opcoes: opcoesDoBau(b.tipo).map((o) => ({ id: o.id, nome: o.nome.replace(/^(Carta|Emblema|Gema): /, '') })) })),
     bonusDosPasses: bonusDosPasses(c.passes, hoje),
     moedasVip: c.moedasVip ?? 0,
     cosmeticos: { possuidos: possuidosDaConta(c), equipados: equipadosDaConta(c) },
@@ -482,7 +483,7 @@ export async function confirmarPagamento(uid: string, pedidoId: unknown, referen
       ctx,
       eu,
       pedidos.map((p) => (p.id === pedido.id ? pago : p)),
-      { ...extra, gastoReal: (eu.gastoReal ?? 0) + pedido.valorCentavos, correio }
+      { ...extra, gastoReal: (eu.gastoReal ?? 0) + pedido.valorCentavos, eventos: comPontosDeGasto(eu.eventos, agora.toISOString(), pedido.valorCentavos, 1), correio }
     );
     return { pedido: pago, jaEstavaPago: false, recebido };
   });
@@ -547,7 +548,7 @@ export async function estornarPedido(uid: string, pedidoId: unknown, agora = new
       ctx,
       eu,
       pedidos.map((p) => (p.id === pedido.id ? estornado : p)),
-      { gastoReal: Math.max(0, (eu.gastoReal ?? 0) - pedido.valorCentavos) || undefined, dividaDeDiamantes: (eu.dividaDeDiamantes ?? 0) + dividaGerada + dividaDoPasse || undefined, correio, selosDeBusca: eu.selosDeBusca, avancosDeExpedicao: eu.avancosDeExpedicao, moedasVip: eu.moedasVip || undefined, passes: passesDepois, bausDeEscolha: eu.bausDeEscolha?.length ? eu.bausDeEscolha : undefined, ...utilidadeDepois }
+      { gastoReal: Math.max(0, (eu.gastoReal ?? 0) - pedido.valorCentavos) || undefined, eventos: comPontosDeGasto(eu.eventos, pedido.pagoEm ?? pedido.criadoEm, pedido.valorCentavos, -1), dividaDeDiamantes: (eu.dividaDeDiamantes ?? 0) + dividaGerada + dividaDoPasse || undefined, correio, selosDeBusca: eu.selosDeBusca, avancosDeExpedicao: eu.avancosDeExpedicao, moedasVip: eu.moedasVip || undefined, passes: passesDepois, bausDeEscolha: eu.bausDeEscolha?.length ? eu.bausDeEscolha : undefined, ...utilidadeDepois }
     );
     return { pedido: estornado, jaEstavaEstornado: false, dividaGerada: dividaGerada + dividaDoPasse, naoRecuperado };
   });

@@ -12,6 +12,8 @@ export const SISTEMAS = [
   { id: 'torre', nome: 'Provação da Torre Celestial' },
   { id: 'torreInvertida', nome: 'Torre Invertida (Grau II)' },
   { id: 'labirinto', nome: 'Labirinto das Raízes (Grau II)' },
+  { id: 'dragoes', nome: 'Caçadas dos Dragões (Temporada 0)' },
+  { id: 'eventos', nome: 'Eventos (Crescimento e Seguir)' },
   { id: 'poco', nome: 'Poço sem Fundo (Grau II)' },
   { id: 'guerreiro', nome: 'Provação do Guerreiro' },
   { id: 'forja', nome: 'Forja e Ferreiro (armas e armaduras)' },

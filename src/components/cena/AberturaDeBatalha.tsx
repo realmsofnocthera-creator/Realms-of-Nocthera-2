@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TEXTOS_DA_ABERTURA as T } from '@/rules/textosDaAbertura';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** O vídeo da abertura (arte do Yuri): vertical, 576 x 864 (1024 x 1536 reduzido), 24 quadros por segundo, com o fundo verde que vira transparente. */
 export const VIDEO_DA_ABERTURA = { src: '/videos/batalha-abertura-v2.mp4', largura: 576, altura: 864 } as const;
@@ -66,7 +67,7 @@ export function AberturaDeBatalha({ aoTerminar }: { aoTerminar: () => void }) {
   }, [aoTerminar]);
 
   useEffect(() => {
-    const reduzir = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = reduzirMovimento();
     const v = video.current;
     const c = canvas.current;
     const ctx = c?.getContext('2d', { willReadFrequently: true });

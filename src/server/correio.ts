@@ -339,6 +339,7 @@ export function entregarPresente(ctx: ContextoTransacao, char: CharacterDocument
     patch.inventario = inventario;
   }
   if (presente.titulos?.length) patch.titulos = comTitulos(doc.titulos, presente.titulos);
+  if (presente.cosmeticos?.length) patch.cosmeticos = [...new Set([...(doc.cosmeticos ?? []), ...presente.cosmeticos])];
   if (presente.cartas?.length) {
     const itens = doc.cartasItens ?? [];
     if (itens.length + presente.cartas.length > CARTAS_MAXIMAS + extras) throw new ErroDeCorreio(`Suas cartas estão cheias (${CARTAS_MAXIMAS + extras}). Destrua ou venda algumas para resgatar.`);
@@ -444,7 +445,7 @@ const ID_VALIDO = /^[a-zA-Z0-9_-]{1,128}$/;
 const LIMITE_DO_PRESENTE = 1_000_000;
 
 /** Monta o presente a partir dos campos do painel (os nomes dos ajustes do Mestre). */
-function presenteDoPedido(campos: unknown, materiais: unknown, titulos?: unknown): PresenteDoCorreio | undefined {
+export function presenteDoPedido(campos: unknown, materiais: unknown, titulos?: unknown): PresenteDoCorreio | undefined {
   const c = campos && typeof campos === 'object' && !Array.isArray(campos) ? (campos as Record<string, unknown>) : {};
   const bruto: Record<string, unknown> = { selos: {} };
   for (const [campo, valor] of Object.entries(c)) {

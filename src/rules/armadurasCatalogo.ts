@@ -1,5 +1,6 @@
 import type { PecaArmadura } from './armaduras';
 import { mapaDeEntradas } from '@/lib/mapaSeguro';
+import { PECAS_DOS_DRAGOES } from '@/rules/equipamentosDosDragoes';
 
 /**
  * Catálogo das 410 peças de armadura (82 conjuntos × 5 espaços), aprovado pelo Yuri em 13/10/2026: um conjunto por monstro e
@@ -3072,6 +3073,7 @@ export const PECAS_ARMADURA: readonly PecaArmadura[] = [
   },
 ];
 
+/** Todas as peças que existem por id: o catálogo dos monstros e as da Forja do Dragão (que não entram nas listas da Forja comum). */
 export const PECAS_ARMADURA_MAP: Readonly<Record<string, PecaArmadura>> = mapaDeEntradas(
-  PECAS_ARMADURA.map((p) => [p.id, p])
+  [...PECAS_ARMADURA, ...PECAS_DOS_DRAGOES].map((p) => [p.id, p])
 );

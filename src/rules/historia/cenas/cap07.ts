@@ -292,7 +292,7 @@ const CONFRONTO: CenaDaHistoria = {
 
     // ---- P1: a morte por engano (a luta na arena)
     { rotulo: 'p1', tipo: 'narracao', texto: 'Você avança com os caçadores. O ancião abre as asas, e a caverna inteira treme.' },
-    { tipo: 'luta', id: 'anciao', inimigo: 'anciao-da-caverna', texto: 'Ele luta para se defender. Nunca para matar.' },
+    { tipo: 'luta', id: 'anciao', inimigo: 'anciao-da-caverna', texto: 'Ele luta para se defender. Nunca para matar.', vitoria: 'O seu golpe o derruba. Ele não tenta se levantar.', derrota: 'Ele te joga longe com uma pata e não vem atrás. Os caçadores avançam por cima de você.' },
     { tipo: 'narracao', texto: 'Quando a poeira baixa, ele está no chão. As lanças dos caçadores terminam o que você começou.' },
     { tipo: 'narracao', texto: 'O último olhar dele é para você.' },
     { tipo: 'narracao', texto: 'Então o fundo da caverna explode. Uma coisa escura rompe o teto, abre asas que não são de carne, e sobe para o norte.' },

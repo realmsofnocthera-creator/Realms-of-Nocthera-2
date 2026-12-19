@@ -6,6 +6,7 @@ import diamanteIcon from './icons/hud/diamante.webp';
 import notificacaoIcon from './icons/hud/notificacao.webp';
 import configuracoesIcon from './icons/hud/configuracoes.webp';
 import mailIcon from './icons/hud/mail.webp';
+import amigosIcon from './icons/hud/amigos.webp';
 import menuArenaIcon from './icons/hud/menu-arena.webp';
 import menuProvacoesIcon from './icons/hud/menu-provacoes.webp';
 import menuGuildaIcon from './icons/hud/menu-guilda.webp';
@@ -29,6 +30,7 @@ export const HUD_ICONS = {
   notificacao: srcDaImagem(notificacaoIcon),
   configuracoes: srcDaImagem(configuracoesIcon),
   mail: srcDaImagem(mailIcon),
+  amigos: srcDaImagem(amigosIcon),
   menuArena: srcDaImagem(menuArenaIcon),
   menuProvacoes: srcDaImagem(menuProvacoesIcon),
   menuGuilda: srcDaImagem(menuGuildaIcon),

@@ -6,6 +6,7 @@ import { IconeDeRaridade } from '@/components/colecao/ArtesDaColecao';
 import type { ResultadoDaBusca } from '@/game/colecionaveis';
 import { COLECIONAVEL_MAP, NOME_DA_RARIDADE_DE_COLECIONAVEL, RARIDADES_DE_COLECIONAVEL, type RaridadeDeColecionavel } from '@/rules/colecionaveis';
 import { MolduraDoColecionavel } from './MolduraDoColecionavel';
+import { reduzirMovimento } from '@/lib/movimento';
 
 const ORDEM = (r: RaridadeDeColecionavel) => RARIDADES_DE_COLECIONAVEL.indexOf(r);
 const BRILHA_MUITO = (r: RaridadeDeColecionavel) => r === 'lendario' || r === 'mitico';
@@ -77,7 +78,7 @@ export function RevelacaoDaBusca({ resultados, aoFechar }: { resultados: readonl
   const grande = total === 1;
 
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (reduzirMovimento()) {
       setViradas(total);
       return;
     }

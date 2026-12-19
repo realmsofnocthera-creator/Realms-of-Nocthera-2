@@ -58,14 +58,15 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 32,
     y: 27,
     fundo: 'estacao',
+    conhecida: {},
     pontos: [
       { id: 'portao-da-estacao', rotulo: 'Portão da estação', tipo: 'porta', x: 50, y: 78, observacao: 'O portão range como sempre. Lá fora, a floresta está quieta demais.' },
-      { id: 'sala-de-godric', rotulo: 'Sala de Godric', tipo: 'porta', x: 22, y: 44, observacao: 'Mapas, relatórios e uma xícara de chá frio. Godric quase não sai daqui.' },
+      { id: 'sala-de-godric', rotulo: 'Sala de Godric', tipo: 'porta', x: 22, y: 44, observacao: 'Mapas, relatórios e uma xícara de chá frio. Godric quase não sai daqui.', variantes: [{ condicao: { capitulo: { minimo: 12 } }, observacao: 'A xícara continua na mesa, com o chá seco no fundo. Faz dias que Godric não passa por aqui.' }] },
       { id: 'mesa-da-equipe', rotulo: 'Mesa da equipe', tipo: 'lugar', x: 50, y: 52, observacao: 'Canecas, amostras rotuladas e o cheiro de lamparina. Alguém deixou um mapa da floresta aberto.' },
       // Cap. IX: Thalvar vem a pé desde a serra
       { id: 'thalvar-na-estacao', rotulo: 'Thalvar', tipo: 'pessoa', x: 66, y: 74, condicao: { capitulo: { minimo: 9 } } },
       { id: 'sala-da-cria', rotulo: 'Sala da cria', tipo: 'porta', x: 78, y: 40, observacao: 'A porta fica trancada. Do outro lado, o corpo ressecado da cria, preservado por Vesemir.' },
-      { id: 'quadro-de-avisos', rotulo: 'Quadro de avisos', tipo: 'objeto', x: 64, y: 30, observacao: 'Escala de vigias, uma lista de animais avistados fora do território e, embaixo, a letra de Wren: "os pássaros pararam".' },
+      { id: 'quadro-de-avisos', rotulo: 'Quadro de avisos', tipo: 'objeto', x: 64, y: 30, observacao: 'Escala de vigias, uma lista de animais avistados fora do território e, embaixo, a letra de Wren: "os pássaros pararam".', variantes: [{ condicao: { capitulo: { minimo: 8 } }, observacao: 'A escala de vigias foi riscada e refeita tantas vezes que o papel rasgou. A letra de Wren continua embaixo: "os pássaros pararam". Ninguém apagou.' }] },
       // Cap. V (Rota A): a volta à Estação
       { id: 'patio-da-estacao', rotulo: 'Pátio', tipo: 'lugar', x: 32, y: 70, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'O pátio está cheio de gente de fora. Dunstan conta as barracas como quem conta goteiras.' },
       // PE-03: o quarto dos fundos, com a caixa de Loric; PE-08: o santuário do Sol que Dunstan reforma (só com cena)
@@ -82,13 +83,14 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 40,
     y: 52,
     fundo: 'acampamento',
+    variantes: [{ condicao: { capitulo: { minimo: 8 } }, descricao: 'As barracas foram desmontadas uma a uma. Sobrou a fogueira, que alguém ainda acende à noite.' }],
     aberta: { vista: 'c04-e4-report' },
     trancada: 'O acampamento está sendo montado para a viagem. Termine o relatório com Godric antes.',
     pontos: [
       { id: 'fogueira', rotulo: 'Fogueira', tipo: 'lugar', x: 50, y: 60, observacao: 'A lenha estala. Alguém deixou uma caneca de caldo esfriando na pedra.' },
-      { id: 'carroca-de-viagem', rotulo: 'Carroça de viagem', tipo: 'objeto', x: 24, y: 48, observacao: 'Caixas de amostras, o relatório lacrado e cobertores. Tudo pronto para Eldervar.' },
+      { id: 'carroca-de-viagem', rotulo: 'Carroça de viagem', tipo: 'objeto', x: 24, y: 48, observacao: 'Caixas de amostras, o relatório lacrado e cobertores. Tudo pronto para Eldervar.', variantes: [{ condicao: { capitulo: { minimo: 5 } }, observacao: 'A carroça está encostada, com lama seca até o eixo. Ninguém sabe dizer quando ela vai partir de novo.' }] },
       { id: 'edran-na-cerca', rotulo: 'Edran', tipo: 'pessoa', x: 78, y: 52, condicao: { rota: 'A' } },
-      { id: 'godric-e-vesemir', rotulo: 'Godric e Vesemir', tipo: 'pessoa', x: 30, y: 56, condicao: { rota: 'B' } },
+      { id: 'godric-e-vesemir', rotulo: 'Godric e Vesemir', tipo: 'pessoa', x: 76, y: 50, condicao: { rota: 'B' } },
     ],
   },
   {
@@ -101,9 +103,9 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     y: 52,
     fundo: 'floresta',
     pontos: [
-      { id: 'arvore-marcada', rotulo: 'Árvore marcada', tipo: 'objeto', x: 26, y: 40, observacao: 'Riscos fundos na casca, altos demais para qualquer urso. A seiva escorreu e secou escura.' },
+      { id: 'arvore-marcada', rotulo: 'Árvore marcada', tipo: 'objeto', x: 26, y: 40, observacao: 'Riscos fundos na casca, altos demais para qualquer urso. A seiva escorreu e secou escura.', variantes: [{ condicao: { capitulo: { minimo: 8 } }, observacao: 'A casca começou a fechar sobre os riscos. De perto, ainda dá para pôr os dedos dentro deles.' }] },
       { id: 'trilha-dos-herbivoros', rotulo: 'Trilha dos herbívoros', tipo: 'lugar', x: 58, y: 64, observacao: 'Cascos, todos na mesma direção: norte. Nenhuma pegada voltando.' },
-      { id: 'clareira-da-cria', rotulo: 'Clareira da cria', tipo: 'lugar', x: 76, y: 36, observacao: 'O lugar onde a adulta morreu protegendo a cria. A grama ainda não voltou a crescer.' },
+      { id: 'clareira-da-cria', rotulo: 'Clareira da cria', tipo: 'lugar', x: 76, y: 36, observacao: 'O lugar onde a adulta morreu protegendo a cria. A grama ainda não voltou a crescer.', variantes: [{ condicao: { capitulo: { minimo: 8 } }, observacao: 'A grama voltou, rala, num círculo. Ninguém pisa no meio.' }] },
       // Rota A: o que Edran faz sozinho (só aparece quando há cena)
       { id: 'rastro-de-edran', rotulo: 'Enquanto isso…', tipo: 'pessoa', x: 40, y: 70, condicao: { rota: 'A' } },
       // Rota B: o acampamento com Edran
@@ -125,14 +127,15 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     x: 58,
     y: 66,
     fundo: 'vila',
+    variantes: [{ condicao: { vista: 'c10-brasa' }, descricao: 'O que sobrou do povoado depois do Dia da Brasa. Quem ficou dorme nas casas que ainda têm teto.', fundo: 'cinzas' }],
     aberta: { ou: [{ rota: 'B', vista: 'c04-b-godric-vesemir' }, { rota: 'A', vista: 'c05-a-rastro' }] },
     trancada: 'O caminho por Salgueira ainda não se abriu para você.',
     pontos: [
-      { id: 'casa-dos-hawkins', rotulo: 'Casa dos Hawkins', tipo: 'porta', x: 26, y: 50, observacao: 'Cheiro de pão. No parapeito da janela, o caderno de Wren, aberto numa página cheia de setas.' },
-      { id: 'escola-de-maren', rotulo: 'Escola', tipo: 'lugar', x: 70, y: 48, observacao: 'Uma sala só, bancos de madeira e um quadro com a lição de ontem: os nomes dos pássaros da região.' },
-      { id: 'poco-da-vila', rotulo: 'Poço', tipo: 'objeto', x: 50, y: 74, observacao: 'A água está mais baixa do que deveria nesta época. Ninguém comenta.' },
+      { id: 'casa-dos-hawkins', rotulo: 'Casa dos Hawkins', tipo: 'porta', x: 26, y: 50, observacao: 'Cheiro de pão. No parapeito da janela, o caderno de Wren, aberto numa página cheia de setas.', variantes: [{ condicao: { vista: 'c10-brasa', morto: 'wren' }, observacao: 'A porta está aberta e ninguém a fecha. O caderno de Wren não está mais no parapeito.' }, { condicao: { vista: 'c10-brasa' }, observacao: 'Meia casa ficou de pé. Alguém pregou tábuas na janela onde ficava o caderno de Wren.' }] },
+      { id: 'escola-de-maren', rotulo: 'Escola', tipo: 'lugar', x: 70, y: 48, observacao: 'Uma sala só, bancos de madeira e um quadro com a lição de ontem: os nomes dos pássaros da região.', variantes: [{ condicao: { vista: 'c10-brasa' }, observacao: 'O telhado caiu sobre os bancos. No quadro, ainda se lê metade do nome de um pássaro.' }] },
+      { id: 'poco-da-vila', rotulo: 'Poço', tipo: 'objeto', x: 50, y: 74, observacao: 'A água está mais baixa do que deveria nesta época. Ninguém comenta.', variantes: [{ condicao: { vista: 'c10-brasa' }, observacao: 'Baldes enfileirados na boca do poço, pretos de fuligem. A água acabou antes do fogo.' }] },
       // Cap. V (Rota A): a caravana do Curador e a tenda onde Edran fica
-      { id: 'caravana-do-curador', rotulo: 'Caravana do Curador', tipo: 'pessoa', x: 46, y: 26, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'Tendas brancas, cheiro de incenso e de febre. Os aldeões esperam em fila, em silêncio.' },
+      { id: 'caravana-do-curador', rotulo: 'Caravana do Curador', tipo: 'pessoa', x: 46, y: 26, condicao: { rota: 'A', capitulo: { minimo: 5 } }, observacao: 'Tendas brancas, cheiro de incenso e de febre. Os aldeões esperam em fila, em silêncio.', variantes: [{ condicao: { capitulo: { minimo: 10 } }, rotulo: 'Onde ficava a caravana', observacao: 'As tendas brancas não estão mais aqui. Ficaram as marcas das estacas no chão batido.' }] },
       { id: 'leito-de-edran', rotulo: 'Edran', tipo: 'pessoa', x: 84, y: 72, condicao: { rota: 'A', vista: 'c05-a-aurelian' } },
       // NA-02: o campanário sem badalo (só aparece com cena)
       { id: 'campanario', rotulo: 'Campanário', tipo: 'lugar', x: 88, y: 30 },
@@ -149,7 +152,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       // a Pedra da Coruja (PE-01)
       { id: 'palco-da-companhia', rotulo: 'Palco de carroça', tipo: 'lugar', x: 42, y: 90 },
       { id: 'cavalete-da-pintora', rotulo: 'Cavalete', tipo: 'objeto', x: 90, y: 62 },
-      { id: 'morro-do-lampiao', rotulo: 'Morro do lampião', tipo: 'lugar', x: 62, y: 12 },
+      { id: 'morro-do-lampiao', rotulo: 'Morro do lampião', tipo: 'lugar', x: 62, y: 12, condicao: { capitulo: { minimo: 8 } }, observacao: 'Um lampião velho num poste torto, no alto do morro. Alguém ainda sobe para acendê-lo toda noite.', variantes: [{ condicao: { vista: 'c10-brasa' }, observacao: 'O poste torto aguentou o fogo. Desde o Dia da Brasa, o lampião fica aceso também de dia.' }] },
       { id: 'pedra-da-coruja', rotulo: 'Pedra da Coruja', tipo: 'lugar', x: 22, y: 14 },
       // IN-09 (lote S8): as ruas queimadas, depois do Dia da Brasa (só aparece com cena)
       { id: 'ruas-queimadas', rotulo: 'Ruas queimadas', tipo: 'lugar', x: 82, y: 82 },
@@ -170,7 +173,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     trancada: 'A comitiva ainda não partiu.',
     pontos: [
       { id: 'fogueira-da-estrada', rotulo: 'Fogueira da estrada', tipo: 'lugar', x: 46, y: 68, observacao: 'Um círculo de pedras na beira da estrada. Viajantes param sempre no mesmo lugar.' },
-      { id: 'marco-da-estrada', rotulo: 'Marco de pedra', tipo: 'objeto', x: 78, y: 56, observacao: '"Eldervar, 3 dias." Alguém riscou o 3 e escreveu 2 por cima.' },
+      { id: 'marco-da-estrada', rotulo: 'Marco de pedra', tipo: 'objeto', x: 78, y: 56, observacao: '"Eldervar, 3 dias." Alguém riscou o 3 e escreveu 2 por cima.', variantes: [{ condicao: { capitulo: { minimo: 11 } }, observacao: '"Eldervar, 2 dias." Por baixo, a giz e com letra apressada: "fechada".' }] },
       // Cap. V: o cavaleiro que trouxe a carta
       { id: 'rhys-na-estrada', rotulo: 'Rhys', tipo: 'pessoa', x: 20, y: 60, condicao: { capitulo: { minimo: 5 } } },
       // PE-11 (só Rota A): a Colina das Três Estacas, a um dia de Eldervar (só aparece com cena)
@@ -189,8 +192,14 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     // Cap. XI: o cerco abre Eldervar nas duas rotas
     aberta: { ou: [{ rota: 'A', vista: 'c04-a-edran-alone' }, { capitulo: { minimo: 11 } }] },
     trancada: 'O Conselho das Coroas espera em Eldervar. A estrada ainda não se abriu para você.',
+    // E6: na Rota B o Conselho já aconteceu no Cap. IV, sem você
+    conhecida: {},
+    variantes: [
+      { condicao: { capitulo: { minimo: 11 } }, descricao: 'A capital do Sul, cercada. Do alto da muralha se contam as tendas do Império.' },
+      { condicao: { rota: 'B' }, trancada: 'O Conselho já decidiu sem você. Eldervar fica longe do caminho do campo, por enquanto.' },
+    ],
     pontos: [
-      { id: 'portoes-de-eldervar', rotulo: 'Portões', tipo: 'porta', x: 50, y: 82, observacao: 'Guardas, carroças e estandartes dourados. A fila para entrar não acaba nunca.' },
+      { id: 'portoes-de-eldervar', rotulo: 'Portões', tipo: 'porta', x: 50, y: 82, observacao: 'Guardas, carroças e estandartes dourados. A fila para entrar não acaba nunca.', variantes: [{ condicao: { capitulo: { minimo: 11 } }, observacao: 'Portões fechados e trancados com barras. Do lado de dentro, só soldados e quem não teve para onde fugir.' }] },
       { id: 'paco-real', rotulo: 'Paço real', tipo: 'porta', x: 62, y: 2 },
       { id: 'terraco-do-paco', rotulo: 'Terraço', tipo: 'lugar', x: 40, y: 10 },
       { id: 'aposentos-da-comitiva', rotulo: 'Aposentos da comitiva', tipo: 'porta', x: 18, y: 56, observacao: 'Os papéis de Godric ainda estão espalhados pela mesa.' },
@@ -261,10 +270,10 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'boca-da-caverna', rotulo: 'Caverna Muda', tipo: 'porta', x: 83, y: 13, observacao: 'A fenda escura na rocha. Um passo para dentro e o mundo para de fazer barulho.' },
       { id: 'acampamento-da-serra', rotulo: 'Acampamento', tipo: 'lugar', x: 76, y: 48, condicao: { rota: 'B' }, observacao: 'Um círculo de pedras e as mantas dobradas. Daqui se vê a fenda.' },
       // Cap. VI: o acampamento do mandato aos pés da serra
-      { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 56, y: 64, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.' },
+      { id: 'tendas-do-mandato', rotulo: 'Acampamento do mandato', tipo: 'lugar', x: 56, y: 64, condicao: { capitulo: { minimo: 6 } }, observacao: 'Uma cidade de lona: barracas, fogueiras, cavalos, cães. Ninguém fala da caverna em voz alta.', variantes: [{ condicao: { capitulo: { minimo: 8 } }, rotulo: 'Acampamento vazio', observacao: 'Só os círculos de pedra das fogueiras e a terra pisada onde ficavam as barracas. O mandato desceu a serra.' }] },
       { id: 'tenda-de-edran', rotulo: 'Tenda de Edran', tipo: 'pessoa', x: 80, y: 70, condicao: { rota: 'A', vista: 'c06-a-viagem' } },
       // Cap. VII: a forja de Thalvar Kess, na borda do acampamento
-      { id: 'forja-de-thalvar', rotulo: 'Forja do draconiano', tipo: 'pessoa', x: 84, y: 86, condicao: { capitulo: { minimo: 7 } }, observacao: 'O martelo bate num ritmo lento. Ninguém dos soldados chega perto da bigorna.' },
+      { id: 'forja-de-thalvar', rotulo: 'Forja do draconiano', tipo: 'pessoa', x: 84, y: 86, condicao: { capitulo: { minimo: 7 } }, observacao: 'O martelo bate num ritmo lento. Ninguém dos soldados chega perto da bigorna.', variantes: [{ condicao: { capitulo: { minimo: 9 } }, rotulo: 'Forja apagada', observacao: 'A bigorna ficou, fria. O draconiano levou só o martelo.' }] },
       { id: 'carroca-de-dunstan', rotulo: 'Carroça de Dunstan', tipo: 'objeto', x: 42, y: 86, condicao: { vista: 'c06-acampamento' }, observacao: 'Sacos de farinha, cordas, uma lona remendada. E migalhas de carvão de desenho.' },
     ],
   },
@@ -357,8 +366,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     nome: 'Ponte de Avelorn',
     tipo: 'estrada',
     descricao: 'A ponte de pedra e a balsa de Odo sobre o rio grande, no meio do Sul. Por aqui passa todo mundo que vai ao norte.',
-    x: 58,
-    y: 38,
+    x: 63,
+    y: 44,
     fundo: 'estrada',
     visivel: { capitulo: { minimo: 9 } },
     aberta: { capitulo: { minimo: 9 } },
@@ -367,7 +376,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'balsa-de-odo', rotulo: 'Balsa de Odo', tipo: 'pessoa', x: 30, y: 70 },
       // IN-11 (lote S7): a colina onde caiu o dragão atingido na ponte (só aparece com cena)
       { id: 'colina-do-dragao', rotulo: 'Colina fumegante', tipo: 'lugar', x: 82, y: 20 },
-      { id: 'cabeceira-da-ponte', rotulo: 'Cabeceira da ponte', tipo: 'lugar', x: 72, y: 50, observacao: 'Marcas de bota e penas de flecha no chão. Os arqueiros esperaram aqui muito tempo.' },
+      { id: 'cabeceira-da-ponte', rotulo: 'Cabeceira da ponte', tipo: 'lugar', x: 72, y: 50, observacao: 'Marcas de bota e penas de flecha no chão. Os arqueiros esperaram aqui muito tempo.', variantes: [{ condicao: { capitulo: { minimo: 10 } }, observacao: 'As penas de flecha sumiram, recolhidas por alguém. As marcas de bota agora vão todas para o sul.' }] },
     ],
   },
   {
@@ -414,7 +423,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     pontos: [
       { id: 'quadro-de-contratos', rotulo: 'Quadro de contratos', tipo: 'objeto', x: 24, y: 56, observacao: 'Papéis velhos e pregos enferrujados. Nenhum pedido novo.' },
       { id: 'estalagem-ganso-cego', rotulo: 'Ganso Cego', tipo: 'porta', x: 70, y: 50, observacao: 'A estalagem do Ganso Cego. A lareira continua acesa, e o estalajadeiro, calado.' },
-      { id: 'hortas-pisadas', rotulo: 'Hortas', tipo: 'lugar', x: 46, y: 76, observacao: 'Couves, nabos e uma cerca de estacas no fundo do terreno.' },
+      { id: 'hortas-pisadas', rotulo: 'Hortas', tipo: 'lugar', x: 46, y: 76, observacao: 'Couves, nabos e uma cerca de estacas no fundo do terreno.', variantes: [{ condicao: { capitulo: { minimo: 10 } }, observacao: 'Alguém replantou as couves em fileiras tortas. A cerca de estacas continua no chão.' }] },
     ],
   },
   {
@@ -427,8 +436,8 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     nome: 'Bacia de Elaris',
     tipo: 'vila',
     descricao: 'Juncais, cais de tábua e barcas amarradas umas nas outras. Metade da aldeia mora na água e não pisa a margem.',
-    x: 56,
-    y: 34,
+    x: 50,
+    y: 33,
     fundo: 'rio',
     // os pontos seguem a arte em papel (14/12/2026)
     // NA-01 (lote S2) nos Caps. IV–VI; as missões do lote S5 (EX-03, HC-03, NA-09, PE-14, IN-02) nos Caps. VIII e IX
@@ -440,7 +449,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
       { id: 'balsa-de-elaris', rotulo: 'Balsa', tipo: 'lugar', x: 69, y: 53 },
       { id: 'leito-seco', rotulo: 'Leito seco', tipo: 'lugar', x: 90, y: 20 },
       { id: 'cais-dos-dados', rotulo: 'Cais de tábua', tipo: 'lugar', x: 17, y: 63 },
-      { id: 'margem-de-elaris', rotulo: 'Margem', tipo: 'lugar', x: 87, y: 76, observacao: 'O rio corre largo e barrento. Numa estaca, a marca da última cheia, mais alta que um homem.' },
+      { id: 'margem-de-elaris', rotulo: 'Margem', tipo: 'lugar', x: 87, y: 76, observacao: 'O rio corre largo e barrento. Numa estaca, a marca da última cheia, mais alta que um homem.', variantes: [{ condicao: { capitulo: { minimo: 10 } }, observacao: 'O rio baixou. Na lama da margem, pegadas de gente que atravessou a pé, com pressa.' }] },
     ],
   },
   {
@@ -487,7 +496,7 @@ export const LOCALIDADES_DA_HISTORIA: readonly Localidade[] = [
     visivel: { capitulo: { minimo: 9, maximo: 11 }, vivo: 'solva', relacao: { npc: 'solva', minimo: 10 }, semFlag: 'pe15_refused' },
     pontos: [
       { id: 'doca-de-dornavel', rotulo: 'Doca', tipo: 'lugar', x: 42, y: 72 },
-      { id: 'farol-de-dornavel', rotulo: 'Farol', tipo: 'objeto', x: 90, y: 5, observacao: 'O farol está apagado desde o Dia que Sangrou. Ninguém lembra quem tinha a chave.' },
+      { id: 'farol-de-dornavel', rotulo: 'Farol', tipo: 'objeto', x: 90, y: 5, observacao: 'O farol está apagado desde o Dia que Sangrou. Ninguém lembra quem tinha a chave.', variantes: [{ condicao: { capitulo: { minimo: 11 } }, observacao: 'O farol continua apagado. Mas alguém deixou uma lanterna acesa na janela de baixo, toda noite.' }] },
     ],
   },
   {

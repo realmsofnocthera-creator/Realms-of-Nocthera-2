@@ -2,6 +2,22 @@
 
 import { TorreInvertidaScreen } from '@/components/torreInvertida/TorreInvertidaScreen';
 import { montarMonstroDaTorreInvertida, recompensaDoAndarInvertido } from '@/game/torreInvertida';
+import { ARENAS_DOS_DRAGOES } from '@/assets/cacadaDragoesUi';
+import { ehDragao } from '@/rules/cacadaDosDragoes';
+import { DragoesScreen } from '@/components/dragoes/DragoesScreen';
+import { EventosScreen } from '@/components/eventos/EventosScreen';
+import { CrescimentoScreen } from '@/components/eventos/CrescimentoScreen';
+import { RecrutamentoScreen } from '@/components/eventos/RecrutamentoScreen';
+import { MARCOS_DO_RECRUTAMENTO, PREMIOS_DO_PODIO, RECOMPENSA_DE_QUEM_ENTRA, RECOMPENSA_POR_RECRUTADO } from '@/rules/eventos';
+import { EscadaScreen } from '@/components/eventos/EscadaScreen';
+import { premioDaPosicaoCompleto, premioDoMarcoNaTela } from '@/game/escadaPremios';
+import { CAMINHOS_DA_ESCADA, ESCADA_FIM, ESCADA_INICIO, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, POSICOES_COM_PREMIO, premioDaPosicao } from '@/rules/escada';
+import { GastosScreen } from '@/components/eventos/GastosScreen';
+import { visaoDosGastos } from '@/game/eventos';
+import { SeguirScreen } from '@/components/eventos/SeguirScreen';
+import { situacoesDoCrescimento } from '@/game/eventos';
+import { REDES_DO_SEGUIR, REDES_DO_SEGUIR_INFO, EVENTOS } from '@/rules/eventos';
+import { idDoMaterialDoDragao, FRAGMENTOS_DOS_DRAGOES, RARIDADES_DO_DRAGAO, TIPOS_DE_MATERIAL, type IdDoDragao as IdDragaoPrevia } from '@/rules/cacadaDosDragoes';
 import { LabirintoScreen } from '@/components/labirinto/LabirintoScreen';
 import { MAPA_DO_POCO } from '@/assets/mapasDoPoco';
 import { MAPAS_DO_LABIRINTO } from '@/assets/mapasDoLabirinto';
@@ -9,6 +25,8 @@ import { GUARDIAO } from '@/rules/labirinto';
 import { novaCorrida as novaCorridaDoLabirinto } from '@/game/labirinto';
 import React, { useState } from 'react';
 import { LinhaDeMensagem } from '@/components/chat/ChatFlutuante';
+import { TemporadaScreen } from '@/components/temporada/TemporadaScreen';
+import { ConfiguracoesScreen } from '@/components/config/ConfiguracoesScreen';
 import { HudScreen } from '@/components/hud/HudScreen';
 import { VipScreen } from '@/components/vip/VipScreen';
 import { NIVEIS_DO_VIP } from '@/rules/vip';
@@ -46,6 +64,9 @@ import { caminhosDaClasse } from '@/rules/arvoreDosCaminhos';
 import { estadoDoGrau2 } from '@/rules/grau';
 import type { HistoriaDaPrevia } from '@/game/historia/roteiroDeTeste';
 import { HistoriaScreen } from '@/components/historia/HistoriaScreen';
+import { AmigosScreen } from '@/components/amigos/AmigosScreen';
+import type { AmigosApi } from '@/components/amigos/amigosApi';
+import { LIMITE_DE_AMIGOS, type AmigoNaTela, type EstadoDosAmigos } from '@/rules/amigos';
 
 /** Um personagem de teste (nada disso vai para o banco). Os campos que as telas leem; o resto fica de fora. */
 function heroi(extra: Record<string, unknown> = {}): CharacterDocument {
@@ -109,6 +130,52 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
       for (const p of historia.tela.cena.passos) if (p.tipo === 'luta' && p.combate) p.combate = { ...p.combate, personagem: heroi({ nivel: 30, classeId: 'cavaleiro' }) };
     }
     return <HistoriaScreen tokenFresco={async () => null} visaoInicial={historia.visao} telaInicial={historia.tela} resumoInicial={historia.resumo} passoInicial={historia.passo} arenaInicial={opcoes.arena === '1'} semAnimacao avatar={opcoes.avatar ?? 'barbaro'} />;
+  }
+  if (cena === 'configuracoes') {
+    return <ConfiguracoesScreen nomeDoPersonagem="Aldric" email="jogador@exemplo.com" entrada={opcoes.entrada === 'google' ? 'google' : 'senha'} tokenFresco={async () => null} previa previaExcluindo={opcoes.excluir === '1'} previaCodigo={opcoes.codigo ?? ''} />;
+  }
+  if (cena === 'temporada') {
+    const quando = { antes: '2026-12-25T15:00:00-03:00', aberta: '2026-12-28T12:00:00-03:00', oraculo: '2027-01-05T12:00:00-03:00' }[opcoes.quando ?? 'antes'] ?? '2026-12-25T15:00:00-03:00';
+    return <TemporadaScreen agora={new Date(quando)} pontoInicial={opcoes.ponto} />;
+  }
+  if (cena === 'amigos') {
+    const nomes: [string, string, string, number, string | undefined][] = [
+      ['Seraphine', 'feiticeiro', 'feiticeiro', 52, 'Lobos da Noite'],
+      ['Borin', 'cavaleiro', 'cavaleiro', 38, undefined],
+      ['Cyra', 'bandido', 'bandido', 27, 'Lobos da Noite'],
+      ['Dorian', 'barbaro', 'barbaro', 21, undefined],
+      ['Elowen', 'profeta', 'profeta', 44, 'Corvos'],
+    ];
+    const total = Math.min(LIMITE_DE_AMIGOS, Number(opcoes.n ?? nomes.length));
+    const pessoa = (nome: string, classeId: string, avatarId: string, nivel: number, guilda?: string) => ({ nome, avatarId, classeId, racaId: 'humano', nivel, guilda });
+    const amigos: AmigoNaTela[] = Array.from({ length: total }, (_, i) => {
+      const [nome, classeId, avatarId, nivel, guilda] = nomes[i % nomes.length];
+      return {
+        ...pessoa(i < nomes.length ? nome : `${nome}${i}`, classeId, avatarId, nivel, guilda),
+        desde: '2026-12-10T12:00:00.000Z',
+        naMinhaGuilda: guilda === 'Lobos da Noite',
+        naMinhaParty: i === 1,
+        podeChamarParaGuilda: !guilda,
+        podeChamarParaParty: i !== 1 && nivel >= 25,
+      };
+    });
+    const estado: EstadoDosAmigos = {
+      limite: LIMITE_DE_AMIGOS,
+      receboPedidos: true,
+      amigos,
+      recebidos: [{ ...pessoa('Fenrir', 'cavaleiro', 'cavaleiro', 31), em: '2026-12-18T12:00:00.000Z' }, { ...pessoa('Gwen', 'feiticeiro', 'feiticeiro', 19, 'Corvos'), em: '2026-12-19T09:00:00.000Z' }],
+      enviados: [{ ...pessoa('Hadrian', 'barbaro', 'barbaro', 40), em: '2026-12-17T12:00:00.000Z' }],
+      eu: { temGuilda: true, temParty: true },
+    };
+    const api: AmigosApi = {
+      carregar: async () => estado,
+      agir: async () => ({ mensagem: '', estado }),
+      buscar: async () => [pessoa('Aldric', 'cavaleiro', 'cavaleiro', 12), pessoa('Aldrin', 'feiticeiro', 'feiticeiro', 33)],
+      perfil: async (nome) => ({ nome, raca: 'Humano', classe: 'Cavaleiro', nivel: 38, poderTotal: 18420, sobre: 'Procuro guilda para as caçadas.' }),
+      chamar: async () => '',
+    };
+    const aba = opcoes.aba === 'pedidos' || opcoes.aba === 'adicionar' ? opcoes.aba : 'amigos';
+    return <AmigosScreen api={api} abaInicial={aba} inicial={estado} />;
   }
   if (cena === 'chat') {
     const em = '2026-12-16T15:00:00.000Z';
@@ -212,7 +279,7 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
   }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação
-    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: { ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}), ...(opcoes.skin ? { skin: opcoes.skin } : {}) } })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapa={opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
+    return <Moldura><CombateCacada resultado={luta.resultado} personagem={heroi({ nivel: 50, classeId: opcoes.classe ?? 'cavaleiro', cosmeticosEquipados: { ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}), ...(opcoes.skin ? { skin: opcoes.skin } : {}) } })} monstro={luta.monstro} titulo={luta.monstro.nome} estrela={Number(opcoes.e ?? 12)} mapaFase3={opcoes.monstro === 'dragao' && ehDragao(opcoes.dragao) ? ARENAS_DOS_DRAGOES[opcoes.dragao].fase3 : undefined} mapa={opcoes.monstro === 'dragao' && ehDragao(opcoes.dragao) ? ARENAS_DOS_DRAGOES[opcoes.dragao].fase1 : opcoes.mapa === 'poco' ? MAPA_DO_POCO : luta.monstro.id === GUARDIAO.normal.id ? MAPAS_DO_LABIRINTO.normal : luta.monstro.id === GUARDIAO.infernal.id ? MAPAS_DO_LABIRINTO.infernal : undefined} semAbertura onFim={() => {}} /></Moldura>;
   }
   if (cena === 'hub') {
     // a tela inicial com os cosméticos equipados: classe=, skin=, aura=, moldura=, vip=<0-10> (a moldura da loja ou do VIP)
@@ -222,8 +289,123 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
   if (cena === 'perfil') {
     // personalizar o perfil com as molduras da Loja Premium (moldura=<id> equipa uma; cosmeticos=<ids separados por vírgula> são os que o jogador tem)
     const meus = (opcoes.cosmeticos ?? '').split(',').filter(Boolean);
-    const c = heroi({ nivel: 45, cosmeticos: meus, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
-    return <Moldura><PersonalizarPerfil personagem={c} abaInicial="moldura" aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
+    // titulos=<ids> são os títulos que o jogador tem (o último vem escolhido); aba=titulo abre a aba dos títulos
+    const titulos = (opcoes.titulos ?? '').split(',').filter(Boolean);
+    const c = heroi({ nivel: 45, cosmeticos: meus, ...(titulos.length ? { titulos, tituloId: titulos[titulos.length - 1] } : {}), ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
+    return <Moldura><PersonalizarPerfil personagem={c} abaInicial={opcoes.aba === 'titulo' ? 'titulo' : 'moldura'} aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
+  }
+  if (cena === 'eventos-recrutamento') {
+    // o Recrutamento sem login: recrutados=<n> (quantos já recrutou), uso=ok|ja-usou|conta-antiga, passado=1 (ficou no pódio do mês anterior)
+    const n = Number(opcoes.recrutados ?? 7);
+    const c = heroi({});
+    const reg = { codigo: 'NOCT-7F3K-A9X2' };
+    const podio = [['Sir Valdric', 41], ['Morgana_Real', 33], ['Kael o Sombrio', 27], ['Lyra', 19], ['Thorn', 14], ['Você', n], ['Dragão Lento', 3]]
+      .sort((a, b) => (b[1] as number) - (a[1] as number)).map((e, i) => ({ posicao: i + 1, nome: String(e[0]), recrutados: Number(e[1]), voce: e[0] === 'Você' }));
+    const minha = podio.find((e) => e.voce);
+    const dados = {
+      character: c, mensagens: [],
+      recrutamento: {
+        codigo: reg.codigo, recrutados: n, uso: (opcoes.uso ?? 'ok') as 'ok' | 'ja-usou' | 'conta-antiga', aguardandoNivel: opcoes.uso === 'ja-usou' && opcoes.aguardando === '1', nivelParaContar: 5, diasParaUsar: 7,
+        recompensaDeQuemEntra: RECOMPENSA_DE_QUEM_ENTRA, recompensaPorRecrutado: RECOMPENSA_POR_RECRUTADO,
+        marcos: MARCOS_DO_RECRUTAMENTO.map((m) => ({ ...m, estado: (n >= m.recrutados ? (m.recrutados === 5 && opcoes.passado ? 'resgatado' : 'pronto') : 'bloqueado') as 'bloqueado' | 'pronto' | 'resgatado' })),
+        mes: '2026-12', podio, minhaPosicao: minha?.posicao ?? null, meusNoMes: n, premiosDoPodio: PREMIOS_DO_PODIO.map((p, i) => (i === 0 ? { ...p, extras: ['Caixa de 3 Emblemas Míticos', '20 Pós Prismáticos'] } : p)),
+        premioDoMesPassado: opcoes.passado ? { mes: '2026-11', posicao: 2, recompensa: PREMIOS_DO_PODIO[1], estado: 'pronto' as const } : null,
+      },
+    };
+    return <RecrutamentoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} />;
+  }
+  if (cena === 'eventos-escada') {
+    // a Escada do Crescimento sem login: caminho=<id>, marco=<id>, eu=<posição do jogador no marco; 0 = ainda não chegou>, resgatado=1, skins=<ids separados por vírgula, 1º ao 3º>
+    const caminhoId = opcoes.caminho ?? 'cacada';
+    const marcoId = opcoes.marco ?? MARCOS_DA_ESCADA.find((x) => x.caminho === caminhoId)?.id ?? 'cacada_3';
+    const eu = Number(opcoes.eu ?? 4);
+    const skins = (opcoes.skins ?? 'skin-vip-10,skin-vip-7,').split(',');
+    const nomes = ['Aelindra', 'Korvath', 'Mirelle', 'Thorgal', 'Sevrin', 'Isolde', 'Brannoc', 'Yselda', 'Dorian', 'Nyx'];
+    const classes = ['mago', 'cavaleiro', 'arqueiro', 'cavaleiro', 'mago', 'arqueiro', 'cavaleiro', 'mago', 'arqueiro', 'cavaleiro'];
+    const base = Date.parse('2026-12-20T13:00:00Z');
+    const c = heroi({ nome: 'Você' } as never);
+    const entradas = nomes.map((nome, i) => ({ posicao: i + 1, nome: i + 1 === eu ? c.nome : nome, avatarId: '', classeId: classes[i], ...(skins[i] ? { skinId: skins[i] } : {}), em: new Date(base + i * 37 * 60000).toISOString(), eu: i + 1 === eu }));
+    const marcoDef = MARCO_DA_ESCADA_MAP[marcoId];
+    const premio = eu > 0 ? premioDaPosicao(marcoDef.peso, eu) : 0;
+    const dados = {
+      character: c,
+      mensagens: [],
+      escada: {
+        posicoesComPremio: POSICOES_COM_PREMIO,
+        inicio: ESCADA_INICIO,
+        fim: ESCADA_FIM,
+        caminhos: CAMINHOS_DA_ESCADA.map((cam) => ({ ...cam, marcos: MARCOS_DA_ESCADA.filter((x) => x.caminho === cam.id).map((x, i) => ({ id: x.id, nome: x.nome, peso: x.peso, premio: premioDoMarcoNaTela(x), atingido: cam.id === 'nivel' ? i < 3 : cam.id === caminhoId ? i <= 1 : false, resgatado: cam.id === 'nivel' ? i < 2 : cam.id === caminhoId ? i === 0 : false })) })),
+      },
+      podio: { marco: marcoId, entradas: entradas.slice(0, Number(opcoes.n ?? 10)), meu: eu > 0 ? { posicao: eu, premio, extras: premioDaPosicaoCompleto(marcoDef, eu).textoDosExtras, resgatado: opcoes.resgatado === '1', em: entradas[Math.min(eu, 10) - 1].em } : null },
+    };
+    return <EscadaScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados as never} caminhoInicial={caminhoId} marcoInicial={marcoId} />;
+  }
+  if (cena === 'eventos-gastos') {
+    // o Evento de Gastos sem login: reais=<n> (quanto já gastou no mês), usados=<pontos já gastos na loja>
+    const reaisGastos = Number(opcoes.reais ?? 130);
+    const mes = '2026-12';
+    const faixasFeitas = [30, 60, 120, 250, 500, 1000, 2000].filter((r) => r <= reaisGastos && r < Number(opcoes.pendente === '1' ? 120 : 9999));
+    const c = heroi({ eventos: { gastos: { [mes]: { ganhos: reaisGastos, gastos: Number(opcoes.usados ?? 20), faixas: faixasFeitas, itens: { po: 2 } } } } } as never);
+    const agora = new Date('2026-12-20T15:00:00Z');
+    const dados = { character: c, mensagens: [], gastos: visaoDosGastos(c, agora) };
+    return <GastosScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} agora={agora} />;
+  }
+  if (cena === 'eventos' || cena === 'eventos-crescimento' || cena === 'eventos-seguir') {
+    // os Eventos sem login: dia=<1-14> (dia da conta), tudo=1 (cumpriu todas as missões), resgatadas=<n> (quantos dias já resgatados), seguidas=<redes separadas por vírgula>, abertas=<redes>, e=7|14
+    const dia = Math.max(1, Math.min(14, Number(opcoes.dia ?? 3)));
+    const agora = new Date(Date.UTC(2026, 11, 19, 15, 0, 0));
+    const criadoEm = new Date(agora.getTime() - (dia - 1) * 86400000).toISOString();
+    const tudo = opcoes.tudo === '1';
+    const nRes = Number(opcoes.resgatadas ?? 0);
+    const dias = Array.from({ length: nRes }, (_, i) => i + 1);
+    const c = heroi({ criadoEm, nivel: tudo ? 30 : 8, torreAndar: tudo ? 12 : 3, estatisticas: { vitorias: tudo ? 200 : 9, armasForjadas: tudo ? 5 : 0 },
+      eventos: { crescimento: { crescimento7: { dias, final: opcoes.final === '1' }, crescimento14: { dias: [] } }, seguir: { resgatadas: (opcoes.seguidas ?? '').split(',').filter(Boolean) as never, abriu: Object.fromEntries((opcoes.abertas ?? '').split(',').filter(Boolean).map((r) => [r, agora.toISOString()])) as never } } } as never);
+    const sit = situacoesDoCrescimento(c.eventos, c.criadoEm, { nivel: c.nivel, torreAndar: c.torreAndar, estatisticas: c.estatisticas }, agora);
+    const seguidas = (opcoes.seguidas ?? '').split(',');
+    const abertas = (opcoes.abertas ?? '').split(',');
+    const dados = {
+      character: c, mensagens: [],
+      visao: {
+        eventos: EVENTOS.map((e) => ({
+          id: e.id, nome: e.nome, situacao: (e.construido ? 'aberto' : 'em-breve') as 'aberto' | 'em-breve',
+          terminaEm: e.id === 'crescimento7' ? sit.find((x) => x.id === 'crescimento7')?.terminaEm ?? null : e.id === 'crescimento14' ? sit.find((x) => x.id === 'crescimento14')?.terminaEm ?? null : null,
+          novo: e.id === 'crescimento7',
+        })).filter((e) => (e.id !== 'crescimento7' && e.id !== 'crescimento14') || sit.find((x) => x.id === e.id)?.ativo),
+        crescimento: sit,
+        seguir: REDES_DO_SEGUIR.map((rede) => ({ rede, ...REDES_DO_SEGUIR_INFO[rede], estado: (seguidas.includes(rede) ? 'resgatada' : abertas.includes(rede) ? 'aberta' : 'livre') as 'livre' | 'aberta' | 'resgatada', diamantes: 50 })),
+      },
+    };
+    const comum = { character: c, onCharacterChange: () => {}, tokenFresco: async () => null, estadoInicial: dados };
+    if (cena === 'eventos-crescimento') return <CrescimentoScreen {...comum} evento={opcoes.e === '14' ? 'crescimento14' : 'crescimento7'} agora={agora} />;
+    if (cena === 'eventos-seguir') return <SeguirScreen {...comum} />;
+    return <EventosScreen {...comum} agora={agora} />;
+  }
+  if (cena === 'dragoes') {
+    // as Caçadas dos Dragões sem login: dragao=kaldrun|devorador-de-essencia, aba=cacar|forja, estado=cedo|meio|tarde (quantas dificuldades já abriram e foram vencidas), item=<categoria ou espaço da Forja>
+    const dragao = (opcoes.dragao === 'devorador-de-essencia' ? 'devorador-de-essencia' : 'kaldrun') as IdDragaoPrevia;
+    const estado = opcoes.estado ?? 'meio';
+    const abertas = estado === 'cedo' ? 1 : estado === 'tarde' ? 7 : 4;
+    const inventario: Record<string, number> = { [FRAGMENTOS_DOS_DRAGOES[dragao].id]: 340 };
+    for (const r of RARIDADES_DO_DRAGAO.slice(0, estado === 'cedo' ? 1 : 5)) for (const t of TIPOS_DE_MATERIAL) inventario[idDoMaterialDoDragao(dragao, r, t)] = estado === 'cedo' ? 3 : 14 - RARIDADES_DO_DRAGAO.indexOf(r) * 2;
+    const c = heroi({ nivel: estado === 'tarde' ? 52 : 45, grau: 2, ouro: 480000, inventario });
+    const dificuldades = ([6, 7, 8, 9, 10, 11, 12] as const).map((estrela, i) => ({
+      estrela, situacao: (i < abertas ? 'aberta' : 'aguardando') as 'aberta' | 'aguardando', abreEm: ['2026-12-27T20:00:00-03:00', '2026-12-30T00:00:00-03:00', '2027-01-02T00:00:00-03:00', '2027-01-05T00:00:00-03:00', '2027-01-08T00:00:00-03:00', '2027-01-11T00:00:00-03:00', '2027-01-14T00:00:00-03:00'][i],
+      nivelMinimo: [20, 23, 26, 30, 31, 40, 50][i], vencida: i < abertas - 1, varredura: i < abertas - 2,
+    }));
+    const dados = {
+      character: c,
+      mensagens: [],
+      visao: {
+        temporadaAberta: true,
+        entradas: { gratis: 22, compradas: 8, total: 30, podeComprarHoje: 22, custo: 5 },
+        troca: { restanteHoje: 100, limite: 100 },
+        dragoes: [
+          { id: 'kaldrun' as const, dificuldades, garantia: { semMitico: 17, semDivino: 41 } },
+          { id: 'devorador-de-essencia' as const, dificuldades, garantia: { semMitico: 5, semDivino: 12 } },
+        ],
+      },
+    };
+    return <DragoesScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} dragaoInicial={dragao} abaInicial={opcoes.aba === 'forja' ? 'forja' : 'cacar'} estadoInicial={dados} itemInicial={opcoes.item} />;
   }
   if (cena === 'labirinto') {
     // o Labirinto das Raízes sem login: o estado da corrida vem montado aqui (estado=inicio|portas|altar|mercador|fim, d=normal|infernal)

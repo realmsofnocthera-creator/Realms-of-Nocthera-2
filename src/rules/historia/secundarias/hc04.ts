@@ -55,7 +55,7 @@ const CERCADO: CenaDaHistoria = {
       ],
     },
     { rotulo: 'acalmar', tipo: 'narracao', texto: 'Você fala baixo, como se fala com cavalo. Dá três passos. No quarto, o vento muda e traz fumaça. O cervo vem.' },
-    { tipo: 'luta', id: 'cervo-queimado', inimigo: 'cervo-queimado', texto: 'Ele não quer matar você. Quer que a fumaça pare.' },
+    { tipo: 'luta', id: 'cervo-queimado', inimigo: 'cervo-queimado', texto: 'Ele não quer matar você. Quer que a fumaça pare.', vitoria: 'Você para de lutar antes dele.', derrota: 'Ele te derruba e fica de pé sobre você, ofegante. Depois, devagar, as pernas dele dobram.' },
     { tipo: 'narracao', texto: 'Ele cai de joelhos, exausto, o peito subindo e descendo. Deixa você chegar. Deixa você pôr a mão no pescoço, no lado que ainda tem pelo.' },
     { tipo: 'ir', ir: 'decisao' },
     { rotulo: 'atirar', tipo: 'narracao', texto: 'A flecha pega o ombro já queimado. O cervo tropeça, gira duas vezes e para, ofegando, sem forças para investir de novo.' },

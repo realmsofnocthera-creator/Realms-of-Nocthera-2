@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCharacter } from '@/server/characterService';
 import { resetCharacterStore, setTestPersistenceFailHook } from '@/test/repositorioMemoria';
 import { repositorio } from '@/server/persistencia';
-import { concluirCenaDaHistoria, lerVisaoDaHistoria, mostrarCenaDaHistoria, respostasValidas } from '@/server/historia';
-import { valorDaRelacao } from '@/game/historia/estado';
+import { concluirCenaDaHistoria, lerVisaoDaHistoria, mostrarCenaDaHistoria, recomecarHistoria, respostasValidas } from '@/server/historia';
+import { estadoInicialDaHistoria, valorDaRelacao } from '@/game/historia/estado';
 import { estadoDoRoteiro, ROTEIRO_B, ROTEIRO_B5, ROTEIRO_B6, ROTEIRO_COMUM } from '@/game/historia/roteiroDeTeste';
 
 /** Modo História no servidor: conclusão conferida e idempotente, nada oculto na resposta, cenas fora de ordem recusadas. */
@@ -94,8 +94,9 @@ describe('Modo História (servidor)', () => {
     expect(depois?.nivel).toBe(antes?.nivel);
   });
 
-  it('sem personagem não grava', async () => {
-    await expect(concluirCenaDaHistoria('ninguem', 'c00-prologo', [], 'codigo-0020')).rejects.toThrow('Personagem não encontrado');
+  it('a conclusão não lê o personagem (C5): o estado é do uid', async () => {
+    const r = await concluirCenaDaHistoria('ninguem', 'c00-prologo', [], 'codigo-0020');
+    expect(r.repetido).toBe(false);
   });
 
   it('formato das respostas', () => {
@@ -103,5 +104,20 @@ describe('Modo História (servidor)', () => {
     expect(respostasValidas('a')).toBe(false);
     expect(respostasValidas([{ x: 1 }])).toBe(false);
     expect(respostasValidas(Array(61).fill('a'))).toBe(false);
+  });
+
+  it('Novo Jogo+ só depois do fim; guarda os verbetes, as campanhas e o final (D11)', async () => {
+    await setup('h-ng');
+    await expect(recomecarHistoria('h-ng')).rejects.toThrow('Termine a primeira campanha');
+    await repositorio.executarTransacao('teste', async (ctx) => {
+      ctx.gravarHistoria('h-ng', { ...estadoInicialDaHistoria(), capitulo: 15, rota: 'A', vistas: ['c00-prologo', 'c15-epilogos'], verbetes: ['v1'], flags: { campanha_concluida: true, final: 'laco' } });
+    });
+    const antes = await lerVisaoDaHistoria('h-ng');
+    expect(antes.fechamento).toMatchObject({ final: 'laco', nomeDoFinal: 'O Laço dos Nomes', caminho: 'O caminho do Conselho' });
+    const v = await recomecarHistoria('h-ng');
+    expect(v.capitulo.n).toBe(1);
+    expect(v.fechamento).toBeUndefined();
+    const e = await repositorio.lerHistoria('h-ng');
+    expect(e).toMatchObject({ capitulo: 1, vistas: [], verbetes: ['v1'], campanhas: 1, finais: ['laco'], flags: {} });
   });
 });

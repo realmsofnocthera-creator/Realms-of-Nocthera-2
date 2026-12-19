@@ -84,10 +84,11 @@ export type TelaDaCena = { rotulo?: string } & (
   | { tipo: 'efeito'; efeitos: Efeito[] }
   /**
    * Uma luta na arena (com replay, como na Caçada): a cena pausa, o servidor resolve o combate com o personagem real
-   * contra o inimigo (`INIMIGOS_DA_HISTORIA`) e a tela toca a luta. O resultado não muda o caminho da cena: o texto
-   * seguinte vale para a vitória e para a derrota.
+   * contra o inimigo (`INIMIGOS_DA_HISTORIA`) e a tela toca a luta. O resultado não muda o caminho da cena (o texto
+   * seguinte vale para os dois), mas `vitoria` e `derrota` dão uma linha própria logo depois da luta (D13 da revisão de
+   * 19/12/2026): quem perde não lê que venceu.
    */
-  | { tipo: 'luta'; id: string; inimigo: string; texto: string }
+  | { tipo: 'luta'; id: string; inimigo: string; texto: string; vitoria?: string; derrota?: string }
   | { tipo: 'ir'; ir: string }
   | { tipo: 'fim' }
 );
@@ -155,6 +156,11 @@ export interface PontoDeInteresse {
   observacao?: string;
   /** O ponto só aparece quando atende. */
   condicao?: Condicao;
+  /**
+   * O mundo muda com o estado (D3 da revisão de 19/12/2026): a primeira variante que atende troca o rótulo e a
+   * observação (a casa queimada, a tenda desmontada). `observacao: ''` tira a observação (o ponto some sem cena).
+   */
+  variantes?: { condicao: Condicao; rotulo?: string; observacao?: string }[];
 }
 
 export interface Localidade {
@@ -172,6 +178,13 @@ export interface Localidade {
   aberta?: Condicao;
   /** Por que está trancada (texto ao tocar). */
   trancada?: string;
+  /**
+   * O mapa abre aos poucos (D1 da revisão de 19/12/2026, proposta a confirmar): a localidade só aparece quando tem cena
+   * para o jogador ou quando ele já viu uma cena nela. `conhecida` a mostra antes disso (a capital, o ponto de partida).
+   */
+  conhecida?: Condicao;
+  /** A primeira variante que atende troca a descrição, o fundo e o texto de trancada (o mundo muda com o estado). */
+  variantes?: { condicao: Condicao; descricao?: string; fundo?: string; trancada?: string }[];
   pontos: PontoDeInteresse[];
 }
 

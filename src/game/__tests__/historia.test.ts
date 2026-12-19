@@ -17,6 +17,7 @@ import { existsSync } from 'node:fs';
 import { AVATARES_DO_GUARDIAO, FUNDOS_DA_HISTORIA, IMAGEM_DO_FUNDO, IMAGEM_DO_ICONE, IMAGEM_DO_RETRATO, imagemDoRetrato } from '@/components/historia/ArteDaHistoria';
 import { AVATARES_DISPONIVEIS, AVATARES_DE_SUBCLASSE } from '@/rules/avatars';
 import { EXPRESSOES } from '@/rules/historia/tipos';
+import { LIMIAR_DO_PARCEIRO_NO_CAP_V } from '@/rules/historia/cenas/cap05a';
 
 const vazio = () => estadoInicialDaHistoria();
 
@@ -192,7 +193,7 @@ describe('Modo História: o mapa', () => {
     expect(v.continuaEmBreve).toBe(false);
     const estacao = v.localidades.find((l) => l.id === 'estacao-velaria')!;
     expect(estacao.pontos.find((p) => p.id === 'portao-da-estacao')?.cena?.id).toBe('c00-prologo');
-    expect(v.localidades.find((l) => l.id === 'acampamento-velaria')?.aberta).toBe(false);
+    expect(v.localidades.find((l) => l.id === 'acampamento-velaria')?.aberta ?? false).toBe(false);
     expect(v.regioes.find((r) => r.id === 'sul')).toMatchObject({ aberta: true, objetivo: true });
   });
 
@@ -326,11 +327,11 @@ describe('Modo História: o Cap. IV inteiro', () => {
   it('cada rota só vê o seu lado do mapa', () => {
     const a = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A.slice(0, 3)]));
     expect(a.localidades.find((l) => l.id === 'estrada-de-eldervar')?.aberta).toBe(true);
-    expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(false);
+    expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta ?? false).toBe(false);
     const b = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B.slice(0, 2)]));
     expect(b.localidades.some((l) => l.id === 'estrada-de-eldervar')).toBe(false);
     expect(b.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(true);
-    expect(b.localidades.find((l) => l.id === 'eldervar')?.aberta).toBe(false);
+    expect(b.localidades.find((l) => l.id === 'eldervar')?.aberta ?? false).toBe(false);
   });
 
   it('a opção da carta de Godric em Salgueira só aparece com godric_letter', () => {
@@ -429,12 +430,12 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     expect(visaoDaHistoria(e).objetivo).toMatchObject({ localidade: 'charcos-de-namar' });
   });
 
-  it('Edran dá o nome conforme a relação: "Novato" abaixo de 25, "Parceiro" a partir de 25', () => {
+  it('Edran dá o nome conforme a relação: "Novato" abaixo de 16, "Parceiro" a partir de 16 (e grava o apelido)', () => {
     const base = jogarLista(capVNaRotaA('a', 'a'), [['c05-a-decisao', ['a']], ['c05-a-namar', []]]);
     const textos = (e: EstadoDaHistoria) => executarCena(CENAS_DA_HISTORIA_MAP['c05-a-end'], e, []).passos.map((p) => ('texto' in p ? p.texto : '')).join(' ');
-    expect(textos(base)).toContain('Novato. Até você merecer outro.');
-    const amigo = { ...base, relacoes: { ...base.relacoes, edran: { valor: 25 } } };
-    expect(valorDaRelacao(amigo, 'edran')).toBe(25);
+    const frio = { ...base, relacoes: { ...base.relacoes, edran: { valor: LIMIAR_DO_PARCEIRO_NO_CAP_V - 1 } } };
+    expect(textos(frio)).toContain('Novato. Até você merecer outro.');
+    const amigo = { ...base, relacoes: { ...base.relacoes, edran: { valor: LIMIAR_DO_PARCEIRO_NO_CAP_V } } };
     expect(textos(amigo)).toContain('Parceiro. (fecha os olhos) Serve?');
   });
 
@@ -445,7 +446,7 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     expect(valorDaRelacao(e, 'edran')).toBe(8);
     expect(e.tendencia.poder).toBe(2);
     const v = visaoDaHistoria(e);
-    expect(v.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta).toBe(false);
+    expect(v.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta ?? false).toBe(false);
     expect(v.objetivo).toMatchObject({ localidade: 'salgueira' });
     const fim = jogarLista(e, [['c05-a-end-mandato', []]]);
     expect(fim.capitulo).toBe(6);
@@ -513,16 +514,21 @@ describe('Modo História: o Cap. V inteiro (CAP_V.md e SISTEMAS.md 2.2, 2.3 e 4.
     const a = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5.slice(0, 3)]));
     expect(a.localidades.some((l) => l.id === 'serra-muda')).toBe(false);
     expect(a.localidades.find((l) => l.id === 'salgueira')?.aberta).toBe(true);
-    expect(a.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta).toBe(false);
+    expect(a.localidades.find((l) => l.id === 'charcos-de-namar')?.aberta ?? false).toBe(false);
     const b = visaoDaHistoria(jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_B]));
     expect(b.localidades.find((l) => l.id === 'serra-muda')?.aberta).toBe(true);
     expect(b.localidades.find((l) => l.id === 'salgueira')?.pontos.some((p) => p.id === 'caravana-do-curador')).toBe(false);
   });
 });
 
+/** Desfaz a tipografia da tela (aspas curvas e o hífen sem quebra) para comparar com o texto do conteúdo. */
+function semTipografia(t: string): string {
+  return t.replace(/\u2060/g, '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+}
+
 /** Os textos que a cena mostra com as respostas dadas. */
 function textosDaCena(e: EstadoDaHistoria, id: string, respostas: (string | string[])[]): string {
-  return executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas).passos.map((p) => ('texto' in p ? p.texto : '')).join(' ');
+  return semTipografia(executarCena(CENAS_DA_HISTORIA_MAP[id], e, respostas).passos.map((p) => ('texto' in p ? p.texto : '')).join(' '));
 }
 
 const ateOAcampamentoA = () => jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5, ...ROTEIRO_A6.slice(0, 2)]);
@@ -611,7 +617,7 @@ describe('Modo História: o Cap. VI inteiro (CAP_VI.md e SISTEMAS.md 2.2, 2.4 e 
         ['c05-b-chamada2', []],
         ['c05-b-end', []],
         ['c06-b-namar', []],
-        ['c06-b-volta', []],
+        ['c06-b-volta', ['b']],
       ]);
     const segredo = ate('b');
     expect(textosDaCena(segredo, 'c06-b-namar', [])).toContain('Uma das três já veio sozinha.');
@@ -778,7 +784,7 @@ describe('Modo História: o Cap. VIII inteiro (CAP_VIII.md e SISTEMAS.md 2.4, 3.
 
   it('a voz: Edran responde "Parceiro" a partir de 25 e "Novato" abaixo; na Rota B, Rhys diz "Edran"', () => {
     const a = jogarLista(ateOCap8('A'), ROTEIRO_A8.slice(0, 2));
-    const comRelacao = (n: number) => ({ ...a, relacoes: { ...a.relacoes, edran: { valor: n } } });
+    const comRelacao = (n: number) => ({ ...a, apelidos: {}, relacoes: { ...a.relacoes, edran: { valor: n } } });
     expect(textosDaCena(comRelacao(25), 'c08-voz', ['a'])).toContain('... Parceiro.');
     expect(textosDaCena(comRelacao(24), 'c08-voz', ['a'])).toContain('... Novato.');
     const b = jogarLista(ateOCap8('B'), ROTEIRO_B8.slice(0, 2));
@@ -1220,7 +1226,8 @@ describe('Modo História: o Cap. XIV inteiro (CAP_XIV.md e SISTEMAS.md 4.1)', ()
     const final = escolhaPendente(ate, 'c14-decisao');
     expect(final.opcoes.map((o) => o.id)).toEqual(['laco', 'fuga', 'poder']);
     expect(final.opcoes.find((o) => o.id === 'laco')?.destaque).toBe(true);
-    expect(final.opcoes.find((o) => o.id === 'poder')?.trancada).toContain('Cassian');
+    // O Poder ficou sempre aberto (revisão de 19/12/2026, proposta a confirmar)
+    expect(final.opcoes.find((o) => o.id === 'poder')?.trancada).toBeUndefined();
     expect(textosDaCena(ate, 'c14-decisao', ['fuga', 'lutou'])).toContain('Lysenne já segura as rédeas.');
     expect(e.capitulo).toBe(15);
   });
@@ -1366,7 +1373,7 @@ describe('Modo História: missões secundárias (SECUNDARIAS_PLANO.md, lote S1)'
   it('a janela: no último capítulo, "o tempo está acabando"; depois, some do mapa e fica "a situação mudou"', () => {
     const capVI = jogarLista(vazio(), [...ROTEIRO_COMUM, ...ROTEIRO_A, ...ROTEIRO_A5]);
     expect(capVI.capitulo).toBe(6);
-    expect(diario(capVI).find((d) => d.codigo === 'HC-01')).toMatchObject({ situacao: 'disponivel', aviso: 'O tempo está acabando.' });
+    expect(diario(capVI).find((d) => d.codigo === 'HC-01')).toMatchObject({ situacao: 'disponivel', aviso: 'Última chance: depois deste capítulo, a situação muda.' });
     const capVII = jogarLista(capVI, ROTEIRO_A6);
     expect(capVII.capitulo).toBe(7);
     const d = diario(capVII);
@@ -1911,7 +1918,8 @@ describe('Modo História: missões secundárias (lote S6: EX-02, EX-04, EX-05, H
     return jogarLista(ateOCap8(rota), r.slice(0, r.findIndex(([c]) => c === id)));
   };
   const regresso = (rota: 'A' | 'B') => ate(rota, 'c08-lago');
-  const local = (e: EstadoDaHistoria, id: string) => visaoDaHistoria(e).localidades.find((l) => l.id === id);
+  // existe no mundo (visível pela condição), mesmo que o mapa ainda não a mostre por não ter cena (D1)
+  const local = (e: EstadoDaHistoria, id: string) => LOCALIDADES_DA_HISTORIA.find((l) => l.id === id && avaliarCondicao(l.visivel, e));
   const antesDoConselho = () => jogarLista(ateOCap9('A'), ROTEIRO_A9.slice(0, ROTEIRO_A9.findIndex(([id]) => id === 'c09-equipe')));
 
   it('as sete abrem no regresso da serra, nas duas rotas; Trigalva volta no Cap. VIII e Arvend existe do Cap. VIII ao XII', () => {
@@ -2332,8 +2340,8 @@ describe('Modo História: missões secundárias (lote S9: EX-06, EX-07, EX-08, N
       expect(situacao(comRelacao(e, 'piers', 5), 'EX-08'), rota).toBeUndefined();
       expect(visaoDaHistoria(e).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta, rota).toBe(true);
     }
-    expect(visaoDaHistoria(ateOCap10('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta).toBe(false);
-    expect(visaoDaHistoria(ateOCap13('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta).toBe(false);
+    expect(visaoDaHistoria(ateOCap10('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta ?? false).toBe(false);
+    expect(visaoDaHistoria(ateOCap13('A')).localidades.find((l) => l.id === 'altos-de-kharven')?.aberta ?? false).toBe(false);
     expect(situacao(ateOCap13('A'), 'EX-07')).not.toBe('disponivel');
   });
 

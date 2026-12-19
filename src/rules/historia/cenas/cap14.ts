@@ -343,7 +343,9 @@ const DECISAO: CenaDaHistoria = {
           id: 'poder',
           texto: 'O fogo: desferir o golpe com o fogo da Igreja e canalizar a essência.',
           eixo: 'poder',
-          trancada: { condicao: PODER_ABERTO, razao: 'Exige quem pague pelo fogo: Cassian, Evelyne ou Alaric.' },
+          // D9 da revisão de 19/12/2026 (proposta, a confirmar): o fogo da Igreja fica sempre à mão no Anel, então o
+          // Poder nunca tranca; com outro final aberto, a decisão sempre tem pelo menos duas opções. Sem patrocinador,
+          // é o Poder "por omissão" (a flag continua igual).
           efeitos: [{ tipo: 'flag', id: 'final', valor: 'poder' }],
           ir: 'poder',
         },
@@ -383,7 +385,7 @@ const DECISAO: CenaDaHistoria = {
     { tipo: 'ir', ir: 'responde' },
     { rotulo: 'quieto', tipo: 'narracao', texto: '"Quieto." É a voz de alguém. Você não sabe de quem.' },
     { rotulo: 'responde', tipo: 'narracao', texto: 'Você responde. E dá o primeiro golpe.' },
-    { tipo: 'luta', id: 'devorador', inimigo: 'devorador-de-essencia', texto: 'O Devorador de Essência, no centro do Anel dos Vigias.' },
+    { tipo: 'luta', id: 'devorador', inimigo: 'devorador-de-essencia', texto: 'O Devorador de Essência, no centro do Anel dos Vigias.', vitoria: 'Você encontra a rachadura na resina e enfia o golpe nela com tudo o que tem.', derrota: 'Ele te joga contra a borda do Anel. Você levanta sem sentir as pernas e golpeia de novo, de qualquer jeito, onde der.' },
     { tipo: 'narracao', texto: 'O golpe entra. A resina racha. Pela rachadura, uma luz que não é de fogo.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'capitulo', n: 15 }] },
   ],

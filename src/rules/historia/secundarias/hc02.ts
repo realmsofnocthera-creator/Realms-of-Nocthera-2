@@ -72,7 +72,7 @@ const NOITE: CenaDaHistoria = {
       ],
     },
     { rotulo: 'matar', tipo: 'narracao', texto: 'Você desce o morro. O velho larga a ovelha e se vira, os dentes à mostra, ainda sem fazer um som.' },
-    { tipo: 'luta', id: 'lobo-lider', inimigo: 'lobo-lider', texto: 'Ele luta calado, até o fim.' },
+    { tipo: 'luta', id: 'lobo-lider', inimigo: 'lobo-lider', texto: 'Ele luta calado, até o fim.', vitoria: 'Ele cai sem um ganido.', derrota: 'Ele te morde o braço e só solta quando o pastor o acerta com o cajado, três vezes.' },
     { tipo: 'narracao', texto: 'Os outros seis ficam parados no alto do morro, olhando o norte, até o sol nascer. Depois se espalham, cada um para um lado.' },
     { tipo: 'fala', quem: 'pastor', texto: '(contando as trinta coroas, sem olhar para o lobo morto) Pronto. (pausa) Engraçado. Esperava sentir alguma coisa.' },
     { tipo: 'ir', ir: 'fim' },

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { LIVRO_DAS_PROVACOES as L, PAGINAS_DO_LIVRO } from '@/assets/provacoesLivroUi';
 import { textoDaFicha } from '@/rules/textosDaFicha';
 import { TEXTOS_DAS_PROVACOES as T } from '@/rules/textosDasProvacoes';
+import { reduzirMovimento } from '@/lib/movimento';
 
 /** Uma abertura do livro: o que vai na página da esquerda e na da direita. */
 export interface AberturaDoLivro {
@@ -71,7 +72,7 @@ export function LivroAnimado({ aberturas, rotulo, className = '' }: { aberturas:
       if (virando) return;
       const destino = indice + direcao;
       if (destino < 0 || destino >= total) return;
-      const reduzir = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduzir = reduzirMovimento();
       if (reduzir) setIndice(destino);
       else setVirando(direcao);
     },

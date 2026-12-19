@@ -1,5 +1,5 @@
 import { CENAS_DA_HISTORIA_MAP, HISTORIA_LIBERADA, capituloDaHistoria, romano } from '@/rules/historia';
-import { ErroDaHistoria, MAXIMO_DE_USOS_GUARDADOS, MENSAGEM_DA_HISTORIA, type EstadoDaHistoria } from '@/game/historia/estado';
+import { ErroDaHistoria, MAXIMO_DE_USOS_GUARDADOS, MENSAGEM_DA_HISTORIA, recomecoDaHistoria, type EstadoDaHistoria } from '@/game/historia/estado';
 import { cenaDisponivel, executarCena, type CombateDaHistoria, type PassoDaCena, type RespostaDaCena } from '@/game/historia/cena';
 import type { CharacterDocument } from '@/server/characterService';
 import { visaoDaHistoria, type VisaoDaHistoria } from '@/game/historia/visao';
@@ -18,9 +18,12 @@ import { exigirSistemaLigado } from '@/server/sistemasLeitura';
 export { ErroDaHistoria };
 export const ERROS_DE_REGRA_DA_HISTORIA: ReadonlySet<string> = new Set(Object.values(MENSAGEM_DA_HISTORIA));
 export const MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA = 'Personagem não encontrado. Crie um personagem antes de começar a história.';
+/** Sem personagem: as rotas respondem 404 (não 500). */
+export class ErroSemPersonagemNaHistoria extends Error {}
 
 export interface CenaNaTela {
-  cena: { id: string; titulo: string; fundo: string; capitulo: string };
+  /** `ponto`: o ponto de interesse que abre a cena (a tela encadeia a cena seguinte no mesmo ponto). */
+  cena: { id: string; titulo: string; fundo: string; capitulo: string; ponto: string };
   passos: PassoDaCena[];
   pendente: boolean;
   fim: boolean;
@@ -59,15 +62,26 @@ export async function mostrarCenaDaHistoria(uid: string, cenaId: string, respost
   await exigirSistemaLigado(uid, 'historia');
   const estado = await repositorio.lerHistoria(uid);
   const cena = cenaParaJogar(cenaId, estado);
-  const r = executarCena(cena, estado, respostas);
+  // a cena tem luta: o personagem é lido uma vez e cada luta é resolvida (determinística pela semente) uma vez só
+  const temLuta = cena.telas.some((t) => t.tipo === 'luta');
+  const personagem = temLuta ? await getCharacterByUid(uid) : null;
+  const lutas = new Map<string, CombateDaHistoria>();
+  const lutar = (lutaId: string, inimigo: string): CombateDaHistoria => {
+    if (!personagem) throw new ErroSemPersonagemNaHistoria(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
+    let c = lutas.get(lutaId);
+    if (!c) {
+      c = lutaDaHistoria(uid, cena.id, lutaId, inimigo, personagem);
+      lutas.set(lutaId, c);
+    }
+    return c;
+  };
+  const r = executarCena(cena, estado, respostas, {
+    resultadoDaLuta: (lutaId, inimigo) => (lutar(lutaId, inimigo).resultado.vencedor === 'personagem' ? 'vitoria' : 'derrota'),
+  });
   const ultimo = r.passos[r.passos.length - 1];
-  if (r.pendente && ultimo?.tipo === 'luta') {
-    const personagem = await getCharacterByUid(uid);
-    if (!personagem) throw new Error(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
-    ultimo.combate = lutaDaHistoria(uid, cena.id, ultimo.id, ultimo.inimigo, personagem);
-  }
+  if (r.pendente && ultimo?.tipo === 'luta') ultimo.combate = lutar(ultimo.id, ultimo.inimigo);
   return {
-    cena: { id: cena.id, titulo: cena.titulo, fundo: cena.fundo, capitulo: `Capítulo ${romano(cena.capitulo)}` },
+    cena: { id: cena.id, titulo: cena.titulo, fundo: cena.fundo, capitulo: `Capítulo ${romano(cena.capitulo)}`, ponto: cena.ponto },
     passos: r.passos,
     pendente: r.pendente,
     fim: r.fim,
@@ -76,7 +90,8 @@ export async function mostrarCenaDaHistoria(uid: string, cenaId: string, respost
 
 /**
  * Resolve uma luta da história com o personagem real (vida cheia) contra o inimigo montado para o nível dele. Não dá
- * XP, ouro nem itens e não grava nada: o resultado só é tocado na arena (a cena segue igual na vitória e na derrota).
+ * XP, ouro nem itens e não grava nada: o resultado é tocado na arena e escolhe a linha de vitória ou de derrota da cena
+ * (o caminho e os efeitos seguem iguais).
  */
 export function lutaDaHistoria(uid: string, cenaId: string, lutaId: string, inimigo: string, personagem: CharacterDocument): CombateDaHistoria {
   const combatente = structuredClone(combatenteDoPersonagem(personagem));
@@ -85,12 +100,28 @@ export function lutaDaHistoria(uid: string, cenaId: string, lutaId: string, inim
   return { resultado: resolverCombate(combatente, monstro, sementeDaLuta(uid, cenaId, lutaId)), monstro, hpInicial: combatente.hpMax, personagem };
 }
 
+export const MENSAGEM_RECOMECO = 'Termine a primeira campanha antes de recomeçar a história.';
+
+/**
+ * Novo Jogo+ (D11 da revisão de 19/12/2026, proposta a confirmar): depois do pós-créditos, a história volta ao
+ * prólogo; ficam os verbetes, a conta das campanhas e os finais já vistos. Antes do fim, não deixa recomeçar.
+ */
+export async function recomecarHistoria(uid: string): Promise<VisaoDaHistoria> {
+  await exigirSistemaLigado(uid, 'historia');
+  return repositorio.executarTransacao('historiaRecomecar', async (ctx) => {
+    const estado = await ctx.lerHistoria(uid);
+    if (!estado.flags.campanha_concluida) throw new ErroDaHistoria(MENSAGEM_RECOMECO);
+    const novo = recomecoDaHistoria(estado);
+    ctx.gravarHistoria(uid, novo);
+    return visaoDaHistoria(novo);
+  });
+}
+
 /** Conclui a cena: reexecuta, aplica os efeitos, marca como vista e grava. Repetir o mesmo código não aplica de novo. */
 export async function concluirCenaDaHistoria(uid: string, cenaId: string, respostas: RespostaDaCena[], codigo: string): Promise<RespostaDaConclusao> {
   await exigirSistemaLigado(uid, 'historia');
+  // a conclusão não lê o personagem: o estado da história é do uid, e a luta (que precisa dele) é resolvida ao mostrar
   return repositorio.executarTransacao('historiaConcluirCena', async (ctx) => {
-    const personagem = await ctx.lerPersonagem(uid);
-    if (!personagem) throw new Error(MENSAGEM_SEM_PERSONAGEM_NA_HISTORIA);
     const estado = await ctx.lerHistoria(uid);
     const titulo = CENAS_DA_HISTORIA_MAP[cenaId]?.titulo ?? '';
 

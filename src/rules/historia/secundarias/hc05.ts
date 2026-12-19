@@ -70,7 +70,7 @@ const CLAREIRA: CenaDaHistoria = {
       ],
     },
     { rotulo: 'matar', tipo: 'narracao', texto: 'O urso acorda com o seu passo. Levanta devagar, maior do que parecia deitado, e olha para você com os olhos leitosos de bicho velho.' },
-    { tipo: 'luta', id: 'urso-de-ferro', inimigo: 'urso-de-ferro', texto: 'O couro dele não fura fácil.' },
+    { tipo: 'luta', id: 'urso-de-ferro', inimigo: 'urso-de-ferro', texto: 'O couro dele não fura fácil.', vitoria: 'Você acha a junta entre as placas de ferro.', derrota: 'Ele te joga contra uma árvore. Quando você abre os olhos, ele já está deitado, sangrando de tudo o que você acertou antes.' },
     {
       tipo: 'ramo',
       casos: [

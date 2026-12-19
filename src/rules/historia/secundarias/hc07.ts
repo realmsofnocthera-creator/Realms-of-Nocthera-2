@@ -67,7 +67,7 @@ const CABRA: CenaDaHistoria = {
       ],
     },
     { rotulo: 'cacada', tipo: 'narracao', texto: 'Você avisa os soldados para não atirarem e entra no cerco. A cabra baixa os chifres.' },
-    { tipo: 'luta', id: 'cabra-de-pedra', inimigo: 'cabra-de-pedra', texto: 'Ela investe contra você com o peso de uma carroça.' },
+    { tipo: 'luta', id: 'cabra-de-pedra', inimigo: 'cabra-de-pedra', texto: 'Ela investe contra você com o peso de uma carroça.', vitoria: 'Você a desvia contra a pedra. O chifre fica preso.', derrota: 'Ela te joga ladeira abaixo. Os soldados terminam com ela enquanto você ainda rola.' },
     { tipo: 'narracao', texto: 'Quando ela cai, os soldados batem nas couraças. O sargento pede um pedaço de chifre para levar a Valdren.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'afugentar', tipo: 'narracao', texto: 'Você grita e bate a lâmina na rocha. A cabra salta por cima da meia-lua, mais alto do que parecia possível, e some na neve. Duas setas acertam a pedra onde ela estava.' },

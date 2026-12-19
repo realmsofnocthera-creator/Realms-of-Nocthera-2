@@ -23,6 +23,9 @@ import type { EntradaDoChefeSemanal } from '@/rules/chefeSemanal';
 import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
 import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
+import type { CodigoDePresente } from '@/rules/codigosDePresente';
+import { amigosVazio, type AmigosDoJogador } from '@/rules/amigos';
+import type { DocDeGuerra, FiltroDeGuerra } from '@/rules/guerraDeGuilda';
 import type { PartyDocumento } from '@/rules/testeEquipe';
 import type {
   ConteudoDocumento,
@@ -58,9 +61,13 @@ interface Estado {
   chefeMundial: Map<string, EntradaDoChefeMundial>;
   pocoDoDia: Map<string, EntradaDoPoco>;
   correioGeral: Map<string, MensagemGeral>;
+  codigosDePresente: Map<string, CodigoDePresente>;
   revisoes: Map<string, EntradaDeRevisao>;
   cadastrosDaRede: Map<string, CadastrosDaRede>;
+  recrutamento: Map<string, Record<string, unknown>>;
   historias: Map<string, EstadoDaHistoria>;
+  amigos: Map<string, AmigosDoJogador>;
+  docsDeGuerra: Map<string, DocDeGuerra>;
   anuncios: Map<string, AnuncioDoMercado>;
   precosDoMercado: Map<string, number[]>;
   leiloes: Map<string, LeilaoDoDia>;
@@ -90,9 +97,13 @@ const estado: Estado = {
   chefeMundial: new Map(),
   pocoDoDia: new Map(),
   correioGeral: new Map(),
+  codigosDePresente: new Map(),
   revisoes: new Map(),
   cadastrosDaRede: new Map(),
+  recrutamento: new Map(),
   historias: new Map(),
+  amigos: new Map(),
+  docsDeGuerra: new Map(),
   anuncios: new Map(),
   precosDoMercado: new Map(),
   leiloes: new Map(),
@@ -108,6 +119,10 @@ const doModo = (e: EntradaDaArena, modo: ModoDaArena) => (e.modo ?? 'arena') ===
 
 /** Chefe Mundial: a entrada de quem está com limite silencioso fica à parte (como chefeMundial/{dia}/ocultos). */
 const chaveMundial = (dia: string, uid: string, oculto: boolean) => `${dia}/${uid}${oculto ? '/oculto' : ''}`;
+
+function listarGuerra(filtro: FiltroDeGuerra): DocDeGuerra[] {
+  return [...estado.docsDeGuerra.values()].filter((d) => Object.entries(filtro).every(([k, v]) => d[k] === v)).map((d) => structuredClone(d));
+}
 
 function valorDoCampo(c: CharacterDocument, campo: CampoDoRanking): number {
   switch (campo) {
@@ -263,6 +278,41 @@ class ContextoMemoria implements ContextoTransacao {
   gravarHistoria(uid: string, h: EstadoDaHistoria) {
     this.historias.set(uid, structuredClone(h));
   }
+  docsDeGuerra = new Map<string, DocDeGuerra>();
+  async lerDocDeGuerra(id: string) {
+    const d = this.docsDeGuerra.get(id) ?? estado.docsDeGuerra.get(id);
+    return d ? structuredClone(d) : null;
+  }
+  gravarDocDeGuerra(id: string, d: DocDeGuerra) {
+    this.docsDeGuerra.set(id, structuredClone(d));
+  }
+  async listarDocsDeGuerra(filtro: FiltroDeGuerra) {
+    return listarGuerra(filtro);
+  }
+  amigos = new Map<string, AmigosDoJogador>();
+  async lerAmigos(uid: string) {
+    const a = this.amigos.get(uid) ?? estado.amigos.get(uid);
+    return a ? structuredClone(a) : amigosVazio();
+  }
+  gravarAmigos(uid: string, a: AmigosDoJogador) {
+    this.amigos.set(uid, structuredClone(a));
+  }
+  codigosDePresente = new Map<string, CodigoDePresente>();
+  async lerCodigoDePresente(codigo: string) {
+    const c = this.codigosDePresente.get(codigo) ?? estado.codigosDePresente.get(codigo);
+    return c ? structuredClone(c) : null;
+  }
+  gravarCodigoDePresente(c: CodigoDePresente) {
+    this.codigosDePresente.set(c.codigo, structuredClone(c));
+  }
+  recrutamento = new Map<string, Record<string, unknown>>();
+  async lerRecrutamento(id: string) {
+    const d = this.recrutamento.get(id) ?? estado.recrutamento.get(id);
+    return d ? structuredClone(d) : null;
+  }
+  gravarRecrutamento(id: string, dados: Record<string, unknown>) {
+    this.recrutamento.set(id, structuredClone(dados));
+  }
   cadastrosDaRede = new Map<string, CadastrosDaRede>();
   async lerCadastrosDaRede(marca: string) {
     const c = this.cadastrosDaRede.get(marca) ?? estado.cadastrosDaRede.get(marca);
@@ -359,8 +409,12 @@ export const repositorio: Repositorio = {
         for (const [chave, n] of ctx.nomesDeGuilda) (n ? estado.nomesDeGuilda.set(chave, n) : estado.nomesDeGuilda.delete(chave));
         estado.transacoes.push(...extrato.transacoes);
         for (const r of revisoes) estado.revisoes.set(r.id, structuredClone(r));
+        for (const [codigo, c] of ctx.codigosDePresente) estado.codigosDePresente.set(codigo, c);
         for (const [marca, c] of ctx.cadastrosDaRede) estado.cadastrosDaRede.set(marca, c);
+        for (const [id, d] of ctx.recrutamento) estado.recrutamento.set(id, d);
         for (const [uid, h] of ctx.historias) estado.historias.set(uid, h);
+        for (const [uid, a] of ctx.amigos) estado.amigos.set(uid, a);
+        for (const [id, d] of ctx.docsDeGuerra) estado.docsDeGuerra.set(id, d);
         for (const [id, a] of ctx.anuncios) (a ? estado.anuncios.set(id, a) : estado.anuncios.delete(id));
         for (const [chave, p] of ctx.precos) estado.precosDoMercado.set(chave, p);
         for (const [dia, l] of ctx.leiloes) estado.leiloes.set(dia, l);
@@ -373,6 +427,20 @@ export const repositorio: Repositorio = {
     );
     fila = execucao.catch(() => undefined);
     return execucao;
+  },
+
+  async lerDocDeGuerra(id: string) {
+    const d = estado.docsDeGuerra.get(id);
+    return d ? structuredClone(d) : null;
+  },
+
+  async listarDocsDeGuerra(filtro: FiltroDeGuerra) {
+    return listarGuerra(filtro);
+  },
+
+  async lerAmigos(uid: string) {
+    const a = estado.amigos.get(uid);
+    return a ? structuredClone(a) : amigosVazio();
   },
 
   async lerHistoria(uid: string) {
@@ -503,6 +571,20 @@ export const repositorio: Repositorio = {
       .slice(0, limite);
   },
 
+  async consultarEscada(marcoId: string, limite: number) {
+    return [...estado.personagens.values()]
+      .flatMap((c) => {
+        const em = c.eventos?.escada?.[marcoId];
+        return em ? [{ uid: c.uid, nome: c.nome, avatarId: c.avatarId, classeId: c.classeId, ...(c.cosmeticosEquipados?.skin ? { skinId: c.cosmeticosEquipados.skin } : {}), escondido: c.escondidoNoRanking === true, em }] : [];
+      })
+      .sort((a, b) => a.em.localeCompare(b.em))
+      .slice(0, limite);
+  },
+
+  async contarNaEscadaAntes(marcoId: string, em: string) {
+    return [...estado.personagens.values()].filter((c) => (c.eventos?.escada?.[marcoId] ?? '9') < em).length;
+  },
+
   async buscarPorPrefixo(prefixo: string, limite: number) {
     return [...estado.personagens.values()]
       .filter((c) => chaveDeBusca(c.nome).startsWith(prefixo))
@@ -543,6 +625,9 @@ export const repositorio: Repositorio = {
     estado.transacoes = estado.transacoes.filter((t) => t.uid !== uid);
     estado.sancoes.delete(uid);
     estado.revogacoes.delete(uid);
+    estado.historias.delete(uid);
+    estado.amigos.delete(uid);
+    for (const [id, d] of estado.docsDeGuerra) if (d.uid === uid) estado.docsDeGuerra.delete(id);
     for (const [k, e] of estado.chefeMundial) if (e.uid === uid) estado.chefeMundial.delete(k);
     for (const [k, e] of estado.pocoDoDia) if (e.uid === uid) estado.pocoDoDia.delete(k);
     for (const [id, a] of estado.anuncios) if (a.vendedorUid === uid) estado.anuncios.delete(id);
@@ -593,6 +678,10 @@ export const repositorio: Repositorio = {
 
   async listarMensagensGerais(desde: string, limite: number) {
     return [...estado.correioGeral.values()].filter((m) => m.criadaEm >= desde).sort((a, b) => b.criadaEm.localeCompare(a.criadaEm)).slice(0, limite).map((m) => structuredClone(m));
+  },
+
+  async listarCodigosDePresente(limite: number) {
+    return [...estado.codigosDePresente.values()].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).slice(0, limite).map((c) => structuredClone(c));
   },
 
   async gravarMensagemGeral(mensagem: MensagemGeral) {
@@ -715,9 +804,13 @@ export function resetCharacterStore(): void {
   estado.chefeMundial.clear();
   estado.pocoDoDia.clear();
   estado.correioGeral.clear();
+  estado.codigosDePresente.clear();
   estado.revisoes.clear();
   estado.cadastrosDaRede.clear();
+  estado.recrutamento.clear();
   estado.historias.clear();
+  estado.amigos.clear();
+  estado.docsDeGuerra.clear();
   estado.anuncios.clear();
   estado.precosDoMercado.clear();
   estado.leiloes.clear();

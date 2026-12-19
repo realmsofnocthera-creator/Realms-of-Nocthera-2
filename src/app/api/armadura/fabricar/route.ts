@@ -22,8 +22,8 @@ export async function POST(req: NextRequest) {
     if (limiteConta) return limiteConta;
 
     const body = await req.json().catch(() => ({}));
-    const { pecaId } = body ?? {};
-    const resposta = await fabricarArmadura(user.uid, pecaId);
+    const { pecaId, armaduraAnteriorId } = body ?? {};
+    const resposta = await fabricarArmadura(user.uid, pecaId, {}, armaduraAnteriorId);
 
     return NextResponse.json(
       { character: resposta.character, armadura: resposta.armadura, transaction: resposta.transaction },

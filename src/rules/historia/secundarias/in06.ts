@@ -26,7 +26,8 @@ const CONTRABANDISTA: CenaDaHistoria = {
       id: 'preco',
       pergunta: 'Como conseguir o livro?',
       opcoes: [
-        { id: 'a', texto: 'Pagar, com a ajuda de Piers.', condicao: { relacao: { npc: 'piers', minimo: 15 } }, efeitos: [{ tipo: 'relacao', npc: 'piers', n: 1 }], ir: 'pagar' },
+        // E3 da revisão de 19/12/2026: o limite era 15, acima do máximo possível (13); 12 é de quem ajudou Piers (proposta)
+        { id: 'a', texto: 'Pagar, com a ajuda de Piers.', condicao: { relacao: { npc: 'piers', minimo: 12 } }, efeitos: [{ tipo: 'relacao', npc: 'piers', n: 1 }], ir: 'pagar' },
         { id: 'b', texto: 'Aceitar o favor.', efeitos: [{ tipo: 'relacao', npc: 'contrabandista', n: 1 }], ir: 'favor' },
         { id: 'c', texto: 'Pegar o livro e sair.', efeitos: [{ tipo: 'relacao', npc: 'contrabandista', n: -2 }], ir: 'roubar' },
       ],

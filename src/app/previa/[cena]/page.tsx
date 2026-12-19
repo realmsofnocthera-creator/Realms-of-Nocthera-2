@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { Previa } from '@/components/previa/Previa';
 import { resolverCombate, type Combatente } from '@/game/combat';
 import { MONSTROS_CACADA } from '@/rules/cacada';
+import { monstroDoDragao } from '@/game/cacadaDosDragoes';
+import { ehDragao, ehEstrelaDoDragao } from '@/rules/cacadaDosDragoes';
 import { guardiaoDoLabirinto } from '@/game/labirinto';
 import { GUARDIAO } from '@/rules/labirinto';
 import { historiaDaPrevia } from '@/game/historia/roteiroDeTeste';
@@ -20,7 +22,10 @@ export default async function PaginaDePrevia({ params, searchParams }: { params:
   // a luta de verdade (o motor puro) de um herói de teste contra o monstro pedido: ?monstro=<id>, para ver a arte animada no combate
   // os Guardiões do Labirinto também: ?monstro=besta-das-raizes ou viuva-alada (a luta usa o mapa do Labirinto)
   const guardiao = (['normal', 'infernal'] as const).find((d) => GUARDIAO[d].id === opcoes.monstro);
-  const monstro = cena !== 'luta' ? undefined : guardiao ? guardiaoDoLabirinto(guardiao) : (CHEFES_DA_TORRE_INVERTIDA.some((m) => m.id === opcoes.monstro) ? montarMonstroDaTorreInvertida((CHEFES_DA_TORRE_INVERTIDA.findIndex((m) => m.id === opcoes.monstro) + 1) * 10) : MONSTROS_CACADA.find((m) => m.id === (opcoes.monstro ?? 'kragmoor')));
+  // os dragões: ?monstro=dragao&dragao=kaldrun|devorador-de-essencia&e=6..12
+  const estrelaDoDragao = Number(opcoes.e ?? 12);
+  const dragaoDaLuta = opcoes.monstro === 'dragao' && ehDragao(opcoes.dragao) && ehEstrelaDoDragao(estrelaDoDragao) ? monstroDoDragao(opcoes.dragao, estrelaDoDragao) : undefined;
+  const monstro = cena !== 'luta' ? undefined : dragaoDaLuta ? dragaoDaLuta : guardiao ? guardiaoDoLabirinto(guardiao) : (CHEFES_DA_TORRE_INVERTIDA.some((m) => m.id === opcoes.monstro) ? montarMonstroDaTorreInvertida((CHEFES_DA_TORRE_INVERTIDA.findIndex((m) => m.id === opcoes.monstro) + 1) * 10) : MONSTROS_CACADA.find((m) => m.id === (opcoes.monstro ?? 'kragmoor')));
   if (cena === 'luta' && !monstro) notFound();
   const heroiDeTeste: Combatente | null = monstro
     ? { nome: 'Aria', hp: 60000, hpMax: 60000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 50, atributos: { vigor: 300, sorte: 20, forca: 900, vitalidade: 300, arcano: 0, inteligencia: 0, agilidade: 60 },

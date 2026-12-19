@@ -24,7 +24,15 @@ export const COSMETICOS_DO_VIP: readonly ItemCosmetico[] = (
   ] as const
 ).map((v): ItemCosmetico => ({ id: `${v.tipo}-vip-${v.nivel}`, tipo: v.tipo, raridade: v.raridade, tema: 'VIP', nome: v.nome, precoCentavos: 0, aVenda: false, vipNivel: v.nivel }));
 
-export const COSMETICO_MAP: Readonly<Record<string, ItemCosmetico>> = Object.fromEntries([...ITENS_COSMETICOS, ...COSMETICOS_DO_VIP].map((i) => [i.id, i]));
+/**
+ * Os cosméticos de presente (19/12/2026): não se compram nem vêm do VIP; entram pelo Correio (código de presente, Mestre). A posse fica em `cosmeticos` da conta,
+ * como a dos comprados. Servem a qualquer classe. Nomes provisórios.
+ */
+export const COSMETICOS_DE_PRESENTE: readonly ItemCosmetico[] = [
+  { id: 'skin-beta-carrasco', tipo: 'skin', raridade: 'lendario', tema: 'Beta', nome: 'Carrasco Costurado', precoCentavos: 0, aVenda: false },
+];
+
+export const COSMETICO_MAP: Readonly<Record<string, ItemCosmetico>> = Object.fromEntries([...ITENS_COSMETICOS, ...COSMETICOS_DO_VIP, ...COSMETICOS_DE_PRESENTE].map((i) => [i.id, i]));
 
 interface FichaDeCosmeticos {
   cosmeticos?: readonly string[];

@@ -30,6 +30,9 @@ export interface EstadoDaHistoria {
   verbetes: string[];
   /** Os últimos códigos de conclusão (idempotência): repetir o pedido não aplica os efeitos de novo. */
   usos: { codigo: string; cena: string }[];
+  /** Novo Jogo+ (D11 da revisão de 19/12/2026): quantas campanhas o jogador já terminou e com que finais. */
+  campanhas: number;
+  finais: string[];
 }
 
 export class ErroDaHistoria extends Error {}
@@ -51,8 +54,18 @@ const EIXOS: readonly Eixo[] = ['laco', 'saber', 'fuga', 'poder'];
 const zeros = (): Record<Eixo, number> => ({ laco: 0, saber: 0, fuga: 0, poder: 0 });
 
 export function estadoInicialDaHistoria(): EstadoDaHistoria {
-  return { versao: 1, capitulo: 1, rota: null, flags: {}, relacoes: {}, tendencia: zeros(), tendenciaSecundaria: zeros(), apelidos: {}, mortos: [], vistas: [], verbetes: [], usos: [] };
+  return { versao: 1, capitulo: 1, rota: null, flags: {}, relacoes: {}, tendencia: zeros(), tendenciaSecundaria: zeros(), apelidos: {}, mortos: [], vistas: [], verbetes: [], usos: [], campanhas: 0, finais: [] };
 }
+
+/**
+ * Migração dos saves (C3 da revisão de 19/12/2026): quando o id de uma cena ou de uma flag mudar no conteúdo, o nome
+ * antigo entra aqui (antigo → novo), e quem já tinha o antigo guardado continua com a cena vista e a flag valendo.
+ * Sem isso, renomear uma cena deixaria o jogador vê-la de novo, e uma flag renomeada sumiria do save.
+ */
+export const CENAS_RENOMEADAS: Readonly<Record<string, string>> = {};
+export const FLAGS_RENOMEADAS: Readonly<Record<string, string>> = {};
+/** A versão atual do documento; uma versão futura ganha um passo de migração em `historiaDoDocumento`. */
+export const VERSAO_DA_HISTORIA = 1;
 
 const ehObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const numero = (v: unknown, min: number, max: number, padrao: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : padrao);
@@ -65,7 +78,8 @@ export function historiaDoDocumento(bruto: unknown): EstadoDaHistoria {
   e.capitulo = numero(bruto.capitulo, 1, 15, 1);
   e.rota = bruto.rota === 'A' || bruto.rota === 'B' ? bruto.rota : null;
   if (ehObjeto(bruto.flags)) {
-    for (const [id, v] of Object.entries(bruto.flags)) {
+    for (const [antigo, v] of Object.entries(bruto.flags)) {
+      const id = FLAGS_RENOMEADAS[antigo] ?? antigo;
       if (FLAGS_DA_HISTORIA_MAP[id] && (typeof v === 'boolean' || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)))) e.flags[id] = v;
     }
   }
@@ -85,15 +99,28 @@ export function historiaDoDocumento(bruto: unknown): EstadoDaHistoria {
     for (const [quem, nome] of Object.entries(bruto.apelidos)) if (typeof nome === 'string' && nome.length <= 60) e.apelidos[quem] = nome;
   }
   e.mortos = textos(bruto.mortos, 100).filter((id) => NPCS_DA_HISTORIA_MAP[id]);
-  e.vistas = textos(bruto.vistas, 2000);
+  e.vistas = [...new Set(textos(bruto.vistas, 2000).map((id) => CENAS_RENOMEADAS[id] ?? id))];
   e.verbetes = textos(bruto.verbetes, 500);
   if (Array.isArray(bruto.usos)) {
     e.usos = bruto.usos
       .filter((u): u is { codigo: string; cena: string } => ehObjeto(u) && typeof u.codigo === 'string' && typeof u.cena === 'string')
-      .map((u) => ({ codigo: u.codigo, cena: u.cena }))
+      .map((u) => ({ codigo: u.codigo, cena: CENAS_RENOMEADAS[u.cena] ?? u.cena }))
       .slice(-MAXIMO_DE_USOS_GUARDADOS);
   }
+  e.campanhas = numero(bruto.campanhas, 0, 999, 0);
+  e.finais = textos(bruto.finais, 50);
   return e;
+}
+
+/** Novo Jogo+: a história volta ao começo, mas os verbetes e a conta das campanhas e dos finais ficam (D11). */
+export function recomecoDaHistoria(estado: EstadoDaHistoria): EstadoDaHistoria {
+  const final = typeof estado.flags.final === 'string' ? estado.flags.final : undefined;
+  return {
+    ...estadoInicialDaHistoria(),
+    verbetes: [...estado.verbetes],
+    campanhas: estado.campanhas + 1,
+    finais: final ? [...estado.finais, final] : [...estado.finais],
+  };
 }
 
 export function valorDaRelacao(estado: EstadoDaHistoria, npc: string): number {
@@ -111,7 +138,8 @@ export function apelidoDoGuardiao(estado: EstadoDaHistoria, npc: string): string
 
 function compararFlag(valor: ValorDeFlag | undefined, f: NonNullable<Condicao['flag']>): boolean {
   if (f.igual !== undefined) return valor === f.igual || (f.igual === false && valor === undefined);
-  if (valor === undefined || valor === false) return false;
+  // sem limite, 0 conta como "sem a flag" (o mesmo que `semFlag`, E16 da revisão de 19/12/2026)
+  if (valor === undefined || valor === false || (valor === 0 && f.minimo === undefined)) return false;
   if (f.minimo !== undefined && !(typeof valor === 'number' && valor >= f.minimo)) return false;
   if (f.maximo !== undefined && !(typeof valor === 'number' && valor <= f.maximo)) return false;
   return true;
@@ -191,7 +219,7 @@ export function aplicarEfeito(estado: EstadoDaHistoria, ef: Efeito, origem: 'pri
       break;
     case 'tendencia':
       if (origem === 'secundaria') {
-        e.tendenciaSecundaria[ef.eixo] = Math.min(TETO_DA_TENDENCIA_SECUNDARIA, e.tendenciaSecundaria[ef.eixo] + ef.n);
+        e.tendenciaSecundaria[ef.eixo] = Math.max(0, Math.min(TETO_DA_TENDENCIA_SECUNDARIA, e.tendenciaSecundaria[ef.eixo] + ef.n));
       } else {
         e.tendencia[ef.eixo] = Math.max(0, e.tendencia[ef.eixo] + ef.n);
       }

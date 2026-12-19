@@ -64,7 +64,7 @@ export const ROTEIRO_B5: [string, RespostaDaCena[]][] = [
 ];
 
 export const ROTEIRO_A6: [string, RespostaDaCena[]][] = [
-  ['c06-a-viagem', []],
+  ['c06-a-viagem', ['a']],
   ['c06-a-ferida', []],
   ['c06-acampamento', ['a']],
   ['c06-wren', ['a']],
@@ -74,7 +74,7 @@ export const ROTEIRO_A6: [string, RespostaDaCena[]][] = [
 ];
 export const ROTEIRO_B6: [string, RespostaDaCena[]][] = [
   ['c06-b-namar', []],
-  ['c06-b-volta', []],
+  ['c06-b-volta', ['b']],
   ['c06-b-reencontro', []],
   ['c06-acampamento', ['b']],
   ['c06-wren', ['b']],
@@ -377,13 +377,13 @@ export function respostasDoTexto(t: string | undefined): RespostaDaCena[] {
 
 export interface HistoriaDaPrevia {
   visao: VisaoDaHistoria;
-  tela: { tipo: 'continente' } | { tipo: 'regiao'; regiao: string } | { tipo: 'local'; local: string } | { tipo: 'diario'; de: { tipo: 'continente' } } | { tipo: 'cena'; local: string; cena: { cena: { id: string; titulo: string; fundo: string; capitulo: string }; passos: ReturnType<typeof executarCena>['passos']; pendente: boolean; fim: boolean }; respostas: RespostaDaCena[] };
+  tela: { tipo: 'continente' } | { tipo: 'fim' } | { tipo: 'regiao'; regiao: string } | { tipo: 'local'; local: string } | { tipo: 'diario'; de: { tipo: 'continente' } } | { tipo: 'cena'; local: string; cena: { cena: { id: string; titulo: string; fundo: string; capitulo: string; ponto: string }; passos: ReturnType<typeof executarCena>['passos']; pendente: boolean; fim: boolean }; respostas: RespostaDaCena[] };
   passo?: number;
   resumo?: { titulo: string; lembram: string[]; capituloNovo?: { romano: string; titulo: string } };
 }
 
 /**
- * A prévia: ?tela=continente|regiao|local|diario|cena|resumo&ate=N&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N
+ * A prévia: ?tela=continente|regiao|local|diario|fim|cena|resumo&ate=N&rota=a|b&local=<id>&cena=<id>&r=<respostas>&passo=N
  * &sec=<cenas de missão jogadas depois do roteiro, separadas por vírgula>
  */
 export function historiaDaPrevia(o: Record<string, string | undefined>): HistoriaDaPrevia {
@@ -393,6 +393,7 @@ export function historiaDaPrevia(o: Record<string, string | undefined>): Histori
   if (tela === 'regiao') return { visao, tela: { tipo: 'regiao', regiao: o.regiao ?? 'sul' } };
   if (tela === 'local') return { visao, tela: { tipo: 'local', local: o.local ?? 'estacao-velaria' } };
   if (tela === 'diario') return { visao, tela: { tipo: 'diario', de: { tipo: 'continente' } } };
+  if (tela === 'fim') return { visao, tela: { tipo: 'fim' } };
   if (tela === 'resumo') return { visao, tela: { tipo: 'local', local: o.local ?? 'estacao-velaria' }, resumo: { titulo: 'O que aconteceu em Velária', lembram: [], capituloNovo: { romano: romano(4), titulo: 'Conselho das Coroas' } } };
   if (tela === 'cena') {
     const c = CENAS_DA_HISTORIA_MAP[o.cena ?? 'c04-e4-wren'];
@@ -400,7 +401,7 @@ export function historiaDaPrevia(o: Record<string, string | undefined>): Histori
     const r = executarCena(c, estado, respostas);
     return {
       visao,
-      tela: { tipo: 'cena', local: o.local ?? 'estacao-velaria', cena: { cena: { id: c.id, titulo: c.titulo, fundo: c.fundo, capitulo: `Capítulo ${romano(c.capitulo)}` }, passos: r.passos, pendente: r.pendente, fim: r.fim }, respostas },
+      tela: { tipo: 'cena', local: o.local ?? 'estacao-velaria', cena: { cena: { id: c.id, titulo: c.titulo, fundo: c.fundo, capitulo: `Capítulo ${romano(c.capitulo)}`, ponto: c.ponto }, passos: r.passos, pendente: r.pendente, fim: r.fim }, respostas },
       passo: o.passo !== undefined ? Number(o.passo) : r.passos.length - 1,
     };
   }

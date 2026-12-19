@@ -23,6 +23,18 @@ export function capituloDaHistoria(n: number): CapituloDaHistoria {
   return CAPITULOS_DA_HISTORIA[Math.min(CAPITULOS_DA_HISTORIA.length, Math.max(1, Math.floor(n))) - 1];
 }
 
+/**
+ * O nome das rotas na tela (D17 da revisão de 19/12/2026, proposta a confirmar): o jogador lê um nome da história,
+ * nunca "Rota A / Rota B". A Rota A vai ao Conselho em Eldervar; a B fica com Godric e Edran no campo.
+ */
+export const NOME_DA_ROTA: Readonly<Record<'A' | 'B', string>> = { A: 'O caminho do Conselho', B: 'O caminho do campo' };
+
+/** O rótulo do capítulo no topo: o Cap. I é o prólogo (o resumo do Ato I), e a rota aparece pelo nome. */
+export function rotuloDoCapitulo(n: number, rota: 'A' | 'B' | null): string {
+  const base = n <= 1 ? 'Prólogo' : `Capítulo ${romano(n)}`;
+  return rota ? `${base} · ${NOME_DA_ROTA[rota]}` : base;
+}
+
 /** Algarismo romano do capítulo (I a XV). */
 export function romano(n: number): string {
   const tabela: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];

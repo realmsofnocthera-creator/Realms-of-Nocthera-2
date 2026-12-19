@@ -152,6 +152,8 @@ export interface GuildaDocumento {
   incursao?: IncursaoDaGuilda;
   /** Pesquisa (nível Respeitada): o nível e as doações de cada ramo. */
   pesquisa?: PesquisaDaGuilda;
+  /** Guerras de guilda: o Território que a guilda domina (o bônus dele vale no lugar da Pesquisa quando for maior). */
+  territorio?: string;
 }
 
 /** O que qualquer jogador vê de uma guilda (lista, busca, página da guilda). */
@@ -228,5 +230,6 @@ export function guildaDoDocumento(id: string, bruto: unknown): GuildaDocumento |
   return { id, nome: d.nome, nomeBusca: chaveDoNomeDaGuilda(d.nome), descricao: texto(d.descricao), criadaEm: texto(d.criadaEm), membros, convites, pedidos, quantidadeMembros: membros.length, xp: typeof d.xp === 'number' && Number.isFinite(d.xp) && d.xp > 0 ? Math.floor(d.xp) : 0,
     ...(incursaoDoDocumento(d.incursao) ? { incursao: incursaoDoDocumento(d.incursao) } : {}),
     ...(Object.keys(pesquisaDoDocumento(d.pesquisa)).length ? { pesquisa: pesquisaDoDocumento(d.pesquisa) } : {}),
+    ...(typeof d.territorio === 'string' && d.territorio && d.territorio.length <= 40 ? { territorio: d.territorio } : {}),
   };
 }

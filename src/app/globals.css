@@ -557,7 +557,8 @@
 .papel-escolha:not(:disabled):hover { transform: translateY(-1px); }
 .papel-escolha:not(:disabled):active { transform: translate(1px, 2px); box-shadow: var(--corte), 1px 1px 1px rgb(20 12 6 / .5); }
 .papel-escolha:focus-visible, .papel-botao:focus-visible, .papel-disco:focus-visible { outline: 2px dashed var(--nucleo); outline-offset: 3px; }
-.papel-escolha.trancada { opacity: .55; box-shadow: 0 0 0 1px rgb(61 38 23 / .5); transform: none; }
+/* opção trancada: papel cinzento e opaco (legível sobre qualquer arte), sem sombra de recorte */
+.papel-escolha.trancada { background: var(--fibra), linear-gradient(170deg, #cfc6b2, #bdb39d); color: #4a3d30; box-shadow: 0 0 0 1px rgb(61 38 23 / .6), 1px 2px 0 #8f8570; transform: none; }
 .papel-escolha.escolhida { background: var(--fibra), #d4bd8e; box-shadow: var(--corte), 1px 1px 1px rgb(20 12 6 / .5); transform: translate(1px, 2px); }
 .papel-botao {
   font-family: var(--font-cinzel); font-weight: 700; letter-spacing: .08em;
@@ -591,4 +592,36 @@
   background: var(--fibra), var(--folha); border-radius: 2px 3px 2px 4px;
   box-shadow: 0 0 0 1px rgb(61 38 23 / .8), 1px 2px 2px rgb(10 6 3 / .5);
 }
-@media (prefers-reduced-motion: reduce) { .papel-escolha, .papel-botao, .papel-disco { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .papel-escolha, .papel-botao, .papel-disco { transition: none; } .animate-pulse { animation: none; } }
+
+/* Configurações > "Reduzir movimento": para animações e transições do jogo (vídeos de efeito checam a mesma escolha no código). */
+html[data-reduzir-movimento] *,
+html[data-reduzir-movimento] *::before,
+html[data-reduzir-movimento] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Botão da Temporada no Hub: a folha de 12 quadros (largura 1200%) anda um quadro a cada 100 ms; o laço dura 1,2 s. */
+@keyframes folha-temporada {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+.botao-temporada-folha {
+  animation: folha-temporada 1.2s steps(12, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .botao-temporada-folha { animation: none; }
+}
+
+/* Hub da Temporada: os pontos do cenário respiram devagar (o "Reduzir movimento" desliga). */
+@keyframes respira-ponto {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 199, 105, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(243, 199, 105, 0); }
+}
+.ponto-temporada { animation: respira-ponto 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ponto-temporada { animation: none; }
+}

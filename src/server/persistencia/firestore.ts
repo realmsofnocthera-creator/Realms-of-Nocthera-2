@@ -1,6 +1,6 @@
 import { cosmeticosDoDocumento, equipadosDoDocumento, possuidosDaConta } from '@/rules/cosmeticos';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firestore';
+import { FieldPath, type DocumentData, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { AVATARES_DISPONIVEIS, getAvatarById } from '@/rules/avatars';
 import { entradaDaArenaDoDocumento, LUTAS_GUARDADAS, semanasNaArenaDoDocumento, type EntradaDaArena, type ModoDaArena, type ReplayDaArena } from '@/rules/arena';
 import { bausDeEscolhaDoDocumento } from '@/rules/arenaRanqueada';
@@ -45,6 +45,9 @@ import { revisaoDoDocumento, ritmoDoDocumento, type EntradaDeRevisao } from '@/r
 import { anuncioDoDocumento, type AnuncioDoMercado } from '@/rules/mercado';
 import { leilaoDoDocumento, type LeilaoDoDia } from '@/rules/leilao';
 import { ELEMENTOS, type Elemento } from '@/rules/elements';
+import { codigoDoDocumento, type CodigoDePresente } from '@/rules/codigosDePresente';
+import { amigosDoDocumento, type AmigosDoJogador } from '@/rules/amigos';
+import type { DocDeGuerra, FiltroDeGuerra } from '@/rules/guerraDeGuilda';
 import { correioGeralDoDocumento, mensagemDoDocumento, mensagensDoDocumento, type MensagemGeral } from '@/rules/correio';
 import { entradaDoPocoDoDocumento, participacoesDoPocoDoDocumento, type EntradaDoPoco } from '@/rules/pocoRanking';
 import { entradaMundialDoDocumento, participacoesMundiaisDoDocumento, type EntradaDoChefeMundial } from '@/rules/chefeMundial';
@@ -426,6 +429,10 @@ export function personagemDoFirestore(uid: string, data: DocumentData): Characte
     ...(data.labirinto && typeof data.labirinto === 'object' && typeof (data.labirinto as Record<string, unknown>).dia === 'string'
       ? { labirinto: data.labirinto as NonNullable<CharacterDocument['labirinto']> }
       : {}),
+    ...(data.dragoes && typeof data.dragoes === 'object' && typeof (data.dragoes as Record<string, unknown>).dia === 'string'
+      ? { dragoes: data.dragoes as NonNullable<CharacterDocument['dragoes']> }
+      : {}),
+    ...(data.eventos && typeof data.eventos === 'object' && !Array.isArray(data.eventos) ? { eventos: data.eventos as NonNullable<CharacterDocument['eventos']> } : {}),
     ...(data.poco && typeof data.poco === 'object' && typeof (data.poco as Record<string, unknown>).dia === 'string'
       ? { poco: data.poco as NonNullable<CharacterDocument['poco']> }
       : {}),
@@ -554,6 +561,8 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     cacadaChavesVencidas: char.cacadaChavesVencidas ?? [],
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),
     ...(char.labirinto ? { labirinto: char.labirinto } : {}),
+    ...(char.dragoes ? { dragoes: char.dragoes } : {}),
+    ...(char.eventos ? { eventos: char.eventos } : {}),
     ...(char.poco ? { poco: char.poco } : {}),
     ...(char.runas ? { runas: char.runas } : {}),
     ...(char.batalhaSangrentaVencidas ? { batalhaSangrentaVencidas: char.batalhaSangrentaVencidas } : {}),
@@ -690,7 +699,10 @@ class ContextoFirestore implements ContextoTransacao {
   /** Como cada personagem estava no banco antes desta transação (para fechar o extrato, 6.5-3). */
   private lidos = new Map<string, CharacterDocument | null>();
   private cadastrosDaRede = new Map<string, CadastrosDaRede>();
+  private recrutamento = new Map<string, Record<string, unknown>>();
   private historias = new Map<string, EstadoDaHistoria>();
+  private amigos = new Map<string, AmigosDoJogador>();
+  private docsDeGuerra = new Map<string, DocDeGuerra>();
   /** null = apagar. */
   private anuncios = new Map<string, AnuncioDoMercado | null>();
   private precos = new Map<string, number[]>();
@@ -708,6 +720,7 @@ class ContextoFirestore implements ContextoTransacao {
   private chefeSemanal = new Map<string, EntradaDoChefeSemanal>();
   private chefeMundial = new Map<string, EntradaDoChefeMundial>();
   private pocoDoDia = new Map<string, EntradaDoPoco>();
+  private codigosDePresente = new Map<string, CodigoDePresente>();
   /** null = apagar. */
   private partys = new Map<string, PartyDocumento | null>();
 
@@ -791,6 +804,17 @@ class ContextoFirestore implements ContextoTransacao {
     return snap.exists ? mensagemDoDocumento(snap.data()) : null;
   }
 
+  async lerCodigoDePresente(codigo: string): Promise<CodigoDePresente | null> {
+    const pendente = this.codigosDePresente.get(codigo);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('codigosDePresente').doc(codigo));
+    return snap.exists ? codigoDoDocumento(snap.data()) : null;
+  }
+
+  gravarCodigoDePresente(c: CodigoDePresente): void {
+    this.codigosDePresente.set(c.codigo, structuredClone(c));
+  }
+
   async lerCadastrosDaRede(marca: string): Promise<CadastrosDaRede | null> {
     const pendente = this.cadastrosDaRede.get(marca);
     if (pendente) return structuredClone(pendente);
@@ -798,11 +822,52 @@ class ContextoFirestore implements ContextoTransacao {
     return snap.exists ? cadastrosDaRedeDoDocumento(marca, snap.data()) : null;
   }
 
+  async lerRecrutamento(id: string): Promise<Record<string, unknown> | null> {
+    const pendente = this.recrutamento.get(id);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('recrutamento').doc(id));
+    return snap.exists ? (snap.data() as Record<string, unknown>) : null;
+  }
+
+  gravarRecrutamento(id: string, dados: Record<string, unknown>): void {
+    this.recrutamento.set(id, structuredClone(dados));
+  }
+
   async lerHistoria(uid: string): Promise<EstadoDaHistoria> {
     const pendente = this.historias.get(uid);
     if (pendente) return structuredClone(pendente);
     const snap = await this.tx.get(this.db.collection('historias').doc(uid));
     return historiaDoDocumento(snap.exists ? snap.data() : undefined);
+  }
+
+  async lerAmigos(uid: string): Promise<AmigosDoJogador> {
+    const pendente = this.amigos.get(uid);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('amigos').doc(uid));
+    return amigosDoDocumento(snap.exists ? snap.data() : undefined);
+  }
+
+  gravarAmigos(uid: string, amigos: AmigosDoJogador): void {
+    this.amigos.set(uid, structuredClone(amigos));
+  }
+
+  async lerDocDeGuerra(id: string): Promise<DocDeGuerra | null> {
+    const pendente = this.docsDeGuerra.get(id);
+    if (pendente) return structuredClone(pendente);
+    const snap = await this.tx.get(this.db.collection('guerras').doc(id));
+    return snap.exists ? (snap.data() as DocDeGuerra) : null;
+  }
+
+  gravarDocDeGuerra(id: string, dados: DocDeGuerra): void {
+    this.docsDeGuerra.set(id, structuredClone(dados));
+  }
+
+  /** Lê os documentos já gravados que batem com o filtro (igualdades; não vê o que esta transação ainda vai gravar). */
+  async listarDocsDeGuerra(filtro: FiltroDeGuerra): Promise<DocDeGuerra[]> {
+    let q: FirebaseFirestore.Query = this.db.collection('guerras');
+    for (const [campo, valor] of Object.entries(filtro)) q = q.where(campo, '==', valor);
+    const snap = await this.tx.get(q);
+    return snap.docs.map((d) => d.data() as DocDeGuerra);
   }
 
   gravarHistoria(uid: string, estado: EstadoDaHistoria): void {
@@ -947,6 +1012,10 @@ class ContextoFirestore implements ContextoTransacao {
     const revisoes = observarJogadores(operacao, this.lidos, this.personagens, extrato.transacoes, extrato.divergencias);
     for (const r of revisoes) this.tx.set(this.db.collection('revisao').doc(r.id), semUndefined(r));
     for (const [uid, h] of this.historias) this.tx.set(this.db.collection('historias').doc(uid), semUndefined(h));
+    for (const [uid, a] of this.amigos) this.tx.set(this.db.collection('amigos').doc(uid), semUndefined(a));
+    for (const [id, d] of this.docsDeGuerra) this.tx.set(this.db.collection('guerras').doc(id), semUndefined(d));
+    for (const c of this.codigosDePresente.values()) this.tx.set(this.db.collection('codigosDePresente').doc(c.codigo), semUndefined(c));
+    for (const [id, d] of this.recrutamento) this.tx.set(this.db.collection('recrutamento').doc(id), semUndefined(d));
     for (const c of this.cadastrosDaRede.values()) this.tx.set(this.db.collection('cadastrosDaRede').doc(c.marca), { contas: c.contas });
     for (const [id, a] of this.anuncios) {
       const ref = this.db.collection('mercado').doc(id);
@@ -1077,6 +1146,29 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
       });
     },
 
+    async lerDocDeGuerra(id: string) {
+      return lerComRetry(`lerDocDeGuerra:${id}`, async () => {
+        const snap = await db.collection('guerras').doc(id).get();
+        return snap.exists ? (snap.data() as DocDeGuerra) : null;
+      });
+    },
+
+    async listarDocsDeGuerra(filtro: FiltroDeGuerra) {
+      return lerComRetry(`listarDocsDeGuerra:${JSON.stringify(filtro)}`, async () => {
+        let q: FirebaseFirestore.Query = db.collection('guerras');
+        for (const [campo, valor] of Object.entries(filtro)) q = q.where(campo, '==', valor);
+        const snap = await q.get();
+        return snap.docs.map((d) => d.data() as DocDeGuerra);
+      });
+    },
+
+    async lerAmigos(uid: string) {
+      return lerComRetry(`lerAmigos:${uid}`, async () => {
+        const snap = await db.collection('amigos').doc(uid).get();
+        return amigosDoDocumento(snap.exists ? snap.data() : undefined);
+      });
+    },
+
     async lerPersonagem(uid: string) {
       return lerComRetry(`lerPersonagem:${uid}`, async () => {
         const snap = await db.collection('characters').doc(uid).get();
@@ -1166,6 +1258,13 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
       return lerComRetry('listarMensagensGerais', async () => {
         const snap = await db.collection('correioGeral').where('criadaEm', '>=', desde).orderBy('criadaEm', 'desc').limit(limite).get();
         return snap.docs.flatMap((d) => mensagemDoDocumento(d.data()) ?? []);
+      });
+    },
+
+    async listarCodigosDePresente(limite: number) {
+      return lerComRetry('listarCodigosDePresente', async () => {
+        const snap = await db.collection('codigosDePresente').orderBy('criadoEm', 'desc').limit(limite).get();
+        return snap.docs.flatMap((d) => codigoDoDocumento(d.data()) ?? []);
       });
     },
 
@@ -1300,6 +1399,27 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
           const r = resumoPublicoDoDocumento(d.data(), campo, d.id);
           return r ? [r] : [];
         });
+      });
+    },
+
+    async consultarEscada(marcoId: string, limite: number) {
+      const caminho = new FieldPath('eventos', 'escada', marcoId);
+      return lerComRetry(`consultarEscada:${marcoId}`, async () => {
+        const snap = await db.collection('characters').orderBy(caminho).limit(limite).select(...CAMPOS_DO_RESUMO_PUBLICO, 'cosmeticosEquipados', caminho).get();
+        return snap.docs.flatMap((d) => {
+          const data = d.data();
+          const em = (data.eventos as { escada?: Record<string, unknown> } | undefined)?.escada?.[marcoId];
+          if (typeof data.nome !== 'string' || !data.nome || typeof em !== 'string') return [];
+          const skin = (data.cosmeticosEquipados as { skin?: unknown } | undefined)?.skin;
+          return [{ uid: d.id, nome: data.nome, avatarId: texto(data.avatarId), classeId: texto(data.classeId), ...(typeof skin === 'string' && skin ? { skinId: skin } : {}), escondido: data.escondidoNoRanking === true, em }];
+        });
+      });
+    },
+
+    async contarNaEscadaAntes(marcoId: string, em: string) {
+      return lerComRetry(`contarNaEscadaAntes:${marcoId}`, async () => {
+        const snap = await db.collection('characters').where(new FieldPath('eventos', 'escada', marcoId), '<', em).count().get();
+        return snap.data().count;
       });
     },
 
@@ -1563,7 +1683,7 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
 
     async excluirDadosDoJogador(uid: string, chaveNome: string | null) {
       await gravarSimples(`excluirDadosDoJogador:${uid}`, async () => {
-        const refs = [db.collection('characters').doc(uid), db.collection('sancoes').doc(uid), db.collection('revogacoes').doc(uid)];
+        const refs = [db.collection('characters').doc(uid), db.collection('sancoes').doc(uid), db.collection('revogacoes').doc(uid), db.collection('historias').doc(uid), db.collection('amigos').doc(uid)];
         // O nome do jogador no ranking do Chefe Mundial (os dias em que ele lutou)
         const personagem = await db.collection('characters').doc(uid).get();
         for (const p of participacoesMundiaisDoDocumento(personagem.data()?.chefeMundial) ?? [])
@@ -1584,6 +1704,9 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
         }
         const transacoes = await db.collection('transactions').where('uid', '==', uid).get();
         refs.push(...transacoes.docs.map((d) => d.ref));
+        // As fichas congeladas dele nas Guerras de guilda
+        const fichasDeGuerra = await db.collection('guerras').where('uid', '==', uid).get();
+        refs.push(...fichasDeGuerra.docs.map((d) => d.ref));
         // lotes de 400 (o limite do Firestore é 500 por lote)
         for (let i = 0; i < refs.length; i += 400) {
           const lote = db.batch();

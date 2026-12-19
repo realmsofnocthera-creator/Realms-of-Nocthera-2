@@ -42,6 +42,7 @@ import imgIcDanoMagico from './images/forja/icones/danoMagico.webp';
 import imgIcBilhete from './images/forja/icones/bilhete.webp';
 import imgIcOrbe from './images/forja/icones/orbe.webp';
 import type { CategoriaArma } from '@/rules/armas';
+import { MATERIAIS_DOS_DRAGOES } from '@/rules/cacadaDosDragoes';
 
 /** A arte de cada categoria de arma (espada grande, katana, lança, espada e escudo, grimório e cajado). */
 export const ICONE_DA_CATEGORIA: Readonly<Record<CategoriaArma, string>> = {
@@ -87,6 +88,8 @@ export const GLIFO_DE_MATERIAL: Readonly<Record<GlifoDeMaterial, string>> = {
 
 /** Qual glifo cada material de mundo usa (proposta, a confirmar com o Yuri). */
 const GLIFO_DO_MUNDO: Readonly<Record<string, GlifoDeMaterial>> = {
+  // os 42 materiais dos Dragões (Temporada 0): os mesmos glifos, a cor da raridade decide o resto (decidido pelo Yuri em 19/12/2026)
+  ...Object.fromEntries(MATERIAIS_DOS_DRAGOES.map((m) => [m.id, m.glifo])),
   'mundo-osso-bruto': 'osso', 'mundo-osso-reforcado': 'osso', 'mundo-osso-ancestral': 'osso', 'mundo-osso-de-colosso': 'osso', 'mundo-osso-de-dragao-anciao': 'osso',
   'mundo-presa-gasta': 'presa', 'mundo-presa-dentada': 'presa', 'mundo-presa-draconica': 'presa',
   'mundo-chifre-de-dragao': 'chifre', 'mundo-chifre-do-soberano': 'chifre',

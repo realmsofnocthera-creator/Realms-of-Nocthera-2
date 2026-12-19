@@ -7,6 +7,7 @@ import { cartaDoGuerreiro, GUERREIRO_UI, INTRO_DO_GUERREIRO, MOLDURAS_DO_PAINEL,
 import { TIPO_AV1, TIPO_H264 } from '@/assets/mapasDaCacada';
 import type { DificuldadeGuerreiroTela } from '@/lib/guerreiroTela';
 import { TEXTOS_DO_GUERREIRO as T } from '@/rules/textosDoGuerreiro';
+import { reduzirMovimento } from '@/lib/movimento';
 
 const ROMANO = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const OURO = '#E6C775';
@@ -44,7 +45,7 @@ export function MesaDoGuerreiro({ dificuldades, selecionada, onSelecionar, onEnf
     } catch {
       vista = false;
     }
-    const reduzir = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = reduzirMovimento();
     setIntro(vista || reduzir ? 'fim' : 'tocando');
   }, []);
   const terminarIntro = () => {

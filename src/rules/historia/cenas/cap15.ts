@@ -69,7 +69,7 @@ const GOLPE: CenaDaHistoria = {
     },
 
     // ---- Laço: chamar pelos nomes (devolver) ----
-    { rotulo: 'laco', tipo: 'luta', id: 'ultimo-golpe', inimigo: 'devorador-ferido', texto: 'O Devorador avança para calar quem chama. Alguém precisa segurá-lo enquanto os nomes são ditos.' },
+    { rotulo: 'laco', tipo: 'luta', id: 'ultimo-golpe', inimigo: 'devorador-ferido', texto: 'O Devorador avança para calar quem chama. Alguém precisa segurá-lo enquanto os nomes são ditos.', vitoria: 'Você o segura. Ele pesa como uma montanha inteira, e você o segura.', derrota: 'Ele te arrasta pela neve, mas não chega a quem chama: as vozes ficam mais altas do que ele.' },
     { tipo: 'fala', quem: 'guardiao', expressao: 'choro', texto: 'Wren.' },
     { tipo: 'narracao', texto: 'Os chamados libertos dizem os seus mortos. A caravana repete. Um nome puxa outro, e outro.' },
     { tipo: 'ramo', casos: [{ condicao: P4, ir: 'laco-c' }, { condicao: P3, ir: 'laco-b' }], senao: 'laco-a' },
@@ -115,7 +115,7 @@ const GOLPE: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
 
     // ---- Saber: capturar a essência (reter) ----
-    { rotulo: 'saber', tipo: 'luta', id: 'ultimo-golpe', inimigo: 'devorador-ferido', texto: 'O Devorador se debate contra a resina. Alguém precisa mantê-lo parado.' },
+    { rotulo: 'saber', tipo: 'luta', id: 'ultimo-golpe', inimigo: 'devorador-ferido', texto: 'O Devorador se debate contra a resina. Alguém precisa mantê-lo parado.', vitoria: 'Você o prende pelo pescoço contra o gelo. Ele para.', derrota: 'Ele se solta e te joga longe, mas a resina já está nas patas dele.' },
     { tipo: 'narracao', texto: 'Godric e Nerys derramam a resina. O gelo sobe pelas patas dele, depois pelo peito, até os rostos. Um relicário de gelo e resina, do tamanho de uma casa.' },
     { tipo: 'ramo', casos: [{ condicao: P4, ir: 'saber-c' }, { condicao: P3, ir: 'saber-b' }], senao: 'saber-a' },
     { rotulo: 'saber-a', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'final_variante', valor: 'a' }, { tipo: 'flag', id: 'relicario', valor: 'fragil' }] },
@@ -132,7 +132,7 @@ const GOLPE: CenaDaHistoria = {
 
     // ---- Fuga: partir (abandonar) ----
     { rotulo: 'fuga', tipo: 'narracao', texto: 'Você dá as costas ao Anel. Atrás de você, os vigias descem dos pilares todos de uma vez.' },
-    { tipo: 'luta', id: 'descida', inimigo: 'chamado-esvaziado', texto: 'Na descida, um chamado que ninguém acordou barra a trilha.' },
+    { tipo: 'luta', id: 'descida', inimigo: 'chamado-esvaziado', texto: 'Na descida, um chamado que ninguém acordou barra a trilha.', vitoria: 'Você abre a trilha. Ninguém olha para trás.', derrota: 'Ele te derruba na encosta. Uma mão te puxa pelo braço, e vocês descem correndo, deixando-o para trás.' },
     { tipo: 'ramo', casos: [{ condicao: LYSENNE_E_CAELITH, ir: 'fuga-lysenne' }], senao: 'fuga-edran' },
     { rotulo: 'fuga-lysenne', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'partiu_com', valor: 'lysenne' }] },
     { tipo: 'narracao', texto: 'Lysenne e Caelith seguem com você para a costa. Ninguém fala até o mar aparecer.' },
@@ -153,7 +153,7 @@ const GOLPE: CenaDaHistoria = {
     { tipo: 'ir', ir: 'fim' },
 
     // ---- Poder: o fogo (impor); a variante é o patrocinador ----
-    { rotulo: 'poder', tipo: 'luta', id: 'ultimo-golpe', inimigo: 'devorador-ferido', texto: 'O fogo branco na sua mão. O Devorador, de frente.' },
+    { rotulo: 'poder', tipo: 'luta', id: 'ultimo-golpe', inimigo: 'devorador-ferido', texto: 'O fogo branco na sua mão. O Devorador, de frente.', vitoria: 'Você não erra.', derrota: 'Ele quase te arranca o braço. Você golpeia mesmo assim, com o fogo escorrendo dos dedos.' },
     { tipo: 'narracao', texto: 'O golpe entra até o fundo. O fogo da Igreja corre por dentro da resina, e a essência sobe por ele como água por um cano.' },
     {
       tipo: 'ramo',
@@ -181,7 +181,7 @@ const GOLPE: CenaDaHistoria = {
     // ---- Poder por omissão: a Igreja mata o dragão sem o Guardião ----
     { rotulo: 'omissao', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'final_variante', valor: 'a' }, { tipo: 'flag', id: 'patrocinador', valor: 'omissao' }] },
     { tipo: 'narracao', texto: 'Ninguém espera por você. Os clérigos passam pelos dois lados, com as tochas brancas.' },
-    { tipo: 'luta', id: 'descida', inimigo: 'chamado-esvaziado', texto: 'Um chamado se vira para você no meio da fumaça. É tudo o que te deixam fazer.' },
+    { tipo: 'luta', id: 'descida', inimigo: 'chamado-esvaziado', texto: 'Um chamado se vira para você no meio da fumaça. É tudo o que te deixam fazer.', vitoria: 'Ele cai. Ninguém percebe.', derrota: 'Ele te derruba na fumaça. Ninguém percebe isso também.' },
     { tipo: 'narracao', texto: 'Quando você se levanta, a Igreja já matou o dragão. A essência foi para um relicário solar. Ninguém pergunta o que você acha.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'selo', valor: 'aberta' }] },
 

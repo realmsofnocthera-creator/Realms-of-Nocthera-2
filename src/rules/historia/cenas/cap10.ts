@@ -81,7 +81,7 @@ const VESPERA: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Atrás dele, um clérigo jovem escuta tudo, pálido, o turíbulo apagado nas mãos. Irmão Teodor. Ele abaixa os olhos quando você o encara.' },
     { tipo: 'ir', ir: 'noite' },
     { rotulo: 'emboscar', tipo: 'narracao', texto: 'Na curva da estrada, antes da ponte de madeira, você espera no escuro.' },
-    { tipo: 'luta', id: 'emboscada', inimigo: 'soldado-da-vanguarda', texto: 'Os batedores da vanguarda vêm na frente. Não há como voltar atrás.' },
+    { tipo: 'luta', id: 'emboscada', inimigo: 'soldado-da-vanguarda', texto: 'Os batedores da vanguarda vêm na frente. Não há como voltar atrás.', vitoria: 'Você é mais rápido. Não por muito.', derrota: 'Ele te derruba no barro. Você acerta de baixo, às cegas, uma vez, e mais uma.' },
     { tipo: 'narracao', texto: 'Quando acaba, há um homem no chão que não vai levantar. Você nunca tinha feito isso. As suas mãos não param de tremer.' },
     { tipo: 'narracao', texto: 'Os outros fogem a galope. Vão contar. A vanguarda vai chegar com mais raiva.' },
     { tipo: 'ir', ir: 'noite' },
@@ -162,7 +162,7 @@ const BRASA: CenaDaHistoria = {
       ],
     },
     { rotulo: 'entrar', tipo: 'narracao', texto: 'Um soldado da vanguarda está na porta da escola, de espada na mão. Ele não sai da frente.' },
-    { tipo: 'luta', id: 'porta-da-escola', inimigo: 'soldado-da-vanguarda', texto: 'Ele não sai da frente. Você não tem tempo.' },
+    { tipo: 'luta', id: 'porta-da-escola', inimigo: 'soldado-da-vanguarda', texto: 'Ele não sai da frente. Você não tem tempo.', vitoria: 'Ele cai na soleira. Você passa por cima sem olhar.', derrota: 'Ele te joga contra o batente. Você se levanta primeiro; ele, não. Você entra cambaleando, com gosto de sangue na boca.' },
     { tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'first_blood', valor: true }, { tipo: 'somar', id: 'criancas_salvas', n: 2 }] },
     { tipo: 'narracao', texto: 'Lá dentro, só fumaça. Você acha duas crianças encolhidas debaixo de um banco e sai com uma em cada braço.' },
     { tipo: 'narracao', texto: 'Quando você se vira para entrar de novo, o teto cede.' },
@@ -303,8 +303,9 @@ const GODRIC: CenaDaHistoria = {
     { tipo: 'narracao', texto: 'Para trás, Godric fica sozinho nas cinzas. Quando você olha uma última vez, ele já está escrevendo alguma coisa, de joelhos, num papel queimado.' },
     { tipo: 'ir', ir: 'fim' },
     { rotulo: 'godric', tipo: 'narracao', texto: 'Você fica. Ajuda Godric a cavar, ao pé do salgueiro preto. Ele não deixa ninguém mais tocar na terra.' },
-    // SISTEMAS.md 1: com 35 ou mais, Godric "amparado" (XI)
-    { tipo: 'ramo', casos: [{ condicao: { relacao: { npc: 'godric', minimo: 35 } }, ir: 'amparado' }], senao: 'sozinho' },
+    // SISTEMAS.md 1 pedia 35, que só fazendo as missões certas se alcançava (E2 da revisão de 19/12/2026): com 30 ou
+    // mais, Godric "amparado" (XI), o que quem cuida dele na linha principal alcança (proposta, a confirmar)
+    { tipo: 'ramo', casos: [{ condicao: { relacao: { npc: 'godric', minimo: 30 } }, ir: 'amparado' }], senao: 'sozinho' },
     { rotulo: 'amparado', tipo: 'efeito', efeitos: [{ tipo: 'flag', id: 'godric_amparado', valor: true }] },
     { tipo: 'fala', quem: 'godric', expressao: 'choro', texto: '(quando acaba, a mão no seu ombro, pesada) Não vá embora. Hoje não.' },
     { tipo: 'ir', ir: 'fim' },

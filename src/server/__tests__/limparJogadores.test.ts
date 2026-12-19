@@ -14,6 +14,7 @@ function mundo() {
     poe('transactions', `t-${uid}`, { uid });
     poe('combates', `${uid}__1`, { uid });
     poe('nomes', `n-${uid}`, { uid });
+    poe('historias', uid);
   }
   const logins = new Set(['DONO', 'a', 'b', 'c']);
   const limpou: string[][] = [];

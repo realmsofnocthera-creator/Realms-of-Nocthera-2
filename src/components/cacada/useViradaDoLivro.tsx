@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { LIVRO_DA_CACADA as L, caixaEmPorcento } from '@/assets/cacadaLivroUi';
+import { reduzirMovimento } from '@/lib/movimento';
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
 
@@ -24,7 +25,7 @@ export function useViradaDoLivro<T>(aoTrocar: (destino: T) => void) {
   const ir = useCallback(
     (destino: T, dir: 1 | -1) => {
       if (virando) return;
-      const reduzir = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduzir = reduzirMovimento();
       if (reduzir) aoTrocar(destino);
       else setVirando({ dir, destino });
     },

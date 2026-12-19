@@ -14,6 +14,9 @@ import type { PartyDocumento } from '@/rules/testeEquipe';
 import type { EntradaDoChefeMundial } from '@/rules/chefeMundial';
 import type { EntradaDoPoco } from '@/rules/pocoRanking';
 import type { MensagemGeral } from '@/rules/correio';
+import type { CodigoDePresente } from '@/rules/codigosDePresente';
+import type { AmigosDoJogador } from '@/rules/amigos';
+import type { DocDeGuerra, FiltroDeGuerra } from '@/rules/guerraDeGuilda';
 import type { AnuncioDoMercado } from '@/rules/mercado';
 import type { LeilaoDoDia } from '@/rules/leilao';
 import type { EntradaDeRevisao } from '@/rules/integridade';
@@ -24,6 +27,17 @@ import type { EstadoDaHistoria } from '@/game/historia/estado';
  * Registro de um combate resolvido (0.5-B1/B3): guarda a semente e a entrada para
  * auditoria e replay, e a resposta para devolver o mesmo resultado em reenvios.
  */
+/** Um jogador na corrida de um marco da Escada do Crescimento (só o público, mais a skin equipada). */
+export interface EntradaDaEscadaNoBanco {
+  uid: string;
+  nome: string;
+  avatarId: string;
+  classeId: string;
+  skinId?: string;
+  escondido: boolean;
+  em: string;
+}
+
 export interface ResumoCampanhaRegistro {
   objetoId: string;
   mapaId: string;
@@ -161,9 +175,22 @@ export interface ContextoTransacao {
   gravarEntradaDoPoco(entrada: EntradaDoPoco): void;
   /** Correio: uma mensagem para todos (para resgatar o presente dela). */
   lerMensagemGeral(id: string): Promise<MensagemGeral | null>;
+  /** Códigos de presente: o código (já normalizado) e a gravação junto com o resto da transação. */
+  lerCodigoDePresente(codigo: string): Promise<CodigoDePresente | null>;
+  /** Amigos (`amigos/{uid}`, só o servidor lê). Sem documento = listas vazias. */
+  lerAmigos(uid: string): Promise<AmigosDoJogador>;
+  gravarAmigos(uid: string, amigos: AmigosDoJogador): void;
+  /** Guerras de guilda (`guerras/{id}`): inscrições, fichas congeladas, resultados e donos. Genérico de propósito. */
+  lerDocDeGuerra(id: string): Promise<DocDeGuerra | null>;
+  gravarDocDeGuerra(id: string, dados: DocDeGuerra): void;
+  listarDocsDeGuerra(filtro: FiltroDeGuerra): Promise<DocDeGuerra[]>;
+  gravarCodigoDePresente(codigo: CodigoDePresente): void;
   /** Contas criadas numa rede nas últimas 24 horas (6.5-6). */
   lerCadastrosDaRede(marca: string): Promise<CadastrosDaRede | null>;
   gravarCadastrosDaRede(c: CadastrosDaRede): void;
+  /** Recrutamento: documentos soltos (`recrutamento/{id}`): o código de cada jogador e o pódio de cada mês. Sem documento = null. */
+  lerRecrutamento(id: string): Promise<Record<string, unknown> | null>;
+  gravarRecrutamento(id: string, dados: Record<string, unknown>): void;
   /** Modo História: o estado narrativo (`historias/{uid}`), que só o servidor lê. Sem documento = estado vazio. */
   lerHistoria(uid: string): Promise<EstadoDaHistoria>;
   gravarHistoria(uid: string, estado: EstadoDaHistoria): void;
@@ -265,6 +292,10 @@ export interface Repositorio {
   lerPersonagem(uid: string): Promise<CharacterDocument | null>;
   lerDonoDoNome(chaveNome: string): Promise<string | null>;
   lerHistoria(uid: string): Promise<EstadoDaHistoria>;
+  /** Amigos de um jogador, fora de transação (a leitura da tela). */
+  lerAmigos(uid: string): Promise<AmigosDoJogador>;
+  lerDocDeGuerra(id: string): Promise<DocDeGuerra | null>;
+  listarDocsDeGuerra(filtro: FiltroDeGuerra): Promise<DocDeGuerra[]>;
   /**
    * Instante (epoch em segundos) do último logout no servidor, ou null se nunca houve (0.5-A4).
    * Tokens cujo auth_time seja menor ou igual a esse valor são recusados.
@@ -320,6 +351,10 @@ export interface Repositorio {
   excluirDadosDoJogador(uid: string, chaveNome: string | null): Promise<void>;
   /** Os personagens com o maior valor no campo do ranking (7.1), do maior para o menor, só com o que é público. */
   consultarTopo(campo: CampoDoRanking, limite: number): Promise<ResumoDePersonagem[]>;
+  /** Escada do Crescimento: quem atingiu o marco, do mais cedo para o mais tarde. */
+  consultarEscada(marcoId: string, limite: number): Promise<EntradaDaEscadaNoBanco[]>;
+  /** Escada do Crescimento: quantos atingiram o marco antes da hora dada (a posição de quem chegou nela é esse número + 1). */
+  contarNaEscadaAntes(marcoId: string, em: string): Promise<number>;
   /** Personagens cujo nome começa com o texto (já em minúsculas), em ordem alfabética (7.1). */
   buscarPorPrefixo(prefixo: string, limite: number): Promise<ResumoDePersonagem[]>;
   /** O retrato guardado de um ranking, ou null se ainda não foi montado. */
@@ -353,6 +388,8 @@ export interface Repositorio {
   /** Correio: as mensagens para todos criadas a partir de `desde` (ISO), das mais novas para as mais antigas. */
   listarMensagensGerais(desde: string, limite: number): Promise<MensagemGeral[]>;
   gravarMensagemGeral(mensagem: MensagemGeral): Promise<void>;
+  /** Códigos de presente: os mais novos primeiro (painel do Mestre). */
+  listarCodigosDePresente(limite: number): Promise<CodigoDePresente[]>;
   /** Fila de revisão (6.5-4): as entradas ainda não revisadas, das mais novas para as mais antigas. */
   listarRevisoesPendentes(limite: number): Promise<EntradaDeRevisao[]>;
   /** Grava uma entrada fora de transação (ex.: a conta barrada pelo limite da rede). */

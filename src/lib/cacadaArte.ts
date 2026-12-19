@@ -12,6 +12,7 @@ import batalhaChefesManifesto from '@/assets/batalhaChefesManifesto.json';
 import guerreiroChefesManifesto from '@/assets/guerreiroChefesManifesto.json';
 import guardioesManifesto from '@/assets/guardioesManifesto.json';
 import labirintoChefesManifesto from '@/assets/labirintoChefesManifesto.json';
+import dragoesManifesto from '@/assets/dragoesManifesto.json';
 
 export interface SpriteLuta {
   src: string;
@@ -201,11 +202,13 @@ export function animacaoDoHeroi(classeId: string, subclasseId?: string | null): 
 export type AnimacaoDoMonstro = AnimacaoDoHeroi & {
   /** A animação de quando ele leva um golpe (só alguns chefes têm). */
   reacao?: FolhaDeQuadros;
+  /** A folha do parado enfurecido (os Dragões, ao entrar em Fúria). */
+  furia?: FolhaDeQuadros;
 };
 
 type FolhaDoManifesto = { quadros: number; largura: number; altura: number; ms: number[] };
 
-type EntradaDoManifesto = { idle: FolhaDoManifesto; ataque: FolhaDoManifesto & { impacto: number }; golpe?: FolhaDoManifesto };
+type EntradaDoManifesto = { idle: FolhaDoManifesto; ataque: FolhaDoManifesto & { impacto: number }; golpe?: FolhaDoManifesto; furia?: FolhaDoManifesto };
 
 function montarAnimacaoDoMonstro(id: string, manifesto: Record<string, EntradaDoManifesto>, pasta: string): AnimacaoDoMonstro {
   const m = manifesto[id];
@@ -216,6 +219,7 @@ function montarAnimacaoDoMonstro(id: string, manifesto: Record<string, EntradaDo
     altura: m.idle.altura,
     proporcao: m.idle.largura / m.idle.altura,
     impacto: m.ataque.impacto,
+    ...(m.furia ? { furia: { src: `${pasta}/${id}-furia.webp`, quadros: m.furia.quadros, ms: m.furia.ms } } : {}),
     ...(m.golpe ? { reacao: { src: `${pasta}/${id}-golpe.webp`, quadros: m.golpe.quadros, ms: m.golpe.ms } } : {}),
   };
 }
@@ -235,5 +239,7 @@ export const ANIMACAO_DO_MONSTRO: Readonly<Record<string, AnimacaoDoMonstro>> = 
   ...Object.keys(guardioesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, guardioesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/teste-equipe/guardioes')]),
   // os 2 Guardiões do Labirinto das Raízes (`labirintoChefesManifesto.json`, `scripts/labirinto/empacotar-chefes.py`)
   ...Object.keys(labirintoChefesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, labirintoChefesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/labirinto/chefes')]),
+  // os 2 Dragões da Temporada 0 (`dragoesManifesto.json`, `scripts/arte/instalar-dragoes.py`)
+  ...Object.keys(dragoesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, dragoesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/cacada-dragoes')]),
   ...Object.keys(guerreiroChefesManifesto).map((id) => [id, montarAnimacaoDoMonstro(id, guerreiroChefesManifesto as unknown as Record<string, EntradaDoManifesto>, '/images/guerreiro/chefes')]),
 ]);

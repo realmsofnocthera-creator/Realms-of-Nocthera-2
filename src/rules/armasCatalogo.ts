@@ -1,5 +1,6 @@
 import type { ArmaBase } from './armas';
 import { mapaDeEntradas } from '@/lib/mapaSeguro';
+import { ARMAS_DOS_DRAGOES } from '@/rules/equipamentosDosDragoes';
 
 /**
  * Catálogo das 164 armas base (uma por posição nas árvores dos 35 monstros), aprovado pelo Yuri em 12/10/2026.
@@ -2460,6 +2461,7 @@ export const ARMAS_BASE: readonly ArmaBase[] = [
   },
 ];
 
+/** Todas as armas que existem por id: o catálogo das árvores dos monstros e as da Forja do Dragão (que não entram nas listas da Forja comum). */
 export const ARMAS_BASE_MAP: Readonly<Record<string, ArmaBase>> = mapaDeEntradas(
-  ARMAS_BASE.map((a) => [a.id, a])
+  [...ARMAS_BASE, ...ARMAS_DOS_DRAGOES].map((a) => [a.id, a])
 );

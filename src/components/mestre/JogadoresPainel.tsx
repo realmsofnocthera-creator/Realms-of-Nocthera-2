@@ -12,6 +12,7 @@ import type { FichaDoJogador } from '@/server/jogadores';
 import { NOCTHERA_THEME } from '@/theme/theme';
 import { Cartao, chamar, OURO, VERMELHO } from '@/components/mestre/comum';
 import type { SessaoDoPainel } from '@/components/mestre/MestrePainel';
+import { CodigosDoMestre } from '@/components/mestre/CodigosDoMestre';
 import { CorreioDoMestre } from '@/components/mestre/CorreioDoMestre';
 
 type Token = () => Promise<string>;
@@ -152,6 +153,7 @@ export function JogadoresPainel({ sessao, tokenFresco }: { sessao: SessaoDoPaine
         />
       )}
       {ficha && <Transacoes ficha={ficha} />}
+      {podeAjustar && <CodigosDoMestre tokenFresco={tokenFresco} />}
       {podeAjustar && <CorreioDoMestre key={ficha?.uid ?? 'todos'} tokenFresco={tokenFresco} jogador={ficha ? { uid: ficha.uid, nome: ficha.personagem.nome } : null} />}
     </div>
   );

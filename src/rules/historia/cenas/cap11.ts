@@ -353,7 +353,7 @@ const CERCO: CenaDaHistoria = {
   fundo: 'cidade',
   telas: [
     { tipo: 'narracao', texto: 'Ao amanhecer, as escadas imperiais batem na muralha. Você está no adarve, ao lado de Brenna.' },
-    { tipo: 'luta', id: 'muralha', inimigo: 'oficial-imperial', texto: 'Um oficial imperial chega ao topo da escada antes dos outros.' },
+    { tipo: 'luta', id: 'muralha', inimigo: 'oficial-imperial', texto: 'Um oficial imperial chega ao topo da escada antes dos outros.', vitoria: 'Você o empurra escada abaixo, com escudo e tudo.', derrota: 'Ele te prende contra as ameias até que um arqueiro da muralha o acerta no pescoço. Você deve a vida a alguém cujo nome nunca vai saber.' },
     { tipo: 'narracao', texto: 'Ele cai. Outros sobem. A manhã inteira é isso: escadas, pedras, gritos, e o som dos tambores que não para.' },
     // eco do PE-10 (O Plano de Ilaria): a lista de quem vendia grão na fronteira (só no texto, proposta)
     { tipo: 'ramo', casos: [{ condicao: { flag: { id: 'ilaria_list' } }, ir: 'lista' }], senao: 'pao?' },

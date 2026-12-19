@@ -391,7 +391,8 @@ const FESTA: CenaDaHistoria = {
       id: 'convite',
       pergunta: 'O convite de Edran.',
       opcoes: [
-        { id: 'a', texto: 'Aceitar.', efeitos: [{ tipo: 'flag', id: 'edran_land_invite', valor: true }], ir: 'aceita' },
+        // E1 (proposta, a confirmar): aceitar o convite do terreno pesa para Edran
+        { id: 'a', texto: 'Aceitar.', efeitos: [{ tipo: 'flag', id: 'edran_land_invite', valor: true }, { tipo: 'relacao', npc: 'edran', n: 3 }], ir: 'aceita' },
         { id: 'b', texto: 'Dizer que não sabe.', ir: 'nao-sabe' },
         { id: 'c', texto: 'Recusar.', efeitos: [{ tipo: 'relacao', npc: 'edran', n: -1 }], ir: 'recusa' },
       ],

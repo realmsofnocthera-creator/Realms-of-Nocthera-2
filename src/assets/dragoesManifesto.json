@@ -1,0 +1,90 @@
+{
+ "kaldrun": {
+  "idle": {
+   "quadros": 4,
+   "largura": 384,
+   "altura": 256,
+   "ms": [
+    180,
+    180,
+    180,
+    180
+   ]
+  },
+  "ataque": {
+   "quadros": 8,
+   "largura": 384,
+   "altura": 256,
+   "ms": [
+    110,
+    100,
+    130,
+    80,
+    110,
+    140,
+    110,
+    120
+   ],
+   "impacto": 340
+  },
+  "furia": {
+   "quadros": 8,
+   "largura": 384,
+   "altura": 256,
+   "ms": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ]
+  }
+ },
+ "devorador-de-essencia": {
+  "idle": {
+   "quadros": 4,
+   "largura": 384,
+   "altura": 256,
+   "ms": [
+    180,
+    180,
+    180,
+    180
+   ]
+  },
+  "ataque": {
+   "quadros": 8,
+   "largura": 384,
+   "altura": 256,
+   "ms": [
+    110,
+    110,
+    90,
+    80,
+    110,
+    140,
+    110,
+    120
+   ],
+   "impacto": 310
+  },
+  "furia": {
+   "quadros": 8,
+   "largura": 384,
+   "altura": 256,
+   "ms": [
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110,
+    110
+   ]
+  }
+ }
+}

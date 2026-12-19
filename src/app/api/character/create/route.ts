@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       throw error;
     }
 
-    // Idade mínima (16 anos) e aceite dos Termos: sem isso o personagem não é criado. A data de nascimento não é gravada.
+    // Idade mínima (18 anos) e aceite dos Termos: sem isso o personagem não é criado. A data de nascimento não é gravada.
     const agora = new Date();
     const erroIdade = validarIdadeMinima(body?.aceite?.dataNascimento, agora);
     if (erroIdade) return NextResponse.json({ error: erroIdade, aceite: true }, { status: 400 });

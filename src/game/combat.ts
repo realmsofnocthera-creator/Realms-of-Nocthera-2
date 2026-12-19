@@ -326,6 +326,7 @@ export function bonusDanoPassivasMonstro(atacante: Combatente, hpAtual: number, 
   }
   const passadas = Math.max(0, rodada - 1);
   if (p.furia) total += Math.min(p.furia.maximoAcumulos, passadas) * p.furia.percentualPorAcumulo;
+  if (p.furiaPorDemora) total += Math.max(0, rodada - p.furiaPorDemora.limite) * p.furiaPorDemora.percentualPorRodada;
   if (p.bonusDanoACada) {
     total += Math.min(p.bonusDanoACada.limitePercentual, Math.floor(passadas / Math.max(1, p.bonusDanoACada.rodadas)) * p.bonusDanoACada.percentual);
   }

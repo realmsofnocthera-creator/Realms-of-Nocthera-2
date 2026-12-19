@@ -136,6 +136,7 @@ import {
 } from '@/game/guerreiro';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import type { RegistroDoLabirinto } from '@/game/labirinto';
+import type { RegistroDosDragoes } from '@/game/cacadaDosDragoes';
 import type { RegistroDoPoco } from '@/game/poco';
 import type { RunasDoPersonagem } from '@/rules/runas';
 import { MENSAGEM_BLOQUEIO_RECICLAGEM, planejarReciclagemArma, planejarReciclagemArmadura } from '@/game/reciclagem';
@@ -184,6 +185,8 @@ import type { RitmoDoJogador } from '@/rules/integridade';
 import { MENSAGEM_DE_NOME_PROIBIDO, MENSAGEM_DE_TEXTO_PROIBIDO, temOfensa } from '@/rules/nomesProibidos';
 import { cadastrarNaRede } from '@/server/integridade';
 import { semanaDe } from '@/rules/chefeSemanal';
+import type { RegistroDosEventos } from '@/game/eventos';
+import { CAMPOS_DA_ESCADA, carimbarMarcosDaEscada } from '@/game/escada';
 import { conquistasEmDestaque, somarEstatisticas, type ConquistasDoJogador, type Contador, type EstatisticasDoJogador } from '@/rules/conquistas';
 import { detalheDaVitoria, type DetalheDaVitoria } from '@/game/resumoDaLuta';
 import { molduraEscolhida } from '@/rules/molduras';
@@ -257,6 +260,10 @@ export interface CharacterDocument {
   labirinto?: RegistroDoLabirinto;
   /** Poço sem Fundo: o melhor do dia, as corridas feitas e a corrida em andamento (ou a última). */
   poco?: RegistroDoPoco;
+  /** Caçadas dos Dragões (Temporada 0): Entradas, dificuldades vencidas, Varredura, garantia e Troca. */
+  dragoes?: RegistroDosDragoes;
+  /** Hub de Eventos: Crescimento (missões resgatadas) e Seguir (redes abertas e resgatadas). */
+  eventos?: RegistroDosEventos;
   /** Runas de Habilidade: as que o personagem tem (com a raridade) e as equipadas, 1 por habilidade. */
   runas?: RunasDoPersonagem;
   /** Batalha Sangrenta: dificuldades já vencidas (cada uma abre ao vencer a anterior). */
@@ -376,7 +383,7 @@ export interface CharacterDocument {
   /** Cosméticos da Loja Premium que a conta tem (ids do catálogo) e o que está equipado em cada tipo. */
   cosmeticos?: string[];
   cosmeticosEquipados?: CosmeticosEquipados;
-  /** Aceite dos Termos e confirmação da idade mínima (16 anos) feitos na criação do personagem. Contas antigas não têm. */
+  /** Aceite dos Termos e confirmação da idade mínima (18 anos) feitos na criação do personagem. Contas antigas não têm. */
   aceiteLegal?: AceiteLegal;
   /** Loja de Moedas VIP: quantas unidades de cada item foram compradas no mês. */
   comprasMoedasVip?: ComprasNaLoja;
@@ -635,6 +642,8 @@ function mesclarPersonagem(
     cacadaChavesVencidas: updates.cacadaChavesVencidas ?? current.cacadaChavesVencidas ?? [],
     ...((updates.batalhaSangrenta ?? current.batalhaSangrenta) ? { batalhaSangrenta: updates.batalhaSangrenta ?? current.batalhaSangrenta } : {}),
     ...((updates.labirinto ?? current.labirinto) ? { labirinto: updates.labirinto ?? current.labirinto } : {}),
+    ...((updates.dragoes ?? current.dragoes) ? { dragoes: updates.dragoes ?? current.dragoes } : {}),
+    ...((updates.eventos ?? current.eventos) ? { eventos: updates.eventos ?? current.eventos } : {}),
     ...((updates.poco ?? current.poco) ? { poco: updates.poco ?? current.poco } : {}),
     ...((updates.runas ?? current.runas) ? { runas: updates.runas ?? current.runas } : {}),
     ...((updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas) ? { batalhaSangrentaVencidas: updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas } : {}),
@@ -830,7 +839,12 @@ export function salvarPersonagem(
   current: CharacterDocument,
   updates: Partial<CharacterDocument>
 ): CharacterDocument {
-  const updated = mesclarPersonagem(current, updates);
+  let updated = mesclarPersonagem(current, updates);
+  // Escada do Crescimento: carimba a hora de cada marco novo (só confere quando a gravação mexe no que pode atingi-lo).
+  if (CAMPOS_DA_ESCADA.some((k) => k in updates)) {
+    const eventos = carimbarMarcosDaEscada(current, updated, new Date());
+    if (eventos) updated = { ...updated, eventos };
+  }
   ctx.gravarPersonagem(updated);
   return updated;
 }
@@ -1743,7 +1757,7 @@ export function bonusDeXpEOuro(c: Pick<CharacterDocument, 'gastoReal' | 'passes'
 /** O desconto (%) dos Passes na Loja e na Forja. */
 export const descontoDosPasses = (c: Pick<CharacterDocument, 'passes'>, agora = new Date()) => bonusDosPasses(c.passes, diaDeBrasilia(agora)).desconto;
 
-function aplicarResultadoCombateEm(
+export function aplicarResultadoCombateEm(
   ctx: ContextoTransacao,
   current: CharacterDocument,
   resultado: ResultadoCombate,
@@ -3091,7 +3105,7 @@ function estadoArmaduras(char: CharacterDocument): EstadoArmaduras {
 }
 
 /** Fabrica uma peça de armadura: paga a receita e sorteia o atributo. Tudo numa transação. */
-export async function fabricarArmadura(uid: string, pecaId: unknown, opcoes: OpcoesForja = {}): Promise<RespostaArmadura> {
+export async function fabricarArmadura(uid: string, pecaId: unknown, opcoes: OpcoesForja = {}, armaduraAnteriorId?: unknown): Promise<RespostaArmadura> {
   await exigirSistemaLigado(uid, 'forja');
   return repositorio.executarTransacao('armaduraFabricar', async (ctx) => {
     const current = await carregarPersonagem(ctx, uid);
@@ -3099,7 +3113,7 @@ export async function fabricarArmadura(uid: string, pecaId: unknown, opcoes: Opc
       aleatorio: opcoes.aleatorio ?? aleatorioDoServidor,
       novoId: randomUUID,
       agora: new Date().toISOString(),
-    });
+    }, armaduraAnteriorId);
     if (!plano.ok) throw new Error(MENSAGEM_BLOQUEIO_ARMADURA[plano.motivo]);
     const { inventario, ouroGasto: ouroDaMaestria } = descontoDaForja(current.maestrias, current.inventario ?? {}, plano);
     const ouroGasto = comDescontoDoPasse(ouroDaMaestria, descontoDosPasses(current));
