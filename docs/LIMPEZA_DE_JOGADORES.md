@@ -3,13 +3,13 @@
 `scripts/limpar-jogadores.mjs` apaga os dados de **todos** os jogadores, no Firestore e no Firebase Auth (logins e e-mails), e mantém só o dono (`mineirosangela1@gmail.com`, que precisa ser o Dono registrado em `DONOS_DO_PROJETO`, em `src/server/mestre.ts`). **É irreversível.**
 
 ## O que é apagado
-- **Coleções inteiras (com subcoleções):** `guildas`, `nomesDeGuilda`, `partys`, `chat`, `mercado`, `mercadoPrecos`, `leilao`, `arena`, `arenaRanqueada`, `arenaReplays`, `campeonatos`, `chefeMundial`, `chefeSemanal`, `cadastrosDaRede`, `ranking`, `revisao`.
-- **Tudo menos o do dono:** `characters`, `users` (os e-mails gravados no cadastro), `sancoes`, `revogacoes`, `transactions`, `combates`, `nomes`.
+- **Coleções inteiras (com subcoleções):** `guildas`, `nomesDeGuilda`, `partys`, `chat`, `mercado`, `mercadoPrecos`, `leilao`, `arena`, `arenaRanqueada`, `arenaReplays`, `campeonatos`, `chefeMundial`, `chefeSemanal`, `cadastrosDaRede`, `ranking`, `revisao`, `amigos`, `guerras`, `pocoDoDia`, `recrutamento`.
+- **Tudo menos o do dono:** `characters`, `users` (os e-mails gravados no cadastro), `sancoes`, `revogacoes`, `transactions`, `combates`, `nomes`, `historias`.
 - **Firebase Auth:** todos os logins, menos o do dono.
 - **No personagem do dono:** só os campos que apontavam para o que sumiu (guilda, party, convites, anúncios do Mercado). O resto do personagem dele fica.
 
 ## O que NUNCA é tocado
-`mestres` (os papéis do painel), `configuracao`, `conteudo` (monstros, mapas, itens editados), `logAdmin` e `correioGeral`.
+`mestres` (os papéis do painel), `configuracao`, `conteudo` (monstros, mapas, itens editados), `logAdmin`, `correioGeral` e `codigosDePresente` (os códigos, como o BetaTesters, continuam valendo; quem já os usou some junto com o personagem).
 **Atenção:** se há outros Mestres (além do dono), os papéis deles ficam em `mestres`, mas os logins deles serão apagados como os de qualquer jogador. Eles precisam criar a conta de novo (o uid muda, então o papel antigo deixa de valer: recadastre-os no painel).
 
 ## Pelo celular: Painel do Mestre (sem terminal)

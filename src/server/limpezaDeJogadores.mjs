@@ -8,6 +8,8 @@ export const EMAIL_DO_DONO = 'mineirosangela1@gmail.com';
 export const COLECOES_INTEIRAS = [
   'guildas', 'nomesDeGuilda', 'partys', 'chat', 'mercado', 'mercadoPrecos', 'leilao', 'arena', 'arenaRanqueada', 'arenaReplays',
   'campeonatos', 'chefeMundial', 'chefeSemanal', 'cadastrosDaRede', 'ranking', 'revisao',
+  // criadas depois da 1ª versão: Amigos, Guerras de guilda, Poço do Dia e Recrutamento (os `codigosDePresente` ficam)
+  'amigos', 'guerras', 'pocoDoDia', 'recrutamento',
 ];
 
 /** Coleções com um documento por jogador (ou com o campo `uid`): apaga tudo menos o do dono. `campo: 'id'` = o id do documento é o uid. */
@@ -19,13 +21,14 @@ export const COLECOES_POR_JOGADOR = [
   { colecao: 'transactions', campo: 'uid' },
   { colecao: 'combates', campo: 'uid' },
   { colecao: 'nomes', campo: 'uid' },
+  { colecao: 'historias', campo: 'id' },
 ];
 
 /** NUNCA tocadas: o Mestre e o painel (mestres, configuracao, conteudo), o log do painel (logAdmin) e o Correio para todos (correioGeral). */
-export const COLECOES_MANTIDAS = ['mestres', 'configuracao', 'conteudo', 'logAdmin', 'correioGeral'];
+export const COLECOES_MANTIDAS = ['mestres', 'configuracao', 'conteudo', 'logAdmin', 'correioGeral', 'codigosDePresente'];
 
 /** Os campos do personagem do dono que apontavam para coisas que a limpeza apagou (guilda, party, anúncios do Mercado). */
-export const CAMPOS_DO_DONO_A_LIMPAR = ['guildaId', 'guildaNome', 'convitesDeGuilda', 'pedidosDeGuilda', 'partyId', 'convitesDeParty', 'anunciosNoMercado'];
+export const CAMPOS_DO_DONO_A_LIMPAR = ['guildaId', 'guildaNome', 'convitesDeGuilda', 'pedidosDeGuilda', 'partyId', 'convitesDeParty', 'anunciosNoMercado', 'bonusDeGuilda'];
 
 /**
  * O núcleo, sem Firebase (testável): `io` faz o trabalho de verdade. Devolve o resumo. Sem `executar`, só conta (nada é apagado).
