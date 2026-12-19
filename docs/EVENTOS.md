@@ -27,7 +27,10 @@ O botão **Eventos** do Hub está liberado e abre `/eventos`, com um cartão por
 Proposta do Claude, a confirmar (o Yuri mandou seguir com as propostas em 19/12/2026).
 - **Pontos:** 1 ponto a cada R$ 1,00 de compra **paga** na Loja Premium (Diamantes, pacotes, Passes, cosméticos). Compra estornada desconta os pontos. O evento zera todo mês (Brasília): a compra vale no mês em que foi paga.
 - **Faixas pelo gasto do mês** (acumulam, resgate pelo botão): R$ 30 = 60 Diamantes + 20 mil de ouro; R$ 60 = 150 Diamantes + 10 Pós; R$ 120 = 330 Diamantes + 30 Pós + 2 Selos de Fixação; R$ 250 = 700 + 60 Pós + 5 Selos; R$ 500 = 1.500 + 120 Pós + 10 Selos; R$ 1.000 = 3.200 + 250 Pós + 20 Selos; R$ 2.000 = 7.000 + 500 Pós + 40 Selos. A devolução em Diamantes fica em torno de 12 a 17% do valor gasto (R$ 1 compra cerca de 20 Diamantes).
-- **Loja de pontos** (limites por mês): Bolsa de ouro (50 mil) 5 pts, até 20; Pó Prismático ×10, 10 pts, até 10; Selo de Fixação, 15 pts, até 10; Diamantes ×100, 25 pts, até 10. Os pontos gastos na loja não diminuem as faixas.
+- **Loja de pontos** (limites por mês; ampliada a pedido do Yuri em 19/12/2026): Bolsa de ouro (**5 mil**) 5 pts, até 20; Pó Prismático ×10, 10 pts, até 10; Selo de Fixação, 15 pts, até 10; Diamantes ×100, 25 pts, até 10. Os pontos gastos na loja não diminuem as faixas.
+  - **Escolhas** (decididas pelo Yuri): **gema mítica 50 pts** (até 3), **gema divina 150 pts** (até 1), **carta mítica 50 pts** (até 3) e **emblema mítico 50 pts** (até 3). Cartas e emblemas **não têm a raridade Divino** no jogo, então só entram no mítico; se o Yuri quiser Divino neles, é preciso criar a raridade antes.
+  - Cada escolha vira um **baú de escolha**, aberto na Loja Premium (aba VIP): o jogador escolhe a carta, o emblema ou a **habilidade principal da gema** (qualquer uma das ativas); a gema sai com a raridade comprada e os bônus secundários sorteados. Gema respeita o limite de 300 guardadas.
+  - **Mais 3 itens (propostas do Claude, a confirmar):** Gema Bruta ×5 (10 pts, até 10), Gema Bruta Perfeita ×3 (30 pts, até 5) e Diamantes ×500 (100 pts, até 2).
 - Só Diamantes, ouro e materiais das gemas: nada que dê poder de combate direto.
 - Limite técnico: os pontos são somados na hora da entrega e do estorno do pedido (no personagem), sem depender da lista dos últimos 100 pedidos.
 

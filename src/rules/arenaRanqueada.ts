@@ -68,10 +68,11 @@ export const presenteDoRanque = (r: RanqueDaArena): PresenteDoCorreio => ({
 
 /** Um baú de escolha guardado no personagem até o jogador escolher: o de carta lendária do Eterno da ranqueada e o mítico (carta ou emblema) do campeão. */
 /** `cartaLendaria` (Eterno da ranqueada), `mitico` (campeão) e os das compras: `emblemaEpico` (Pacote do Iniciante), `emblemaLendario` e `cartaLendariaVip` (Loja de Moedas VIP). */
-export const TIPOS_DE_BAU = ['cartaLendaria', 'mitico', 'emblemaEpico', 'emblemaLendario', 'cartaLendariaVip'] as const;
+/** E os do Evento de Gastos (loja de pontos): `cartaMitica`, `emblemaMitico`, `gemaMitica` e `gemaDivina`. */
+export const TIPOS_DE_BAU = ['cartaLendaria', 'mitico', 'emblemaEpico', 'emblemaLendario', 'cartaLendariaVip', 'cartaMitica', 'emblemaMitico', 'gemaMitica', 'gemaDivina'] as const;
 export type BauDeEscolhaTipo = (typeof TIPOS_DE_BAU)[number];
 /** Os baús que vêm de compras (abrem na aba VIP da Loja, não na Arena). */
-export const TIPOS_DE_BAU_DE_COMPRA: readonly BauDeEscolhaTipo[] = ['emblemaEpico', 'emblemaLendario', 'cartaLendariaVip'];
+export const TIPOS_DE_BAU_DE_COMPRA: readonly BauDeEscolhaTipo[] = ['emblemaEpico', 'emblemaLendario', 'cartaLendariaVip', 'cartaMitica', 'emblemaMitico', 'gemaMitica', 'gemaDivina'];
 
 export interface BauDeEscolha {
   id: string;
@@ -85,6 +86,6 @@ export function bausDeEscolhaDoDocumento(bruto: unknown): BauDeEscolha[] | undef
   const lista = bruto
     .filter((b): b is BauDeEscolha => !!b && typeof (b as BauDeEscolha).id === 'string' && (TIPOS_DE_BAU as readonly string[]).includes((b as BauDeEscolha).tipo))
     .map((b) => ({ id: b.id, tipo: b.tipo, origem: String(b.origem ?? ''), em: String(b.em ?? '') }))
-    .slice(0, 20);
+    .slice(0, 50);
   return lista.length ? lista : undefined;
 }

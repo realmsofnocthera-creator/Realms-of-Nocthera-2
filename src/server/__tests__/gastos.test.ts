@@ -5,6 +5,7 @@ import { repositorio } from '@/server/persistencia';
 import { limparCacheDeSistemas } from '@/server/sistemasLeitura';
 import { configuracaoPadrao } from '@/rules/sistemas';
 import { MENSAGENS_DE_EVENTOS } from '@/server/eventos';
+import { abrirBauDeEscolha, opcoesDoBau } from '@/server/arena';
 import { comprarNaLojaDeGastos, estadoDosGastos, resgatarFaixaDeGastos } from '@/server/gastos';
 import { resetCharacterStore } from '@/test/repositorioMemoria';
 
@@ -69,5 +70,34 @@ describe('Evento de Gastos (servidor)', () => {
     expect((await estadoDosGastos('g2', AGORA)).gastos.ganhos).toBe(9);
     const janeiro = new Date('2027-01-05T15:00:00Z');
     expect((await estadoDosGastos('g2', janeiro)).gastos).toMatchObject({ mes: '2027-01', ganhos: 0, saldo: 0 });
+  });
+
+  it('a loja entrega ouro (5 mil), materiais e baús de escolha de carta, emblema e gema (mítica 50, divina 150)', async () => {
+    await setup('g3', { eventos: { gastos: { '2026-12': { ganhos: 500 } } } });
+    expect((await comprarNaLojaDeGastos('g3', { item: 'ouro' }, AGORA)).character.ouro).toBe(5000);
+    expect((await comprarNaLojaDeGastos('g3', { item: 'bruta' }, AGORA)).character.inventario?.['gema-bruta']).toBe(5);
+    expect((await comprarNaLojaDeGastos('g3', { item: 'perfeita' }, AGORA)).character.inventario?.['gema-bruta-perfeita']).toBe(3);
+    await comprarNaLojaDeGastos('g3', { item: 'gemaMitica' }, AGORA);
+    await comprarNaLojaDeGastos('g3', { item: 'gemaDivina' }, AGORA);
+    await comprarNaLojaDeGastos('g3', { item: 'cartaMitica' }, AGORA);
+    const r = await comprarNaLojaDeGastos('g3', { item: 'emblemaMitico' }, AGORA);
+    const baus = r.character.bausDeEscolha ?? [];
+    expect(baus.map((b) => b.tipo).sort()).toEqual(['cartaMitica', 'emblemaMitico', 'gemaDivina', 'gemaMitica']);
+    await expect(comprarNaLojaDeGastos('g3', { item: 'gemaDivina' }, AGORA)).rejects.toThrow(MENSAGENS_DE_EVENTOS.limiteDoItem);
+
+    const mitica = baus.find((b) => b.tipo === 'gemaMitica')!;
+    const divina = baus.find((b) => b.tipo === 'gemaDivina')!;
+    const escolha = opcoesDoBau('gemaMitica')[0].id;
+    await abrirBauDeEscolha('g3', mitica.id, escolha, AGORA);
+    await abrirBauDeEscolha('g3', divina.id, escolha, AGORA);
+    const gemas = (await getCharacterByUid('g3'))!.gemas ?? [];
+    expect(gemas.map((g) => g.raridade).sort()).toEqual(['divino', 'mitico']);
+    expect(gemas.every((g) => g.habilidadeId === escolha && g.secundarios.length > 0)).toBe(true);
+    await expect(abrirBauDeEscolha('g3', mitica.id, escolha, AGORA)).rejects.toThrow();
+    for (const t of ['cartaMitica', 'emblemaMitico'] as const) {
+      const bau = baus.find((b) => b.tipo === t)!;
+      await abrirBauDeEscolha('g3', bau.id, opcoesDoBau(t)[0].id, AGORA);
+    }
+    expect((await getCharacterByUid('g3'))!.bausDeEscolha ?? []).toHaveLength(0);
   });
 });

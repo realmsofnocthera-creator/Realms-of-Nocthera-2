@@ -2,6 +2,10 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { resolverCombatePvp, type Combatente, type ResultadoCombatePvp } from '@/game/combat';
 import { diaDeBrasilia } from '@/game/batalhaSangrenta';
 import { criarCarta, TIPOS_DE_CARTA } from '@/rules/almas';
+import { criarSorteioDaSemente, sortearSecundarios } from '@/game/gemas';
+import type { GemaDoPersonagem } from '@/game/gemasPersonagem';
+import { LIMITE_DE_GEMAS_GUARDADAS, NOMES_DOS_TIPOS_DE_GEMA, SECUNDARIOS_POR_RARIDADE } from '@/rules/gemas';
+import { HABILIDADES_DE_GEMA_ATIVAS } from '@/rules/gemasHabilidades';
 import { TIPOS_EMBLEMA } from '@/rules/emblemasCatalogo';
 import type { ItemDoAnuncio } from '@/rules/mercado';
 import { semanaDe, fimDaSemana } from '@/rules/chefeSemanal';
@@ -479,7 +483,10 @@ export async function verReplay(
 }
 
 /** As opções de cada baú de escolha: cartas lendárias (Eterno da ranqueada e Loja de Moedas VIP); cartas e emblemas míticos (campeão); emblemas épicos (Pacote do Iniciante) e lendários (Loja de Moedas VIP). */
-export function opcoesDoBau(tipo: BauDeEscolha['tipo']): { id: string; nome: string; tipo: 'carta' | 'emblema' }[] {
+export function opcoesDoBau(tipo: BauDeEscolha['tipo']): { id: string; nome: string; tipo: 'carta' | 'emblema' | 'gema' }[] {
+  if (tipo === 'cartaMitica') return TIPOS_DE_CARTA.filter((t) => t.raridade === 'mitico').map((t) => ({ id: t.id, nome: `Carta: ${t.nome}`, tipo: 'carta' as const }));
+  if (tipo === 'emblemaMitico') return TIPOS_EMBLEMA.filter((t) => t.raridade === 'mitico').map((t) => ({ id: t.id, nome: `Emblema: ${t.nome}`, tipo: 'emblema' as const }));
+  if (tipo === 'gemaMitica' || tipo === 'gemaDivina') return HABILIDADES_DE_GEMA_ATIVAS.map((h) => ({ id: h.id, nome: `Gema: ${h.nome} (${NOMES_DOS_TIPOS_DE_GEMA[h.tipo]})`, tipo: 'gema' as const }));
   if (tipo === 'cartaLendaria' || tipo === 'cartaLendariaVip') return CARTAS_LENDARIAS.map((t) => ({ id: t.id, nome: t.nome, tipo: 'carta' as const }));
   if (tipo === 'emblemaEpico' || tipo === 'emblemaLendario') {
     const raridade = tipo === 'emblemaEpico' ? 'epico' : 'lendario';
@@ -499,7 +506,17 @@ export async function abrirBauDeEscolha(uid: string, bauBruto: unknown, escolhaB
     const bau = (eu.bausDeEscolha ?? []).find((b) => b.id === bauId);
     if (!bau) throw new ErroDaArena('Esse baú já foi aberto.');
     const opcao = opcoesDoBau(bau.tipo).find((o) => o.id === escolhaBruta);
-    if (!opcao) throw new ErroDaArena(bau.tipo === 'cartaLendaria' || bau.tipo === 'cartaLendariaVip' ? 'Escolha a carta lendária.' : bau.tipo === 'mitico' ? 'Escolha a carta ou o emblema mítico.' : 'Escolha o emblema.');
+    if (!opcao) throw new ErroDaArena(bau.tipo === 'cartaLendaria' || bau.tipo === 'cartaLendariaVip' ? 'Escolha a carta lendária.' : bau.tipo === 'gemaMitica' || bau.tipo === 'gemaDivina' ? 'Escolha a gema.' : bau.tipo === 'mitico' ? 'Escolha a carta ou o emblema mítico.' : 'Escolha o emblema.');
+    if (opcao.tipo === 'gema') {
+      if ((eu.gemas ?? []).length >= LIMITE_DE_GEMAS_GUARDADAS) throw new ErroDaArena(`Você já guarda ${LIMITE_DE_GEMAS_GUARDADAS} gemas. Derreta algumas para abrir espaço.`);
+      const habilidade = HABILIDADES_DE_GEMA_ATIVAS.find((h) => h.id === opcao.id)!;
+      const raridade = bau.tipo === 'gemaDivina' ? 'divino' : 'mitico';
+      const sorteio = criarSorteioDaSemente(randomInt(1, 2 ** 31));
+      const gema: GemaDoPersonagem = { id: randomUUID(), criadaEm: agora.toISOString(), tipo: habilidade.tipo, raridade, habilidadeId: habilidade.id, secundarios: sortearSecundarios(raridade, SECUNDARIOS_POR_RARIDADE[raridade], sorteio) };
+      const restantes = (eu.bausDeEscolha ?? []).filter((b) => b.id !== bauId);
+      salvarPersonagem(ctx, eu, { gemas: [...(eu.gemas ?? []), gema], bausDeEscolha: restantes.length ? restantes : undefined });
+      return { mensagem: `Você escolheu a gema ${raridade === 'divino' ? 'divina' : 'mítica'}: ${habilidade.nome}.` };
+    }
     const item: ItemDoAnuncio =
       opcao.tipo === 'carta'
         ? { tipo: 'carta', carta: criarCarta(randomUUID(), opcao.id, sorteadorDaSemente(randomInt(1, 2 ** 31))) }

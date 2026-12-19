@@ -190,7 +190,8 @@ export function visaoDosGastos(c: { eventos?: RegistroDosEventos }, agora: Date)
   };
 }
 
-const NOME_DO_MATERIAL: Record<string, string> = { 'po-prismatico': 'Pó Prismático', 'selo-de-fixacao': 'Selo de Fixação' };
+const NOME_DO_MATERIAL: Record<string, string> = { 'po-prismatico': 'Pó Prismático', 'selo-de-fixacao': 'Selo de Fixação', 'gema-bruta': 'Gema Bruta', 'gema-bruta-perfeita': 'Gema Bruta Perfeita' };
+const NOME_DO_BAU_DE_GASTOS: Record<string, string> = { cartaMitica: 'escolha de carta mítica', emblemaMitico: 'escolha de emblema mítico', gemaMitica: 'escolha de gema mítica', gemaDivina: 'escolha de gema divina' };
 export const textoDaRecompensaDeGastos = (r: RecompensaDeGastos) =>
-  [r.diamantes ? `${r.diamantes.toLocaleString('pt-BR')} Diamantes` : '', r.ouro ? `${r.ouro.toLocaleString('pt-BR')} de ouro` : '', ...Object.entries(r.materiais ?? {}).map(([id, q]) => `${q}× ${NOME_DO_MATERIAL[id] ?? id}`)].filter(Boolean).join(', ');
+  [...Object.entries(r.baus ?? {}).map(([t, q]) => `${q}× ${NOME_DO_BAU_DE_GASTOS[t] ?? t}`), r.diamantes ? `${r.diamantes.toLocaleString('pt-BR')} Diamantes` : '', r.ouro ? `${r.ouro.toLocaleString('pt-BR')} de ouro` : '', ...Object.entries(r.materiais ?? {}).map(([id, q]) => `${q}× ${NOME_DO_MATERIAL[id] ?? id}`)].filter(Boolean).join(', ');
 

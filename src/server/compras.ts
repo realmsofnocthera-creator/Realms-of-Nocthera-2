@@ -133,7 +133,7 @@ export interface ItemDaLojaVipNaTela {
   restantes: number;
 }
 
-const NOME_DO_BAU: Readonly<Record<string, string>> = { emblemaEpico: 'Baú de escolha de emblema épico', emblemaLendario: 'Baú de escolha de emblema lendário', cartaLendariaVip: 'Baú de escolha de carta lendária' };
+const NOME_DO_BAU: Readonly<Record<string, string>> = { emblemaEpico: 'Baú de escolha de emblema épico', emblemaLendario: 'Baú de escolha de emblema lendário', cartaLendariaVip: 'Baú de escolha de carta lendária', cartaMitica: 'Escolha de carta mítica', emblemaMitico: 'Escolha de emblema mítico', gemaMitica: 'Escolha de gema mítica', gemaDivina: 'Escolha de gema divina' };
 
 export interface NivelNaTela extends NivelDoVip {
   atual: boolean;
@@ -240,7 +240,7 @@ export async function estadoDaLojaVip(uid: string, agora = new Date()): Promise<
     }),
     baus: (c.bausDeEscolha ?? [])
       .filter((b) => TIPOS_DE_BAU_DE_COMPRA.includes(b.tipo))
-      .map((b) => ({ id: b.id, tipo: b.tipo, nome: NOME_DO_BAU[b.tipo] ?? 'Baú de escolha', origem: b.origem, opcoes: opcoesDoBau(b.tipo).map((o) => ({ id: o.id, nome: o.nome.replace(/^(Carta|Emblema): /, '') })) })),
+      .map((b) => ({ id: b.id, tipo: b.tipo, nome: NOME_DO_BAU[b.tipo] ?? 'Baú de escolha', origem: b.origem, opcoes: opcoesDoBau(b.tipo).map((o) => ({ id: o.id, nome: o.nome.replace(/^(Carta|Emblema|Gema): /, '') })) })),
     bonusDosPasses: bonusDosPasses(c.passes, hoje),
     moedasVip: c.moedasVip ?? 0,
     cosmeticos: { possuidos: possuidosDaConta(c), equipados: equipadosDaConta(c) },

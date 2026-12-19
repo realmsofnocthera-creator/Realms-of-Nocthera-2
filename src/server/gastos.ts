@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import type { BauDeEscolha } from '@/rules/arenaRanqueada';
 import { mesDeBrasilia, saldoDePontos, textoDaRecompensaDeGastos, visaoDosGastos, type RegistroDosEventos, type RegistroDosGastosNoMes, type VisaoDosGastos } from '@/game/eventos';
 import { FAIXAS_DE_GASTOS, LOJA_DE_GASTOS, type RecompensaDeGastos } from '@/rules/eventos';
 import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
@@ -20,8 +22,12 @@ export interface RespostaDosGastos {
 
 const resposta = (c: CharacterDocument, agora: Date, mensagens: string[] = []): RespostaDosGastos => ({ character: c, gastos: visaoDosGastos(c, agora), mensagens });
 
-function entregar(ctx: Ctx, c: CharacterDocument, r: RecompensaDeGastos, motivo: string): CharacterDocument {
+function entregar(ctx: Ctx, c: CharacterDocument, r: RecompensaDeGastos, motivo: string, agora: Date): CharacterDocument {
   let novo = c;
+  if (r.baus) {
+    const novos: BauDeEscolha[] = Object.entries(r.baus).flatMap(([tipo, q]) => Array.from({ length: q ?? 0 }, () => ({ id: `bau-${randomUUID()}`, tipo: tipo as BauDeEscolha['tipo'], origem: 'Evento de Gastos', em: agora.toISOString() })));
+    novo = salvarPersonagem(ctx, novo, { bausDeEscolha: [...(novo.bausDeEscolha ?? []), ...novos] });
+  }
   if (r.diamantes) novo = alterarSaldoEm(ctx, novo, 'diamantes', r.diamantes, motivo).character;
   if (r.ouro) novo = alterarSaldoEm(ctx, novo, 'ouro', r.ouro, motivo).character;
   if (r.materiais) {
@@ -49,7 +55,7 @@ export async function resgatarFaixaDeGastos(uid: string, pedido: { reais: unknow
     const m = c.eventos?.gastos?.[mes] ?? { ganhos: 0 };
     if (m.faixas?.includes(faixa.reais)) throw new Error(MENSAGENS_DE_EVENTOS.jaResgatada);
     if (m.ganhos < faixa.reais) throw new Error(MENSAGENS_DE_EVENTOS.faixaBloqueada);
-    c = entregar(ctx, c, faixa.recompensa, `Evento de Gastos: faixa de R$ ${faixa.reais}`);
+    c = entregar(ctx, c, faixa.recompensa, `Evento de Gastos: faixa de R$ ${faixa.reais}`, agora);
     c = salvarPersonagem(ctx, c, { eventos: comMes(c, mes, { ...m, faixas: [...(m.faixas ?? []), faixa.reais] }) });
     return resposta(c, agora, [`Você recebeu ${textoDaRecompensaDeGastos(faixa.recompensa)}.`]);
   });
@@ -73,10 +79,11 @@ export async function comprarNaLojaDeGastos(uid: string, pedido: { item: unknown
     const total: RecompensaDeGastos = {
       ...(item.recompensa.diamantes ? { diamantes: item.recompensa.diamantes * q } : {}),
       ...(item.recompensa.ouro ? { ouro: item.recompensa.ouro * q } : {}),
+      ...(item.recompensa.baus ? { baus: Object.fromEntries(Object.entries(item.recompensa.baus).map(([t, n]) => [t, (n ?? 0) * q])) } : {}),
       ...(item.recompensa.materiais ? { materiais: Object.fromEntries(Object.entries(item.recompensa.materiais).map(([id, n]) => [id, n * q])) } : {}),
     };
-    c = entregar(ctx, c, total, `Evento de Gastos: ${item.nome}`);
+    c = entregar(ctx, c, total, `Evento de Gastos: ${item.nome}`, agora);
     c = salvarPersonagem(ctx, c, { eventos: comMes(c, mes, { ...m, gastos: (m.gastos ?? 0) + custo, itens: { ...m.itens, [item.id]: jaComprados + q } }) });
-    return resposta(c, agora, [`Você trocou ${custo} pontos por ${textoDaRecompensaDeGastos(total)}.`]);
+    return resposta(c, agora, [`Você trocou ${custo} pontos por ${textoDaRecompensaDeGastos(total)}.${total.baus ? ' Abra o baú na Loja Premium (aba VIP).' : ''}`]);
   });
 }

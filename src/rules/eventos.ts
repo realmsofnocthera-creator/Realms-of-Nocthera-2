@@ -1,3 +1,4 @@
+import type { BauDeEscolhaTipo } from '@/rules/arenaRanqueada';
 import { REDES_SOCIAIS } from '@/config/redesSociais';
 
 /**
@@ -155,6 +156,8 @@ export const pontosDaCompra = (centavos: number) => Math.floor(Math.max(0, centa
 export interface RecompensaDeGastos extends RecompensaDeEvento {
   /** Materiais do inventário: id → quantidade. */
   materiais?: Record<string, number>;
+  /** Baús de escolha (abrem na aba VIP da Loja): tipo → quantidade. */
+  baus?: Partial<Record<BauDeEscolhaTipo, number>>;
 }
 
 /** As faixas por gasto total no mês (em reais). Acumulam: quem chega à de R$ 250 já recebeu as anteriores. Só Diamantes, ouro e materiais das gemas (nada que dê poder de combate direto). */
@@ -177,8 +180,17 @@ export interface ItemDaLojaDeGastos {
   recompensa: RecompensaDeGastos;
 }
 export const LOJA_DE_GASTOS: readonly ItemDaLojaDeGastos[] = [
-  { id: 'ouro', nome: 'Bolsa de ouro', custo: 5, limiteNoMes: 20, recompensa: { ouro: 50000 } },
+  { id: 'ouro', nome: 'Bolsa de ouro', custo: 5, limiteNoMes: 20, recompensa: { ouro: 5000 } },
   { id: 'po', nome: 'Pó Prismático ×10', custo: 10, limiteNoMes: 10, recompensa: { materiais: { 'po-prismatico': 10 } } },
   { id: 'selo', nome: 'Selo de Fixação', custo: 15, limiteNoMes: 10, recompensa: { materiais: { 'selo-de-fixacao': 1 } } },
   { id: 'diamantes', nome: 'Diamantes ×100', custo: 25, limiteNoMes: 10, recompensa: { diamantes: 100 } },
+  // Propostas do Claude (19/12/2026, a confirmar): mais três itens.
+  { id: 'bruta', nome: 'Gema Bruta ×5', custo: 10, limiteNoMes: 10, recompensa: { materiais: { 'gema-bruta': 5 } } },
+  { id: 'perfeita', nome: 'Gema Bruta Perfeita ×3', custo: 30, limiteNoMes: 5, recompensa: { materiais: { 'gema-bruta-perfeita': 3 } } },
+  { id: 'diamantes500', nome: 'Diamantes ×500', custo: 100, limiteNoMes: 2, recompensa: { diamantes: 500 } },
+  // Escolhas (decididas pelo Yuri em 19/12/2026): mítico 50 pontos, divino 150. Cartas e emblemas não têm a raridade Divino.
+  { id: 'cartaMitica', nome: 'Escolha de carta mítica', custo: 50, limiteNoMes: 3, recompensa: { baus: { cartaMitica: 1 } } },
+  { id: 'emblemaMitico', nome: 'Escolha de emblema mítico', custo: 50, limiteNoMes: 3, recompensa: { baus: { emblemaMitico: 1 } } },
+  { id: 'gemaMitica', nome: 'Escolha de gema mítica', custo: 50, limiteNoMes: 3, recompensa: { baus: { gemaMitica: 1 } } },
+  { id: 'gemaDivina', nome: 'Escolha de gema divina', custo: 150, limiteNoMes: 1, recompensa: { baus: { gemaDivina: 1 } } },
 ];
