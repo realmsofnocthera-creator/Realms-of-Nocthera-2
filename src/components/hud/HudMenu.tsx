@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { NOCTHERA_THEME } from '@/theme/theme';
@@ -148,34 +149,16 @@ export function HudMenu({
           </span>
         </button>
 
-        {/* Direita abaixo das moedas: Eventos (travado) e, embaixo dele, a Temporada */}
+        {/* Direita abaixo das moedas: Eventos e, embaixo dele, a Temporada */}
         <div className="pointer-events-auto flex flex-col items-end gap-1 sm:gap-1.5">
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            title="Eventos (Em breve)"
-            aria-label="Eventos (Em breve)"
-            className="relative flex items-center opacity-85 cursor-not-allowed"
-          >
+          <Link href="/eventos" title="Eventos" aria-label="Eventos" className="relative flex items-center active:translate-y-px">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={HUD_ICONS.menuEventos}
               alt="Eventos"
               className="w-32 sm:w-48 md:w-56 h-auto object-contain drop-shadow-lg select-none pointer-events-none"
             />
-            <span
-              className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border flex items-center justify-center shadow"
-              style={{
-                backgroundColor: colors.background.primary,
-                borderColor: `${colors.border.default}80`,
-                color: colors.text.muted,
-              }}
-              aria-hidden="true"
-            >
-              <Lock className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
-            </span>
-          </button>
+          </Link>
           <BotaoTemporada />
         </div>
       </div>

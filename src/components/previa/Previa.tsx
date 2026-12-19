@@ -5,6 +5,11 @@ import { montarMonstroDaTorreInvertida, recompensaDoAndarInvertido } from '@/gam
 import { ARENAS_DOS_DRAGOES } from '@/assets/cacadaDragoesUi';
 import { ehDragao } from '@/rules/cacadaDosDragoes';
 import { DragoesScreen } from '@/components/dragoes/DragoesScreen';
+import { EventosScreen } from '@/components/eventos/EventosScreen';
+import { CrescimentoScreen } from '@/components/eventos/CrescimentoScreen';
+import { SeguirScreen } from '@/components/eventos/SeguirScreen';
+import { situacoesDoCrescimento } from '@/game/eventos';
+import { REDES_DO_SEGUIR, REDES_DO_SEGUIR_INFO, EVENTOS } from '@/rules/eventos';
 import { idDoMaterialDoDragao, FRAGMENTOS_DOS_DRAGOES, RARIDADES_DO_DRAGAO, TIPOS_DE_MATERIAL, type IdDoDragao as IdDragaoPrevia } from '@/rules/cacadaDosDragoes';
 import { LabirintoScreen } from '@/components/labirinto/LabirintoScreen';
 import { MAPA_DO_POCO } from '@/assets/mapasDoPoco';
@@ -237,6 +242,36 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     const meus = (opcoes.cosmeticos ?? '').split(',').filter(Boolean);
     const c = heroi({ nivel: 45, cosmeticos: meus, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
     return <Moldura><PersonalizarPerfil personagem={c} abaInicial="moldura" aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
+  }
+  if (cena === 'eventos' || cena === 'eventos-crescimento' || cena === 'eventos-seguir') {
+    // os Eventos sem login: dia=<1-14> (dia da conta), tudo=1 (cumpriu todas as missões), resgatadas=<n> (quantos dias já resgatados), seguidas=<redes separadas por vírgula>, abertas=<redes>, e=7|14
+    const dia = Math.max(1, Math.min(14, Number(opcoes.dia ?? 3)));
+    const agora = new Date(Date.UTC(2026, 11, 19, 15, 0, 0));
+    const criadoEm = new Date(agora.getTime() - (dia - 1) * 86400000).toISOString();
+    const tudo = opcoes.tudo === '1';
+    const nRes = Number(opcoes.resgatadas ?? 0);
+    const dias = Array.from({ length: nRes }, (_, i) => i + 1);
+    const c = heroi({ criadoEm, nivel: tudo ? 30 : 8, torreAndar: tudo ? 12 : 3, estatisticas: { vitorias: tudo ? 200 : 9, armasForjadas: tudo ? 5 : 0 },
+      eventos: { crescimento: { crescimento7: { dias, final: opcoes.final === '1' }, crescimento14: { dias: [] } }, seguir: { resgatadas: (opcoes.seguidas ?? '').split(',').filter(Boolean) as never, abriu: Object.fromEntries((opcoes.abertas ?? '').split(',').filter(Boolean).map((r) => [r, agora.toISOString()])) as never } } } as never);
+    const sit = situacoesDoCrescimento(c.eventos, c.criadoEm, { nivel: c.nivel, torreAndar: c.torreAndar, estatisticas: c.estatisticas }, agora);
+    const seguidas = (opcoes.seguidas ?? '').split(',');
+    const abertas = (opcoes.abertas ?? '').split(',');
+    const dados = {
+      character: c, mensagens: [],
+      visao: {
+        eventos: EVENTOS.map((e) => ({
+          id: e.id, nome: e.nome, situacao: (e.construido ? 'aberto' : 'em-breve') as 'aberto' | 'em-breve',
+          terminaEm: e.id === 'crescimento7' ? sit.find((x) => x.id === 'crescimento7')?.terminaEm ?? null : e.id === 'crescimento14' ? sit.find((x) => x.id === 'crescimento14')?.terminaEm ?? null : null,
+          novo: e.id === 'crescimento7',
+        })).filter((e) => (e.id !== 'crescimento7' && e.id !== 'crescimento14') || sit.find((x) => x.id === e.id)?.ativo),
+        crescimento: sit,
+        seguir: REDES_DO_SEGUIR.map((rede) => ({ rede, ...REDES_DO_SEGUIR_INFO[rede], estado: (seguidas.includes(rede) ? 'resgatada' : abertas.includes(rede) ? 'aberta' : 'livre') as 'livre' | 'aberta' | 'resgatada', diamantes: 50 })),
+      },
+    };
+    const comum = { character: c, onCharacterChange: () => {}, tokenFresco: async () => null, estadoInicial: dados };
+    if (cena === 'eventos-crescimento') return <CrescimentoScreen {...comum} evento={opcoes.e === '14' ? 'crescimento14' : 'crescimento7'} agora={agora} />;
+    if (cena === 'eventos-seguir') return <SeguirScreen {...comum} />;
+    return <EventosScreen {...comum} agora={agora} />;
   }
   if (cena === 'dragoes') {
     // as Caçadas dos Dragões sem login: dragao=kaldrun|devorador-de-essencia, aba=cacar|forja, estado=cedo|meio|tarde (quantas dificuldades já abriram e foram vencidas), item=<categoria ou espaço da Forja>

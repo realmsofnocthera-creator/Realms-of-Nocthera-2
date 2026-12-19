@@ -185,6 +185,7 @@ import type { RitmoDoJogador } from '@/rules/integridade';
 import { MENSAGEM_DE_NOME_PROIBIDO, MENSAGEM_DE_TEXTO_PROIBIDO, temOfensa } from '@/rules/nomesProibidos';
 import { cadastrarNaRede } from '@/server/integridade';
 import { semanaDe } from '@/rules/chefeSemanal';
+import type { RegistroDosEventos } from '@/game/eventos';
 import { conquistasEmDestaque, somarEstatisticas, type ConquistasDoJogador, type Contador, type EstatisticasDoJogador } from '@/rules/conquistas';
 import { detalheDaVitoria, type DetalheDaVitoria } from '@/game/resumoDaLuta';
 import { molduraEscolhida } from '@/rules/molduras';
@@ -260,6 +261,8 @@ export interface CharacterDocument {
   poco?: RegistroDoPoco;
   /** Caçadas dos Dragões (Temporada 0): Entradas, dificuldades vencidas, Varredura, garantia e Troca. */
   dragoes?: RegistroDosDragoes;
+  /** Hub de Eventos: Crescimento (missões resgatadas) e Seguir (redes abertas e resgatadas). */
+  eventos?: RegistroDosEventos;
   /** Runas de Habilidade: as que o personagem tem (com a raridade) e as equipadas, 1 por habilidade. */
   runas?: RunasDoPersonagem;
   /** Batalha Sangrenta: dificuldades já vencidas (cada uma abre ao vencer a anterior). */
@@ -639,6 +642,7 @@ function mesclarPersonagem(
     ...((updates.batalhaSangrenta ?? current.batalhaSangrenta) ? { batalhaSangrenta: updates.batalhaSangrenta ?? current.batalhaSangrenta } : {}),
     ...((updates.labirinto ?? current.labirinto) ? { labirinto: updates.labirinto ?? current.labirinto } : {}),
     ...((updates.dragoes ?? current.dragoes) ? { dragoes: updates.dragoes ?? current.dragoes } : {}),
+    ...((updates.eventos ?? current.eventos) ? { eventos: updates.eventos ?? current.eventos } : {}),
     ...((updates.poco ?? current.poco) ? { poco: updates.poco ?? current.poco } : {}),
     ...((updates.runas ?? current.runas) ? { runas: updates.runas ?? current.runas } : {}),
     ...((updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas) ? { batalhaSangrentaVencidas: updates.batalhaSangrentaVencidas ?? current.batalhaSangrentaVencidas } : {}),
