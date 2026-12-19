@@ -1,3 +1,15 @@
+import escadaCacada from '@/assets/images/eventos/escada-cacada.webp';
+import escadaNivel from '@/assets/images/eventos/escada-nivel.webp';
+import escadaTorre from '@/assets/images/eventos/escada-torre.webp';
+import escadaInvertida from '@/assets/images/eventos/escada-invertida.webp';
+import escadaLabirinto from '@/assets/images/eventos/escada-labirinto.webp';
+import escadaDragoes from '@/assets/images/eventos/escada-dragoes.webp';
+import escadaSangrenta from '@/assets/images/eventos/escada-sangrenta.webp';
+import escadaGuerreiro from '@/assets/images/eventos/escada-guerreiro.webp';
+import escadaEquipe from '@/assets/images/eventos/escada-equipe.webp';
+import escadaAtingido from '@/assets/images/eventos/escada-atingido.webp';
+import escadaBloqueado from '@/assets/images/eventos/escada-bloqueado.webp';
+import escadaResgatado from '@/assets/images/eventos/escada-resgatado.webp';
 import ampulheta from '@/assets/images/eventos/ampulheta.webp';
 import bannerCrescimento14 from '@/assets/images/eventos/banner-crescimento14.webp';
 import bannerCrescimento7 from '@/assets/images/eventos/banner-crescimento7.webp';
@@ -58,3 +70,19 @@ export const EVENTOS_UI = {
   titulo: url(titulo),
   trofeu: url(trofeu),
 } as const;
+
+/** Os ícones da Escada do Crescimento (provisórios, feitos por código em `scripts/arte/escada.px.js`): um por caminho e um por estado do marco. */
+export const ICONES_DA_ESCADA: Readonly<Record<string, string>> = {
+  cacada: url(escadaCacada),
+  nivel: url(escadaNivel),
+  torre: url(escadaTorre),
+  invertida: url(escadaInvertida),
+  labirinto: url(escadaLabirinto),
+  dragoes: url(escadaDragoes),
+  sangrenta: url(escadaSangrenta),
+  guerreiro: url(escadaGuerreiro),
+  equipe: url(escadaEquipe),
+  atingido: url(escadaAtingido),
+  bloqueado: url(escadaBloqueado),
+  resgatado: url(escadaResgatado),
+};

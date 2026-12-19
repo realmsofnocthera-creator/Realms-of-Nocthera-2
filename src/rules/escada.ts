@@ -46,20 +46,19 @@ export interface MarcoDaEscada {
 export interface CaminhoDaEscada {
   id: IdDoCaminho;
   nome: string;
-  icone: string;
   descricao: string;
 }
 
 export const CAMINHOS_DA_ESCADA: readonly CaminhoDaEscada[] = [
-  { id: 'cacada', nome: 'Caçada', icone: '🐺', descricao: 'Vença o monstro-chave de cada estrela.' },
-  { id: 'nivel', nome: 'Nível', icone: '⭐', descricao: 'Suba de nível antes de todo mundo.' },
-  { id: 'torre', nome: 'Torre', icone: '🗼', descricao: 'Suba os andares da Torre.' },
-  { id: 'invertida', nome: 'Torre Invertida', icone: '🔻', descricao: 'Desça os andares da Torre Invertida (Grau II).' },
-  { id: 'labirinto', nome: 'Labirinto', icone: '🌿', descricao: 'Chegue fundo no Labirinto das Raízes.' },
-  { id: 'dragoes', nome: 'Dragões', icone: '🐉', descricao: 'Vença um dragão em cada dificuldade.' },
-  { id: 'sangrenta', nome: 'Batalha Sangrenta', icone: '🩸', descricao: 'Vença cada dificuldade da Batalha Sangrenta.' },
-  { id: 'guerreiro', nome: 'Guerreiro', icone: '⚔️', descricao: 'Vença as dificuldades da Provação do Guerreiro.' },
-  { id: 'equipe', nome: 'Teste de Equipe', icone: '🤝', descricao: 'Conclua testes com a sua equipe.' },
+  { id: 'cacada', nome: 'Caçada', descricao: 'Vença o monstro-chave de cada estrela.' },
+  { id: 'nivel', nome: 'Nível', descricao: 'Suba de nível antes de todo mundo.' },
+  { id: 'torre', nome: 'Torre', descricao: 'Suba os andares da Torre.' },
+  { id: 'invertida', nome: 'Torre Invertida', descricao: 'Desça os andares da Torre Invertida (Grau II).' },
+  { id: 'labirinto', nome: 'Labirinto', descricao: 'Chegue fundo no Labirinto das Raízes.' },
+  { id: 'dragoes', nome: 'Dragões', descricao: 'Vença um dragão em cada dificuldade.' },
+  { id: 'sangrenta', nome: 'Batalha Sangrenta', descricao: 'Vença cada dificuldade da Batalha Sangrenta.' },
+  { id: 'guerreiro', nome: 'Guerreiro', descricao: 'Vença as dificuldades da Provação do Guerreiro.' },
+  { id: 'equipe', nome: 'Teste de Equipe', descricao: 'Conclua testes com a sua equipe.' },
 ];
 
 const grauDe = (c: CondicaoDaEscada): GrauDoMarco => {

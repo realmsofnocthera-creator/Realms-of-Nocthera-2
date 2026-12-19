@@ -6,7 +6,7 @@ import type { EntradaDoPodioDaEscada, RespostaDaEscada, VisaoDoCaminho, VisaoDoM
 import { resolveAvatarSrc } from '@/assets/avatars';
 import { arteDaSkin } from '@/assets/cosmeticosArte';
 import { FEIXES_DO_PODIO, MEDALHAS_DO_PODIO, PODIO } from '@/assets/rankingUi';
-import { EVENTOS_UI } from '@/assets/eventosUi';
+import { EVENTOS_UI, ICONES_DA_ESCADA } from '@/assets/eventosUi';
 import { CONTORNO, LUGARES } from '@/components/social/RankingScreen';
 import { Img, Mensagens, MolduraDeEventos, OURO, PAINEL, PIXEL, PilulaDeTempo, tempoRestante } from './Moldura';
 import { useEventos } from './useEventos';
@@ -125,7 +125,7 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
                 return (
                   <li key={c.id}>
                     <button type="button" onClick={() => escolherCaminho(c.id)} aria-pressed={ativo} className="flex flex-col items-center gap-0.5 rounded px-3 py-2 min-w-[84px] cursor-pointer active:translate-y-px" style={{ background: ativo ? 'linear-gradient(180deg,#5a1a1c,#2a0a10)' : 'rgba(18,9,28,0.88)', border: `2px solid ${ativo ? OURO : '#4a3d5a'}` }}>
-                      <span className="text-2xl leading-none" aria-hidden="true">{c.icone}</span>
+                      <Img src={ICONES_DA_ESCADA[c.id]} className="w-8 h-8" style={PIXEL} />
                       <span className="text-[12px] font-cinzel font-bold whitespace-nowrap" style={{ color: ativo ? '#fff4d6' : '#c9b48a' }}>{c.nome}</span>
                       <span className="text-[10px]" style={{ color: '#9d8fb0' }}>{feitos}/{c.marcos.length}</span>
                     </button>
@@ -144,7 +144,7 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
                   return (
                     <li key={m.id} className="flex items-center gap-1">
                       <button type="button" onClick={() => setMarcoId(m.id)} aria-pressed={ativo} className="flex flex-col items-center justify-center gap-0.5 rounded px-2 py-2 w-[92px] h-full cursor-pointer active:translate-y-px" style={{ background: ativo ? 'rgba(243,199,105,0.18)' : 'rgba(0,0,0,0.35)', border: `2px solid ${ativo ? OURO : COR_DO_PESO[m.peso] + '66'}` }}>
-                        <span className="text-[16px] leading-none" aria-hidden="true">{m.resgatado ? '🏆' : m.atingido ? '✅' : '🔒'}</span>
+                        <Img src={ICONES_DA_ESCADA[m.resgatado ? 'resgatado' : m.atingido ? 'atingido' : 'bloqueado']} className="w-6 h-6" style={PIXEL} />
                         <span className="text-[11px] font-cinzel font-bold text-center leading-tight" style={{ color: '#fff4d6' }}>{m.nome}</span>
                         <span className="text-[10px] font-bold" style={{ color: COR_DO_PESO[m.peso] }}>até {m.premio.podio[0]}◆</span>
                       </button>
@@ -177,10 +177,10 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
                 Diamantes: 1º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[0]}◆</b> · 2º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[1]}◆</b> · 3º <b style={{ color: '#fff4d6' }}>{marco.premio.podio[2]}◆</b> · 4º ao {dados.escada.posicoesComPremio}º <b style={{ color: '#fff4d6' }}>{marco.premio.resto}◆</b>
               </p>
               <ul className="text-[12px] flex flex-col gap-0.5" style={{ color: '#c9b48a' }}>
-                <li>🥇🥈🥉 Também levam: <b style={{ color: '#fff4d6' }}>{marco.premio.extrasPodio}</b></li>
-                <li>4º ao {dados.escada.posicoesComPremio}º também levam: <b style={{ color: '#fff4d6' }}>{marco.premio.extrasResto}</b></li>
+                <li><b style={{ color: '#fff4d6' }}>1º ao 3º</b> também levam: <b style={{ color: '#fff4d6' }}>{marco.premio.extrasPodio}</b></li>
+                <li><b style={{ color: '#fff4d6' }}>4º ao {dados.escada.posicoesComPremio}º</b> também levam: <b style={{ color: '#fff4d6' }}>{marco.premio.extrasResto}</b></li>
               </ul>
-              {podio && !podio.meu && <p className="text-[13px] font-cinzel font-bold" style={{ color: '#9d8fb0' }}>🔒 Você ainda não chegou neste marco.</p>}
+              {podio && !podio.meu && <p className="text-[13px] font-cinzel font-bold" style={{ color: '#9d8fb0' }}>Você ainda não chegou neste marco.</p>}
               {podio?.meu && (
                 <div className="flex items-center gap-2">
                   <p className="flex-1 text-[13px] font-cinzel font-bold leading-tight" style={{ color: '#fff4d6' }}>

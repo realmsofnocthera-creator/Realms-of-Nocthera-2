@@ -22,7 +22,6 @@ export interface VisaoDoMarco {
 export interface VisaoDoCaminho {
   id: IdDoCaminho;
   nome: string;
-  icone: string;
   descricao: string;
   marcos: VisaoDoMarco[];
 }
