@@ -1,0 +1,63 @@
+{
+ "skins": {
+  "carrasco": {
+   "nome": "carrasco-costurado",
+   "frente": {
+    "idle": {
+     "quadros": 4,
+     "largura": 182,
+     "altura": 182,
+     "ms": [
+      143,
+      143,
+      143,
+      143
+     ]
+    },
+    "ataque": {
+     "quadros": 8,
+     "largura": 182,
+     "altura": 182,
+     "ms": [
+      130,
+      110,
+      110,
+      90,
+      80,
+      150,
+      120,
+      150
+     ]
+    }
+   },
+   "costas": {
+    "idle": {
+     "quadros": 4,
+     "largura": 182,
+     "altura": 182,
+     "ms": [
+      143,
+      143,
+      143,
+      143
+     ]
+    },
+    "ataque": {
+     "quadros": 8,
+     "largura": 182,
+     "altura": 182,
+     "ms": [
+      130,
+      110,
+      110,
+      90,
+      80,
+      150,
+      120,
+      150
+     ]
+    }
+   }
+  }
+ }
+}

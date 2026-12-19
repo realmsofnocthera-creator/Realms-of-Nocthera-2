@@ -247,8 +247,10 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
   if (cena === 'perfil') {
     // personalizar o perfil com as molduras da Loja Premium (moldura=<id> equipa uma; cosmeticos=<ids separados por vírgula> são os que o jogador tem)
     const meus = (opcoes.cosmeticos ?? '').split(',').filter(Boolean);
-    const c = heroi({ nivel: 45, cosmeticos: meus, ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
-    return <Moldura><PersonalizarPerfil personagem={c} abaInicial="moldura" aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
+    // titulos=<ids> são os títulos que o jogador tem (o último vem escolhido); aba=titulo abre a aba dos títulos
+    const titulos = (opcoes.titulos ?? '').split(',').filter(Boolean);
+    const c = heroi({ nivel: 45, cosmeticos: meus, ...(titulos.length ? { titulos, tituloId: titulos[titulos.length - 1] } : {}), ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
+    return <Moldura><PersonalizarPerfil personagem={c} abaInicial={opcoes.aba === 'titulo' ? 'titulo' : 'moldura'} aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
   }
   if (cena === 'eventos-recrutamento') {
     // o Recrutamento sem login: recrutados=<n> (quantos já recrutou), uso=ok|ja-usou|conta-antiga, passado=1 (ficou no pódio do mês anterior)

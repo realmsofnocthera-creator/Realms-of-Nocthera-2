@@ -339,6 +339,7 @@ export function entregarPresente(ctx: ContextoTransacao, char: CharacterDocument
     patch.inventario = inventario;
   }
   if (presente.titulos?.length) patch.titulos = comTitulos(doc.titulos, presente.titulos);
+  if (presente.cosmeticos?.length) patch.cosmeticos = [...new Set([...(doc.cosmeticos ?? []), ...presente.cosmeticos])];
   if (presente.cartas?.length) {
     const itens = doc.cartasItens ?? [];
     if (itens.length + presente.cartas.length > CARTAS_MAXIMAS + extras) throw new ErroDeCorreio(`Suas cartas estão cheias (${CARTAS_MAXIMAS + extras}). Destrua ou venda algumas para resgatar.`);

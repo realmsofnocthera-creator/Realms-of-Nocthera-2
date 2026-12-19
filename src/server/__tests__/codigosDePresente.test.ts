@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { POST as codigosPost } from '@/app/api/codigos/route';
-import { normalizarCodigo } from '@/rules/codigosDePresente';
+import { CODIGOS_FIXOS, codigoFixo, normalizarCodigo } from '@/rules/codigosDePresente';
+import { presenteDoDocumento, textoDoPresente } from '@/rules/correio';
+import { possuidosDaConta } from '@/rules/cosmeticos';
 import { createCharacter, getCharacterByUid } from '@/server/characterService';
 import { criarCodigo, definirCodigoAtivo, ErroDeCodigo, limparTravaDeCodigos, listarCodigos, resgatarCodigo } from '@/server/codigosDePresente';
 import { agirNoCorreio, estadoDoCorreio, limparCacheDoCorreio } from '@/server/correio';
@@ -44,6 +46,33 @@ describe('Códigos de presente', () => {
     expect(correio.naoResgatadas).toBe(1);
     await agirNoCorreio('a1', 'resgatarTudo', {}, AGORA);
     expect(await diamantes('a1')).toBe(50);
+  });
+
+  it('BetaTesters: o código já existe sem o Mestre cadastrar e dá 100 Diamantes, o título Beta Tester e a skin Carrasco Costurado', async () => {
+    expect(codigoFixo('BETATESTERS', AGORA)).not.toBeNull();
+    expect(codigoFixo('OUTRO', AGORA)).toBeNull();
+    // o presente do código sobrevive à leitura do documento (nada é descartado)
+    const f = CODIGOS_FIXOS.find((c) => c.codigo === 'BETATESTERS')!;
+    expect(presenteDoDocumento(f.presente)).toEqual({ diamantes: 100, titulos: ['beta-tester'], cosmeticos: ['skin-beta-carrasco'] });
+    expect(textoDoPresente(f.presente)).toEqual(['100 Diamantes', 'Título: Beta Tester', 'Cosmético: Carrasco Costurado']);
+
+    await resgatarCodigo('a1', ' beta testers ', AGORA);
+    const correio = await estadoDoCorreio('a1', AGORA);
+    expect(correio.mensagens[0].titulo).toBe('Recompensa dos Beta Testers');
+    await agirNoCorreio('a1', 'resgatarTudo', {}, AGORA);
+    const eu = (await getCharacterByUid('a1'))!;
+    expect(eu.diamantes).toBe(100);
+    expect(eu.titulos).toContain('beta-tester');
+    expect(possuidosDaConta(eu)).toContain('skin-beta-carrasco');
+
+    // cada jogador uma vez só, e outro jogador também recebe
+    await expect(resgatarCodigo('a1', 'BetaTesters', AGORA)).rejects.toThrow(/já usou/);
+    await expect(resgatarCodigo('a2', 'BetaTesters', AGORA)).resolves.toBeTruthy();
+    // depois do primeiro resgate o Mestre o vê (com os usos) e pode desligar
+    const no = (await listarCodigos(dono, AGORA)).find((c) => c.codigo === 'BETATESTERS')!;
+    expect(no.usos).toBe(2);
+    await definirCodigoAtivo(dono, 'BETATESTERS', false, undefined, AGORA);
+    await expect(resgatarCodigo('a1', 'BETATESTERS', AGORA)).rejects.toThrow(/inválido/);
   });
 
   it('cada jogador usa o código uma vez só', async () => {

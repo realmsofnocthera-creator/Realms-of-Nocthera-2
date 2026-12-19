@@ -28,6 +28,7 @@ export const TITULOS: readonly TituloDefinition[] = [
   { id: 'colecionador-supremo', nome: 'Colecionador Supremo', origem: 'Conquista Colecionáveis, 5º degrau' },
   { id: 'maestre', nome: 'Maestre', origem: 'Conquista Maestria, 5º degrau' },
   { id: 'guardiao-de-almas', nome: 'Guardião de Almas', origem: 'Conquista Alma, 5º degrau' },
+  { id: 'beta-tester', nome: 'Beta Tester', origem: 'Código BetaTesters (quem testou o jogo antes de abrir)' },
   { id: 'campeao-do-chefe-mundial', nome: 'Campeão do Chefe Mundial', origem: '1º lugar do dia no Chefe Mundial (pelo Correio)' },
   { id: 'recruta-da-arena', nome: 'Recruta da Arena', origem: 'Terminar a semana no ranque Recruta da Arena ranqueada (pelo Correio)' },
   { id: 'combatente-da-arena', nome: 'Combatente da Arena', origem: 'Terminar a semana no ranque Combatente da Arena ranqueada (pelo Correio)' },

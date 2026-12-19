@@ -31,7 +31,7 @@ describe('molduras do avatar e faixas dos títulos', () => {
     expect(srcDaMoldura('ranque-recruta', true)).toBe('/images/molduras/ranque-recruta.webp');
     for (const f of readdirSync(join(publico, 'images/molduras'))) expect(esperados.has(f), f).toBe(true);
     const faixas = new Set(TITULOS.map((t) => `${t.id}.webp`));
-    expect(TITULOS).toHaveLength(31); // 27 + os 3 do VIP + o Caçador de Dragões (Temporada 0)
+    expect(TITULOS).toHaveLength(32); // 27 + os 3 do VIP + o Caçador de Dragões (Temporada 0) + o Beta Tester
     for (const t of TITULOS) {
       const url = srcDoTitulo(t.id);
       expect(existsSync(join(publico, url)), url).toBe(true);

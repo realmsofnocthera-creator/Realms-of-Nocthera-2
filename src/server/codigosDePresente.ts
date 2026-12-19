@@ -1,4 +1,4 @@
-import { CODIGO_MAXIMO, CODIGO_MINIMO, CODIGOS_LISTADOS, normalizarCodigo, situacaoDoCodigo, USOS_MAXIMOS_DO_CODIGO, type CodigoDePresente } from '@/rules/codigosDePresente';
+import { CODIGO_MAXIMO, CODIGO_MINIMO, CODIGOS_LISTADOS, codigoFixo, normalizarCodigo, situacaoDoCodigo, USOS_MAXIMOS_DO_CODIGO, type CodigoDePresente } from '@/rules/codigosDePresente';
 import { TEXTO_MAXIMO, TITULO_MAXIMO } from '@/rules/correio';
 import { carregarPersonagem, salvarPersonagem } from '@/server/characterService';
 import { comMensagem, novaMensagem, presenteDoPedido } from '@/server/correio';
@@ -60,7 +60,8 @@ export async function resgatarCodigo(uid: string, bruto: unknown, agora = new Da
   };
   if (!codigo) return errar(MENSAGEM_INVALIDO);
   const resultado = await repositorio.executarTransacao('codigos:resgatar', async (ctx) => {
-    const c = await ctx.lerCodigoDePresente(codigo);
+    // um código fixo (BetaTesters) nasce no primeiro resgate; depois disso o documento manda (o Mestre pode desligar)
+    const c = (await ctx.lerCodigoDePresente(codigo)) ?? codigoFixo(codigo, agora);
     const situacao = situacaoDoCodigo(c, uid, agora);
     if (situacao === 'ja-usado') return { erro: 'Você já usou este código.' };
     if (situacao === 'esgotado') return { erro: 'Este código já atingiu o limite de usos.' };

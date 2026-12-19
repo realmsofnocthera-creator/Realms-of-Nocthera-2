@@ -76,3 +76,24 @@ export function codigoDoDocumento(bruto: unknown): CodigoDePresente | null {
     criadoPor: texto(o.criadoPor),
   };
 }
+
+/**
+ * Os códigos que já nascem com o jogo (19/12/2026, pedido do Yuri): o Mestre não precisa cadastrar. O servidor cria o documento no primeiro
+ * resgate; a partir daí o painel do Mestre vê, conta os usos e pode desligar o código como qualquer outro. Nomes, textos e quantidades:
+ * proposta, a confirmar.
+ */
+export const CODIGOS_FIXOS: readonly Omit<CodigoDePresente, 'usos' | 'usadoPor' | 'ativo' | 'criadoEm' | 'criadoPor'>[] = [
+  {
+    codigo: 'BETATESTERS',
+    titulo: 'Recompensa dos Beta Testers',
+    texto: 'Obrigado por testar Realms of Nocthera antes de todo mundo. Aqui está o seu presente: 100 Diamantes, o título Beta Tester e a skin Carrasco Costurado.',
+    presente: { diamantes: 100, titulos: ['beta-tester'], cosmeticos: ['skin-beta-carrasco'] },
+    usosMaximos: USOS_MAXIMOS_DO_CODIGO,
+  },
+];
+
+/** O código fixo com esse nome (já normalizado), pronto para gravar no primeiro resgate. */
+export function codigoFixo(codigo: string, agora: Date): CodigoDePresente | null {
+  const f = CODIGOS_FIXOS.find((c) => c.codigo === codigo);
+  return f ? { ...f, usos: 0, usadoPor: [], ativo: true, criadoEm: agora.toISOString(), criadoPor: 'jogo' } : null;
+}

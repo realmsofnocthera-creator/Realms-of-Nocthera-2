@@ -1,5 +1,6 @@
 import manifesto from './cosmeticosManifesto.json';
 import vipManifesto from './vipArteManifesto.json';
+import betaManifesto from './betaArteManifesto.json';
 import { ANIMACAO_DO_HEROI, type AnimacaoDoHeroi } from '@/lib/cacadaArte';
 
 /**
@@ -109,6 +110,8 @@ function montarSkin(k: string, classe: string | null, lados: { frente: LadoDaSki
 export const ARTE_DAS_SKINS: Readonly<Record<string, ArteDaSkin>> = Object.fromEntries([
   ...Object.entries((manifesto as Tipos).skins).map(([k, v]) => [`skin-${k}`, montarSkin(k, null, v as unknown as { frente: LadoDaSkin; costas: LadoDaSkin })]),
   ...Object.entries((vipManifesto as unknown as { skins: Record<string, { frente: LadoDaSkin; costas: LadoDaSkin }> }).skins).map(([n, v]) => [`skin-vip-${n}`, montarSkin(n, null, v, '/images/vip', `skin-${n}`)]),
+  // as skins de presente (Beta Tester, 19/12/2026, do Yuri em `public/images/beta`): quadros de 182 x 182 com a figura de ~116 px
+  ...Object.entries((betaManifesto as unknown as { skins: Record<string, { frente: LadoDaSkin; costas: LadoDaSkin }> }).skins).map(([n, v]) => [`skin-beta-${n}`, montarSkin(n, null, v, '/images/beta', `skin-${n}`)]),
 ]);
 export const arteDaSkin = (id: unknown): ArteDaSkin | undefined => (tem(ARTE_DAS_SKINS, id) ? ARTE_DAS_SKINS[id] : undefined);
 

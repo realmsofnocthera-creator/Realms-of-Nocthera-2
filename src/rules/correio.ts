@@ -2,6 +2,7 @@ import { SELOS_DE_BUSCA, NOME_DO_SELO, type SelosDoJogador } from './colecionave
 import { MATERIAIS_MUNDO_MAP } from './materiaisArmas';
 import { MATERIAIS_MAP } from './materiais';
 import { TITULO_MAP, titulosDoDocumento } from './titulos';
+import { COSMETICO_MAP, cosmeticosDoDocumento } from './cosmeticos';
 import { lerCartasPersonagem, TIPO_DE_CARTA_MAP, type CartaItem } from './almas';
 import { ARMAS_BASE_MAP } from './armasCatalogo';
 import { PECAS_ARMADURA_MAP } from './armadurasCatalogo';
@@ -40,6 +41,8 @@ export interface PresenteDoCorreio {
   materiais?: Record<string, number>;
   /** Títulos do perfil (ranking e eventos). */
   titulos?: string[];
+  /** Cosméticos de presente (skins etc., só os que o catálogo dá de presente): entram na posse da conta. */
+  cosmeticos?: string[];
   /** Itens do Mercado e do Leilão (7.2): chegam pelo Correio quando ganhos no leilão ou quando não cabiam na mochila. */
   cartas?: CartaItem[];
   emblemas?: EmblemaItem[];
@@ -81,6 +84,7 @@ export const presenteVazio = (p: PresenteDoCorreio | undefined) =>
     !Object.keys(p.selos ?? {}).length &&
     !Object.keys(p.materiais ?? {}).length &&
     !p.titulos?.length &&
+    !p.cosmeticos?.length &&
     !p.cartas?.length &&
     !p.emblemas?.length &&
     !p.armas?.length &&
@@ -114,6 +118,8 @@ export function presenteDoDocumento(bruto: unknown): PresenteDoCorreio | undefin
   }
   const titulos = titulosDoDocumento(o.titulos);
   if (titulos) p.titulos = titulos;
+  const cosmeticos = cosmeticosDoDocumento(o.cosmeticos);
+  if (cosmeticos) p.cosmeticos = cosmeticos;
   const cartas = lerCartasPersonagem(o.cartas, [], []).itens;
   if (cartas.length) p.cartas = cartas;
   const emblemas = lerEmblemasPersonagem(o.emblemas, []).itens;
@@ -173,6 +179,7 @@ export function textoDoPresente(p: PresenteDoCorreio | undefined): string[] {
   if (p.moedasVip) linhas.push(`${n(p.moedasVip)} Moedas VIP`);
   for (const [id, q] of Object.entries(p.materiais ?? {})) linhas.push(`${n(q)}× ${MATERIAIS_MAP[id]?.nome ?? MATERIAIS_MUNDO_MAP[id]?.nome ?? id}`);
   for (const t of p.titulos ?? []) linhas.push(`Título: ${TITULO_MAP[t]?.nome ?? t}`);
+  for (const c of p.cosmeticos ?? []) linhas.push(`Cosmético: ${COSMETICO_MAP[c]?.nome ?? c}`);
   for (const c of p.cartas ?? []) linhas.push(`Carta: ${TIPO_DE_CARTA_MAP[c.tipo]?.nome ?? c.tipo}`);
   for (const e of p.emblemas ?? []) linhas.push(`Emblema ${TIPO_EMBLEMA_MAP[e.tipo]?.nome ?? e.tipo} (${e.estrelas}★)`);
   for (const a of p.armas ?? []) linhas.push(`Arma: ${ARMAS_BASE_MAP[a.baseId]?.nomes?.[a.categoria] ?? a.baseId}`);
