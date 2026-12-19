@@ -10,7 +10,7 @@ import { CrescimentoScreen } from '@/components/eventos/CrescimentoScreen';
 import { RecrutamentoScreen } from '@/components/eventos/RecrutamentoScreen';
 import { MARCOS_DO_RECRUTAMENTO, PREMIOS_DO_PODIO, RECOMPENSA_DE_QUEM_ENTRA, RECOMPENSA_POR_RECRUTADO } from '@/rules/eventos';
 import { EscadaScreen } from '@/components/eventos/EscadaScreen';
-import { CAMINHOS_DA_ESCADA, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, POSICOES_COM_PREMIO, PREMIO_DA_ESCADA, premioDaPosicao } from '@/rules/escada';
+import { CAMINHOS_DA_ESCADA, ESCADA_FIM, ESCADA_INICIO, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, POSICOES_COM_PREMIO, PREMIO_DA_ESCADA, premioDaPosicao } from '@/rules/escada';
 import { GastosScreen } from '@/components/eventos/GastosScreen';
 import { visaoDosGastos } from '@/game/eventos';
 import { SeguirScreen } from '@/components/eventos/SeguirScreen';
@@ -287,6 +287,8 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
       mensagens: [],
       escada: {
         posicoesComPremio: POSICOES_COM_PREMIO,
+        inicio: ESCADA_INICIO,
+        fim: ESCADA_FIM,
         caminhos: CAMINHOS_DA_ESCADA.map((cam) => ({ ...cam, marcos: MARCOS_DA_ESCADA.filter((x) => x.caminho === cam.id).map((x, i) => ({ id: x.id, nome: x.nome, peso: x.peso, premio: PREMIO_DA_ESCADA[x.peso], atingido: cam.id === 'nivel' ? i < 3 : cam.id === caminhoId ? i <= 1 : false, resgatado: cam.id === 'nivel' ? i < 2 : cam.id === caminhoId ? i === 0 : false })) })),
       },
       podio: { marco: marcoId, entradas: entradas.slice(0, Number(opcoes.n ?? 10)), meu: eu > 0 ? { posicao: eu, premio, resgatado: opcoes.resgatado === '1', em: entradas[Math.min(eu, 10) - 1].em } : null },

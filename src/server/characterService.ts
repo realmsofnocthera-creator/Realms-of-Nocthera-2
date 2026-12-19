@@ -842,7 +842,7 @@ export function salvarPersonagem(
   let updated = mesclarPersonagem(current, updates);
   // Escada do Crescimento: carimba a hora de cada marco novo (só confere quando a gravação mexe no que pode atingi-lo).
   if (CAMPOS_DA_ESCADA.some((k) => k in updates)) {
-    const eventos = carimbarMarcosDaEscada(updated, new Date());
+    const eventos = carimbarMarcosDaEscada(current, updated, new Date());
     if (eventos) updated = { ...updated, eventos };
   }
   ctx.gravarPersonagem(updated);

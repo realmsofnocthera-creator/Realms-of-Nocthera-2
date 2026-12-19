@@ -8,7 +8,7 @@ import { arteDaSkin } from '@/assets/cosmeticosArte';
 import { FEIXES_DO_PODIO, MEDALHAS_DO_PODIO, PODIO } from '@/assets/rankingUi';
 import { EVENTOS_UI } from '@/assets/eventosUi';
 import { CONTORNO, LUGARES } from '@/components/social/RankingScreen';
-import { Img, Mensagens, MolduraDeEventos, OURO, PAINEL, PIXEL } from './Moldura';
+import { Img, Mensagens, MolduraDeEventos, OURO, PAINEL, PIXEL, PilulaDeTempo, tempoRestante } from './Moldura';
 import { useEventos } from './useEventos';
 
 interface Props {
@@ -104,6 +104,10 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
       {!dados && !erro && <p className="text-center text-sm font-cinzel" style={{ color: '#c9b48a' }}>Carregando...</p>}
       {dados && caminho && marco && (
         <>
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-[11px]" style={{ color: '#c9b48a' }}>{new Date() < new Date(dados.escada.fim) ? 'A corrida termina em' : 'Corrida encerrada: o pódio fica registrado.'}</span>
+            {new Date() < new Date(dados.escada.fim) && <PilulaDeTempo texto={tempoRestante(dados.escada.fim, new Date())} />}
+          </div>
           <p className="text-[12px] px-1" style={{ color: '#c9b48a' }}>Chegue primeiro a cada marco. Quem chega em 1º, 2º e 3º leva o prêmio maior; do 4º ao {dados.escada.posicoesComPremio}º, um prêmio menor.</p>
 
           <nav aria-label="Caminhos" className="-mx-3 px-3 overflow-x-auto">

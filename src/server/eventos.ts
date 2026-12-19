@@ -16,6 +16,7 @@ import {
   type RecompensaDeEvento,
   type RedeDoSeguir,
 } from '@/rules/eventos';
+import { ESCADA_FIM, ESCADA_INICIO } from '@/rules/escada';
 import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { repositorio } from '@/server/persistencia';
 import { visaoDosGastos } from '@/game/eventos';
@@ -105,7 +106,7 @@ export function construirVisaoDosEventos(c: CharacterDocument, agora: Date): Vis
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: g.terminaEm, novo: g.faixas.some((f) => f.estado === 'pronta') });
     } else if (e.id === 'escada') {
       const feitos = Object.keys(c.eventos?.escada ?? {});
-      eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: feitos.some((id) => !c.eventos?.escadaResgatados?.includes(id)) });
+      eventos.push({ id: e.id, nome: e.nome, situacao: agora.toISOString() < ESCADA_INICIO ? 'em-breve' : 'aberto', terminaEm: agora.toISOString() < ESCADA_FIM ? ESCADA_FIM : null, novo: feitos.some((id) => !c.eventos?.escadaResgatados?.includes(id)) });
     } else if (e.id === 'recrutamento') {
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: false });
     } else {

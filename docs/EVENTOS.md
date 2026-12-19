@@ -38,7 +38,7 @@ Proposta do Claude, a confirmar (o Yuri mandou seguir com as propostas em 19/12/
 Pedido do Yuri em 19/12/2026; marcos e prêmios são propostas do Claude, a confirmar.
 
 - **Tela:** lista horizontal dos **caminhos** (um por modo), outra lista horizontal com os **marcos** do caminho e, embaixo, o **pódio do ranking** (mesma arte) com a **skin equipada** de cada jogador em cima do pedestal, a hora em que chegou ao marco, a lista do 4º ao 10º e a sua posição.
-- **Corrida:** vale a **hora em que o marco foi atingido**. O servidor carimba essa hora a cada gravação do personagem que mexe em nível, Torre, Torre Invertida, monstros vencidos, Labirinto ou Dragões. O pódio e a posição saem de uma consulta ordenada por essa hora. Quem já tinha o marco antes da Escada recebe o carimbo na primeira vez que abre a tela.
+- **Corrida:** vale a **hora em que o marco foi atingido**. O servidor carimba essa hora a cada gravação do personagem que mexe em nível, Torre, Torre Invertida, monstros vencidos, Labirinto ou Dragões. O pódio e a posição saem de uma consulta ordenada por essa hora. 
 - **Prêmio (Diamantes), por peso do marco** (na régua do Yuri: o maior prêmio de evento é 300): leve 100 / 60 / 30 e 10; médio 200 / 120 / 60 e 20; difícil 300 / 180 / 90 e 30 (1º / 2º / 3º e do 4º ao 100º). Resgata-se uma vez por marco, em qualquer momento depois de chegar; a posição de quem chegou não muda depois.
 - **Jogador com nome escondido no ranking** aparece como "Jogador oculto" para os outros, sem avatar nem skin.
 
@@ -50,11 +50,13 @@ Pedido do Yuri em 19/12/2026; marcos e prêmios são propostas do Claude, a conf
 | Torre Invertida | andar 10 (1), 25 (2), 50 (2), 100 (3) |
 | Labirinto | Normal 8 (1) e 15 (2); Infernal 10 (2), 20 (3) e 30 (3) |
 | Dragões (vencer qualquer dragão) | 6★ (1), 8★ (2), 10★ (2), 12★ (3) |
+| Batalha Sangrenta | Fácil (1), Médio (1), Difícil (2), Muito difícil (2), Inferno (3) |
+| Guerreiro | dificuldade 1 (1), 3 (1), 5 (2), 8 (2), 10 (3) |
+| Teste de Equipe | 1 teste (1), 3 (1), 6 (2), 12 (3) |
 
-- **A decidir pelo Yuri:** (1) antes de abrir ao público, zerar os carimbos de quem já joga (senão veteranos "chegam primeiro" nos marcos baixos); (2) se a corrida é para sempre ou por temporada; (3) incluir Modo História (capítulos) e Arena ranqueada, que hoje não entram porque o progresso deles não fica no personagem.
-
-## Prévia
-`/previa/eventos-escada?caminho=cacada&marco=cacada_5&eu=4[&n=3][&resgatado=1][&skins=skin-vip-10,skin-vip-7,]` (`eu=0`: ainda não chegou).
+- **Período (decidido pelo Yuri em 19/12/2026):** a corrida vale de **19/12/2026 às 20h até 19/01/2027 às 20h** (Brasília). Só conta o marco atingido nesse período; **o pódio fica registrado para sempre** e os prêmios podem ser resgatados depois do fim. Quem já tinha o marco antes da primeira gravação dentro do período (veteranos) **não entra** na corrida desse marco (`escadaAntes`); nenhum carimbo antigo precisa ser zerado. Antes das 20h o Hub mostra "Em breve".
+- **Também decidido:** entram os modos das Provações com progresso no personagem: Batalha Sangrenta (5 dificuldades), Guerreiro (dificuldades 1, 3, 5, 8 e 10) e Teste de Equipe (1, 3, 6 e 12 testes). Poço, Chefe Mundial e Expedição ficaram fora (corrida diária própria ou sem progresso para marcar).
+- **Ainda em aberto:** incluir Modo História (capítulos) e Arena ranqueada, que hoje não entram porque o progresso deles não fica no personagem.
 
 ## Outras prévias
 `/previa/eventos?dia=3`, `/previa/eventos-crescimento?e=7|14&dia=<1-14>&resgatadas=<n>&tudo=1&final=1`, `/previa/eventos-seguir?abertas=youtube&seguidas=discord`, `/previa/eventos-recrutamento?recrutados=7[&passado=1][&uso=ja-usou]`, `/previa/eventos-gastos?reais=130&usados=20`.

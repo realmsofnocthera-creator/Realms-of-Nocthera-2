@@ -3,7 +3,11 @@
  * vários marcos; quem chega primeiro a um marco fica no pódio daquele marco (1º, 2º e 3º levam o prêmio maior e do 4º ao 100º
  * um prêmio menor). Marcos e valores são propostas do Claude, a confirmar.
  */
-export type IdDoCaminho = 'cacada' | 'nivel' | 'torre' | 'invertida' | 'labirinto' | 'dragoes';
+export type IdDoCaminho = 'cacada' | 'nivel' | 'torre' | 'invertida' | 'labirinto' | 'dragoes' | 'sangrenta' | 'guerreiro' | 'equipe';
+
+/** A corrida vale de 19/12/2026 às 20h até 19/01/2027 às 20h (Brasília), decidido pelo Yuri em 19/12/2026. Só conta o que se atinge nesse período; o pódio fica para sempre. */
+export const ESCADA_INICIO = '2026-12-19T23:00:00.000Z';
+export const ESCADA_FIM = '2027-01-19T23:00:00.000Z';
 
 export type CondicaoDaEscada =
   | { tipo: 'nivel'; min: number }
@@ -13,7 +17,13 @@ export type CondicaoDaEscada =
   /** Vencer o monstro-chave da estrela. */
   | { tipo: 'chave'; estrela: number }
   /** Vencer qualquer dragão nessa dificuldade (estrela). */
-  | { tipo: 'dragao'; estrela: number };
+  | { tipo: 'dragao'; estrela: number }
+  /** Vencer a dificuldade da Batalha Sangrenta (id da dificuldade). */
+  | { tipo: 'sangrenta'; dificuldade: string }
+  /** Vencer a dificuldade (1 a 10) da Provação do Guerreiro. */
+  | { tipo: 'guerreiro'; dificuldade: number }
+  /** Concluir `min` testes do Teste de Equipe. */
+  | { tipo: 'equipe'; min: number };
 
 /** 1 leve, 2 médio, 3 difícil: define o prêmio do marco. */
 export type PesoDoMarco = 1 | 2 | 3;
@@ -41,6 +51,9 @@ export const CAMINHOS_DA_ESCADA: readonly CaminhoDaEscada[] = [
   { id: 'invertida', nome: 'Torre Invertida', icone: '🔻', descricao: 'Desça os andares da Torre Invertida (Grau II).' },
   { id: 'labirinto', nome: 'Labirinto', icone: '🌿', descricao: 'Chegue fundo no Labirinto das Raízes.' },
   { id: 'dragoes', nome: 'Dragões', icone: '🐉', descricao: 'Vença um dragão em cada dificuldade.' },
+  { id: 'sangrenta', nome: 'Batalha Sangrenta', icone: '🩸', descricao: 'Vença cada dificuldade da Batalha Sangrenta.' },
+  { id: 'guerreiro', nome: 'Guerreiro', icone: '⚔️', descricao: 'Vença as dificuldades da Provação do Guerreiro.' },
+  { id: 'equipe', nome: 'Teste de Equipe', icone: '🤝', descricao: 'Conclua testes com a sua equipe.' },
 ];
 
 const m = (id: string, caminho: IdDoCaminho, nome: string, peso: PesoDoMarco, condicao: CondicaoDaEscada): MarcoDaEscada => ({ id, caminho, nome, peso, condicao });
@@ -80,6 +93,23 @@ export const MARCOS_DA_ESCADA: readonly MarcoDaEscada[] = [
   m('dragao_8', 'dragoes', 'Dragão 8★', 2, { tipo: 'dragao', estrela: 8 }),
   m('dragao_10', 'dragoes', 'Dragão 10★', 2, { tipo: 'dragao', estrela: 10 }),
   m('dragao_12', 'dragoes', 'Dragão 12★', 3, { tipo: 'dragao', estrela: 12 }),
+
+  m('sangrenta_facil', 'sangrenta', 'Fácil', 1, { tipo: 'sangrenta', dificuldade: 'facil' }),
+  m('sangrenta_medio', 'sangrenta', 'Médio', 1, { tipo: 'sangrenta', dificuldade: 'medio' }),
+  m('sangrenta_dificil', 'sangrenta', 'Difícil', 2, { tipo: 'sangrenta', dificuldade: 'dificil' }),
+  m('sangrenta_muito_dificil', 'sangrenta', 'Muito difícil', 2, { tipo: 'sangrenta', dificuldade: 'muitoDificil' }),
+  m('sangrenta_inferno', 'sangrenta', 'Inferno', 3, { tipo: 'sangrenta', dificuldade: 'inferno' }),
+
+  m('guerreiro_1', 'guerreiro', 'Dificuldade 1', 1, { tipo: 'guerreiro', dificuldade: 1 }),
+  m('guerreiro_3', 'guerreiro', 'Dificuldade 3', 1, { tipo: 'guerreiro', dificuldade: 3 }),
+  m('guerreiro_5', 'guerreiro', 'Dificuldade 5', 2, { tipo: 'guerreiro', dificuldade: 5 }),
+  m('guerreiro_8', 'guerreiro', 'Dificuldade 8', 2, { tipo: 'guerreiro', dificuldade: 8 }),
+  m('guerreiro_10', 'guerreiro', 'Dificuldade 10', 3, { tipo: 'guerreiro', dificuldade: 10 }),
+
+  m('equipe_1', 'equipe', '1 teste', 1, { tipo: 'equipe', min: 1 }),
+  m('equipe_3', 'equipe', '3 testes', 1, { tipo: 'equipe', min: 3 }),
+  m('equipe_6', 'equipe', '6 testes', 2, { tipo: 'equipe', min: 6 }),
+  m('equipe_12', 'equipe', '12 testes', 3, { tipo: 'equipe', min: 12 }),
 ];
 
 export const MARCO_DA_ESCADA_MAP: Readonly<Record<string, MarcoDaEscada>> = Object.fromEntries(MARCOS_DA_ESCADA.map((x) => [x.id, x]));

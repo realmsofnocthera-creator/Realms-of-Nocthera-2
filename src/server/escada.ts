@@ -1,5 +1,5 @@
 import { carimbarMarcosDaEscada } from '@/game/escada';
-import { CAMINHOS_DA_ESCADA, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, PREMIO_DA_ESCADA, POSICOES_COM_PREMIO, premioDaPosicao, type IdDoCaminho, type PesoDoMarco } from '@/rules/escada';
+import { CAMINHOS_DA_ESCADA, ESCADA_FIM, ESCADA_INICIO, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, PREMIO_DA_ESCADA, POSICOES_COM_PREMIO, premioDaPosicao, type IdDoCaminho, type PesoDoMarco } from '@/rules/escada';
 import { alterarSaldoEm, carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { MENSAGENS_DE_EVENTOS } from '@/server/eventos';
 import { repositorio } from '@/server/persistencia';
@@ -42,7 +42,7 @@ export interface PodioDoMarco {
 }
 export interface RespostaDaEscada {
   character: CharacterDocument;
-  escada: { caminhos: VisaoDoCaminho[]; posicoesComPremio: number };
+  escada: { caminhos: VisaoDoCaminho[]; posicoesComPremio: number; inicio: string; fim: string };
   podio: PodioDoMarco | null;
   mensagens: string[];
 }
@@ -85,7 +85,7 @@ async function podioDo(uid: string, c: CharacterDocument, marcoId: string): Prom
 async function comCarimbos(uid: string, agora: Date): Promise<CharacterDocument> {
   return repositorio.executarTransacao('escada:carimbos', async (ctx) => {
     const c = await carregarPersonagem(ctx, uid);
-    const eventos = carimbarMarcosDaEscada(c, agora);
+    const eventos = carimbarMarcosDaEscada(c, c, agora);
     return eventos ? salvarPersonagem(ctx, c, { eventos }) : c;
   });
 }
@@ -99,7 +99,7 @@ function marcoValido(bruto: unknown): string {
 export async function estadoDaEscada(uid: string, pedido: { marco?: unknown } = {}, agora = new Date()): Promise<RespostaDaEscada> {
   const marco = pedido.marco === undefined || pedido.marco === null || pedido.marco === '' ? null : marcoValido(pedido.marco);
   const c = await comCarimbos(uid, agora);
-  return { character: c, escada: { caminhos: visaoDosCaminhos(c), posicoesComPremio: POSICOES_COM_PREMIO }, podio: marco ? await podioDo(uid, c, marco) : null, mensagens: [] };
+  return { character: c, escada: { caminhos: visaoDosCaminhos(c), posicoesComPremio: POSICOES_COM_PREMIO, inicio: ESCADA_INICIO, fim: ESCADA_FIM }, podio: marco ? await podioDo(uid, c, marco) : null, mensagens: [] };
 }
 
 /** Resgata o prêmio de um marco (uma vez): o valor vem da posição em que o jogador chegou (1º ao 100º). */
@@ -120,5 +120,5 @@ export async function resgatarMarcoDaEscada(uid: string, pedido: { marco: unknow
     eu = alterarSaldoEm(ctx, eu, 'diamantes', diamantes, `Escada do Crescimento: ${marco.nome} (${posicao}º lugar)`).character;
     return salvarPersonagem(ctx, eu, { eventos: { ...eu.eventos, escadaResgatados: [...(eu.eventos?.escadaResgatados ?? []), marcoId] } });
   });
-  return { character: c, escada: { caminhos: visaoDosCaminhos(c), posicoesComPremio: POSICOES_COM_PREMIO }, podio: await podioDo(uid, c, marcoId), mensagens: [`Você chegou em ${posicao}º lugar em "${marco.nome}" e recebeu ${diamantes} Diamantes.`] };
+  return { character: c, escada: { caminhos: visaoDosCaminhos(c), posicoesComPremio: POSICOES_COM_PREMIO, inicio: ESCADA_INICIO, fim: ESCADA_FIM }, podio: await podioDo(uid, c, marcoId), mensagens: [`Você chegou em ${posicao}º lugar em "${marco.nome}" e recebeu ${diamantes} Diamantes.`] };
 }

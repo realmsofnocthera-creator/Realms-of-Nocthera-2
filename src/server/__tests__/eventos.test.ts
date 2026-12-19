@@ -24,7 +24,8 @@ describe('Eventos (servidor)', () => {
     expect(ids).toContain('crescimento7');
     expect(ids).not.toContain('crescimento14');
     expect(r.visao.eventos.find((e) => e.id === 'seguir')?.terminaEm).toBeNull();
-    expect(r.visao.eventos.find((e) => e.id === 'escada')?.situacao).toBe('aberto');
+    expect((await estadoDosEventos('e1', new Date('2026-12-25T12:00:00Z'))).visao.eventos.find((e) => e.id === 'escada')).toMatchObject({ situacao: 'aberto', terminaEm: '2027-01-19T23:00:00.000Z' });
+    expect((await estadoDosEventos('e1', new Date('2026-12-19T22:00:00Z'))).visao.eventos.find((e) => e.id === 'escada')?.situacao).toBe('em-breve');
     const depois = await estadoDosEventos('e1', dia(8));
     const idsDepois = depois.visao.eventos.map((e) => e.id);
     expect(idsDepois).toContain('crescimento14');

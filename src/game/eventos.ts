@@ -36,6 +36,9 @@ export interface RegistroDosEventos {
   gastos?: Record<string, RegistroDosGastosNoMes>;
   /** Escada do Crescimento: marco → hora (ISO) em que foi atingido (a corrida vale por essa hora). Só o servidor escreve. */
   escada?: Record<string, string>;
+  /** Quando a Escada viu o personagem pela primeira vez, e os marcos que ele já tinha antes (não contam). */
+  escadaDesde?: string;
+  escadaAntes?: string[];
   /** Marcos da Escada cujo prêmio já foi resgatado. */
   escadaResgatados?: string[];
   seguir?: { abriu?: Partial<Record<RedeDoSeguir, string>>; resgatadas?: RedeDoSeguir[] };
