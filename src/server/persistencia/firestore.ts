@@ -1,6 +1,6 @@
 import { cosmeticosDoDocumento, equipadosDoDocumento, possuidosDaConta } from '@/rules/cosmeticos';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firestore';
+import { FieldPath, type DocumentData, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { AVATARES_DISPONIVEIS, getAvatarById } from '@/rules/avatars';
 import { entradaDaArenaDoDocumento, LUTAS_GUARDADAS, semanasNaArenaDoDocumento, type EntradaDaArena, type ModoDaArena, type ReplayDaArena } from '@/rules/arena';
 import { bausDeEscolhaDoDocumento } from '@/rules/arenaRanqueada';
@@ -1340,6 +1340,27 @@ export function criarRepositorioFirestore(db: Firestore): Repositorio {
           const r = resumoPublicoDoDocumento(d.data(), campo, d.id);
           return r ? [r] : [];
         });
+      });
+    },
+
+    async consultarEscada(marcoId: string, limite: number) {
+      const caminho = new FieldPath('eventos', 'escada', marcoId);
+      return lerComRetry(`consultarEscada:${marcoId}`, async () => {
+        const snap = await db.collection('characters').orderBy(caminho).limit(limite).select(...CAMPOS_DO_RESUMO_PUBLICO, 'cosmeticosEquipados', caminho).get();
+        return snap.docs.flatMap((d) => {
+          const data = d.data();
+          const em = (data.eventos as { escada?: Record<string, unknown> } | undefined)?.escada?.[marcoId];
+          if (typeof data.nome !== 'string' || !data.nome || typeof em !== 'string') return [];
+          const skin = (data.cosmeticosEquipados as { skin?: unknown } | undefined)?.skin;
+          return [{ uid: d.id, nome: data.nome, avatarId: texto(data.avatarId), classeId: texto(data.classeId), ...(typeof skin === 'string' && skin ? { skinId: skin } : {}), escondido: data.escondidoNoRanking === true, em }];
+        });
+      });
+    },
+
+    async contarNaEscadaAntes(marcoId: string, em: string) {
+      return lerComRetry(`contarNaEscadaAntes:${marcoId}`, async () => {
+        const snap = await db.collection('characters').where(new FieldPath('eventos', 'escada', marcoId), '<', em).count().get();
+        return snap.data().count;
       });
     },
 

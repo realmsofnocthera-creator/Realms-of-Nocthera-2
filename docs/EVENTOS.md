@@ -34,8 +34,27 @@ Proposta do Claude, a confirmar (o Yuri mandou seguir com as propostas em 19/12/
 - Só Diamantes, ouro e materiais das gemas: nada que dê poder de combate direto.
 - Limite técnico: os pontos são somados na hora da entrega e do estorno do pedido (no personagem), sem depender da lista dos últimos 100 pedidos.
 
-## Em breve
-1. **Escada do Crescimento**: corrida para chegar primeiro a 3★, 5★, dificuldade 10 de um modo etc.
+## Escada do Crescimento (corrida por marco, permanente)
+Pedido do Yuri em 19/12/2026; marcos e prêmios são propostas do Claude, a confirmar.
+
+- **Tela:** lista horizontal dos **caminhos** (um por modo), outra lista horizontal com os **marcos** do caminho e, embaixo, o **pódio do ranking** (mesma arte) com a **skin equipada** de cada jogador em cima do pedestal, a hora em que chegou ao marco, a lista do 4º ao 10º e a sua posição.
+- **Corrida:** vale a **hora em que o marco foi atingido**. O servidor carimba essa hora a cada gravação do personagem que mexe em nível, Torre, Torre Invertida, monstros vencidos, Labirinto ou Dragões. O pódio e a posição saem de uma consulta ordenada por essa hora. Quem já tinha o marco antes da Escada recebe o carimbo na primeira vez que abre a tela.
+- **Prêmio (Diamantes), por peso do marco** (na régua do Yuri: o maior prêmio de evento é 300): leve 100 / 60 / 30 e 10; médio 200 / 120 / 60 e 20; difícil 300 / 180 / 90 e 30 (1º / 2º / 3º e do 4º ao 100º). Resgata-se uma vez por marco, em qualquer momento depois de chegar; a posição de quem chegou não muda depois.
+- **Jogador com nome escondido no ranking** aparece como "Jogador oculto" para os outros, sem avatar nem skin.
+
+| Caminho | Marcos (peso) |
+| --- | --- |
+| Caçada (monstro-chave) | 3★ (1), 5★ (1), 8★ (2), 10★ (3), 11★ (3), 12★ (3) |
+| Nível | 10 (1), 20 (1), 30 (2), 45 (2), 60 (3) |
+| Torre | andar 10 (1), 25 (1), 50 (2), 75 (2), 100 (3) |
+| Torre Invertida | andar 10 (1), 25 (2), 50 (2), 100 (3) |
+| Labirinto | Normal 8 (1) e 15 (2); Infernal 10 (2), 20 (3) e 30 (3) |
+| Dragões (vencer qualquer dragão) | 6★ (1), 8★ (2), 10★ (2), 12★ (3) |
+
+- **A decidir pelo Yuri:** (1) antes de abrir ao público, zerar os carimbos de quem já joga (senão veteranos "chegam primeiro" nos marcos baixos); (2) se a corrida é para sempre ou por temporada; (3) incluir Modo História (capítulos) e Arena ranqueada, que hoje não entram porque o progresso deles não fica no personagem.
 
 ## Prévia
+`/previa/eventos-escada?caminho=cacada&marco=cacada_5&eu=4[&n=3][&resgatado=1][&skins=skin-vip-10,skin-vip-7,]` (`eu=0`: ainda não chegou).
+
+## Outras prévias
 `/previa/eventos?dia=3`, `/previa/eventos-crescimento?e=7|14&dia=<1-14>&resgatadas=<n>&tudo=1&final=1`, `/previa/eventos-seguir?abertas=youtube&seguidas=discord`, `/previa/eventos-recrutamento?recrutados=7[&passado=1][&uso=ja-usou]`, `/previa/eventos-gastos?reais=130&usados=20`.

@@ -23,7 +23,7 @@ export const EVENTOS: readonly DefinicaoDoEvento[] = [
   { id: 'seguir', nome: 'Evento de Seguir', construido: true, permanente: true },
   { id: 'recrutamento', nome: 'Evento de Recrutamento (infinito)', construido: true, permanente: true },
   { id: 'gastos', nome: 'Evento de Gastos', construido: true, permanente: false },
-  { id: 'escada', nome: 'Escada do Crescimento', construido: false, permanente: false },
+  { id: 'escada', nome: 'Escada do Crescimento', construido: true, permanente: true },
 ];
 export const EVENTOS_MAP: Readonly<Record<IdDoEvento, DefinicaoDoEvento>> = Object.fromEntries(EVENTOS.map((e) => [e.id, e])) as Record<IdDoEvento, DefinicaoDoEvento>;
 

@@ -22,6 +22,7 @@ const DESTINO: Partial<Record<IdDoEvento, string>> = {
   seguir: '/eventos/seguir',
   recrutamento: '/eventos/recrutamento',
   gastos: '/eventos/gastos',
+  escada: '/eventos/escada',
   crescimento7: '/eventos/crescimento?e=7',
   crescimento14: '/eventos/crescimento?e=14',
 };

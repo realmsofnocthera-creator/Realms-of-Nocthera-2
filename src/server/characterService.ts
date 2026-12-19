@@ -186,6 +186,7 @@ import { MENSAGEM_DE_NOME_PROIBIDO, MENSAGEM_DE_TEXTO_PROIBIDO, temOfensa } from
 import { cadastrarNaRede } from '@/server/integridade';
 import { semanaDe } from '@/rules/chefeSemanal';
 import type { RegistroDosEventos } from '@/game/eventos';
+import { CAMPOS_DA_ESCADA, carimbarMarcosDaEscada } from '@/game/escada';
 import { conquistasEmDestaque, somarEstatisticas, type ConquistasDoJogador, type Contador, type EstatisticasDoJogador } from '@/rules/conquistas';
 import { detalheDaVitoria, type DetalheDaVitoria } from '@/game/resumoDaLuta';
 import { molduraEscolhida } from '@/rules/molduras';
@@ -838,7 +839,12 @@ export function salvarPersonagem(
   current: CharacterDocument,
   updates: Partial<CharacterDocument>
 ): CharacterDocument {
-  const updated = mesclarPersonagem(current, updates);
+  let updated = mesclarPersonagem(current, updates);
+  // Escada do Crescimento: carimba a hora de cada marco novo (só confere quando a gravação mexe no que pode atingi-lo).
+  if (CAMPOS_DA_ESCADA.some((k) => k in updates)) {
+    const eventos = carimbarMarcosDaEscada(updated, new Date());
+    if (eventos) updated = { ...updated, eventos };
+  }
   ctx.gravarPersonagem(updated);
   return updated;
 }

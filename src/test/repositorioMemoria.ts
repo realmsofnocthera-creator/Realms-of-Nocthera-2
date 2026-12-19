@@ -526,6 +526,20 @@ export const repositorio: Repositorio = {
       .slice(0, limite);
   },
 
+  async consultarEscada(marcoId: string, limite: number) {
+    return [...estado.personagens.values()]
+      .flatMap((c) => {
+        const em = c.eventos?.escada?.[marcoId];
+        return em ? [{ uid: c.uid, nome: c.nome, avatarId: c.avatarId, classeId: c.classeId, ...(c.cosmeticosEquipados?.skin ? { skinId: c.cosmeticosEquipados.skin } : {}), escondido: c.escondidoNoRanking === true, em }] : [];
+      })
+      .sort((a, b) => a.em.localeCompare(b.em))
+      .slice(0, limite);
+  },
+
+  async contarNaEscadaAntes(marcoId: string, em: string) {
+    return [...estado.personagens.values()].filter((c) => (c.eventos?.escada?.[marcoId] ?? '9') < em).length;
+  },
+
   async buscarPorPrefixo(prefixo: string, limite: number) {
     return [...estado.personagens.values()]
       .filter((c) => chaveDeBusca(c.nome).startsWith(prefixo))

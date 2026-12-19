@@ -17,14 +17,14 @@ describe('Eventos (servidor)', () => {
     await updateCharacter(uid, { diamantes: 0, ouro: 0, ...extra });
   }
 
-  it('conta nova vê o Crescimento de 7 dias, o Seguir e os "em breve"; o de 14 só aparece depois', async () => {
+  it('conta nova vê o Crescimento de 7 dias, o Seguir e a Escada abertos; o de 14 só aparece depois', async () => {
     await setup('e1');
     const r = await estadoDosEventos('e1');
     const ids = r.visao.eventos.map((e) => e.id);
     expect(ids).toContain('crescimento7');
     expect(ids).not.toContain('crescimento14');
     expect(r.visao.eventos.find((e) => e.id === 'seguir')?.terminaEm).toBeNull();
-    expect(r.visao.eventos.find((e) => e.id === 'escada')?.situacao).toBe('em-breve');
+    expect(r.visao.eventos.find((e) => e.id === 'escada')?.situacao).toBe('aberto');
     const depois = await estadoDosEventos('e1', dia(8));
     const idsDepois = depois.visao.eventos.map((e) => e.id);
     expect(idsDepois).toContain('crescimento14');

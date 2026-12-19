@@ -22,10 +22,10 @@ interface Resposta {
 }
 
 const pixel: React.CSSProperties = { imageRendering: 'pixelated' };
-const CONTORNO = '0.25cqw 0 0 #05070D, -0.25cqw 0 0 #05070D, 0 0.25cqw 0 #05070D, 0 -0.25cqw 0 #05070D';
+export const CONTORNO = '0.25cqw 0 0 #05070D, -0.25cqw 0 0 #05070D, 0 0.25cqw 0 #05070D, 0 -0.25cqw 0 #05070D';
 
 /** Onde cada lugar fica sobre a arte do pódio (em % da imagem): o centro da face de cima e as faixas do estandarte. */
-const LUGARES = [
+export const LUGARES = [
   { x: 49.8, topo: 31.5, altura: 25, feixe: 24, medalha: 44, nome: 55.5, valor: 66, larguraTexto: 12 },
   { x: 25.7, topo: 51, altura: 19.5, feixe: 19, medalha: 63, nome: 72, valor: 80, larguraTexto: 15 },
   { x: 74.5, topo: 58.5, altura: 19.5, feixe: 19, medalha: 70.5, nome: 79, valor: 86.5, larguraTexto: 15 },

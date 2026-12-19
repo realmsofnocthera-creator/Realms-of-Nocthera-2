@@ -1,0 +1,102 @@
+/**
+ * Escada do Crescimento (pedido do Yuri em 19/12/2026): uma corrida por marco. Cada modo é um caminho (lista horizontal) com
+ * vários marcos; quem chega primeiro a um marco fica no pódio daquele marco (1º, 2º e 3º levam o prêmio maior e do 4º ao 100º
+ * um prêmio menor). Marcos e valores são propostas do Claude, a confirmar.
+ */
+export type IdDoCaminho = 'cacada' | 'nivel' | 'torre' | 'invertida' | 'labirinto' | 'dragoes';
+
+export type CondicaoDaEscada =
+  | { tipo: 'nivel'; min: number }
+  | { tipo: 'torre'; min: number }
+  | { tipo: 'invertida'; min: number }
+  | { tipo: 'labirinto'; dificuldade: 'normal' | 'infernal'; min: number }
+  /** Vencer o monstro-chave da estrela. */
+  | { tipo: 'chave'; estrela: number }
+  /** Vencer qualquer dragão nessa dificuldade (estrela). */
+  | { tipo: 'dragao'; estrela: number };
+
+/** 1 leve, 2 médio, 3 difícil: define o prêmio do marco. */
+export type PesoDoMarco = 1 | 2 | 3;
+
+export interface MarcoDaEscada {
+  /** Só letras, números e "_" (vira nome de campo no banco). */
+  id: string;
+  caminho: IdDoCaminho;
+  nome: string;
+  peso: PesoDoMarco;
+  condicao: CondicaoDaEscada;
+}
+
+export interface CaminhoDaEscada {
+  id: IdDoCaminho;
+  nome: string;
+  icone: string;
+  descricao: string;
+}
+
+export const CAMINHOS_DA_ESCADA: readonly CaminhoDaEscada[] = [
+  { id: 'cacada', nome: 'Caçada', icone: '🐺', descricao: 'Vença o monstro-chave de cada estrela.' },
+  { id: 'nivel', nome: 'Nível', icone: '⭐', descricao: 'Suba de nível antes de todo mundo.' },
+  { id: 'torre', nome: 'Torre', icone: '🗼', descricao: 'Suba os andares da Torre.' },
+  { id: 'invertida', nome: 'Torre Invertida', icone: '🔻', descricao: 'Desça os andares da Torre Invertida (Grau II).' },
+  { id: 'labirinto', nome: 'Labirinto', icone: '🌿', descricao: 'Chegue fundo no Labirinto das Raízes.' },
+  { id: 'dragoes', nome: 'Dragões', icone: '🐉', descricao: 'Vença um dragão em cada dificuldade.' },
+];
+
+const m = (id: string, caminho: IdDoCaminho, nome: string, peso: PesoDoMarco, condicao: CondicaoDaEscada): MarcoDaEscada => ({ id, caminho, nome, peso, condicao });
+
+export const MARCOS_DA_ESCADA: readonly MarcoDaEscada[] = [
+  m('cacada_3', 'cacada', 'Monstro-chave da 3★', 1, { tipo: 'chave', estrela: 3 }),
+  m('cacada_5', 'cacada', 'Monstro-chave da 5★', 1, { tipo: 'chave', estrela: 5 }),
+  m('cacada_8', 'cacada', 'Monstro-chave da 8★', 2, { tipo: 'chave', estrela: 8 }),
+  m('cacada_10', 'cacada', 'Monstro-chave da 10★', 3, { tipo: 'chave', estrela: 10 }),
+  m('cacada_11', 'cacada', 'Monstro-chave da 11★', 3, { tipo: 'chave', estrela: 11 }),
+  m('cacada_12', 'cacada', 'Monstro-chave da 12★', 3, { tipo: 'chave', estrela: 12 }),
+
+  m('nivel_10', 'nivel', 'Nível 10', 1, { tipo: 'nivel', min: 10 }),
+  m('nivel_20', 'nivel', 'Nível 20', 1, { tipo: 'nivel', min: 20 }),
+  m('nivel_30', 'nivel', 'Nível 30', 2, { tipo: 'nivel', min: 30 }),
+  m('nivel_45', 'nivel', 'Nível 45', 2, { tipo: 'nivel', min: 45 }),
+  m('nivel_60', 'nivel', 'Nível 60', 3, { tipo: 'nivel', min: 60 }),
+
+  m('torre_10', 'torre', 'Torre: andar 10', 1, { tipo: 'torre', min: 10 }),
+  m('torre_25', 'torre', 'Torre: andar 25', 1, { tipo: 'torre', min: 25 }),
+  m('torre_50', 'torre', 'Torre: andar 50', 2, { tipo: 'torre', min: 50 }),
+  m('torre_75', 'torre', 'Torre: andar 75', 2, { tipo: 'torre', min: 75 }),
+  m('torre_100', 'torre', 'Torre: andar 100', 3, { tipo: 'torre', min: 100 }),
+
+  m('invertida_10', 'invertida', 'Invertida: andar 10', 1, { tipo: 'invertida', min: 10 }),
+  m('invertida_25', 'invertida', 'Invertida: andar 25', 2, { tipo: 'invertida', min: 25 }),
+  m('invertida_50', 'invertida', 'Invertida: andar 50', 2, { tipo: 'invertida', min: 50 }),
+  m('invertida_100', 'invertida', 'Invertida: andar 100', 3, { tipo: 'invertida', min: 100 }),
+
+  m('labirinto_n8', 'labirinto', 'Normal: andar 8', 1, { tipo: 'labirinto', dificuldade: 'normal', min: 8 }),
+  m('labirinto_n15', 'labirinto', 'Normal: andar 15', 2, { tipo: 'labirinto', dificuldade: 'normal', min: 15 }),
+  m('labirinto_i10', 'labirinto', 'Infernal: andar 10', 2, { tipo: 'labirinto', dificuldade: 'infernal', min: 10 }),
+  m('labirinto_i20', 'labirinto', 'Infernal: andar 20', 3, { tipo: 'labirinto', dificuldade: 'infernal', min: 20 }),
+  m('labirinto_i30', 'labirinto', 'Infernal: andar 30', 3, { tipo: 'labirinto', dificuldade: 'infernal', min: 30 }),
+
+  m('dragao_6', 'dragoes', 'Dragão 6★', 1, { tipo: 'dragao', estrela: 6 }),
+  m('dragao_8', 'dragoes', 'Dragão 8★', 2, { tipo: 'dragao', estrela: 8 }),
+  m('dragao_10', 'dragoes', 'Dragão 10★', 2, { tipo: 'dragao', estrela: 10 }),
+  m('dragao_12', 'dragoes', 'Dragão 12★', 3, { tipo: 'dragao', estrela: 12 }),
+];
+
+export const MARCO_DA_ESCADA_MAP: Readonly<Record<string, MarcoDaEscada>> = Object.fromEntries(MARCOS_DA_ESCADA.map((x) => [x.id, x]));
+
+/** Até que posição vai o prêmio menor (do 4º ao 100º). */
+export const POSICOES_COM_PREMIO = 100;
+
+/** Diamantes por peso do marco: 1º, 2º, 3º e do 4º ao 100º (proposta do Claude, na régua do Yuri: o maior prêmio de evento é 300). */
+export const PREMIO_DA_ESCADA: Readonly<Record<PesoDoMarco, { podio: readonly [number, number, number]; resto: number }>> = {
+  1: { podio: [100, 60, 30], resto: 10 },
+  2: { podio: [200, 120, 60], resto: 20 },
+  3: { podio: [300, 180, 90], resto: 30 },
+};
+
+/** Diamantes do prêmio de quem chegou na posição `posicao` (1 a 100); 0 fora do top 100. */
+export function premioDaPosicao(peso: PesoDoMarco, posicao: number): number {
+  if (!Number.isInteger(posicao) || posicao < 1 || posicao > POSICOES_COM_PREMIO) return 0;
+  const p = PREMIO_DA_ESCADA[peso];
+  return posicao <= 3 ? p.podio[posicao - 1] : p.resto;
+}

@@ -9,6 +9,8 @@ import { EventosScreen } from '@/components/eventos/EventosScreen';
 import { CrescimentoScreen } from '@/components/eventos/CrescimentoScreen';
 import { RecrutamentoScreen } from '@/components/eventos/RecrutamentoScreen';
 import { MARCOS_DO_RECRUTAMENTO, PREMIOS_DO_PODIO, RECOMPENSA_DE_QUEM_ENTRA, RECOMPENSA_POR_RECRUTADO } from '@/rules/eventos';
+import { EscadaScreen } from '@/components/eventos/EscadaScreen';
+import { CAMINHOS_DA_ESCADA, MARCO_DA_ESCADA_MAP, MARCOS_DA_ESCADA, POSICOES_COM_PREMIO, PREMIO_DA_ESCADA, premioDaPosicao } from '@/rules/escada';
 import { GastosScreen } from '@/components/eventos/GastosScreen';
 import { visaoDosGastos } from '@/game/eventos';
 import { SeguirScreen } from '@/components/eventos/SeguirScreen';
@@ -266,6 +268,30 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
       },
     };
     return <RecrutamentoScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados} />;
+  }
+  if (cena === 'eventos-escada') {
+    // a Escada do Crescimento sem login: caminho=<id>, marco=<id>, eu=<posição do jogador no marco; 0 = ainda não chegou>, resgatado=1, skins=<ids separados por vírgula, 1º ao 3º>
+    const caminhoId = opcoes.caminho ?? 'cacada';
+    const marcoId = opcoes.marco ?? MARCOS_DA_ESCADA.find((x) => x.caminho === caminhoId)?.id ?? 'cacada_3';
+    const eu = Number(opcoes.eu ?? 4);
+    const skins = (opcoes.skins ?? 'skin-vip-10,skin-vip-7,').split(',');
+    const nomes = ['Aelindra', 'Korvath', 'Mirelle', 'Thorgal', 'Sevrin', 'Isolde', 'Brannoc', 'Yselda', 'Dorian', 'Nyx'];
+    const classes = ['mago', 'cavaleiro', 'arqueiro', 'cavaleiro', 'mago', 'arqueiro', 'cavaleiro', 'mago', 'arqueiro', 'cavaleiro'];
+    const base = Date.parse('2026-12-20T13:00:00Z');
+    const c = heroi({ nome: 'Você' } as never);
+    const entradas = nomes.map((nome, i) => ({ posicao: i + 1, nome: i + 1 === eu ? c.nome : nome, avatarId: '', classeId: classes[i], ...(skins[i] ? { skinId: skins[i] } : {}), em: new Date(base + i * 37 * 60000).toISOString(), eu: i + 1 === eu }));
+    const marcoDef = MARCO_DA_ESCADA_MAP[marcoId];
+    const premio = eu > 0 ? premioDaPosicao(marcoDef.peso, eu) : 0;
+    const dados = {
+      character: c,
+      mensagens: [],
+      escada: {
+        posicoesComPremio: POSICOES_COM_PREMIO,
+        caminhos: CAMINHOS_DA_ESCADA.map((cam) => ({ ...cam, marcos: MARCOS_DA_ESCADA.filter((x) => x.caminho === cam.id).map((x, i) => ({ id: x.id, nome: x.nome, peso: x.peso, premio: PREMIO_DA_ESCADA[x.peso], atingido: cam.id === 'nivel' ? i < 3 : cam.id === caminhoId ? i <= 1 : false, resgatado: cam.id === 'nivel' ? i < 2 : cam.id === caminhoId ? i === 0 : false })) })),
+      },
+      podio: { marco: marcoId, entradas: entradas.slice(0, Number(opcoes.n ?? 10)), meu: eu > 0 ? { posicao: eu, premio, resgatado: opcoes.resgatado === '1', em: entradas[Math.min(eu, 10) - 1].em } : null },
+    };
+    return <EscadaScreen character={c} onCharacterChange={() => {}} tokenFresco={async () => null} estadoInicial={dados as never} caminhoInicial={caminhoId} marcoInicial={marcoId} />;
   }
   if (cena === 'eventos-gastos') {
     // o Evento de Gastos sem login: reais=<n> (quanto já gastou no mês), usados=<pontos já gastos na loja>

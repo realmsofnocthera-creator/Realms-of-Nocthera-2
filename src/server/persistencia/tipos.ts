@@ -25,6 +25,17 @@ import type { EstadoDaHistoria } from '@/game/historia/estado';
  * Registro de um combate resolvido (0.5-B1/B3): guarda a semente e a entrada para
  * auditoria e replay, e a resposta para devolver o mesmo resultado em reenvios.
  */
+/** Um jogador na corrida de um marco da Escada do Crescimento (só o público, mais a skin equipada). */
+export interface EntradaDaEscadaNoBanco {
+  uid: string;
+  nome: string;
+  avatarId: string;
+  classeId: string;
+  skinId?: string;
+  escondido: boolean;
+  em: string;
+}
+
 export interface ResumoCampanhaRegistro {
   objetoId: string;
   mapaId: string;
@@ -327,6 +338,10 @@ export interface Repositorio {
   excluirDadosDoJogador(uid: string, chaveNome: string | null): Promise<void>;
   /** Os personagens com o maior valor no campo do ranking (7.1), do maior para o menor, só com o que é público. */
   consultarTopo(campo: CampoDoRanking, limite: number): Promise<ResumoDePersonagem[]>;
+  /** Escada do Crescimento: quem atingiu o marco, do mais cedo para o mais tarde. */
+  consultarEscada(marcoId: string, limite: number): Promise<EntradaDaEscadaNoBanco[]>;
+  /** Escada do Crescimento: quantos atingiram o marco antes da hora dada (a posição de quem chegou nela é esse número + 1). */
+  contarNaEscadaAntes(marcoId: string, em: string): Promise<number>;
   /** Personagens cujo nome começa com o texto (já em minúsculas), em ordem alfabética (7.1). */
   buscarPorPrefixo(prefixo: string, limite: number): Promise<ResumoDePersonagem[]>;
   /** O retrato guardado de um ranking, ou null se ainda não foi montado. */

@@ -50,6 +50,9 @@ export const MENSAGENS_DE_EVENTOS = {
   marco: 'Marco inválido.',
   marcoBloqueado: 'Você ainda não recrutou o bastante para este marco.',
   semPodio: 'Você não ficou entre os 3 primeiros do mês passado.',
+  marcoDaEscada: 'Esse marco não existe.',
+  marcoNaoAtingido: 'Você ainda não atingiu este marco.',
+  foraDoTopDaEscada: 'Você chegou depois do 100º lugar neste marco: sem prêmio.',
   cedo: 'Aguarde alguns segundos depois de abrir a página e tente de novo.',
 } as const;
 
@@ -100,6 +103,9 @@ export function construirVisaoDosEventos(c: CharacterDocument, agora: Date): Vis
     } else if (e.id === 'gastos') {
       const g = visaoDosGastos(c, agora);
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: g.terminaEm, novo: g.faixas.some((f) => f.estado === 'pronta') });
+    } else if (e.id === 'escada') {
+      const feitos = Object.keys(c.eventos?.escada ?? {});
+      eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: feitos.some((id) => !c.eventos?.escadaResgatados?.includes(id)) });
     } else if (e.id === 'recrutamento') {
       eventos.push({ id: e.id, nome: e.nome, situacao: 'aberto', terminaEm: null, novo: false });
     } else {

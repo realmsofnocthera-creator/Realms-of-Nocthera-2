@@ -34,6 +34,10 @@ export interface RegistroDosEventos {
   };
   /** Evento de Gastos, por mês (AAAA-MM de Brasília, o mês em que a compra foi paga). */
   gastos?: Record<string, RegistroDosGastosNoMes>;
+  /** Escada do Crescimento: marco → hora (ISO) em que foi atingido (a corrida vale por essa hora). Só o servidor escreve. */
+  escada?: Record<string, string>;
+  /** Marcos da Escada cujo prêmio já foi resgatado. */
+  escadaResgatados?: string[];
   seguir?: { abriu?: Partial<Record<RedeDoSeguir, string>>; resgatadas?: RedeDoSeguir[] };
 }
 
