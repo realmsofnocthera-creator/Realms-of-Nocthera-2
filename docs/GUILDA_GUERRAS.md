@@ -105,7 +105,7 @@ Cada participante (quem fez pelo menos 1 ataque) resgata o prêmio da **posiçã
 - Quem não atacou nenhuma vez não resgata nada: a guerra é de quem luta.
 - Entra pelo **Correio**, e o XP de guilda entra uma vez só, no primeiro resgate, como no Chefe de guildas.
 
-> **Atenção:** "3 baús de Carta da Alma Mítica" **por membro** é muito, em guildas de até 50 membros e 8 territórios (até 400 cartas Míticas por semana no jogo; o Chefe de guildas dá no máximo 1 por guilda... por membro participante). Como você pediu, está por membro; recomendo **simular a economia de Cartas** antes. Alternativas se pesar: 3 baús para a **guilda** (o Líder reparte) ou 1 baú por membro e 3 para o melhor atacante.
+> **Atenção:** 3 baús de Carta da Alma Mítica **por membro** é muito: com guildas de até 50 membros e 8 territórios, podem sair até 1.200 cartas Míticas por semana (8 territórios × 50 membros × 3). Hoje o Chefe de guildas dá 1 carta Mítica por membro só ao 1º lugar. Como você pediu, deixei por membro; recomendo **simular a economia de Cartas** antes de valer. Alternativas se pesar: 3 baús para a **guilda** (o Líder reparte), ou 1 baú por membro e 3 para o melhor atacante.
 
 ## 7. Defesas contra abuso
 
