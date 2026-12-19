@@ -1,47 +1,82 @@
 # Guerras de guilda e domínio de territórios
 
-**19/12/2026 · proposta do Claude, números a confirmar.** Nada disto está no código. Vem da tabela de níveis da guilda (decidida pelo Yuri em 21/10/2026): o nível 5, **Proeminente**, desbloqueia "Guerras de guilda e domínio de territórios".
+**v2, 19/12/2026 · proposta do Claude com as respostas do Yuri aplicadas; números a confirmar.** Nada disto está no código. Vem da tabela de níveis da guilda (21/10/2026): o nível 5, **Proeminente**, desbloqueia "Guerras de guilda e domínio de territórios".
+
+## 0. Respostas do Yuri já aplicadas (19/12/2026)
+
+1. **Guerra ao vivo, só que assíncrona:** todas as lutas acontecem num dia só, **o sábado**, com o placar mudando a cada ataque; ninguém precisa estar online ao mesmo tempo que o adversário (os defensores são as fichas dos outros jogadores).
+2. **Lutam todos os membros** da guilda (sem time de 20).
+3. **3 ataques por membro,** sem compra de extras.
+4. **Prêmios na escala do Chefe de guildas:** aprovada.
+5. **Territórios do Modo História: 8 no total**, cada um com seu bônus e sua dificuldade (quanto mais difícil, maior o bônus).
+6. **Sem Brasão.** O 1º lugar de cada território leva **3 baús de Carta da Alma Mítica**.
+7. **Calendário:** inscrição na **quarta**, batalha no **sábado**. A guilda se inscreve **num território**, e **todas as guildas inscritas no mesmo território lutam entre si**; a que fizer mais pontos leva o território e fica com o bônus.
 
 ## 1. A ideia em uma frase
 
-Toda semana, as guildas de nível 5 ou mais são pareadas duas a duas e cada lado luta contra os **membros** do outro, no motor da Arena (PvP assíncrono, o adversário não precisa estar online). Quem somar mais pontos vence a guerra. A vitória rende pontos de **Domínio**, e as 5 guildas com mais Domínio do mês seguram os 5 **Territórios**, cada um com um bônus pequeno para todos os membros.
-
-Por que assim: reaproveita o que já existe e foi aprovado (a luta da Arena com `resolverCombatePvp`, as semanas de segunda a segunda em Brasília, o resgate de prêmios por faixa do Chefe de guildas) e não pede nenhum serviço novo.
+Na quarta, cada guilda de nível 5+ escolhe **um dos 8 Territórios** do Modo História. No sábado, as guildas inscritas no mesmo território lutam entre si (e contra a Guarnição do lugar); quem somar mais pontos **conquista o território** e todos os membros da guilda ganham o bônus dele até a guerra seguinte.
 
 ## 2. Quem entra
 
-- Guilda de **nível 5 (Proeminente)** ou mais, com pelo menos **5 alistados**.
-- O **Líder ou um Oficial** alista o time da guerra: de **5 a 20 membros** (proposta). A guilda comporta até 50, mas a guerra é de 20 contra 20, para ser justa entre guildas de tamanhos diferentes.
-- Só quem estava na guilda **no início da guerra** conta. Quem entra depois luta só na próxima.
-- Guilda que não alista, ou alista menos de 5, fica de fora naquela semana (sem punição).
+- Guilda de **nível 5 (Proeminente)** ou mais. O **Líder ou um Oficial** faz a inscrição.
+- **Todos os membros** que estiverem na guilda **no sábado 0h** lutam. Quem entra depois, só na semana seguinte.
+- Cada território pede um nível de guilda mínimo (**proposta**, que dá sentido aos níveis 6 a 8, hoje vazios): territórios 1 a 3 no **nível 5**, 4 e 5 no **nível 6**, 6 e 7 no **nível 7**, o 8 no **nível 8**.
+- Uma guilda se inscreve em **um** território por semana e **segura no máximo um**: ao conquistar outro, larga o anterior.
 
 ## 3. O ciclo da semana (horário de Brasília)
 
 | Quando | O que acontece |
 | --- | --- |
-| Segunda 0h a terça 24h | **Alistamento** da guerra daquela semana. O Líder e os Oficiais escolhem o time. |
-| Quarta 0h | **Pareamento** e **retrato dos combatentes**: a ficha de cada alistado é congelada. |
-| Quarta 0h a domingo 24h | **Batalha** (5 dias). Cada alistado ataca. |
-| Segunda 0h | **Resultado.** Cada participante resgata o prêmio pela tela (como no Chefe de guildas). |
+| Quarta, 0h a 24h | **Inscrição.** O Líder ou Oficial escolhe o território (pode trocar ou desistir até quarta 24h). |
+| Quinta e sexta | **Preparação.** A tela mostra quais guildas estão inscritas em cada território, para o Líder planejar. |
+| Sábado, 0h a 24h | **Batalha.** Todos os membros atacam; o placar de cada território muda ao vivo. |
+| Domingo, 0h | **Resultado.** Territórios trocam de dono; cada participante resgata o prêmio pelo Correio. |
 
-O resultado sai junto com o fim do Chefe de guildas e da Arena, na segunda 0h, e o alistamento da guerra seguinte abre na mesma hora. O jogador sempre tem um motivo para voltar na segunda.
+O resultado sai no domingo 0h, **antes** do fim do Chefe de guildas e da Arena (segunda 0h), então o fim de semana todo tem algo para fazer. O bônus do território vale **de domingo 0h até o domingo seguinte**.
 
-Por que congelar a ficha: se a ficha fosse a "de agora", o jogador poderia tirar o equipamento antes de ser atacado, ou ficar mais forte só para lutar. O retrato vale para atacar e para defender.
+## 4. Os 8 Territórios
 
-## 4. O pareamento
+Os lugares são localidades do próprio Modo História, da mais acolhedora à mais perigosa. **Os nomes são sugestão do Claude** (tirados do mapa do jogo); o Yuri escolhe os definitivos.
 
-- **Poder de guerra** da guilda = soma do Poder Total dos 20 alistados (o Poder Total já existe, `docs/PODER_TOTAL.md`).
-- As guildas alistadas são ordenadas por poder de guerra e **pareadas com a vizinha**: 1ª com 2ª, 3ª com 4ª e assim por diante. Ninguém enfrenta alguém muito mais forte.
-- **Número ímpar:** a guilda que sobra enfrenta a **Guarnição**, um time de NPCs com **85% do poder dela** (proposta). A vitória sobre a Guarnição vale prêmios de 60% e **não conta** para o Domínio, para ninguém ficar sozinho de propósito.
-- Ninguém enfrenta a mesma guilda duas semanas seguidas, se houver outra opção.
+| # | Território (sugestão) | Dificuldade | Nível de guilda | Bônus para todos os membros |
+| ---: | --- | ---: | ---: | --- |
+| 1 | Floresta de Velária | 1 | 5 | +2% de XP nas lutas |
+| 2 | Salgueira | 2 | 5 | +3% de ouro nas lutas |
+| 3 | Trigalva | 3 | 5 | +8% de XP de guilda dos contratos |
+| 4 | Charcos de Namar | 4 | 6 | +2,5 pontos percentuais de chance de materiais na Caçada |
+| 5 | Planícies de Arvend | 5 | 6 | +18% de ouro dos contratos |
+| 6 | Serra da Caverna Muda | 6 | 7 | +21% de recompensa das Incursões |
+| 7 | Montanhas Geladas de Althor | 7 | 7 | +8,5% de XP e +8,5% de ouro nas lutas |
+| 8 | Eldervar | 8 | 8 | +10% de XP, +10% de ouro e +20% de XP de guilda |
+
+- **Como saíram os bônus:** cada um é uma fração do **teto da Pesquisa de guilda** em cada ramo (nível 10: 10% de XP e ouro, 20% de XP de guilda, 5 pontos de materiais, 30% de ouro dos contratos e de Incursões). As frações sobem de 20% (território 1) até 100% (território 8), então o mais difícil dá o máximo da Pesquisa.
+- **Pesquisa e Território não somam no mesmo ramo:** vale o **maior** dos dois (o bônus de Território nunca passa do teto da Pesquisa, para a guerra ser prestígio e não o único caminho de poder).
+
+### A Guarnição (a dificuldade de cada território)
+
+Cada território tem uma **Guarnição**: 20 defensores NPC que **todas as guildas inscritas** podem atacar, no mesmo sistema de pontos.
+
+| Território | Poder da Guarnição (em relação à guilda inscrita mais forte) | Pontos mínimos contra a Guarnição para conquistar |
+| ---: | ---: | ---: |
+| 1 | 50% | 20% |
+| 2 | 60% | 25% |
+| 3 | 70% | 30% |
+| 4 | 80% | 35% |
+| 5 | 90% | 40% |
+| 6 | 100% | 45% |
+| 7 | 110% | 50% |
+| 8 | 120% | 60% |
+
+- "Pontos mínimos" é a parte dos 40 pontos possíveis contra a Guarnição que o vencedor precisa ter feito. Assim, uma guilda sozinha no território **não ganha de graça**: precisa vencer a Guarnição. Se ninguém atinge o mínimo, o território **fica com o dono de antes** (ou vazio).
+- Os números da Guarnição e do mínimo são **proposta**; precisam de simulação (como as Gemas) antes de valer.
 
 ## 5. Como se luta
 
-- **3 ataques por membro alistado**, por guerra (proposta). Sem compra de ataques extra com Diamantes (decisão a confirmar; sugiro que não, para a guerra não virar corrida de bolso).
-- O jogador abre a lista dos 20 adversários, vê nível, classe e poder, e escolhe quem atacar. A luta usa o motor da Arena, com replay para quem quiser rever.
-- **Um adversário só pode ser vencido uma vez** por quem ataca, mas pode ser atacado por vários da guilda inimiga.
+- O jogador abre o território em que a guilda dele está, vê a lista de adversários (membros das **outras** guildas inscritas, mais a Guarnição), com nível, classe e poder, e escolhe quem atacar. Luta pelo motor da Arena (`resolverCombatePvp`), com replay.
+- **3 ataques por membro** no sábado. Não se pode atacar a própria guilda.
+- **Ficha congelada:** a ficha de cada lutador é gravada **na primeira vez que ele ataca ou é atacado** no sábado, e vale daí até o fim da batalha, para ataque e defesa. Trocar equipamento depois não muda nada.
 
-### Pontuação (estilo "estrelas")
+### Pontuação
 
 | Resultado do ataque | Pontos |
 | --- | ---: |
@@ -49,93 +84,79 @@ Por que congelar a ficha: se a ficha fosse a "de agora", o jogador poderia tirar
 | Vitória | 1 |
 | Vitória com **mais de 50% da vida sobrando** | 2 |
 
-- De cada adversário, só conta o **melhor resultado** que a guilda inimiga conseguiu contra ele. Então cada defensor vale no máximo **2 pontos**, e a guerra vale **40 pontos** no total.
-- Vence quem tiver **mais pontos** no domingo à noite. **Desempate:** menos ataques gastos; se ainda empatar, é **empate** de verdade.
-- Os 3 ataques por membro, mais a regra de "melhor resultado por defensor", dão estratégia: atacar o que dá para vencer bem, e não todos o mesmo.
+- De cada defensor, só conta o **melhor resultado** que **cada guilda** conseguiu contra ele (máximo 2 pontos por defensor, por guilda atacante). Dá para vários da mesma guilda atacarem o mesmo defensor, mas só o melhor vale.
+- **Nota da guilda = pontos ÷ número de membros** (dos que estavam no sábado 0h). Assim uma guilda de 12 membros e uma de 50 disputam de forma justa, e quem tem membros que não lutam perde nota.
+- **Vence** a maior nota. **Desempate:** mais pontos no total; depois, menos ataques gastos; se ainda empatar, o dono anterior fica (ou, sem dono, quem se inscreveu primeiro).
+- O território só muda de dono se o vencedor atingir os **pontos mínimos contra a Guarnição**.
 
-## 6. Prêmios da guerra (números a confirmar)
+## 6. Prêmios (números a confirmar)
 
-Cada participante (quem fez pelo menos 1 ataque) resgata o prêmio do resultado. Os valores seguem a mesma escala do Chefe de guildas (1.500 a 20.000 de ouro; 300 a 3.000 de XP de guilda).
+Cada participante (quem fez pelo menos 1 ataque) resgata o prêmio da **posição da guilda no território**. Os valores usam a escala do Chefe de guildas (1.500 a 20.000 de ouro; 300 a 3.000 de XP de guilda) e crescem com a dificuldade do território: **× (1 + 0,1 × (dificuldade − 1))**, de ×1,0 no 1º até ×1,7 no 8º.
 
-| Resultado | Ouro por membro | XP de guilda (uma vez) | Baús de emblemas por membro | Pontos de Domínio |
-| --- | ---: | ---: | --- | ---: |
-| Vitória | 6.000 | 2.500 | 2 Épicos | 3 |
-| Empate | 4.000 | 1.500 | 1 Épico | 1 |
-| Derrota | 2.500 | 800 | 1 Muito raro | 0 |
+| Posição no território | Ouro por membro | XP de guilda (uma vez) | Baús de emblemas por membro | Cartas da Alma |
+| --- | ---: | ---: | --- | --- |
+| **1º (conquista o território)** | 6.000 | 2.500 | 2 Épicos | **3 baús de Carta da Alma Mítica** |
+| 2º | 4.000 | 1.500 | 1 Épico | 1 baú de Carta da Alma Lendária |
+| 3º | 3.000 | 1.000 | 1 Muito raro | |
+| Demais | 2.500 | 800 | | |
 
-- Contra a **Guarnição**: 60% do ouro e dos baús, e o XP de guilda de uma derrota na vitória.
-- **Melhor atacante da guilda** (mais pontos feitos; desempate pelos ataques): **+20 Diamantes**. Os 3 primeiros ganham também **+1 Carta da Alma Lendária** (proposta).
+- Os valores da tabela são os do **território 1**; multiplique pela fórmula acima nos outros.
+- **Melhor atacante** de cada guilda (mais pontos; desempate pelos ataques): **+20 Diamantes**.
 - Quem não atacou nenhuma vez não resgata nada: a guerra é de quem luta.
-- Os prêmios vão para o **Correio**, e o XP de guilda entra uma vez só, no primeiro resgate, como no Chefe de guildas.
+- Entra pelo **Correio**, e o XP de guilda entra uma vez só, no primeiro resgate, como no Chefe de guildas.
 
-## 7. Os Territórios
+> **Atenção:** "3 baús de Carta da Alma Mítica" **por membro** é muito, em guildas de até 50 membros e 8 territórios (até 400 cartas Míticas por semana no jogo; o Chefe de guildas dá no máximo 1 por guilda... por membro participante). Como você pediu, está por membro; recomendo **simular a economia de Cartas** antes. Alternativas se pesar: 3 baús para a **guilda** (o Líder reparte) ou 1 baú por membro e 3 para o melhor atacante.
 
-Os pontos de Domínio acumulam durante o **mês** (de segunda a segunda, 4 semanas) no **Ranking de Domínio**.
+## 7. Defesas contra abuso
 
-- Os **5 primeiros** do ranking seguram os **5 Territórios** na semana seguinte; o 1º escolhe primeiro, o 2º depois, e assim por diante. Quem não escolhe ganha o que sobrar.
-- O bônus vale para **todos os membros da guilda dona** (não só os alistados) e **não soma com a Pesquisa de guilda**: vale o maior dos dois por ramo (para o Território nunca passar de uma Pesquisa no nível máximo, que dá 10% em XP e ouro).
-- A guilda **perde** o Território quando sai do top 5; o ranking é refeito toda segunda 0h.
-
-| Território | Bônus (proposta) |
-| --- | --- |
-| I | +3% de XP nas lutas |
-| II | +3% de ouro nas lutas |
-| III | +6% de XP de guilda dos contratos |
-| IV | +1,5 ponto percentual de chance de materiais na Caçada |
-| V | +9% nas recompensas das Incursões |
-
-Os bônus são os de um nível de Pesquisa multiplicado por 3: pequenos, de propósito, para a guerra ser prestígio e não o único caminho de poder. Os **nomes e a arte dos Territórios** precisam do Yuri (não vou inventar lugares do mundo).
-
-- **Fim do mês:** a guilda 1ª colocada do Ranking de Domínio ganha o **Brasão da Conquista** (cosmético da guilda, a decidir) e **100 Diamantes para cada membro que atacou na última guerra do mês**. A confirmar.
-- O ranking recomeça no mês seguinte.
-
-## 8. Defesas contra abuso
-
-- Quem sai da guilda durante a guerra **continua como defensor** (a ficha congelada fica) mas **perde os ataques** que não usou e não resgata o prêmio.
-- Quem entra depois do pareamento não luta nem defende.
-- O Líder não pode trocar o time depois de quarta 0h.
-- Guilda que se **desfaz** na batalha: o adversário vence com 40 pontos (todos os defensores contam como vencidos) e não ganha Domínio (para não se comprar vitória fácil criando guilda).
-- Conta suspensa ou com sanção: o defensor continua (ninguém ganha vitória grátis), mas ela não resgata prêmio.
-- Pareamento só entre guildas **com atividade** (pelo menos 1 alistamento no mês passado, ou nova); sem isso, a guilda "fantasma" afundaria o ranking de quem cair com ela.
+- Quem **sai da guilda** durante a batalha continua como defensor (a ficha congelada fica), mas perde os ataques e o prêmio.
+- Quem **entra** depois do sábado 0h não luta nem defende.
+- **Guilda desfeita** durante a batalha: as outras ganham 2 pontos de cada defensor dela, sem a nota dela contar.
+- **Conta suspensa:** o defensor fica (ninguém ganha vitória grátis), mas ela não resgata prêmio.
+- **Guilda sozinha** no território: só ataca a Guarnição, e precisa dos pontos mínimos.
+- **Combinar derrotas** (duas guildas se deixando ganhar): a nota é por melhor resultado por defensor, então entregar a luta só vale 2 pontos por defensor para ambas; o ganho de prêmio é por posição, então o risco existe mas é pequeno. O painel do Mestre mostra os ataques de cada guilda para investigação.
 - Os números escondidos (ficha dos defensores) nunca vão para o navegador, só o que a Arena já mostra.
 
-## 9. O que muda no código (esboço)
+## 8. O que muda no código (esboço)
 
-Não há agendador (`cron`) no projeto; tudo acontece **por demanda**, como o Chefe de guildas e a Arena:
+Não há agendador no projeto; tudo é **por demanda**, como o Chefe de guildas e a Arena:
 
-- `src/rules/guerraDeGuilda.ts`: constantes, faixas, pontos, calendário (alistamento, batalha, resultado) e as funções puras de pareamento e pontuação.
-- `src/server/guerraDeGuilda.ts`: alistar, ver a guerra, atacar, resgatar, e o Ranking de Domínio.
-- **Pareamento:** a primeira pessoa que abrir a tela depois de quarta 0h dispara, numa transação com um documento-trava por semana (`guerras/{semana}`), o pareamento de todas as guildas alistadas. Nenhuma guilda é lida duas vezes.
-- **Ficha congelada:** `guerras/{semana}/combatentes/{uid}` (uma por alistado, até 20 por guilda, para não estourar o limite de 1 MB do Firestore).
-- **Luta:** `resolverCombatePvp` (o mesmo da Arena), com replay guardado como na Arena.
-- **Resultado e prêmios:** calculados na primeira leitura depois de segunda 0h e entregues pelo Correio, com o resgate idempotente.
-- **Territórios:** `dominio/{mes}` com os pontos por guilda; o bônus entra em `bonusDeGuilda` ao lado da Pesquisa (já aplicado a todos os membros).
-- **Painel do Mestre:** ligar ou desligar a guerra, ajustar os números e ver os pareamentos.
-- **Custo no Firestore:** cerca de 8 leituras por ataque (ficha do atacante, do defensor, documento da guerra e da guilda), 40 ataques por guilda por guerra no máximo; o pareamento é a única operação pesada, e roda uma vez por semana.
+- `src/rules/guerraDeGuilda.ts`: os 8 Territórios (dados), calendário, pontuação, nota, faixas e prêmios (funções puras).
+- `src/server/guerraDeGuilda.ts`: inscrever, ver o território, atacar, resgatar e dar o bônus.
+- **Dados:** `guerras/{semana}/territorios/{id}/guildas/{guildaId}` (a nota e o melhor resultado por defensor, atualizado por ataque; contenção só dentro da mesma guilda), `guerras/{semana}/combatentes/{uid}` (ficha congelada, criada na primeira luta) e `territorios/{id}` (dono atual).
+- **Resultado:** calculado na primeira leitura depois de domingo 0h, numa transação com documento-trava, e entregue pelo Correio com resgate idempotente.
+- **Bônus:** entra no `bonusDeGuilda` ao lado da Pesquisa (já aplicado a todos os membros), com a regra do maior por ramo.
+- **Placar ao vivo:** a tela relê o placar do território de tempos em tempos (um documento por guilda do território, perto de 5 a 10 leituras por consulta); o botão "Atualizar" e a releitura automática a cada 60 segundos.
+- **Painel do Mestre:** ligar/desligar a guerra, ajustar os números e ver ataques por guilda.
+- **Custo:** cerca de 8 leituras por ataque; cada guilda faz no máximo 150 ataques por semana (50 membros × 3).
 
 ### Fases
 
-1. **F1 regras e testes** (calendário, pareamento, pontuação, faixas, prêmios).
-2. **F2 servidor** (alistar, pareamento, ficha congelada, atacar, resgatar).
-3. **F3 tela** "Sala de Guerra" dentro da guilda (alistamento, placar, lista de adversários, replay, prêmios), com prévia e prints.
-4. **F4 Territórios e Ranking de Domínio** (mapa com 5 bandeiras).
-5. **F5 painel do Mestre, balanceamento por simulação e documento final.**
+1. **F1 regras e testes** (territórios, calendário, pontuação, nota, prêmios).
+2. **F2 servidor** (inscrição, ficha congelada, ataque, resultado, bônus).
+3. **F3 tela "Sala de Guerra"** dentro da guilda: mapa dos 8 territórios, inscrição, placar ao vivo, lista de adversários, replay, prêmios (com prévia e prints).
+4. **F4 painel do Mestre e simulação** (Guarnição, mínimos e a economia das Cartas Míticas).
+5. **F5 documento final e ajustes.**
 
 ### Artes (para o Yuri decidir quem faz)
 
-- O **mapa dos 5 Territórios** (uma imagem, com 5 pontos clicáveis) e **5 ícones** de Território.
-- O **Brasão da Conquista** (cosmético mensal).
-- Um **ícone de guerra** para o botão da guilda.
-- Eu faço os ícones provisórios por código, como fiz com os do Labirinto e dos Amigos.
+- **Mapa dos 8 Territórios** (uma imagem, com 8 pontos clicáveis, aproveitando as ilustrações das localidades do Modo História, que já existem).
+- 8 ícones de território e um ícone de guerra para o botão da guilda. Eu faço os provisórios por código, como no Labirinto e nos Amigos.
+
+## 9. Decidi sozinho (a confirmar)
+
+1. **Nota por membro** (pontos ÷ membros) em vez de pontos brutos, para guildas de tamanhos diferentes.
+2. **Guarnição e pontos mínimos** por território, para a dificuldade ter efeito mesmo sem rivais.
+3. **Nível de guilda mínimo por território** (5 a 8), para preencher os níveis 6 a 8.
+4. **Bônus por fração do teto da Pesquisa** e a regra do maior por ramo.
+5. **Prêmio × dificuldade** (×1,0 a ×1,7).
+6. Ficha **congelada na primeira luta** (e não no início do sábado, para não ler centenas de fichas de uma vez).
+7. **Um território por guilda**, por semana e no total.
 
 ## 10. Perguntas para o Yuri
 
-1. **Formato:** a guerra assíncrona de 20 contra 20, com ficha congelada, é o que você imaginava para "Guerras de guilda"? Ou prefere algo ao vivo, ou uma guerra contra **chefe de território**, em vez de guilda contra guilda?
-2. **Alistamento:** 5 a 20 membros, escolhidos pelo Líder e Oficiais. Ou todos os membros lutam?
-3. **Ataques:** 3 por membro, sem compra de extras. Concorda?
-4. **Calendário:** alistar seg-ter, lutar qua-dom, resultado na segunda. Serve?
-5. **Pareamento por poder**, com a **Guarnição** para a guilda que sobra. Concorda?
-6. **Prêmios:** a escala (6.000 de ouro, 2.500 de XP de guilda, 2 baús Épicos na vitória) está boa? Mais ou menos generosa que o Chefe de guildas?
-7. **Territórios:** 5, com os bônus pequenos acima e o top 5 mensal? Quer outros nomes e bônus? Quais são os lugares do mundo que devem virar Territórios?
-8. **Brasão** e **Diamantes** do campeão do mês: concorda, e a arte do Brasão?
-9. O nível **7 (Sede e especialização)** e os níveis **6 e 8** (hoje vazios) entram depois, em outra proposta.
+1. Os **8 nomes** sugeridos servem? Quer outros, ou ligar cada Território a um capítulo da história?
+2. Os **3 baús de Carta Mítica**: por membro, por guilda, ou outro formato? (veja o aviso da seção 6)
+3. A **nota por membro** (e não pontos brutos) está ok?
+4. Os **níveis de guilda** por território (5 a 8) estão ok? Isso ocupa os níveis 6 a 8.
+5. A **Guarnição**: aceita como a "dificuldade" de cada território?
