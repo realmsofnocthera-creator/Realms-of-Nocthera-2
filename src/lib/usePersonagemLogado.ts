@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { buscarMeuPersonagem } from '@/lib/buscarMeuPersonagem';
 import { carregarCatalogoPublicado } from '@/lib/catalogoCliente';
 import type { CharacterDocument } from '@/server/characterService';
 import { publicarPersonagem } from '@/lib/personagemAtual';
@@ -31,7 +32,8 @@ export function usePersonagemLogado() {
       if (usuario) {
         try {
           const token = await usuario.getIdToken();
-          const res = await fetch('/api/character/me', { headers: { Authorization: `Bearer ${token}` } });
+          const res = await buscarMeuPersonagem(token);
+          if (!res) throw new Error('sem resposta');
           const data = res.ok ? await res.json() : null;
           // jogo em manutenção (3.5.5.2): em vez de mandar para o login, mostra a tela de manutenção
           if (!res.ok && res.status === 503) {

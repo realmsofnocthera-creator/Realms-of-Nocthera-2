@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { buscarMeuPersonagem } from '@/lib/buscarMeuPersonagem';
 import { IntroDoLobo } from '@/components/intro/IntroDoLobo';
 import type { CharacterDocument } from '@/server/characterService';
 
@@ -24,7 +25,9 @@ export default function IntroPage() {
       if (!ativo) return router.replace('/login');
       try {
         const token = await ativo.getIdToken();
-        const res = await fetch('/api/character/me', { headers: { Authorization: `Bearer ${token}` } });
+        const res = await buscarMeuPersonagem(token);
+        // sem resposta do servidor não é "sem personagem": segue para o Hub, que tenta de novo
+        if (!res || !res.ok) return cancelado ? undefined : router.replace('/hub');
         const dados = res.ok ? ((await res.json()) as { character?: CharacterDocument | null }) : null;
         if (cancelado) return;
         const c = dados?.character ?? null;

@@ -20,6 +20,7 @@ import { mensagemErroAutenticacao, SENHA_TAMANHO_MINIMO, validarSenhaNova } from
 import { CharacterDocument } from '@/server/characterService';
 import Link from 'next/link';
 import { BotaoDeAcao } from '@/components/login/BotaoDeAcao';
+import { buscarMeuPersonagem } from '@/lib/buscarMeuPersonagem';
 import { CamposDeIdadeETermos } from '@/components/login/CamposDeIdadeETermos';
 import { FundoDoPortal } from '@/components/login/FundoDoPortal';
 import { LOGO_DA_PAGINA_INICIAL } from '@/assets/landing';
@@ -71,18 +72,19 @@ export default function LoginPage() {
   const [charLoading, setCharLoading] = useState(false);
   // Só depois de saber se há personagem é que a confirmação de idade pode aparecer (evita piscar para quem já joga)
   const [personagemVerificado, setPersonagemVerificado] = useState(false);
+  /** O servidor não respondeu (429/5xx/rede): não é "sem personagem", então não mostramos a criação. */
+  const [falhaAoCarregar, setFalhaAoCarregar] = useState(false);
 
   // Função para buscar o personagem a partir de um token
   const loadCharacterData = async (token: string) => {
     setCharLoading(true);
     try {
-      const res = await fetch('/api/character/me', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      setFalhaAoCarregar(false);
+      const res = await buscarMeuPersonagem(token);
 
-      if (res.ok) {
+      if (!res) {
+        setFalhaAoCarregar(true);
+      } else if (res.ok) {
         const data = await res.json();
         const loadedChar = data.character || null;
         setCharacter(loadedChar);
@@ -93,9 +95,11 @@ export default function LoginPage() {
         router.replace('/conta-sancionada');
       } else {
         setCharacter(null);
+        setFalhaAoCarregar(true);
       }
     } catch {
       setCharacter(null);
+      setFalhaAoCarregar(true);
     } finally {
       setCharLoading(false);
       setPersonagemVerificado(true);
@@ -110,12 +114,12 @@ export default function LoginPage() {
         try {
           const token = await currentUser.getIdToken();
           setIdToken(token);
-          const res = await fetch('/api/character/me', {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
-          if (res.ok) {
+          setFalhaAoCarregar(false);
+          const res = await buscarMeuPersonagem(token);
+          if (!res) {
+            setCharacter(null);
+            setFalhaAoCarregar(true);
+          } else if (res.ok) {
             const data = await res.json();
             const loadedChar = data.character || null;
             setCharacter(loadedChar);
@@ -127,6 +131,7 @@ export default function LoginPage() {
             return;
           } else {
             setCharacter(null);
+            setFalhaAoCarregar(true);
           }
         } catch {
           setIdToken(null);
@@ -438,6 +443,12 @@ export default function LoginPage() {
               </span>
             </BotaoDeAcao>
             {mode === 'signup' && <p className="mt-3 text-center text-[11px] text-[#E2D6B6]/70 leading-snug">Quem entra pelo Google confirma a idade e aceita os Termos na próxima tela.</p>}
+          </div>
+        ) : falhaAoCarregar && !character && !charLoading ? (
+          <div role="alert" className="w-full max-w-md mx-auto text-center py-10 flex flex-col items-center gap-4 text-[#E2D6B6]">
+            <p className="font-cinzel text-sm leading-relaxed">Não conseguimos carregar o seu aventureiro agora. O jogo está com muitos acessos; o seu personagem está salvo.</p>
+            <BotaoDeAcao type="button" onClick={() => idToken && loadCharacterData(idToken)}>Tentar de novo</BotaoDeAcao>
+            <button type="button" onClick={handleLogout} className="font-[family-name:var(--font-silk)] text-xs uppercase tracking-wider text-[#D5C7A4] hover:text-[#ED8A0C]">Sair</button>
           </div>
         ) : charLoading || character ? (
           <div className="text-center py-12 text-[#E2D6B6]">
