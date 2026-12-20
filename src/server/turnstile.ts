@@ -39,7 +39,10 @@ export function chaveDoSiteDoTurnstile(): string | null {
 export async function exigirHumano(token: unknown, ip: string, buscar: typeof fetch = fetch): Promise<void> {
   const segredo = process.env.TURNSTILE_SECRET_KEY?.trim();
   if (!segredo) return;
-  if (typeof token !== 'string' || !token || token.length > TAMANHO_MAXIMO_DO_TOKEN) throw new ErroDoTurnstile();
+  if (typeof token !== 'string' || !token || token.length > TAMANHO_MAXIMO_DO_TOKEN) {
+    registrarLog('WARNING', 'turnstile.recusado', { codigos: ['token-ausente-ou-invalido'], tipo: typeof token, tamanho: typeof token === 'string' ? token.length : 0 });
+    throw new ErroDoTurnstile();
+  }
   let resposta: { success?: unknown; hostname?: unknown; 'error-codes'?: unknown };
   try {
     const corpo = new URLSearchParams({ secret: segredo, response: token, ...(ip && ip !== 'desconhecido' ? { remoteip: ip } : {}) });
