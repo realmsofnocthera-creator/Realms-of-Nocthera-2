@@ -26,7 +26,12 @@ export class ErroDoTurnstile extends Error {
  * (como antes). Com ela, o token precisa vir de um destes domínios; em produção, não inclua localhost.
  */
 export function dominiosPermitidosDoTurnstile(): Set<string> | null {
-  const lista = process.env.TURNSTILE_HOSTNAMES?.split(',').map((h) => h.trim().toLowerCase()).filter(Boolean) ?? [];
+  // aceita "https://www.site.com/", espaços, ponto final e ";" no lugar da vírgula; o domínio sem "www." e com "www." valem os dois
+  const lista = (process.env.TURNSTILE_HOSTNAMES ?? '')
+    .split(/[,;\s]+/)
+    .map((h) => h.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/:].*$/, '').replace(/\.$/, ''))
+    .filter(Boolean)
+    .flatMap((h) => [h, h.replace(/^www\./, '')]);
   return lista.length > 0 ? new Set(lista) : null;
 }
 
@@ -58,7 +63,7 @@ export async function exigirHumano(token: unknown, ip: string, buscar: typeof fe
   if (resposta.success === true && !dominioRecusado) return;
   registrarLog('WARNING', 'turnstile.recusado', {
     codigos: Array.isArray(resposta['error-codes']) ? resposta['error-codes'] : [],
-    ...(dominioRecusado ? { dominio: dominioDoToken } : {}),
+    ...(dominioRecusado ? { dominio: dominioDoToken, permitidos: [...(dominiosPermitidos ?? [])] } : {}),
   });
   throw new ErroDoTurnstile();
 }
