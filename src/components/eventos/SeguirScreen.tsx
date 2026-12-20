@@ -8,7 +8,7 @@ import { EVENTOS_UI } from '@/assets/eventosUi';
 import { Img, Mensagens, MolduraDeEventos, OURO, PAINEL } from './Moldura';
 import { useEventos } from './useEventos';
 
-const ICONE: Record<RedeDoSeguir, string> = { discord: EVENTOS_UI.iconeDiscord, youtube: EVENTOS_UI.iconeYoutube, instagram: EVENTOS_UI.iconeInstagram };
+const ICONE: Record<RedeDoSeguir, string> = { whatsapp: EVENTOS_UI.iconeWhatsapp, tiktok: EVENTOS_UI.iconeTiktok, instagram: EVENTOS_UI.iconeInstagram };
 
 interface Props {
   character: CharacterDocument;

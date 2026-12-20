@@ -99,7 +99,7 @@ export const CRESCIMENTOS: Readonly<Record<'crescimento7' | 'crescimento14', Def
 export const DIAMANTES_POR_REDE = 50;
 /** O resgate só libera alguns segundos depois de abrir a página da rede (o servidor conta o tempo). */
 export const ESPERA_DO_SEGUIR_MS = 8000;
-export const REDES_DO_SEGUIR = ['discord', 'youtube', 'instagram'] as const;
+export const REDES_DO_SEGUIR = ['whatsapp', 'tiktok', 'instagram'] as const;
 export type RedeDoSeguir = (typeof REDES_DO_SEGUIR)[number];
 export const ehRedeDoSeguir = (v: unknown): v is RedeDoSeguir => typeof v === 'string' && (REDES_DO_SEGUIR as readonly string[]).includes(v);
 export const REDES_DO_SEGUIR_INFO: Readonly<Record<RedeDoSeguir, { nome: string; url: string }>> = Object.fromEntries(

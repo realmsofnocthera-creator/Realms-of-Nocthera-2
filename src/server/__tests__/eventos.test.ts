@@ -71,16 +71,16 @@ describe('Eventos (servidor)', () => {
   it('Seguir: precisa abrir a rede, esperar, e paga 50 Diamantes uma vez por rede', async () => {
     await setup('e6');
     const t0 = new Date();
-    await expect(resgatarSeguir('e6', { rede: 'discord' }, t0)).rejects.toThrow(MENSAGENS_DE_EVENTOS.semAbrir);
-    await abrirRedeDoSeguir('e6', { rede: 'discord' }, t0);
-    await expect(resgatarSeguir('e6', { rede: 'discord' }, new Date(t0.getTime() + 2000))).rejects.toThrow(MENSAGENS_DE_EVENTOS.cedo);
-    const r = await resgatarSeguir('e6', { rede: 'discord' }, new Date(t0.getTime() + 10000));
+    await expect(resgatarSeguir('e6', { rede: 'whatsapp' }, t0)).rejects.toThrow(MENSAGENS_DE_EVENTOS.semAbrir);
+    await abrirRedeDoSeguir('e6', { rede: 'whatsapp' }, t0);
+    await expect(resgatarSeguir('e6', { rede: 'whatsapp' }, new Date(t0.getTime() + 2000))).rejects.toThrow(MENSAGENS_DE_EVENTOS.cedo);
+    const r = await resgatarSeguir('e6', { rede: 'whatsapp' }, new Date(t0.getTime() + 10000));
     expect(r.character.diamantes).toBe(50);
-    expect(r.visao.seguir.find((s) => s.rede === 'discord')?.estado).toBe('resgatada');
-    await expect(resgatarSeguir('e6', { rede: 'discord' }, new Date(t0.getTime() + 20000))).rejects.toThrow(MENSAGENS_DE_EVENTOS.jaResgatada);
-    await expect(abrirRedeDoSeguir('e6', { rede: 'tiktok' })).rejects.toThrow(MENSAGENS_DE_EVENTOS.rede);
+    expect(r.visao.seguir.find((s) => s.rede === 'whatsapp')?.estado).toBe('resgatada');
+    await expect(resgatarSeguir('e6', { rede: 'whatsapp' }, new Date(t0.getTime() + 20000))).rejects.toThrow(MENSAGENS_DE_EVENTOS.jaResgatada);
+    await expect(abrirRedeDoSeguir('e6', { rede: 'youtube' })).rejects.toThrow(MENSAGENS_DE_EVENTOS.rede);
     // abrir de novo depois de resgatar não zera nada
-    await abrirRedeDoSeguir('e6', { rede: 'discord' }, new Date(t0.getTime() + 30000));
+    await abrirRedeDoSeguir('e6', { rede: 'whatsapp' }, new Date(t0.getTime() + 30000));
     expect((await getCharacterByUid('e6'))!.diamantes).toBe(50);
   });
 });

@@ -47,10 +47,10 @@ describe('Eventos: dia da conta e Crescimento', () => {
 
   it('o Seguir exige abrir a página e esperar', () => {
     const t0 = em('2026-12-20T10:00:00-03:00');
-    expect(podeResgatarSeguir(undefined, 'discord', t0)).toBe('nao-abriu');
-    const reg = { seguir: { abriu: { discord: t0.toISOString() } } };
-    expect(podeResgatarSeguir(reg, 'discord', new Date(t0.getTime() + 3000))).toBe('cedo');
-    expect(podeResgatarSeguir(reg, 'discord', new Date(t0.getTime() + 9000))).toBe('ok');
-    expect(podeResgatarSeguir({ seguir: { ...reg.seguir, resgatadas: ['discord'] } }, 'discord', new Date(t0.getTime() + 9000))).toBe('ja-resgatada');
+    expect(podeResgatarSeguir(undefined, 'whatsapp', t0)).toBe('nao-abriu');
+    const reg = { seguir: { abriu: { whatsapp: t0.toISOString() } } };
+    expect(podeResgatarSeguir(reg, 'whatsapp', new Date(t0.getTime() + 3000))).toBe('cedo');
+    expect(podeResgatarSeguir(reg, 'whatsapp', new Date(t0.getTime() + 9000))).toBe('ok');
+    expect(podeResgatarSeguir({ seguir: { ...reg.seguir, resgatadas: ['whatsapp'] } }, 'whatsapp', new Date(t0.getTime() + 9000))).toBe('ja-resgatada');
   });
 });

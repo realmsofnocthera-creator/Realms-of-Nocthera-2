@@ -13,7 +13,7 @@ O botão **Eventos** do Hub está liberado e abre `/eventos`, com um cartão por
 - Regras em `src/rules/eventos.ts`, cálculo em `src/game/eventos.ts`, transações em `src/server/eventos.ts`.
 
 ### Evento de Seguir (permanente)
-- Discord, YouTube e Instagram: 50 Diamantes por rede, uma vez por conta.
+- WhatsApp (grupo), TikTok e Instagram (trocados pelo Yuri em 20/12/2026; ícones do WhatsApp e do TikTok provisórios, feitos por código): 50 Diamantes por rede, uma vez por conta.
 - Fluxo de confiança (decidido pelo Yuri): o botão abre a página da rede e, depois de 8 segundos, o servidor libera o resgate. O servidor confere o tempo; o contador da tela é só visual.
 
 ### Evento de Recrutamento (infinito)
@@ -70,4 +70,4 @@ Pedido do Yuri em 19/12/2026; marcos e prêmios são propostas do Claude, a conf
 - **Ainda em aberto:** incluir Modo História (capítulos) e Arena ranqueada, que hoje não entram porque o progresso deles não fica no personagem.
 
 ## Outras prévias
-`/previa/eventos?dia=3`, `/previa/eventos-crescimento?e=7|14&dia=<1-14>&resgatadas=<n>&tudo=1&final=1`, `/previa/eventos-seguir?abertas=youtube&seguidas=discord`, `/previa/eventos-recrutamento?recrutados=7[&passado=1][&uso=ja-usou]`, `/previa/eventos-gastos?reais=130&usados=20`.
+`/previa/eventos?dia=3`, `/previa/eventos-crescimento?e=7|14&dia=<1-14>&resgatadas=<n>&tudo=1&final=1`, `/previa/eventos-seguir?abertas=tiktok&seguidas=whatsapp`, `/previa/eventos-recrutamento?recrutados=7[&passado=1][&uso=ja-usou]`, `/previa/eventos-gastos?reais=130&usados=20`.

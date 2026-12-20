@@ -6,9 +6,11 @@ import { AVATAR_IMAGES, getAvatarFaceStyle, resolveAvatarSrc } from '@/assets/av
 import { TELAS_UI } from '@/assets/telasSociaisUi';
 import { PalcoPixel, Texto } from '@/components/pixel/GradePixel';
 import { Abas, AreaQueRola, AvisoDaTela, Cabecalho, CREME, DOURADO, Icone, Rotulo, SUB, SOMBRA_DO_TEXTO, pixel, u } from '@/components/pixel/PecasDeTela';
+import { arteDaSkin } from '@/assets/cosmeticosArte';
 import { auth } from '@/lib/firebase';
 import { avataresLiberados, DEFAULT_AVATAR_ID } from '@/rules/avatars';
 import { getClassById } from '@/rules/classes';
+import { COSMETICO_MAP, possuidosDaConta } from '@/rules/cosmeticos';
 import { MOLDURAS, molduraLiberada, molduraEscolhida } from '@/rules/molduras';
 import { FaixaDoTitulo } from '@/components/perfil/FaixaDoTitulo';
 import { MolduraDoAvatar } from '@/components/perfil/MolduraDoAvatar';
@@ -19,6 +21,10 @@ import { TITULO_MAP } from '@/rules/titulos';
 import type { CharacterDocument } from '@/server/characterService';
 
 const T = TT.perfil;
+
+/** Todas as skins do jogo (loja, VIP e presentes), na ordem do catálogo, e de onde cada uma vem. */
+const TODAS_AS_SKINS = Object.values(COSMETICO_MAP).filter((i) => i.tipo === 'skin');
+const origemDaSkin = (i: (typeof TODAS_AS_SKINS)[number]) => (i.vipNivel ? T.origemDaSkin.vip(i.vipNivel) : i.aVenda ? T.origemDaSkin.loja : i.tema === 'Beta' ? T.origemDaSkin.presente : T.origemDaSkin.loja);
 export type AbaDoPerfil = 'avatar' | 'titulo' | 'moldura';
 
 async function token(): Promise<string | null> {
@@ -47,13 +53,16 @@ function Rosto({ avatarId, classeId, molduraId, x, y, d, animada = true }: { ava
  * Os avatares liberados ficam nas molduras da Coleção (a dourada é a escolhida); os títulos aparecem como as faixas do Yuri e as molduras, em volta do
  * seu rosto. O que o jogador ainda não tem aparece apagado, com o jeito de conseguir.
  */
-export function PersonalizarPerfil({ personagem, abaInicial = 'avatar', aoFechar, aoTrocarAvatar, aoTrocarTitulo, aoTrocarMoldura }: {
-  personagem: CharacterDocument; abaInicial?: AbaDoPerfil; aoFechar: () => void; aoTrocarAvatar: (id: string) => void; aoTrocarTitulo: (id: string) => void; aoTrocarMoldura?: (id: string) => void;
+export function PersonalizarPerfil({ personagem, abaInicial = 'avatar', aoFechar, aoTrocarAvatar, aoTrocarTitulo, aoTrocarMoldura, aoTrocarSkin }: {
+  personagem: CharacterDocument; abaInicial?: AbaDoPerfil; aoFechar: () => void; aoTrocarAvatar: (id: string) => void; aoTrocarTitulo: (id: string) => void; aoTrocarMoldura?: (id: string) => void; aoTrocarSkin?: (id: string) => void;
 }) {
   const [aba, setAba] = useState<AbaDoPerfil>(abaInicial);
   const [avatarId, setAvatarId] = useState(personagem.avatarId || DEFAULT_AVATAR_ID);
   const [tituloId, setTituloId] = useState(personagem.tituloId ?? '');
   const [molduraId, setMolduraId] = useState(molduraEscolhida(personagem)?.id ?? '');
+  const possuidas = new Set(possuidosDaConta(personagem));
+  const equipadaAoAbrir = personagem.cosmeticosEquipados?.skin;
+  const [skinId, setSkinId] = useState(equipadaAoAbrir && possuidas.has(equipadaAoAbrir) ? equipadaAoAbrir : '');
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null);
   const meusTitulos = new Set((personagem.titulos ?? []).filter((id) => TITULO_MAP[id]));
@@ -96,6 +105,29 @@ export function PersonalizarPerfil({ personagem, abaInicial = 'avatar', aoFechar
     }
   }
 
+  /** Equipa a skin (ou, com id vazio, tira): a mesma rota da Loja Premium; o servidor confere a posse. */
+  async function escolherSkin(id: string) {
+    if (ocupado) return;
+    setOcupado(true);
+    setAviso(null);
+    try {
+      const t = await token();
+      if (!t) throw new Error(T.sessao);
+      const res = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }, body: JSON.stringify({ acao: 'equipar', tipo: 'skin', id: id || null }) });
+      const dados = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(dados.error || T.erroSkin);
+      setSkinId(id);
+      aoTrocarSkin?.(id);
+    } catch (e) {
+      setAviso({ texto: e instanceof Error ? e.message : T.erroSkin, erro: true });
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  // as skins que o jogador tem primeiro, depois as que faltam (apagadas)
+  const skinsDoJogador = TODAS_AS_SKINS.filter((s) => possuidas.has(s.id));
+  const skinsQueFaltam = TODAS_AS_SKINS.filter((s) => !possuidas.has(s.id));
   const nomeDoAvatar = (a: (typeof avatares)[number]) => getClassById(a.id)?.nome || SUBCLASSES.find((s) => s.id === a.subclasseId)?.nome || a.id;
   // os títulos que o jogador tem primeiro, depois os que faltam (apagados)
   const titulos = [...TITULOS.filter((t) => meusTitulos.has(t.id)), ...TITULOS.filter((t) => !meusTitulos.has(t.id))];
@@ -136,6 +168,36 @@ export function PersonalizarPerfil({ personagem, abaInicial = 'avatar', aoFechar
                 );
               })}
             </div>
+
+            {/* As skins: a aparência completa do herói no Hub e nas lutas (equipa e tira aqui mesmo) */}
+            <p className="font-cinzel font-black text-center shrink-0 uppercase" style={{ fontSize: u(7.4), color: DOURADO, textShadow: SOMBRA_DO_TEXTO, paddingTop: u(6) }}>{T.skins}</p>
+            <p className="font-cinzel text-center shrink-0" style={{ fontSize: u(6), color: SUB, textShadow: SOMBRA_DO_TEXTO }}>{T.suasSkins(skinsDoJogador.length, TODAS_AS_SKINS.length)}</p>
+            <div className="grid grid-cols-3 shrink-0" style={{ gap: u(2), padding: `0 ${u(6)}` }}>
+              {[{ id: '', nome: T.semSkin, origem: T.semSkinOrigem, tem: true }, ...skinsDoJogador.map((s) => ({ id: s.id, nome: s.nome, origem: origemDaSkin(s), tem: true })), ...skinsQueFaltam.map((s) => ({ id: s.id, nome: s.nome, origem: origemDaSkin(s), tem: false }))].map((s) => {
+                const ativa = skinId === s.id;
+                const retrato = s.id ? arteDaSkin(s.id)?.retrato : undefined;
+                return (
+                  <button key={s.id || 'padrao'} type="button" disabled={ocupado || !s.tem} aria-pressed={ativa} aria-label={s.tem ? s.nome : `${s.nome}, ${T.bloqueado}: ${s.origem}`} onClick={() => void escolherSkin(ativa ? '' : s.id)}
+                    className="relative cursor-pointer disabled:cursor-default" style={{ height: u(132) }}>
+                    <span className="absolute overflow-hidden" style={{ left: u(9), top: u(6), width: u(82), height: u(82), backgroundColor: '#120d14', border: `${u(1)} solid ${ativa ? '#F3C769' : '#6a5a38'}`, filter: s.tem ? undefined : 'grayscale(1) brightness(.5)' }}>
+                      {retrato ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={retrato} alt="" aria-hidden draggable={false} className="w-full h-full object-contain" style={pixel} />
+                      ) : (
+                        // sem skin (herói padrão): o rosto do avatar atual
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={resolveAvatarSrc(avatarId, personagem.classeId)} alt="" aria-hidden draggable={false} className="w-full h-full object-cover" style={getAvatarFaceStyle(avatarId, personagem.classeId)} />
+                      )}
+                    </span>
+                    {ativa && <Icone src={TELAS_UI.feito} x={74} y={2} l={20} a={20} alt={T.skinEquipada} />}
+                    {!s.tem && <Icone src={TELAS_UI.cadeado} x={74} y={2} l={20} a={20} alt={T.bloqueado} />}
+                    <span className="absolute left-0 right-0 text-center font-cinzel font-black" style={{ top: u(92), fontSize: u(5.6), lineHeight: 1.15, color: ativa ? DOURADO : s.tem ? CREME : SUB, textShadow: SOMBRA_DO_TEXTO, padding: `0 ${u(2)}` }}>{ativa ? T.skinEquipada : s.nome}</span>
+                    <span className="absolute left-0 right-0 text-center font-cinzel" style={{ top: u(112), fontSize: u(4.8), lineHeight: 1.15, color: SUB, textShadow: SOMBRA_DO_TEXTO, padding: `0 ${u(2)}` }}>{s.origem}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="font-cinzel text-center shrink-0" style={{ fontSize: u(6), lineHeight: 1.45, color: SUB, textShadow: SOMBRA_DO_TEXTO, padding: `${u(2)} ${u(10)}` }}>{T.comoGanharSkin}</p>
           </AreaQueRola>
         )}
 

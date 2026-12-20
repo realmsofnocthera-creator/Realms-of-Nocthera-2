@@ -111,12 +111,14 @@ export function PerfilPublicoModal({
   const [localTituloId, setLocalTituloId] = useState<string | undefined>(undefined);
   /** Moldura escolhida nesta abertura (undefined = a do personagem; '' = a Padrão). */
   const [localMolduraId, setLocalMolduraId] = useState<string | undefined>(undefined);
+  const [localSkinId, setLocalSkinId] = useState<string | undefined>(undefined);
 
   const effectiveOwnCharacter: CharacterDocument = {
     ...ownCharacter,
     ...(localOwnAvatarId !== null ? { avatarId: localOwnAvatarId } : {}),
     ...(localTituloId !== undefined ? { tituloId: localTituloId || undefined } : {}),
     ...(localMolduraId !== undefined ? { molduraId: localMolduraId || undefined } : {}),
+    ...(localSkinId !== undefined ? { cosmeticosEquipados: { ...(ownCharacter.cosmeticosEquipados ?? {}), skin: localSkinId || undefined } } : {}),
   };
 
   const ownPublicProfile = characterToPublicProfile(effectiveOwnCharacter);
@@ -415,6 +417,7 @@ export function PerfilPublicoModal({
                   }}
                   aoTrocarTitulo={(id) => setLocalTituloId(id)}
                   aoTrocarMoldura={(id) => setLocalMolduraId(id)}
+                  aoTrocarSkin={(id) => setLocalSkinId(id)}
                 />
               )}
 
