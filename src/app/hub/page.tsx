@@ -1,5 +1,6 @@
 'use client';
 
+import { buscarMeuPersonagem } from '@/lib/buscarMeuPersonagem';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -22,12 +23,8 @@ export default function HubPage() {
 
     const buscarPersonagem = async (token: string): Promise<CharacterDocument | null> => {
       try {
-        const res = await fetch('/api/character/me', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        if (!res.ok) {
+        const res = await buscarMeuPersonagem(token);
+        if (!res || !res.ok) {
           return null;
         }
         const data = await res.json();
