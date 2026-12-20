@@ -187,7 +187,7 @@ export function GuildaScreen({ tokenFresco }: { tokenFresco: Token }) {
               quadroAtivo={!!minha}
               topo={
                 <>
-                  <Link href="/hud" aria-label={T.voltar} className="absolute top-[1.4cqw] left-[2cqw] block w-[7.4cqw] cursor-pointer active:translate-y-px">
+                  <Link href="/hub" aria-label={T.voltar} className="absolute top-[1.4cqw] left-[2cqw] block w-[7.4cqw] cursor-pointer active:translate-y-px">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={FICHA_UI.voltar} alt="" aria-hidden="true" draggable={false} className="block w-full h-auto pointer-events-none" style={pixel} />
                   </Link>
