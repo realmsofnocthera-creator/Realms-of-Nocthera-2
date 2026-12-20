@@ -65,6 +65,7 @@ describe('Escada do Crescimento (servidor)', () => {
   });
 
   it('quem já tinha o marco antes da primeira gravação dentro do período não entra na corrida', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-19T12:00:00Z') });
     await criar('e7', 'Veterano');
     await updateCharacter('e7', { nivel: 20 });
     await subirNivel('e7', 21, '2026-12-20T09:00:00Z');

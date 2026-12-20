@@ -291,8 +291,8 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     const meus = (opcoes.cosmeticos ?? '').split(',').filter(Boolean);
     // titulos=<ids> são os títulos que o jogador tem (o último vem escolhido); aba=titulo abre a aba dos títulos
     const titulos = (opcoes.titulos ?? '').split(',').filter(Boolean);
-    const c = heroi({ nivel: 45, cosmeticos: meus, ...(titulos.length ? { titulos, tituloId: titulos[titulos.length - 1] } : {}), ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
-    return <Moldura><PersonalizarPerfil personagem={c} abaInicial={opcoes.aba === 'titulo' ? 'titulo' : 'moldura'} aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
+    const c = heroi({ nivel: 45, cosmeticos: meus, ...(opcoes.skin ? { cosmeticosEquipados: { skin: opcoes.skin } } : {}), ...(titulos.length ? { titulos, tituloId: titulos[titulos.length - 1] } : {}), ...(opcoes.moldura ? { molduraId: opcoes.moldura, cosmeticos: [...new Set([...meus, opcoes.moldura])] } : {}) });
+    return <Moldura><PersonalizarPerfil personagem={c} abaInicial={opcoes.aba === 'titulo' ? 'titulo' : opcoes.aba === 'avatar' ? 'avatar' : 'moldura'} aoFechar={() => {}} aoTrocarAvatar={() => {}} aoTrocarTitulo={() => {}} /></Moldura>;
   }
   if (cena === 'eventos-recrutamento') {
     // o Recrutamento sem login: recrutados=<n> (quantos já recrutou), uso=ok|ja-usou|conta-antiga, passado=1 (ficou no pódio do mês anterior)

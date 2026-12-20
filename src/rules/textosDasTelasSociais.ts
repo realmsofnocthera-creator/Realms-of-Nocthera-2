@@ -121,5 +121,13 @@ export const TEXTOS_DAS_TELAS = {
     erroTitulo: 'Não foi possível trocar o título.',
     sessao: 'Sessão expirada. Faça login novamente.',
     seusTitulos: (n: number, t: number) => `Você tem ${n} de ${t} títulos`,
+    skins: 'Skins',
+    suasSkins: (n: number, t: number) => `Você tem ${n} de ${t} skins`,
+    semSkin: 'Herói padrão',
+    semSkinOrigem: 'Sem skin: o herói da sua classe',
+    skinEquipada: 'Equipada',
+    erroSkin: 'Não foi possível trocar a skin.',
+    comoGanharSkin: 'Toque numa skin que você tem para equipar; toque de novo para tirar. As apagadas mostram onde conseguir. Servem a qualquer classe e aparecem no Hub e nas lutas.',
+    origemDaSkin: { loja: 'Loja Premium', presente: 'Código de presente', vip: (n: number) => `Baú do VIP ${n}` },
   },
 } as const;

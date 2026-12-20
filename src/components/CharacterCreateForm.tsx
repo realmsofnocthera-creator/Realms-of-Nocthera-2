@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -559,6 +559,12 @@ export function CharacterCreateForm({
   const [chaveDoTurnstile, setChaveDoTurnstile] = useState<string | null>(null);
   const [tokenDoTurnstile, setTokenDoTurnstile] = useState<string | null>(null);
   const [reiniciarTurnstile, setReiniciarTurnstile] = useState(0);
+  const enviandoRef = useRef(false);
+  // um token novo (o widget refez a prova) apaga o aviso velho de "confirme que não é um robô"
+  const aoMudarTurnstile = (token: string | null) => {
+    setTokenDoTurnstile(token);
+    if (token) setError((e) => (e && e.startsWith('Confirme que você não é um robô') ? null : e));
+  };
   useEffect(() => {
     let cancelado = false;
     fetch('/api/status')
@@ -698,6 +704,8 @@ export function CharacterCreateForm({
       return;
     }
 
+    if (enviandoRef.current) return;
+    enviandoRef.current = true;
     setLoading(true);
     try {
       // 1. Garante o token mais recente e válido
@@ -760,6 +768,7 @@ export function CharacterCreateForm({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao criar personagem.');
     } finally {
+      enviandoRef.current = false;
       setLoading(false);
     }
   };
@@ -1769,7 +1778,7 @@ export function CharacterCreateForm({
                       </span>
                     </div>
 
-                    <CaixaDoTurnstile chave={chaveDoTurnstile} aoMudar={setTokenDoTurnstile} reiniciar={reiniciarTurnstile} />
+                    <CaixaDoTurnstile chave={chaveDoTurnstile} aoMudar={aoMudarTurnstile} reiniciar={reiniciarTurnstile} />
 
                     <div className="flex items-center justify-between gap-2.5">
                       <motion.button

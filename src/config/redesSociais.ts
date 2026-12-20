@@ -11,7 +11,7 @@ export interface RedeSocial {
 
 export const REDES_SOCIAIS: readonly RedeSocial[] = [
   { id: 'instagram', nome: 'Instagram', url: 'https://www.instagram.com/realmsofnocthera' },
-  { id: 'whatsapp', nome: 'WhatsApp', url: 'https://chat.whatsapp.com/JIet02GMOMV6xR9YXnzb57' },
+  { id: 'whatsapp', nome: 'WhatsApp', url: 'https://chat.whatsapp.com/JIet02GMOMV6xR9YXnzb57?s=cl&p=a&iam=2' },
   { id: 'discord', nome: 'Discord', url: 'https://discord.gg/rTPWZwUbG' },
   { id: 'youtube', nome: 'YouTube', url: 'https://youtube.com/@realmsofnocthera' },
   { id: 'facebook', nome: 'Facebook', url: 'https://www.facebook.com/share/1FaWiqKpdP/' },

@@ -27,9 +27,9 @@ import cristal from '@/assets/images/eventos/cristal.webp';
 import diamante from '@/assets/images/eventos/diamante.webp';
 import estandarte from '@/assets/images/eventos/estandarte.webp';
 import fundo from '@/assets/images/eventos/fundo.webp';
-import iconeDiscord from '@/assets/images/eventos/icone-discord.webp';
+import iconeWhatsapp from '@/assets/images/eventos/icone-whatsapp.webp';
 import iconeInstagram from '@/assets/images/eventos/icone-instagram.webp';
-import iconeYoutube from '@/assets/images/eventos/icone-youtube.webp';
+import iconeTiktok from '@/assets/images/eventos/icone-tiktok.webp';
 import novo from '@/assets/images/eventos/novo.webp';
 import pergaminho from '@/assets/images/eventos/pergaminho.webp';
 import pilulaTempo from '@/assets/images/eventos/pilula-tempo.webp';
@@ -59,9 +59,9 @@ export const EVENTOS_UI = {
   diamante: url(diamante),
   estandarte: url(estandarte),
   fundo: url(fundo),
-  iconeDiscord: url(iconeDiscord),
+  iconeWhatsapp: url(iconeWhatsapp),
   iconeInstagram: url(iconeInstagram),
-  iconeYoutube: url(iconeYoutube),
+  iconeTiktok: url(iconeTiktok),
   novo: url(novo),
   pergaminho: url(pergaminho),
   pilulaTempo: url(pilulaTempo),
