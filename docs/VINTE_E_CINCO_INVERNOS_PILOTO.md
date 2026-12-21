@@ -82,12 +82,20 @@ Cartão final (a partir de 57,2 s): **jogue agora** · **realmsofnocthera.com** 
 - Peças: `scripts/videos/vinte-e-cinco-invernos/` (modelos `lp.src.html` e `ps2.scene.js`, falas com tempos em `narr.json`, scripts de build).
 - Três composições (LP 0 a 35 s, PS2 35 a 47 s, LP 47 a 60 s), unidas com `ffmpeg`; saída 1080×1920, 30 fps, sem áudio.
 - **Tempo de render medido:** cerca de 25 s de render por segundo de vídeo no low poly; o PS2 pesa mais.
-- **Narração:** a voz escolhida é "Mauricio Nocce" (ElevenLabs), mas o espaço de trabalho está **sem créditos**; a narração ainda não
-  existe. As legendas usam tempos estimados em `narr.json` e são refeitas quando o áudio chegar (transcrição com tempos por palavra).
+- **Narração (21/12/2026, segunda versão):** gerada no ElevenLabs com a voz "Mauricio Nocce - Deep, Mature" (`eleven_v4`, uma tomada,
+  935 créditos), 60,4 s. Transcrita com o Scribe (tempos por palavra em `words.json`); `legendas.py` monta os cartões de legenda
+  (`cards.json`) e os números viram algarismos (2.400, 25, 96, 20%, 600, 900). Os planos acompanham a voz por uma "dobra" de tempo
+  (`warp` nos specs): cada fala começa no plano dela. O vídeo final tem 61 s.
+- **Rostos e roupas (21/12/2026):** os personagens do low poly ganharam rosto e roupas pintados em texturas de 16 a 32 px, uma por
+  face das caixas: Ren (barba por fazer, cicatriz na sobrancelha, quimono índigo com gola cruzada e hakama), Edran (sardas, sorriso,
+  capuz aberto, túnica de couro com a correia do arco e aljava), Hana (franja, bochechas coradas, quimono branco com flores e obi
+  vermelho), Setsu (rugas, cavanhaque, túnica negra com debrum dourado) e Baldur (barba cheia, dente de ouro, casaco roxo com
+  botões dourados). Ren dormindo usa o rosto de olhos fechados. Novos planos fechados mostram os rostos (Edran chegando, Hana no
+  portão, Baldur no balcão, o acordo por cima do ombro de Ren).
 - Sem vídeo gerado no ElevenLabs (regra do CLAUDE.md): só voz.
 
 ## 6. Pendências para o Yuri
 
 1. Aprovar o lobo a **900 coroas** (proposta minha).
-2. Créditos do ElevenLabs (ou uma gravação sua) para a narração.
+2. Ouvir a narração e dizer se a voz e o ritmo servem para a série.
 3. Aprovar o estilo do piloto antes de seguir para o episódio 2 (o voto A/B decide o próximo).

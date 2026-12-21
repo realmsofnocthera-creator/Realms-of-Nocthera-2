@@ -25,7 +25,10 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 <script type="module">
 import * as THREE from "three";
 const SPEC = __SPEC__;
-const OFF = SPEC.offset || 0;                       // global time = local time + OFF
+const OFF = SPEC.offset || 0;
+const WARP = SPEC.warp || [[0, 0], [1000, 1000]];
+const warp = (a) => { for (let i = 1; i < WARP.length; i++) if (a <= WARP[i][0]) return WARP[i - 1][1] + (a - WARP[i - 1][0]) / (WARP[i][0] - WARP[i - 1][0]) * (WARP[i][1] - WARP[i - 1][1]); return WARP[WARP.length - 1][1]; };
+                       // global time = local time + OFF
 const RW = 360, RH = 640;
 let seed = 1227;
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -107,7 +110,7 @@ function sign(g, str, c, bg, height, x, y, z, ry = 0, s = 2) {
 const cm = new Map();
 const mat = (c, o) => { const k = c + JSON.stringify(o || ''); if (!cm.has(k)) cm.set(k, lam(Object.assign({ color: c }, o))); return cm.get(k); };
 const isMat = (c) => typeof c === 'object' && c && c.isMaterial;
-function add(g, geo, c, x, y, z) { const m = new THREE.Mesh(geo, isMat(c) ? c : mat(c)); m.position.set(x, y, z); g.add(m); return m; }
+function add(g, geo, c, x, y, z) { const m = new THREE.Mesh(geo, (isMat(c) || Array.isArray(c)) ? c : mat(c)); m.position.set(x, y, z); g.add(m); return m; }
 const BOX = (g, w, h, d, c, x, y, z) => add(g, new THREE.BoxGeometry(w, h, d), c, x, y, z);
 const CONE = (g, r, h, c, x, y, z, n = 5) => add(g, new THREE.ConeGeometry(r, h, n), c, x, y, z);
 const CYL = (g, rt, rb, h, c, x, y, z, n = 6) => add(g, new THREE.CylinderGeometry(rt, rb, h, n), c, x, y, z);
@@ -119,38 +122,116 @@ function ground(g, w, d, map, rep, y = 0, c = 0xffffff) {
 const RED = 0xb3262e, GOLD = 0xd9a93a, INDIGO = 0x2b3f6b;
 const gold = () => mat(GOLD, { emissive: 0x3a2a08 });
 
-// a person is a few boxes; limbs hang from pivots so the walk and the poses come from t alone
+// ---------------------------------------------------------------- people: textured boxes (face, hair, clothes drawn in 16-32 px)
+const TXC = new Map();
+const memo = (k, f) => { if (!TXC.has(k)) TXC.set(k, f()); return TXC.get(k); };
+const mm = (t) => lam({ map: t });
+// face presets
+const FACES = {
+  rensleep: { skin: 0xd2a06e, hair: 0x15121a, brow: 'flat', beard: 'stubble', fringe: 3, scar: true, pupil: 0x1a1410, closed: true },
+  ren:   { skin: 0xd2a06e, hair: 0x15121a, brow: 'stern', beard: 'stubble', fringe: 3, scar: true, pupil: 0x1a1410 },
+  edran: { skin: 0xe0ac80, hair: 0x5a3820, brow: 'up', beard: 'none', fringe: 5, freckles: true, mouth: 'grin', pupil: 0x3a5a3a },
+  hana:  { skin: 0xe6b88e, hair: 0x15121a, brow: 'soft', beard: 'none', fringe: 7, blush: true, lips: true, pupil: 0x1a1410, big: true },
+  setsu: { skin: 0xcf9e72, hair: 0x2a2a30, brow: 'flat', beard: 'goatee', fringe: 2, lines: true, pupil: 0x1a1410 },
+  baldur:{ skin: 0xd9a07c, hair: 0x2a1c14, brow: 'flat', beard: 'full', fringe: 3, lines: true, mouth: 'smirk', pupil: 0x2a1a10, small: true },
+};
+function faceTex(n) { return memo('face' + n, () => tex(24, 24, (g) => {
+  const f = FACES[n], S = f.skin, H = f.hair;
+  noise(g, 0, 0, 24, 24, S, .035);
+  px(g, 0, 0, col(S, .88), 2, 24); px(g, 22, 0, col(S, .88), 2, 24); px(g, 2, 21, col(S, .86), 20, 3);      // jaw and side shade
+  for (let x = 0; x < 24; x++) { const h = f.fringe + ((x * 5) % 3 === 0 ? 1 : 0); px(g, x, 0, col(H, .95 + ((x * 7) % 3) * .05), 1, h); }   // fringe
+  const ey = f.big ? 10 : 11, ew = f.big ? 4 : f.small ? 2 : 3;
+  // brows
+  const bc = col(H, .9);
+  if (f.brow === 'stern') { px(g, 4, 8, bc, 2, 1); px(g, 6, 9, bc, 3, 1); px(g, 15, 9, bc, 3, 1); px(g, 18, 8, bc, 2, 1); }
+  else if (f.brow === 'up') { px(g, 4, 9, bc, 2, 1); px(g, 6, 8, bc, 3, 1); px(g, 15, 8, bc, 3, 1); px(g, 18, 9, bc, 2, 1); }
+  else if (f.brow === 'soft') { px(g, 5, 8, bc, 4, 1); px(g, 15, 8, bc, 4, 1); }
+  else { px(g, 4, 9, bc, 5, 1); px(g, 15, 9, bc, 5, 1); }
+  // eyes: white, iris, a lit pixel
+  if (f.closed) { for (const x of [5, 15]) { px(g, x, ey + 1, col(S, .55), 4, 1); px(g, x + 1, ey + 2, col(S, .8), 2, 1); } } else for (const x of [5, 15]) { const w = ew + 1; px(g, x - (f.big ? 1 : 0), ey, col(0xf2ece0), w, f.big ? 3 : 2); px(g, x + (f.big ? 1 : 1), ey, col(f.pupil), 2, f.big ? 3 : 2); px(g, x + (f.big ? 1 : 1), ey, col(0xffffff), 1, 1); px(g, x - (f.big ? 1 : 0), ey - 1, col(S, .7), w, 1); }
+  if (f.lines) { px(g, 5, ey + 3, col(S, .8), 3, 1); px(g, 16, ey + 3, col(S, .8), 3, 1); px(g, 9, 5, col(S, .84), 6, 1); }
+  // nose
+  px(g, 11, 12, col(S, .82), 2, 3); px(g, 10, 15, col(S, .7), 4, 1); px(g, 12, 13, col(S, 1.08), 1, 2);
+  if (f.freckles) for (const [x, y] of [[5, 14], [7, 15], [16, 15], [18, 14], [6, 16], [17, 16]]) px(g, x, y, col(S, .74));
+  if (f.blush) { px(g, 3, 14, col(0xe07878), 3, 2); px(g, 18, 14, col(0xe07878), 3, 2); }
+  if (f.scar) { px(g, 17, 6, col(0x9a5848), 1, 3); px(g, 18, 9, col(0x9a5848), 1, 3); px(g, 17, 12, col(0x9a5848), 1, 2); }
+  // beard
+  if (f.beard === 'stubble') { for (let y = 16; y < 23; y++) for (let x = 3; x < 21; x++) if ((x * 13 + y * 7) % 3 < 2) px(g, x, y, col(S, .74)); px(g, 8, 17, col(H, 1.6), 8, 1); px(g, 10, 21, col(H, 1.6), 4, 2); }
+  if (f.beard === 'goatee') { px(g, 9, 17, col(H), 6, 1); px(g, 10, 20, col(H), 4, 4); }
+  if (f.beard === 'full') { px(g, 2, 16, col(H), 20, 8); px(g, 7, 16, col(H, 1.2), 10, 1); px(g, 9, 18, col(0x7a3a30), 6, 2); }
+  // mouth
+  const mc = f.lips ? col(0xb84848) : col(0x6a3028);
+  if (f.mouth === 'grin') { px(g, 8, 18, mc, 8, 1); px(g, 7, 17, mc, 1, 1); px(g, 16, 17, mc, 1, 1); px(g, 9, 19, col(0xf2ece0), 6, 1); }
+  else if (f.mouth === 'smirk') { px(g, 9, 18, mc, 6, 1); px(g, 15, 17, mc, 2, 1); px(g, 13, 19, col(0xe8c050), 1, 1); }
+  else if (f.beard !== 'full') { px(g, 9, 18, mc, 6, 1); if (f.lips) px(g, 10, 19, col(0xd06a6a), 4, 1); }
+})); }
+const hairSide = (n) => memo('hs' + n, () => tex(16, 16, (g) => { const f = FACES[n]; noise(g, 0, 0, 16, 16, f.skin, .04); noise(g, 0, 0, 16, 6 + (f.fringe > 4 ? 2 : 0), f.hair, .1); noise(g, 10, 0, 6, 16, f.hair, .1); px(g, 5, 7, col(f.skin, .8), 3, 4); px(g, 6, 8, col(f.skin, .66), 1, 2); if (f.beard === 'full') noise(g, 0, 11, 10, 5, f.hair, .1); }));
+const hairBack = (n) => memo('hb' + n, () => tex(16, 16, (g) => { const f = FACES[n]; noise(g, 0, 0, 16, 16, f.hair, .12); for (let x = 1; x < 16; x += 3) px(g, x, 2, col(f.hair, 1.3), 1, 10); if (n === 'ren' || n === 'setsu') { px(g, 5, 0, col(f.hair, .6), 6, 3); } px(g, 0, 14, col(f.skin, .8), 16, 2); }));
+const hairTop = (n) => memo('ht' + n, () => tex(16, 16, (g) => { const f = FACES[n]; noise(g, 0, 0, 16, 16, f.hair, .12); if (n === 'ren') { px(g, 6, 4, col(f.hair, .5), 4, 8); px(g, 7, 2, col(0xd8d0c0), 2, 2); } }));
+const skinT = (s) => memo('sk' + s, () => tex(8, 8, (g) => noise(g, 0, 0, 8, 8, s, .05)));
+function headMats(n) { return memo('hm' + n, () => { const s = mm(hairSide(n)); return [s, s, mm(hairTop(n)), mm(skinT(FACES[n].skin)), mm(faceTex(n)), mm(hairBack(n))]; }); }
+// clothes
+const OUTFIT = {
+  ren: { base: 0x2b3f6b, front: (g, b) => { for (let y = 0; y < 18; y++) { const a = Math.round(y * .6); px(g, 4 + a, y, col(0xd8d4c8), 2, 1); px(g, 18 - a, y, col(0xd8d4c8), 2, 1); for (let x = 6 + a; x < 18 - a; x++) px(g, x, y, col(0x9aa0aa, .95 + ((x + y) % 3) * .04)); } px(g, 11, 0, col(0x7a808a), 2, 18); for (const x of [3, 8, 16, 21]) px(g, x, 18, col(b, .7), 1, 14); px(g, 17, 22, col(0xe8e4d8), 3, 3); px(g, 18, 23, col(b), 1, 1); } },
+  edran: { base: 0x6b4a2f, front: (g, b) => { noise(g, 0, 0, 24, 4, 0xa58a64, .15); for (let y = 6; y < 20; y += 3) { px(g, 10, y, col(0xd8c49a), 4, 1); px(g, 11, y + 1, col(0x3a2412), 2, 1); } for (let i = 0; i < 26; i++) px(g, 2 + Math.round(i * .78), 3 + i, col(0x3a2412), 3, 1); px(g, 0, 26, col(0x2a1a0e), 24, 3); px(g, 10, 26, col(0xc9a45c), 4, 3); for (let k = 0; k < 6; k++) px(g, 2 + k * 4, 30, col(b, .8), 2, 2); } },
+  hana: { base: 0xe8dfd0, front: (g, b) => { for (let y = 0; y < 16; y++) { const a = Math.round(y * .7); px(g, 5 + a, y, col(0xd88aa0), 2, 1); px(g, 17 - a, y, col(0xd88aa0), 2, 1); } for (const [x, y] of [[3, 20], [18, 6], [8, 28], [19, 24], [13, 19], [4, 9]]) { px(g, x, y, col(0xd88aa0), 3, 1); px(g, x + 1, y - 1, col(0xd88aa0), 1, 3); px(g, x + 1, y, col(0xf0d050)); } } },
+  setsu: { base: 0x1c1c26, front: (g, b) => { for (let y = 0; y < 32; y++) { const a = Math.round(Math.min(y, 16) * .6); px(g, 4 + a, y, col(0xb8902a), 2, 1); px(g, 18 - a, y, col(0xb8902a), 2, 1); } px(g, 10, 6, col(0xd8d4c8), 4, 4); px(g, 11, 7, col(0x1c1c26), 2, 2); } },
+  baldur: { base: 0x5a2f4a, front: (g, b) => { noise(g, 0, 0, 24, 5, 0x8a7a6a, .15); for (let y = 7; y < 30; y += 4) { px(g, 11, y, col(0xe8c050), 2, 2); } for (let i = 0; i < 10; i++) px(g, 4 + i * 1.6 | 0, 6 + Math.round(Math.sin(i / 9 * Math.PI) * 6), col(0xe8c050), 2, 1); px(g, 0, 22, col(0x2a1a24), 24, 2); } },
+};
+function clothTex(n, part) { return memo('c' + n + part, () => tex(24, 32, (g) => {
+  const o = OUTFIT[n], b = o.base; noise(g, 0, 0, 24, 32, b, .06);
+  for (let x = 0; x < 24; x += 5) px(g, x + ((x * 3) % 2), 0, col(b, .82), 1, 32);           // folds
+  if (part === 'front') o.front(g, b);
+  if (part === 'back' && n === 'edran') { for (let i = 0; i < 26; i++) px(g, 21 - Math.round(i * .78), 3 + i, col(0x3a2412), 3, 1); noise(g, 0, 0, 24, 4, 0xa58a64, .15); }
+  if (part === 'sleeve') { px(g, 0, 26, col(b, .65), 24, 2); if (n === 'setsu') px(g, 0, 28, col(0xb8902a), 24, 2); if (n === 'baldur') { px(g, 0, 27, col(0x8a7a6a), 24, 5); } }
+})); }
+function clothMats(n) { return memo('cm' + n, () => { const s = mm(clothTex(n, 'side')); return [s, s, s, s, mm(clothTex(n, 'front')), mm(clothTex(n, 'back'))]; }); }
+function sleeveMats(n) { return memo('sl' + n, () => mm(clothTex(n, 'sleeve'))); }
+const PANTS = {
+  ren: (g) => { noise(g, 0, 0, 16, 32, 0x6b6f78, .06); for (const x of [2, 6, 10, 14]) px(g, x, 0, col(0x4e525a), 1, 26); noise(g, 0, 26, 16, 6, 0xd8d4c8, .05); },
+  edran: (g) => { noise(g, 0, 0, 16, 32, 0x4a3a2c, .08); px(g, 6, 8, col(0x6a5442), 4, 3); noise(g, 0, 18, 16, 14, 0x2a1a10, .1); px(g, 0, 18, col(0x6a4a2a), 16, 1); },
+  hana: (g) => { noise(g, 0, 0, 16, 32, 0xe8dfd0, .04); },
+  setsu: (g) => { noise(g, 0, 0, 16, 32, 0x23232f, .06); },
+  baldur: (g) => { noise(g, 0, 0, 16, 32, 0x2a1a24, .06); noise(g, 0, 24, 16, 8, 0x1a100c, .1); },
+};
+const pantsMat = (n) => memo('pm' + n, () => mm(tex(16, 32, PANTS[n])));
+const strawT = memo('straw', () => tex(32, 16, (g) => { noise(g, 0, 0, 32, 16, 0xc9a45c, .08); for (let y = 0; y < 16; y += 2) px(g, 0, y, col(0xa8843c), 32, 1); for (let x = 0; x < 32; x += 4) px(g, x, 0, col(0xd8b870), 1, 16); }));
+const hoodT = memo('hood', () => tex(16, 16, (g) => { noise(g, 0, 0, 16, 16, 0x5a3e26, .1); px(g, 0, 7, col(0x3a2412), 16, 1); for (let y = 0; y < 16; y += 4) px(g, 8, y, col(0x8a6a4a), 1, 2); }));
+
 function person(o) {
-  const g = new THREE.Group(), k = o.k || 1, sk = o.skin || 0xd9a77e;
-  const W = o.w || 1;
-  const leg = (x) => { const p = holder(g, x * .15 * W, .8 * k, 0); BOX(p, .21 * W, .8 * k, .22 * W, o.pants, 0, -.4 * k, 0); return p; };
-  const arm = (x) => { const p = holder(g, x * .36 * W, 1.46 * k, 0); BOX(p, .16, .62 * k, .17, o.robe, 0, -.28 * k, 0); BOX(p, .13, .13, .13, sk, 0, -.64 * k, 0); return p; };
+  const n = o.who, fn = o.face || n, g = new THREE.Group(), k = o.k || 1, sk = FACES[n].skin, W = o.w || 1;
+  const leg = (x) => { const p = holder(g, x * .14 * W, .8 * k, 0); add(p, new THREE.BoxGeometry(.21 * W, .74 * k, .22 * W), pantsMat(n), 0, -.37 * k, 0); add(p, new THREE.BoxGeometry(.23 * W, .1, .3), mat(n === 'hana' || n === 'ren' ? 0x3a2a1c : 0x241810), 0, -.75 * k, .04); return p; };
+  const arm = (x) => { const p = holder(g, x * .37 * W, 1.46 * k, 0); add(p, new THREE.BoxGeometry(.17, .62 * k, .18), sleeveMats(n), 0, -.28 * k, 0); BOX(p, .12, .14, .13, sk, 0, -.65 * k, 0); BOX(p, .04, .06, .12, mat(sk, {}) && sk, x * .05, -.66 * k, .02); return p; };
   const legL = leg(-1), legR = leg(1), armL = arm(-1), armR = arm(1);
-  const torso = BOX(g, .55 * W, .72 * k, .32 * W, o.robe, 0, 1.12 * k, 0);
-  if (o.skirt) BOX(g, .66 * W, .5 * k, .38 * W, o.skirt, 0, .78 * k, 0);
-  if (o.sash) BOX(g, .58 * W, .1, .36 * W, o.sash, 0, 1.0 * k, 0);
-  const head = holder(g, 0, 1.62 * k, 0);
-  BOX(head, .3, .32, .3, sk, 0, .16 * k, 0);
-  if (o.hat === 'straw') CONE(head, .52, .24, 0xc9a45c, 0, .44 * k, 0, 6);
-  else if (o.hat === 'hood') { BOX(head, .38, .38, .36, o.robe, 0, .18 * k, -.02); CONE(head, .24, .3, o.robe, 0, .46 * k, -.03, 4); }
-  else if (o.hat === 'court') { BOX(head, .4, .12, .34, 0x15151c, 0, .38 * k, 0); }
-  else BOX(head, .33, .16, .34, o.hair || 0x241a14, 0, .3 * k, -.01);
+  const torso = add(g, new THREE.BoxGeometry(.56 * W, .72 * k, .33 * W), clothMats(n), 0, 1.12 * k, 0);
+  if (o.skirt) add(g, new THREE.BoxGeometry(.66 * W, .5 * k, .38 * W), clothMats(n), 0, .78 * k, 0);
+  if (o.sash) { BOX(g, .6 * W, .11, .37 * W, o.sash, 0, .98 * k, 0); if (n === 'ren' || n === 'hana') BOX(g, .12, .14, .06, n === 'hana' ? RED : 0xd8d4c8, n === 'hana' ? 0 : .12, .98 * k, .2 * W); }
+  BOX(g, .14, .08, .14, sk, 0, 1.52 * k, 0);                                  // neck
+  const head = holder(g, 0, 1.58 * k, 0);
+  add(head, new THREE.BoxGeometry(.34, .36, .32), headMats(fn), 0, .18 * k, 0);
+  if (o.hat === 'straw') { add(head, new THREE.ConeGeometry(.56, .26, 8), mm(strawT), 0, .5 * k, 0); BOX(head, .05, .2, .02, 0xe8e0c8, -.16, .12, .14); BOX(head, .05, .2, .02, 0xe8e0c8, .16, .12, .14); }
+  else if (o.hat === 'hood') { const hm = mm(hoodT); add(head, new THREE.BoxGeometry(.42, .06, .4), hm, 0, .39 * k, -.01); add(head, new THREE.BoxGeometry(.42, .42, .06), hm, 0, .18 * k, -.2); add(head, new THREE.BoxGeometry(.05, .42, .38), hm, -.2, .18 * k, -.01); add(head, new THREE.BoxGeometry(.05, .42, .38), hm, .2, .18 * k, -.01); add(head, new THREE.ConeGeometry(.22, .26, 4), hm, 0, .5 * k, -.08); add(head, new THREE.BoxGeometry(.5, .14, .44), hm, 0, -.02, -.02); }
+  else if (o.hat === 'court') { BOX(head, .38, .14, .34, 0x15151c, 0, .42 * k, 0); BOX(head, .1, .22, .1, 0x15151c, 0, .58 * k, -.05); }
+  if (n === 'hana') { BOX(head, .1, .1, .1, 0x15121a, 0, .38, -.14); BOX(head, .04, .04, .14, RED, .06, .4, -.14); }
   if (o.sword) {
-    const s = holder(g, -.3 * W, .98 * k, .08); s.rotation.set(Math.PI / 2 - .12, 0, 0);
-    BOX(s, .06, .98, .06, 0x1b1b24, 0, .25, 0); BOX(s, .07, .16, .07, RED, 0, -.28, 0); BOX(s, .1, .04, .1, GOLD, 0, -.19, 0);
+    const s = holder(g, -.31 * W, .98 * k, .1); s.rotation.set(Math.PI / 2 - .12, 0, 0);
+    BOX(s, .06, .98, .06, 0x1b1b24, 0, .25, 0); BOX(s, .07, .18, .07, RED, 0, -.29, 0); BOX(s, .12, .04, .12, GOLD, 0, -.19, 0);
+    for (let i = 0; i < 3; i++) BOX(s, .075, .02, .075, 0xd8d4c8, 0, -.24 - i * .05, 0);
   }
-  if (o.bow) { const b = holder(g, .1, 1.2 * k, -.22); BOX(b, .04, 1.1, .04, 0x5a3a1c, 0, 0, 0); BOX(b, .04, .4, .04, 0x5a3a1c, 0, .52, .1).rotation.x = .5; BOX(b, .04, .4, .04, 0x5a3a1c, 0, -.52, .1).rotation.x = -.5; BOX(b, .012, 1.3, .012, 0xe6e0d0, 0, 0, .18); }
+  if (o.bow) { const b = holder(g, .1, 1.2 * k, -.22); BOX(b, .04, 1.1, .04, 0x5a3a1c, 0, 0, 0); BOX(b, .04, .4, .04, 0x5a3a1c, 0, .52, .1).rotation.x = .5; BOX(b, .04, .4, .04, 0x5a3a1c, 0, -.52, .1).rotation.x = -.5; BOX(b, .012, 1.3, .012, 0xe6e0d0, 0, 0, .18);
+    const q = holder(g, -.14, 1.18 * k, -.22); q.rotation.z = .3; BOX(q, .14, .5, .12, 0x4a2e18, 0, 0, 0); for (let i = 0; i < 3; i++) BOX(q, .02, .2, .02, 0xd8d0c0, -.03 + i * .03, .32, 0); }
   g.userData = { legL, legR, armL, armR, head, torso };
   return g;
 }
+
 function walk(p, t, sp = 5) {
   const u = p.userData, s = Math.sin(t * sp) * .55;
   u.legL.rotation.x = s; u.legR.rotation.x = -s; u.armL.rotation.x = -s * .7; u.armR.rotation.x = s * .7;
   u.torso.position.y = 1.12 + Math.abs(Math.cos(t * sp)) * .03;
 }
 function stand(p, t, ph = 0) { const u = p.userData; u.legL.rotation.x = u.legR.rotation.x = 0; u.armL.rotation.x = u.armR.rotation.x = .04 * Math.sin(t * 1.3 + ph); u.head.rotation.y = .05 * Math.sin(t * .8 + ph); }
-const REN = () => person({ robe: INDIGO, pants: 0x6b6f78, sash: 0x1b1b24, hat: 'straw', sword: true });
-const EDRAN = () => person({ robe: 0x6b4a2f, pants: 0x4a3a2c, hat: 'hood', bow: true, sash: 0x3a2a1c });
+const REN = () => person({ who: 'ren', sash: 0x1b1b24, hat: 'straw', sword: true });
+const EDRAN = () => person({ who: 'edran', hat: 'hood', bow: true });
 
 function coinStack(g, h, x, z, r = .16) { const s = CYL(g, r, r, 1, gold(), x, 0, z, 8); s.scale.y = h; s.position.y = h / 2; return s; }
 function pine(g, x, z, s = 1) { BOX(g, .2 * s, .8 * s, .2 * s, 0x4a3020, x, .4 * s, z); CONE(g, 1 * s, 1.6 * s, 0x2a4636, x, 1.4 * s, z, 5); CONE(g, .75 * s, 1.3 * s, 0x2f4e3a, x, 2.3 * s, z, 5); CONE(g, .5 * s, 1 * s, 0xe8eef4, x, 2.95 * s, z, 5); }
@@ -213,7 +294,7 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   BOX(frame, 2.2, .12, .5, 0x3a2412, 0, .62, 0); BOX(frame, 2.2, .12, .5, 0x3a2412, 0, -.62, 0); BOX(frame, .12, 1.3, .5, 0x3a2412, -1.1, 0, 0); BOX(frame, .12, 1.3, .5, 0x3a2412, 1.1, 0, 0); BOX(frame, 2.1, .06, .1, 0x3a2412, 0, .2, 0);
   const beads = [];
   for (let r = 0; r < 6; r++) { const x = -.85 + r * .34; BOX(frame, .04, 1.2, .04, 0x1b1208, x, 0, 0); for (let b = 0; b < 5; b++) { const m = BOX(frame, .24, .16, .24, b < 4 ? RED : 0xb89a5a, x, 0, 0); m.userData = { r, b }; beads.push(m); } }
-  const setsu = person({ robe: 0x1c1c26, pants: 0x1c1c26, hat: 'court', skirt: 0x23232f }); setsu.position.set(0, -1.6, -2.4); g.add(setsu);
+  const setsu = person({ who: 'setsu', hat: 'court', skirt: true }); setsu.position.set(0, -1.6, -2.4); g.add(setsu);
   const lantern = BOX(g, .5, .7, .5, mat(0xffc070, { emissive: 0xaa6a20 }), -2.4, .4, -1);
   s.upd = (t, u) => {
     for (const m of beads) { const { r, b } = m.userData; const slide = sm(.0, 1.6, u - r * .08) * (r + 1) * .05; m.position.y = (b < 4 ? .46 - b * .17 - sm(0, 1.7, u - r * .1) * .25 * (b + 1) / 4 : -.45) + (b < 4 ? 0 : 0); m.position.y = b < 4 ? .5 - b * .17 - sm(0, 1.7, u - r * .1) * .2 : -.46 + b * .0; }
@@ -238,7 +319,7 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
       const k = sm(2.9, 3.6, u); ren.userData.armR.rotation.x = -1.3 * k; ren.userData.armR.rotation.z = .2 * k;
     }
   };
-  s.cam = (t, u) => u < 2.6 ? [0, lerp(1.0, 1.2, u / 2.6), 1.4, 0, 1.2, -8] : [lerp(-.5, .5, (u - 2.6) / 2.7), 1.5, lerp(-1.6, -2.4, (u - 2.6) / 2.7), 0, 1.35, -5];
+  s.cam = (t, u) => u < 2.6 ? [.15, lerp(1.2, 1.75, u / 2.6), lerp(.5, -3.4, u / 2.6), 0, lerp(1.3, 1.75, u / 2.6), -6] : [lerp(-1.7, -1.4, (u - 2.6) / 2.7), 1.8, lerp(-3.5, -3.7, (u - 2.6) / 2.7), .7, 1.8, -5];
   s.coin = null;
 }
 
@@ -261,10 +342,10 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   BOX(g, 7, .45, .7, 0x1b1b24, 0, 5.2, -6); BOX(g, 6, .3, .5, 0x8a2428, 0, 4.6, -6);
   CONE(g, 4.6, 1.6, 0x23232f, 0, 6.2, -6, 4).rotation.y = Math.PI / 4;
   BOX(g, 4.6, 4.2, .1, lam({ map: T.shoji }), 0, 2.2, -6.4);
-  const hana = person({ robe: 0xe8dfd0, pants: 0xe8dfd0, skirt: 0xe8dfd0, sash: RED, hair: 0x15121a, k: .86 }); hana.position.set(0, 0, -4.6); g.add(hana);
+  const hana = person({ who: 'hana', skirt: true, sash: RED, k: .86 }); hana.position.set(0, 0, -4.6); g.add(hana);
   const rope = BOX(g, .04, .04, 1.4, 0xc9b27a, .2, 1.0, -5.3);
-  s.upd = (t, u) => { stand(hana, t, 3); hana.rotation.y = Math.PI + .3 * Math.sin(u * .9); hana.userData.head.rotation.x = .12; };
-  s.cam = (t, u) => [lerp(-1.6, 1.0, u / 2.4), lerp(.5, 1.1, u / 2.4), lerp(1.6, .2, u / 2.4), 0, 1.5, -5];
+  s.upd = (t, u) => { stand(hana, t, 3); hana.rotation.y = .25 * Math.sin(u * .9); hana.userData.head.rotation.x = .1; };
+  s.cam = (t, u) => [lerp(-1.4, .2, u / 2.4), lerp(.8, 1.5, u / 2.4), lerp(.4, -2.8, u / 2.4), 0, lerp(1.2, 1.55, u / 2.4), -4.6];
 }
 
 // 8: the notice board: a hunting contract pays 25 (18.2-20.5)
@@ -301,7 +382,7 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const g = s.g; ground(g, 20, 20, T.plank, 2, 0);
   BOX(g, 14, 6, .3, lam({ map: T.wood }), 0, 3, -5); BOX(g, .3, 6, 10, lam({ map: T.wood }), -6, 3, 0); BOX(g, .3, 6, 10, lam({ map: T.wood }), 6, 3, 0);
   BOX(g, 5.4, 1.1, 1.3, 0x3a2412, 0, .55, -2.4); BOX(g, 5.6, .14, 1.5, 0x5a3a1c, 0, 1.15, -2.4);
-  const bal = person({ robe: 0x5a2f4a, pants: 0x2a1a24, hair: 0x101010, w: 1.55, k: 1.0, sash: 0x2a1a24 }); bal.position.set(0, 0, -3.9); bal.rotation.y = 0; g.add(bal);
+  const bal = person({ who: 'baldur', w: 1.55, k: 1.0 }); bal.position.set(0, 0, -3.9); bal.rotation.y = 0; g.add(bal);
   for (const x of [-2.6, -1.6, 2.2]) { BOX(g, .6, .2, .5, 0x3a2a1c, x, 1.32, -2.4); BOX(g, .66, .06, .56, GOLD, x, 1.44, -2.4); }
   const bag = BOX(g, .5, .46, .4, 0x7a5a30, 0, 1.4, -2.2);
   for (let i = 0; i < 3; i++) { for (let j = 0; j < 4; j++) BOX(g, 1.1, .7, .9, 0x4a3320, -4.2 + j * 1.5, .35 + i * .72, -4.4), BOX(g, 1.14, .14, .94, GOLD, -4.2 + j * 1.5, .78 + i * .72, -4.4); }
@@ -310,10 +391,10 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   s.board.visible = false;
   s.upd = (t, u) => {
     stand(bal, t, 4); bal.userData.armR.rotation.x = -.9 * sm(.2, 1.0, u) + .6 * sm(1.8, 2.4, u);
-    bag.position.z = lerp(-2.7, -1.3, sm(.6, 2.6, u)); bag.position.x = lerp(0, -.2, sm(.6, 2.6, u));
+    bag.position.z = lerp(-2.7, -2.0, sm(.6, 2.6, u)); bag.position.x = lerp(0, -.2, sm(.6, 2.6, u));
     s.board.visible = t >= 26.5; bal.visible = t < 26.5 || true;
   };
-  s.cam = (t, u) => t < 26.5 ? [lerp(-1.6, 0, u / 3), lerp(2.2, 2.0, u / 3), lerp(3.6, 2.2, u / 3), 0, 1.5, -3.5] : [lerp(1.2, 0, (t - 26.5) / 2.7), lerp(2.8, 3.0, (t - 26.5) / 2.7), lerp(2.4, 1.6, (t - 26.5) / 2.7), -.2, 3.2, -4.7];
+  s.cam = (t, u) => t < 26.5 ? [lerp(-1.4, .5, u / 3), lerp(2.3, 2.4, u / 3), lerp(2.8, -.8, u / 3), 0, 1.85, -3.9] : [lerp(1.2, 0, (t - 26.5) / 2.7), lerp(2.8, 3.0, (t - 26.5) / 2.7), lerp(2.4, 1.6, (t - 26.5) / 2.7), -.2, 3.2, -4.7];
 }
 
 // 11: the debt doubles: two stacks (29.2-32.6)
@@ -337,15 +418,15 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 {
   const s = shot({ id: 'neve', win: [[32.6, 35]], bg: 0x141c34, fog: [4, 20], hemi: [0x4a5a8a, 0x1a1a2c, .8], dir: [0x8aa0d8, .6, [-3, 6, 3]], snow: true });
   const g = s.g; ground(g, 40, 40, T.snow, 6, 0, 0x6a78a0);
-  const ren = REN(); g.add(ren); ren.position.set(0, .0, -4); ren.rotation.y = .3;
+  const ren = person({ who: 'ren', face: 'rensleep', sash: 0x1b1b24, hat: 'straw', sword: true }); g.add(ren); ren.position.set(0, .0, -4); ren.rotation.y = .3;
   const u = ren.userData; u.legL.rotation.x = u.legR.rotation.x = -1.45; ren.position.y = -.0; u.armL.rotation.x = -.5; u.armR.rotation.x = -.5; u.head.rotation.x = .6; u.torso.position.y = 1.0;
   ren.children.forEach((c) => { }); ren.scale.set(1, 1, 1); ren.position.y = -.38 + .38; u.legL.position.y = u.legR.position.y = .44; 
   const cap = BOX(g, 1.0, .12, 1.0, 0xe8eef4, 0, 0, 0); cap.visible = false;
   const ember = BOX(g, .18, .12, .18, mat(RED, { emissive: 0xaa1a20 }), 1.4, .08, -3.4);
-  const emL = new THREE.PointLight(0xff3a24, 1.2, 4); emL.position.set(1.4, .5, -3.4); g.add(emL);
+  const emL = new THREE.PointLight(0xff5a34, .5, 3); emL.position.set(1.4, .5, -3.4); g.add(emL);
   const ed = EDRAN(); ed.position.set(2.8, 0, -7); ed.rotation.y = -2.6; g.add(ed);
   for (let i = 0; i < 8; i++) pine(g, (i % 2 ? 1 : -1) * (4 + hash(i + 3) * 5), -3 - i * 1.6, 1 + hash(i) * .5);
-  s.upd = (t, uu) => { stand(ed, t, 1); emL.intensity = 1.0 + .4 * Math.sin(t * 7); };
+  s.upd = (t, uu) => { stand(ed, t, 1); emL.intensity = .45 + .15 * Math.sin(t * 7); };
   s.cam = (t, uu) => [lerp(-1.6, -.4, uu / 2.4), lerp(.7, 1.6, uu / 2.4), lerp(-1.2, -1.0, uu / 2.4), 0, .9, -4];
 }
 
@@ -408,8 +489,8 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1), sun = new THREE.D
 scene.add(hemi, sun, sun.target);
 
 // ---------------------------------------------------------------- captions: cards of 2-4 words from the narration timings
-const CARDS = [];
-for (const L of SPEC.narr) {
+const CARDS = SPEC.cards ? SPEC.cards.slice() : [];
+if (!SPEC.cards) for (const L of SPEC.narr) {
   const ws = L.text.split(/\s+/); const groups = []; let cur = [];
   for (const w of ws) { const n = cur.concat(w); if (cur.length && (n.length > 3 || n.join(' ').replace(/\*/g, '').length > 20)) { groups.push(cur); cur = [w]; } else cur = n; }
   if (cur.length) groups.push(cur);
@@ -420,7 +501,7 @@ const capEl = document.getElementById('cap'), endEl = document.getElementById('e
 
 // ---------------------------------------------------------------- one frame, from t alone
 function renderAt(tl) {
-  const t = tl + OFF;
+  const ta = tl + OFF, t = warp(ta);
   let cur = null;
   for (const s of SH) { const on = s.win.some(([a, b]) => t >= a && t < b); s.g.visible = on; if (on) cur = s; }
   if (!cur) cur = SH[SH.length - 1];
@@ -429,13 +510,13 @@ function renderAt(tl) {
   sun.color.set(cur.dir[0]); sun.intensity = cur.dir[1]; sun.position.set(...cur.dir[2]);
   const w0 = cur.win.find(([a, b]) => t >= a && t < b); const uu = t - (w0 ? w0[0] : 0);
   cur.upd && cur.upd(t, uu);
-  const c = cur.cam(t, uu); camera.position.set(c[0] + .04 * Math.sin(t * .9), c[1] + .03 * Math.sin(t * 1.3), c[2]); camera.lookAt(c[3], c[4], c[5]);
+  const c = cur.cam(t, uu); camera.position.set(c[0] + .04 * Math.sin(t * .9), c[1] + .03 * Math.sin(t * 1.3), c[2]); camera.lookAt(c[3], c[4], c[5]); if (SPEC.dbg) { camera.position.set(...SPEC.dbg.slice(0, 3)); camera.lookAt(...SPEC.dbg.slice(3)); }
   camera.updateMatrixWorld();
   flakes.visible = !!cur.snow; if (cur.snow) snowAt(t, camera.position);
   renderer.render(scene, camera);
-  const card = CARDS.find((k) => t >= k.t0 && t < k.t1);
-  if (card && !(SPEC.endcard && t >= SPEC.endcard)) { capEl.innerHTML = card.html; capEl.style.visibility = 'visible'; } else capEl.style.visibility = 'hidden';
-  endEl.style.visibility = (SPEC.endcard && t >= SPEC.endcard) ? 'visible' : 'hidden';
+  const card = CARDS.find((k) => ta >= k.t0 && ta < k.t1);
+  if (card && !(SPEC.endcard && ta >= SPEC.endcard)) { capEl.innerHTML = card.html; capEl.style.visibility = 'visible'; } else capEl.style.visibility = 'hidden';
+  endEl.style.visibility = (SPEC.endcard && ta >= SPEC.endcard) ? 'visible' : 'hidden';
 }
 window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));
 renderAt(window.__hfThreeTime || 0);

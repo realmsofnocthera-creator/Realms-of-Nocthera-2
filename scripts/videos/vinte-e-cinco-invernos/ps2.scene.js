@@ -1,6 +1,9 @@
 
 // ██ CENA: o balcão do agiota em Dornavel. 12 s (35 a 47 s do piloto). +z = para a câmera.
 const OFF = SPEC.offset || 0;
+const WARP = SPEC.warp || [[0, 0], [1000, 1000]];
+const warp = (a) => { for (let i = 1; i < WARP.length; i++) if (a <= WARP[i][0]) return WARP[i - 1][1] + (a - WARP[i - 1][0]) / (WARP[i][0] - WARP[i - 1][0]) * (WARP[i][1] - WARP[i - 1][1]); return WARP[WARP.length - 1][1]; };
+
 const stage = new Stage($('c')), scene = stage.scene, LAMPS = [];
 mood({ sky: [.40, .29, .22], ground: [.16, .11, .08], key: [.20, .15, .10], fog: [.07, .045, .04], fogRange: [9, 30], fill: [.30, .25, .20], keyDir: [-.4, .6, .5] });
 scene.background = new THREE.Color(0x120a08);
@@ -57,8 +60,8 @@ const btn1 = makePrompt($('prompt'), '○ vender a espada'), btn2 = makePrompt($
 $('radar').style.display = 'none'; $('stars').style.display = 'none';
 makeTitle($('title'), SPEC.title); $('sub').textContent = SPEC.sub; fitText($('sub'), 900);
 // legendas: o mesmo sistema do trecho low poly
-const CARDS = [];
-for (const L of SPEC.narr) {
+const CARDS = SPEC.cards ? SPEC.cards.slice() : [];
+if (!SPEC.cards) for (const L of SPEC.narr) {
   const ws = L.text.split(/\s+/); const groups = []; let cur = [];
   for (const w of ws) { const n = cur.concat(w); if (cur.length && (n.length > 3 || n.join(' ').replace(/\*/g, '').length > 20)) { groups.push(cur); cur = [w]; } else cur = n; }
   if (cur.length) groups.push(cur);
@@ -69,7 +72,7 @@ const capEl = $('cap');
 
 const look = new V3();
 function pose(t) {
-  const g = t + OFF;
+  const g = warp(t + OFF);
   // câmera: desliza do plano geral para a espada, para o rosto de Ren e para o cartaz
   const K = (a) => kf(g, a);
   const px = K([[35, 2.9], [38, -.1], [40.4, -.1], [41.6, .3], [43.5, .3], [44.9, 1.9], [47, 2.4]]), py = K([[35, 1.55], [38, 1.75], [40.4, 1.75], [41.6, 1.68], [43.5, 1.68], [44.9, 1.9], [47, 2.0]]), pz = K([[35, 2.6], [38, -.9], [40.4, -.9], [41.6, -.9], [43.5, -.9], [44.9, -2.0], [47, -2.8]]);
@@ -87,7 +90,7 @@ function pose(t) {
   air.end();
 }
 function hud(t) {
-  const g = t + OFF;
+  const ga = t + OFF, g = warp(ga);
   const on = (el, v) => { el.style.visibility = v ? 'visible' : 'hidden'; };
   on($('title'), true); on($('sub'), true);
   const pulse = 1 + .05 * Math.sin(g * 6);
@@ -95,7 +98,7 @@ function hud(t) {
   on($('prompt'), true);
   const o2 = g >= 44.0; on($('prompt2'), o2); if (o2 && btn2) btn2.style.transform = `scale(${1 + .05 * Math.sin(g * 6 + 1.5)})`;
   const k = $('title'); k.style.transform = `scale(${1 + .012 * Math.sin(g * 3)})`;
-  const card = CARDS.find((c) => g >= c.t0 && g < c.t1);
+  const card = CARDS.find((c) => ga >= c.t0 && ga < c.t1);
   if (card) { capEl.innerHTML = card.html; capEl.style.visibility = 'visible'; } else capEl.style.visibility = 'hidden';
 }
 function renderAt(t) { stage.render(t, pose, { ghost: .24 }); hud(t); }
