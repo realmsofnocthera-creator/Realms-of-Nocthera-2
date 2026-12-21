@@ -2,7 +2,7 @@ import { COR_DO_MELHOR_BONUS } from '@/lib/gemasBonus';
 import { NOMES_DAS_RARIDADES_DE_GEMA } from '@/rules/gemas';
 import { CLASSES } from '@/rules/classes';
 import { DONOS_DE_RUNA, donosDoPersonagem, ESPACOS_DA_RUNA, NOME_DO_ESPACO, RARIDADES_DA_RUNA, RUNAS, RUNAS_MAP, textoDaRuna, type EspacoDaRuna, type RaridadeDaRuna, type Runa } from '@/rules/runas';
-import { NIVEL_DO_POCO } from '@/rules/poco';
+import { NIVEL_DAS_RUNAS } from '@/rules/poco';
 import type { CharacterDocument } from '@/server/characterService';
 
 export interface RunaNaTela {
@@ -67,7 +67,7 @@ export function runasDaTela(c: Pick<CharacterDocument, 'classeId' | 'subclasseAt
   const possuidas = c.runas?.possuidas ?? {};
   const todas = RUNAS.flatMap((r) => RARIDADES_DA_RUNA.filter((rar) => (possuidas[r.id]?.[rar] ?? 0) > 0).map((rar) => runaNaTela(r.id, rar, c)));
   return {
-    aberto: c.grau === 2 && c.nivel >= NIVEL_DO_POCO,
+    aberto: c.grau === 2 && c.nivel >= NIVEL_DAS_RUNAS,
     slots: ESPACOS_DA_RUNA.map((espaco) => {
       const e = c.runas?.equipadas[espaco];
       return { espaco, nomeDoEspaco: NOME_DO_ESPACO[espaco], habilidade: habilidades[espaco], ...(e && (possuidas[e.id]?.[e.raridade] ?? 0) > 0 ? { equipada: runaNaTela(e.id, e.raridade, c) } : {}) };

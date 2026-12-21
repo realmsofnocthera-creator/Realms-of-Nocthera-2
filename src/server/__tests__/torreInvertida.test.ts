@@ -23,13 +23,13 @@ describe('Torre Invertida (servidor)', () => {
       classeId: 'cavaleiro',
       pontos: { vigor: 5, sorte: 0, forca: 5, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 0 },
     });
-    await updateCharacter(uid, { grau: 2, nivel: 31, atributos: MUITO_FORTE, ...extra });
+    await updateCharacter(uid, { grau: 2, nivel: 53, atributos: MUITO_FORTE, ...extra });
     return (await getCharacterByUid(uid))!;
   }
 
-  it('bloqueia o nível 30 sem gravar nada', async () => {
-    await setup('i1', { nivel: 30 });
-    await expect(executarTorreInvertida('i1', { seed: 1 })).rejects.toThrow('Torre Invertida abre no nível 31');
+  it('bloqueia o nível 52 sem gravar nada', async () => {
+    await setup('i1', { nivel: 52 });
+    await expect(executarTorreInvertida('i1', { seed: 1 })).rejects.toThrow('Torre Invertida abre no nível 53');
     expect((await getCharacterByUid('i1'))!.torreInvertidaAndar).toBeUndefined();
   });
 
@@ -55,7 +55,7 @@ describe('Torre Invertida (servidor)', () => {
     const c = (await getCharacterByUid('i3'))!;
     expect(c.arvorePontosExtras).toBe(1);
     const depois = arvoreDaTela(c);
-    expect(depois.pontosTotais).toBe(pontosDaArvore(31) + 1);
+    expect(depois.pontosTotais).toBe(pontosDaArvore(53) + 1);
     expect(depois.pontosLivres).toBe(antes.pontosLivres + 1);
   });
 

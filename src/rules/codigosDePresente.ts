@@ -90,6 +90,20 @@ export const CODIGOS_FIXOS: readonly Omit<CodigoDePresente, 'usos' | 'usadoPor' 
     presente: { diamantes: 100, titulos: ['beta-tester'], cosmeticos: ['skin-beta-carrasco'] },
     usosMaximos: USOS_MAXIMOS_DO_CODIGO,
   },
+  {
+    // Pedido do Yuri em 21/12/2026: um código de uso único com o conjunto Mítico completo do Oryndrak (9★) em status máximo.
+    // 5 peças de armadura (30 a 45 pontos no sorteio normal; aqui 45, nível 30 de XP) e a arma Mítica Céu Despedaçado (katana, 150 pontos, +20 de Customização).
+    codigo: 'ORYNDRAK-86785399',
+    titulo: 'Conjunto Mítico do Oryndrak',
+    texto: 'Um presente do Yuri: o conjunto Mítico completo do Oryndrak (5 peças de armadura e a arma Céu Despedaçado), com os melhores status possíveis.',
+    presente: {
+      armaduras: (['elmo', 'peitoral', 'luvas', 'perneiras', 'botas'] as const).map((espaco) => ({
+        id: `cod-oryndrak-${espaco}`, pecaId: `oryndrak-mitico-${espaco}`, atributo: 'vigor' as const, pontos: 45, reforjas: 0, xp: 10000, criadaEm: '2026-12-21T12:00:00.000Z',
+      })),
+      armas: [{ id: 'cod-oryndrak-arma', baseId: 'ceu-despedacado', categoria: 'katana' as const, atributo: 'agilidade' as const, pontos: 150, reforjas: 0, customizacao: { dano: 10, atributo: 10 }, criadaEm: '2026-12-21T12:00:00.000Z' }],
+    },
+    usosMaximos: 1,
+  },
 ];
 
 /** O código fixo com esse nome (já normalizado), pronto para gravar no primeiro resgate. */

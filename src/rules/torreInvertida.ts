@@ -20,14 +20,14 @@ export const TORRE_INVERTIDA = {
   multiplicadorDoChefe: 5,
 } as const;
 
-/** A Torre Invertida abre depois do Grau II, junto da Caçada 10★. */
-export const NIVEL_DA_TORRE_INVERTIDA = 31;
+/** A Torre Invertida abre no nível 53 (pedido do Yuri em 21/12/2026; antes era 31). */
+export const NIVEL_DA_TORRE_INVERTIDA = 53;
 
 /** Estrelas dos chefes em ordem: os 3 primeiros 10★, os 3 seguintes 11★ e os 4 últimos 12★ (proposta). */
 export const ESTRELA_DO_CHEFE_DA_TORRE_INVERTIDA: readonly number[] = [10, 10, 10, 11, 11, 11, 12, 12, 12, 12];
 
 export const MENSAGEM_DA_TORRE_INVERTIDA = {
-  nivel: 'A Torre Invertida abre no nível 31 (Grau II).',
+  nivel: 'A Torre Invertida abre no nível 53.',
   completa: 'Você já desceu a Torre Invertida inteira.',
 } as const;
 

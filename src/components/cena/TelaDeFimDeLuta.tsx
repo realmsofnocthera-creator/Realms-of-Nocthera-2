@@ -139,9 +139,13 @@ export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso,
     else v.addEventListener('loadedmetadata', comecar, { once: true });
     // se o vídeo não tocar a tempo, mostra tudo assim mesmo
     const espera = window.setTimeout(() => { if (v.currentTime === 0) fimDoVideo(); }, 3000);
+    // e se ele começar e travar no meio (internet lenta no celular), os botões aparecem do mesmo jeito: sem isso a tela
+    // ficava sem "Voltar" e o jogador não saía da luta (relato do Chefe Mundial, 20/12/2026)
+    const limite = window.setTimeout(fimDoVideo, 6000);
     return () => {
       cancelAnimationFrame(quadro);
       window.clearTimeout(espera);
+      window.clearTimeout(limite);
     };
   }, [fimDoVideo]);
 
@@ -223,6 +227,10 @@ export function TelaDeFimDeLuta({ tipo, retrato, xp, ouro, espolios = [], aviso,
             <img src={retrato} alt="" aria-hidden="true" className="absolute object-cover bg-[#1a1016]" style={{ ...caixa(B.derrota.retrato), ...visivel(B.derrota.retrato.t), filter: 'grayscale(.75) brightness(.8)' }} />
             {repetir && <div className="absolute" style={{ ...caixa(B.derrota.repetir), ...visivel(B.derrota.repetir.t) }}>{botao(repetir, true, { width: '100%', height: '100%' })}</div>}
             {voltar && <div className="absolute" style={{ ...caixa(B.derrota.voltar), ...visivel(B.derrota.voltar.t) }}>{botao(voltar, false, { width: '100%', height: '100%' })}</div>}
+            {/* o resumo da luta (no Chefe Mundial, o dano causado) também na derrota: lá a luta sempre acaba assim */}
+            {aviso && (
+              <p className="absolute inset-x-[6%] text-center font-cinzel font-black text-[clamp(9px,2.6vw,13px)] text-[#F3C769]" style={{ top: `${((B.derrota.voltar.y + B.derrota.voltar.a + 24) / A) * 100}%`, textShadow: '1px 1px 0 #000', ...visivel(B.derrota.voltar.t) }}>{aviso}</p>
+            )}
           </>
         )}
 

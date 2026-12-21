@@ -17,10 +17,10 @@ describe('Poço sem Fundo (servidor)', () => {
 
   async function setup(uid: string, extra: Record<string, unknown> = {}) {
     await createCharacter(uid, { nome: 'Poco_' + uid, racaId: 'elfo', classeId: 'cavaleiro', pontos: { vigor: 5, sorte: 0, forca: 5, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 0 } });
-    await updateCharacter(uid, { nivel: 31, grau: 2, ...extra });
+    await updateCharacter(uid, { nivel: 45, grau: 2, ...extra });
   }
 
-  it('exige o Grau II e o nível 31', async () => {
+  it('exige o Grau II e o nível 45', async () => {
     await setup('p0', { grau: 1 });
     await expect(iniciarPoco('p0', { agora: DIA1 })).rejects.toThrow(MENSAGEM_DO_POCO.nivel);
   });

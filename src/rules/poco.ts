@@ -53,5 +53,8 @@ export const VITALIDADE_PERCENTUAL = 25;
 export const ESCUDO_VIVO_PERCENTUAL = 10;
 export const PRESSA_PERCENTUAL = 10;
 
-/** O Poço abre no Grau II, como o Labirinto. */
-export const NIVEL_DO_POCO = 31;
+/** O Poço abre no nível 45 (pedido do Yuri em 21/12/2026; antes era 31). */
+export const NIVEL_DO_POCO = 45;
+
+/** As Runas continuam abrindo no nível 31 (Grau II); antes usavam a constante do Poço. */
+export const NIVEL_DAS_RUNAS = 31;

@@ -560,7 +560,7 @@ export function personagemParaFirestore(char: CharacterDocument): DocumentData {
     inventario: char.inventario ?? {},
     cacadaChavesVencidas: char.cacadaChavesVencidas ?? [],
     ...(char.batalhaSangrenta ? { batalhaSangrenta: char.batalhaSangrenta } : {}),
-    ...(char.labirinto ? { labirinto: char.labirinto } : {}),
+    ...(char.labirinto ? { labirinto: semUndefined(char.labirinto) } : {}),
     ...(char.dragoes ? { dragoes: char.dragoes } : {}),
     ...(char.eventos ? { eventos: char.eventos } : {}),
     ...(char.poco ? { poco: char.poco } : {}),

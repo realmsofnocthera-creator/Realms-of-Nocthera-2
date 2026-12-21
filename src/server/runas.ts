@@ -1,5 +1,5 @@
 import { copiasDaRuna, donosDoPersonagem, ehRaridadeDaRuna, ESPACOS_DA_RUNA, MENSAGEM_DAS_RUNAS, melhorRaridadeDaRuna, receberRuna, RUNAS_MAP, type EspacoDaRuna, type RaridadeDaRuna, type RunasDoPersonagem } from '@/rules/runas';
-import { NIVEL_DO_POCO } from '@/rules/poco';
+import { NIVEL_DAS_RUNAS } from '@/rules/poco';
 import { carregarPersonagem, salvarPersonagem, type CharacterDocument } from '@/server/characterService';
 import { repositorio } from '@/server/persistencia';
 
@@ -11,7 +11,7 @@ import { repositorio } from '@/server/persistencia';
 export const ERROS_DE_REGRA_DAS_RUNAS: ReadonlySet<string> = new Set(Object.values(MENSAGEM_DAS_RUNAS));
 
 function exigirGrauII(c: CharacterDocument): void {
-  if (c.grau !== 2 || c.nivel < NIVEL_DO_POCO) throw new Error(MENSAGEM_DAS_RUNAS.nivel);
+  if (c.grau !== 2 || c.nivel < NIVEL_DAS_RUNAS) throw new Error(MENSAGEM_DAS_RUNAS.nivel);
 }
 
 /** Equipa a runa. Sem `raridade`, vai a melhor cópia que o personagem tem. */

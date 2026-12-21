@@ -1,5 +1,9 @@
 'use client';
 
+import { resolveAvatarSrc } from '@/assets/avatars';
+import { chefeDoDia, VIDA_DO_CHEFE_MUNDIAL } from '@/rules/chefeMundial';
+import { ARTE_DOS_CHEFES_MUNDIAIS } from '@/assets/chefesMundiaisArte';
+import { TEXTOS_DO_CHEFE_MUNDIAL } from '@/rules/textosDoChefeMundial';
 import { TorreInvertidaScreen } from '@/components/torreInvertida/TorreInvertidaScreen';
 import { montarMonstroDaTorreInvertida, recompensaDoAndarInvertido } from '@/game/torreInvertida';
 import { ARENAS_DOS_DRAGOES } from '@/assets/cacadaDragoesUi';
@@ -276,6 +280,21 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     const nivel = Math.max(0, Math.min(10, Number(opcoes.nivel ?? 4)));
     const resgatadas = opcoes.resgatadas === '1' ? RECOMPENSAS_DO_VIP.filter((x) => x.nivel <= nivel).map((x) => x.id) : [];
     return <VipScreen gastoCentavos={NIVEIS_DO_VIP[nivel].gastoCentavos} vipResgatados={resgatadas} aoResgatar={async () => ({ ok: true, mensagem: 'Resgatado.' })} equipados={{ ...(opcoes.skin ? { skin: opcoes.skin } : {}), ...(opcoes.aura ? { aura: opcoes.aura } : {}), ...(opcoes.efeito ? { efeito: opcoes.efeito } : {}) }} aoEquipar={async () => {}} />;
+  }
+  if (cena === 'chefe-mundial-luta' && luta) {
+    // a luta do Chefe Mundial como a tela real a mostra (a cena animada, o dano da partida e a tela de fim): dia=AAAA-MM-DD, fraco=1
+    const dia = opcoes.dia ?? '2026-12-20';
+    const chefe = chefeDoDia(dia);
+    const fraco = !!opcoes.fraco;
+    const p = heroi({ nivel: 50, classeId: 'cavaleiro', ...(fraco ? { hpMax: 900, hpAtual: 900 } : { hpMax: 60000, hpAtual: 60000 }) });
+    const vida = VIDA_DO_CHEFE_MUNDIAL + (luta.monstro.sobreescudoInicial ?? 0);
+    const dano = Math.max(0, vida - (luta.resultado.monstroFinal?.hp ?? 0) - (luta.resultado.monstroFinal?.sobreescudo ?? 0));
+    return (
+      <Moldura>
+        <CombateCacada resultado={luta.resultado} personagem={p} monstro={luta.monstro} titulo={TEXTOS_DO_CHEFE_MUNDIAL.chefeNaLuta(chefe.nome)} cena={ARTE_DOS_CHEFES_MUNDIAIS[chefe.id]} melhorDoDia={Number(opcoes.melhor ?? 0)} semAbertura onFim={() => undefined}
+          telaDeFim={{ retrato: resolveAvatarSrc(p.avatarId, p.classeId), aviso: TEXTOS_DO_CHEFE_MUNDIAL.danoDaLuta(dano.toLocaleString('pt-BR'), dano.toLocaleString('pt-BR')), voltar: { rotulo: TEXTOS_DO_CHEFE_MUNDIAL.voltarDaLuta, acao: () => undefined }, repetir: { rotulo: TEXTOS_DO_CHEFE_MUNDIAL.lutarDeNovo, acao: () => undefined } }} />
+      </Moldura>
+    );
   }
   if (cena === 'luta' && luta) {
     // o combate de verdade (CombateCacada) com o resultado do motor, sem a abertura, para ver a arte animada em ação

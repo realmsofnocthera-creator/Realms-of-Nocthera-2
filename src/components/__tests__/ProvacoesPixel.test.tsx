@@ -62,7 +62,7 @@ describe('Provações em forma de livro', () => {
     const html = render(14);
     for (const href of ['/cacada', '/torre-celestial', '/guerreiro']) expect(html).toContain(`href="${href}"`);
     for (const href of ['/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto', '/poco']) expect(html).not.toContain(`href="${href}"`);
-    const tudo = render(31);
+    const tudo = render(53);
     for (const href of ['/cacada', '/torre-celestial', '/guerreiro', '/expedicao', '/chefe-mundial', '/batalha-sangrenta', '/teste-equipe', '/labirinto', '/poco', '/torre-invertida']) expect(tudo).toContain(`href="${href}"`);
   });
 
@@ -80,7 +80,7 @@ describe('Provações em forma de livro', () => {
     expect(html.match(fita)).toHaveLength(1);
     expect(html).toContain(T.falta);
     expect(render(10)).toContain(textoDaFicha(T.faltam, { n: 2 })); // a próxima é a do nível 12
-    expect(render(31).match(fita)).toBeNull();
+    expect(render(53).match(fita)).toBeNull();
   });
 
   it('tem os botões de página (a anterior apagada na primeira) e o número da página', () => {

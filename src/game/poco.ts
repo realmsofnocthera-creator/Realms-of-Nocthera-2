@@ -132,7 +132,7 @@ export function comModificadoresDoDia(monstro: MonsterDefinition, mod: Modificad
 // A corrida (máquina de estados pura: o servidor passa quem luta)
 
 export const MENSAGEM_DO_POCO = {
-  nivel: 'O Poço sem Fundo abre no nível 31 (Grau II).',
+  nivel: 'O Poço sem Fundo abre no nível 45.',
   emAndamento: 'Você já está numa corrida do Poço. Termine ou desista dela.',
   semCorrida: 'Você não está numa corrida do Poço.',
   acaoInvalida: 'Ação inválida neste momento do Poço.',
