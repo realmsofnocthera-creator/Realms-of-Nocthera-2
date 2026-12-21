@@ -1,0 +1,652 @@
+[
+{
+"t0": 0.082,
+"t1": 2.562,
+"html": "esse homem deve <b>2.400</b>"
+},
+{
+"t0": 2.562,
+"t1": 4.402,
+"html": "coroas a um <b>império</b>"
+},
+{
+"t0": 4.402,
+"t1": 5.042,
+"html": "e eu fui o"
+},
+{
+"t0": 5.042,
+"t1": 5.922,
+"html": "único tolo que"
+},
+{
+"t0": 5.922,
+"t1": 7.682,
+"html": "aceitou ajudar"
+},
+{
+"t0": 7.682,
+"t1": 8.282,
+"html": "meu nome é"
+},
+{
+"t0": 8.282,
+"t1": 9.562,
+"html": "edran valtor"
+},
+{
+"t0": 9.562,
+"t1": 10.455,
+"html": "esta história é de"
+},
+{
+"t0": 10.455,
+"t1": 12.522,
+"html": "<b>25</b> invernos atrás"
+},
+{
+"t0": 12.522,
+"t1": 13.162,
+"html": "<b>vhaldoria</b> é"
+},
+{
+"t0": 13.162,
+"t1": 14.002,
+"html": "um mundo maior do"
+},
+{
+"t0": 14.002,
+"t1": 15.389,
+"html": "que qualquer mapa"
+},
+{
+"t0": 15.389,
+"t1": 16.962,
+"html": "eu nasci no continente"
+},
+{
+"t0": 16.962,
+"t1": 18.562,
+"html": "em <b>1227</b> ele"
+},
+{
+"t0": 18.562,
+"t1": 19.309,
+"html": "ainda carregava as"
+},
+{
+"t0": 19.309,
+"t1": 20.402,
+"html": "cicatrizes do dia em"
+},
+{
+"t0": 20.402,
+"t1": 21.962,
+"html": "que <b>vhaldoria</b> <b>sangrou</b>"
+},
+{
+"t0": 21.962,
+"t1": 23.082,
+"html": "a leste do outro"
+},
+{
+"t0": 23.082,
+"t1": 23.895,
+"html": "lado do mar"
+},
+{
+"t0": 23.895,
+"t1": 24.922,
+"html": "fica <b>seiran</b>"
+},
+{
+"t0": 24.922,
+"t1": 25.655,
+"html": "um <b>império</b> onde"
+},
+{
+"t0": 25.655,
+"t1": 26.442,
+"html": "a palavra vale"
+},
+{
+"t0": 26.442,
+"t1": 27.682,
+"html": "mais que ouro"
+},
+{
+"t0": 27.682,
+"t1": 28.642,
+"html": "ren takamine era"
+},
+{
+"t0": 28.642,
+"t1": 29.962,
+"html": "samurai de <b>seiran</b>"
+},
+{
+"t0": 29.962,
+"t1": 30.722,
+"html": "uma <b>espada</b> que"
+},
+{
+"t0": 30.722,
+"t1": 31.735,
+"html": "não era dele"
+},
+{
+"t0": 31.735,
+"t1": 32.322,
+"html": "e um dever"
+},
+{
+"t0": 32.322,
+"t1": 33.202,
+"html": "que era"
+},
+{
+"t0": 33.202,
+"t1": 33.802,
+"html": "ele escoltava"
+},
+{
+"t0": 33.802,
+"t1": 34.842,
+"html": "a garça branca"
+},
+{
+"t0": 34.842,
+"t1": 35.802,
+"html": "o navio do tributo"
+},
+{
+"t0": 35.802,
+"t1": 36.602,
+"html": "do imperador"
+},
+{
+"t0": 36.602,
+"t1": 37.922,
+"html": "até <b>dornavel</b> o"
+},
+{
+"t0": 37.922,
+"t1": 39.282,
+"html": "porto da costa sul"
+},
+{
+"t0": 39.282,
+"t1": 40.402,
+"html": "na costa das brumas"
+},
+{
+"t0": 40.402,
+"t1": 41.549,
+"html": "uma tempestade partiu"
+},
+{
+"t0": 41.549,
+"t1": 42.762,
+"html": "o navio ao meio"
+},
+{
+"t0": 42.762,
+"t1": 44.362,
+"html": "a tripulação se salvou"
+},
+{
+"t0": 44.362,
+"t1": 45.842,
+"html": "a carga não"
+},
+{
+"t0": 45.842,
+"t1": 47.549,
+"html": "em <b>seiran</b> quem escolta"
+},
+{
+"t0": 47.549,
+"t1": 48.189,
+"html": "<b>paga</b>"
+},
+{
+"t0": 48.189,
+"t1": 49.082,
+"html": "o tributo valia"
+},
+{
+"t0": 49.082,
+"t1": 51.322,
+"html": "<b>2.400</b> coroas"
+},
+{
+"t0": 51.322,
+"t1": 52.722,
+"html": "<b>2 semanas</b> depois chegou"
+},
+{
+"t0": 52.722,
+"t1": 54.082,
+"html": "a contadora do <b>império</b>"
+},
+{
+"t0": 54.082,
+"t1": 55.282,
+"html": "oyama setsu com"
+},
+{
+"t0": 55.282,
+"t1": 56.082,
+"html": "um ábaco e um"
+},
+{
+"t0": 56.082,
+"t1": 57.162,
+"html": "selo vermelho"
+},
+{
+"t0": 57.162,
+"t1": 58.882,
+"html": "<b>40</b> dias para pagar"
+},
+{
+"t0": 58.882,
+"t1": 60.122,
+"html": "cada dia de atraso"
+},
+{
+"t0": 60.122,
+"t1": 61.522,
+"html": "mais <b>10 coroas</b>"
+},
+{
+"t0": 61.522,
+"t1": 62.442,
+"html": "e a <b>irmã</b> dele"
+},
+{
+"t0": 62.442,
+"t1": 64.082,
+"html": "<b>hana</b> de <b>16 anos</b>"
+},
+{
+"t0": 64.082,
+"t1": 64.402,
+"html": "ficou de"
+},
+{
+"t0": 64.402,
+"t1": 65.682,
+"html": "<b>penhor</b> na corte"
+},
+{
+"t0": 65.682,
+"t1": 66.682,
+"html": "sem o pagamento"
+},
+{
+"t0": 66.682,
+"t1": 67.122,
+"html": "serviria ao"
+},
+{
+"t0": 67.122,
+"t1": 69.362,
+"html": "palácio por <b>25</b> anos"
+},
+{
+"t0": 69.362,
+"t1": 69.842,
+"html": "foi aí que"
+},
+{
+"t0": 69.842,
+"t1": 70.722,
+"html": "eu entrei"
+},
+{
+"t0": 70.722,
+"t1": 72.482,
+"html": "<b>20 anos</b> rastreador das"
+},
+{
+"t0": 72.482,
+"t1": 73.722,
+"html": "planícies de <b>arvend</b>"
+},
+{
+"t0": 73.722,
+"t1": 75.002,
+"html": "e sem um tostão"
+},
+{
+"t0": 75.002,
+"t1": 75.602,
+"html": "ele me pagou"
+},
+{
+"t0": 75.602,
+"t1": 76.162,
+"html": "com a última"
+},
+{
+"t0": 76.162,
+"t1": 77.255,
+"html": "<b>moeda</b> que tinha"
+},
+{
+"t0": 77.255,
+"t1": 78.562,
+"html": "uma <b>moeda</b> de <b>seiran</b>"
+},
+{
+"t0": 78.562,
+"t1": 79.722,
+"html": "furada no meio"
+},
+{
+"t0": 79.722,
+"t1": 80.322,
+"html": "eu ainda tenho"
+},
+{
+"t0": 80.322,
+"t1": 81.322,
+"html": "essa <b>moeda</b>"
+},
+{
+"t0": 81.322,
+"t1": 82.082,
+"html": "um contrato de"
+},
+{
+"t0": 82.082,
+"t1": 84.202,
+"html": "caça <b>paga</b> <b>25</b> coroas"
+},
+{
+"t0": 84.202,
+"t1": 85.762,
+"html": "eram <b>96</b> contratos"
+},
+{
+"t0": 85.762,
+"t1": 87.122,
+"html": "em <b>40</b> dias"
+},
+{
+"t0": 87.122,
+"t1": 88.442,
+"html": "mais de <b>2 por dia</b>"
+},
+{
+"t0": 88.442,
+"t1": 89.322,
+"html": "na neve"
+},
+{
+"t0": 89.322,
+"t1": 90.455,
+"html": "era <b>impossível</b>"
+},
+{
+"t0": 90.455,
+"t1": 91.442,
+"html": "e ele sabia"
+},
+{
+"t0": 91.442,
+"t1": 93.242,
+"html": "um <b>agiota</b> baldur hesk"
+},
+{
+"t0": 93.242,
+"t1": 94.802,
+"html": "emprestava tudo na hora"
+},
+{
+"t0": 94.802,
+"t1": 96.882,
+"html": "<b>20%</b> a cada <b>10 dias</b>"
+},
+{
+"t0": 96.882,
+"t1": 97.802,
+"html": "juro sobre juro"
+},
+{
+"t0": 97.802,
+"t1": 98.842,
+"html": "vira <b>avalanche</b>"
+},
+{
+"t0": 98.842,
+"t1": 99.895,
+"html": "em <b>40</b> dias"
+},
+{
+"t0": 99.895,
+"t1": 100.402,
+"html": "a dívida"
+},
+{
+"t0": 100.402,
+"t1": 101.562,
+"html": "passa do <b>dobro</b>"
+},
+{
+"t0": 101.562,
+"t1": 102.562,
+"html": "ren recusou"
+},
+{
+"t0": 102.562,
+"t1": 103.362,
+"html": "disse que juro é"
+},
+{
+"t0": 103.362,
+"t1": 104.042,
+"html": "uma corrente que"
+},
+{
+"t0": 104.042,
+"t1": 104.922,
+"html": "a gente mesmo"
+},
+{
+"t0": 104.922,
+"t1": 106.162,
+"html": "fecha no pescoço"
+},
+{
+"t0": 106.162,
+"t1": 107.442,
+"html": "naquela noite dormiu"
+},
+{
+"t0": 107.442,
+"t1": 108.722,
+"html": "sentado no <b>gelo</b>"
+},
+{
+"t0": 108.722,
+"t1": 109.762,
+"html": "<b>12 dias</b> depois"
+},
+{
+"t0": 109.762,
+"t1": 111.522,
+"html": "tínhamos <b>300</b> coroas"
+},
+{
+"t0": 111.522,
+"t1": 113.242,
+"html": "faltavam <b>2.100</b>"
+},
+{
+"t0": 113.242,
+"t1": 114.522,
+"html": "só restava a <b>espada</b>"
+},
+{
+"t0": 114.522,
+"t1": 115.522,
+"html": "<b>yukimori</b>"
+},
+{
+"t0": 115.522,
+"t1": 117.042,
+"html": "<b>600</b> coroas"
+},
+{
+"t0": 117.042,
+"t1": 117.762,
+"html": "mas era do senhor"
+},
+{
+"t0": 117.762,
+"t1": 118.669,
+"html": "que <b>morreu</b> protegendo"
+},
+{
+"t0": 118.669,
+"t1": 119.722,
+"html": "a família dele"
+},
+{
+"t0": 119.722,
+"t1": 120.442,
+"html": "vender era"
+},
+{
+"t0": 120.442,
+"t1": 121.682,
+"html": "<b>trair</b> o morto"
+},
+{
+"t0": 121.682,
+"t1": 122.322,
+"html": "guardar era"
+},
+{
+"t0": 122.322,
+"t1": 123.362,
+"html": "perder a <b>irmã</b>"
+},
+{
+"t0": 123.362,
+"t1": 124.002,
+"html": "então baldur"
+},
+{
+"t0": 124.002,
+"t1": 125.362,
+"html": "apontou um cartaz"
+},
+{
+"t0": 125.362,
+"t1": 127.082,
+"html": "o <b>lobo-de-gelo</b> de <b>arvend</b>"
+},
+{
+"t0": 127.082,
+"t1": 128.642,
+"html": "<b>14</b> cabeças de gado"
+},
+{
+"t0": 128.642,
+"t1": 129.842,
+"html": "e <b>2 caçadores</b> que"
+},
+{
+"t0": 129.842,
+"t1": 130.922,
+"html": "nunca voltaram"
+},
+{
+"t0": 130.922,
+"t1": 132.362,
+"html": "<b>900</b> coroas"
+},
+{
+"t0": 132.362,
+"t1": 133.762,
+"html": "<b>600</b> certas e a"
+},
+{
+"t0": 133.762,
+"t1": 134.842,
+"html": "<b>honra</b> perdida"
+},
+{
+"t0": 134.842,
+"t1": 135.922,
+"html": "ou <b>900</b> e"
+},
+{
+"t0": 135.922,
+"t1": 137.202,
+"html": "talvez a <b>vida</b>"
+},
+{
+"t0": 137.202,
+"t1": 137.962,
+"html": "o que fazemos no"
+},
+{
+"t0": 137.962,
+"t1": 139.202,
+"html": "próximo episódio"
+},
+{
+"t0": 139.202,
+"t1": 140.162,
+"html": "<b>a</b> ren vende"
+},
+{
+"t0": 140.162,
+"t1": 141.042,
+"html": "a <b>espada</b>"
+},
+{
+"t0": 141.042,
+"t1": 142.122,
+"html": "<b>b</b> ren caça"
+},
+{
+"t0": 142.122,
+"t1": 142.922,
+"html": "o lobo"
+},
+{
+"t0": 142.922,
+"t1": 144.402,
+"html": "vote nos comentários"
+},
+{
+"t0": 144.402,
+"t1": 145.002,
+"html": "<b>dornavel</b> e"
+},
+{
+"t0": 145.002,
+"t1": 146.162,
+"html": "as planícies de <b>arvend</b>"
+},
+{
+"t0": 146.162,
+"t1": 147.442,
+"html": "estão no modo história"
+},
+{
+"t0": 147.442,
+"t1": 148.322,
+"html": "jogue agora em"
+},
+{
+"t0": 148.322,
+"t1": 150.322,
+"html": "realmsofnocthera.com"
+}
+]
