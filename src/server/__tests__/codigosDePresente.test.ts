@@ -154,3 +154,23 @@ describe('Códigos de presente', () => {
     expect((await repetido.json()).error).toMatch(/já usou/);
   });
 });
+
+describe('Código do conjunto Mítico do Oryndrak', () => {
+  it('é de uso único e entrega 5 armaduras e a arma no Correio', async () => {
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'test';
+    resetCharacterStore();
+    limparTravaDeCodigos();
+    limparCacheDoCorreio();
+    for (const [uid, nome] of [['o1', 'Aldric'], ['o2', 'Borin']]) await createCharacter(uid, { nome, racaId: 'elfo', classeId: 'cavaleiro', classe: undefined, pontos: PONTOS } as never);
+    const fixo = CODIGOS_FIXOS.find((c) => c.codigo.startsWith('ORYNDRAK-'))!;
+    expect(fixo.usosMaximos).toBe(1);
+    expect(presenteDoDocumento(fixo.presente)?.armaduras).toHaveLength(5);
+    expect(presenteDoDocumento(fixo.presente)?.armas).toHaveLength(1);
+    await resgatarCodigo('o1', fixo.codigo, AGORA);
+    await agirNoCorreio('o1', 'resgatarTudo', {}, AGORA);
+    const c = (await getCharacterByUid('o1'))!;
+    expect(c.armaduras).toHaveLength(5);
+    expect(c.armas?.some((a) => a.baseId === 'ceu-despedacado' && a.pontos === 150)).toBe(true);
+    await expect(resgatarCodigo('o2', fixo.codigo, AGORA)).rejects.toThrow(/limite de usos/);
+  });
+});
