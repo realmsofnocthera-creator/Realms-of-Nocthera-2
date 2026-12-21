@@ -2,7 +2,7 @@
 
 import { resolveAvatarSrc } from '@/assets/avatars';
 import { chefeDoDia, VIDA_DO_CHEFE_MUNDIAL } from '@/rules/chefeMundial';
-import { ARTE_DOS_CHEFES_MUNDIAIS } from '@/assets/chefesMundiaisArte';
+import { ARTE_DOS_CHEFES_MUNDIAIS, type ArteDoChefeMundial } from '@/assets/chefesMundiaisArte';
 import { TEXTOS_DO_CHEFE_MUNDIAL } from '@/rules/textosDoChefeMundial';
 import { TorreInvertidaScreen } from '@/components/torreInvertida/TorreInvertidaScreen';
 import { montarMonstroDaTorreInvertida, recompensaDoAndarInvertido } from '@/game/torreInvertida';
@@ -123,6 +123,13 @@ function ArvoreDaPrevia({ inicial, caminhoInicial, noInicial }: { inicial: Chara
 function RunasDaPrevia({ inicial, aba, runa }: { inicial: CharacterDocument; aba: EspacoDaRuna; runa?: string }) {
   const [c, setC] = useState(inicial);
   return <RunasPanel character={c} idToken="previa" onCharacterChange={setC} abaInicial={aba} runaInicial={runa} />;
+}
+
+/** A luta do Chefe Mundial como a tela real a mostra: replay resumido em 2x e, no fim, a volta à tela do chefe com o dano. */
+function LutaDoChefeNaPrevia({ luta, personagem, titulo, cena, melhor, aviso }: { luta: { resultado: ResultadoCombate; monstro: MonsterDefinition }; personagem: CharacterDocument; titulo: string; cena: ArteDoChefeMundial | undefined; melhor: number; aviso: string }) {
+  const [acabou, setAcabou] = useState(false);
+  if (acabou) return <p role="status" className="fixed inset-0 flex items-center justify-center p-6 text-center font-cinzel font-bold" style={{ backgroundColor: '#0d0a12', color: '#B8F0B0' }}>{aviso}</p>;
+  return <CombateCacada resultado={luta.resultado} personagem={personagem} monstro={luta.monstro} titulo={titulo} cena={cena} melhorDoDia={melhor} semAbertura resumo={{ acoes: 16 }} rapidoInicial semTelaDeFim onFim={() => setAcabou(true)} />;
 }
 
 export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes: Record<string, string | undefined>; luta?: { resultado: ResultadoCombate; monstro: MonsterDefinition }; historia?: HistoriaDaPrevia }) {
@@ -291,8 +298,7 @@ export function Previa({ cena, opcoes, luta, historia }: { cena: string; opcoes:
     const dano = Math.max(0, vida - (luta.resultado.monstroFinal?.hp ?? 0) - (luta.resultado.monstroFinal?.sobreescudo ?? 0));
     return (
       <Moldura>
-        <CombateCacada resultado={luta.resultado} personagem={p} monstro={luta.monstro} titulo={TEXTOS_DO_CHEFE_MUNDIAL.chefeNaLuta(chefe.nome)} cena={ARTE_DOS_CHEFES_MUNDIAIS[chefe.id]} melhorDoDia={Number(opcoes.melhor ?? 0)} semAbertura onFim={() => undefined}
-          telaDeFim={{ retrato: resolveAvatarSrc(p.avatarId, p.classeId), aviso: TEXTOS_DO_CHEFE_MUNDIAL.danoDaLuta(dano.toLocaleString('pt-BR'), dano.toLocaleString('pt-BR')), voltar: { rotulo: TEXTOS_DO_CHEFE_MUNDIAL.voltarDaLuta, acao: () => undefined }, repetir: { rotulo: TEXTOS_DO_CHEFE_MUNDIAL.lutarDeNovo, acao: () => undefined } }} />
+        <LutaDoChefeNaPrevia luta={luta} personagem={p} titulo={TEXTOS_DO_CHEFE_MUNDIAL.chefeNaLuta(chefe.nome)} cena={ARTE_DOS_CHEFES_MUNDIAIS[chefe.id]} melhor={Number(opcoes.melhor ?? 0)} aviso={TEXTOS_DO_CHEFE_MUNDIAL.danoDaLuta(dano.toLocaleString('pt-BR'), dano.toLocaleString('pt-BR'))} />
       </Moldura>
     );
   }

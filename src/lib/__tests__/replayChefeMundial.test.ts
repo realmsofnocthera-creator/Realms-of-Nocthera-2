@@ -20,3 +20,25 @@ describe('replay do Chefe Mundial', () => {
     }
   });
 });
+
+describe('replay resumido do Chefe Mundial (21/12/2026)', () => {
+  it('depois de N ações salta para o último quadro, e sem resumo anda de um em um', async () => {
+    const { proximoQuadro } = await import('@/components/cacada/CombateCacada');
+    const heroi: Combatente = { nome: 'Aria', hp: 5000, hpMax: 5000, sobreescudo: 0, classeId: 'cavaleiro', racaId: 'humano', nivel: 50, atributos: { vigor: 60, sorte: 5, forca: 120, vitalidade: 60, arcano: 0, inteligencia: 0, agilidade: 10 } };
+    const personagem = { nome: 'Aria', nivel: 50, classeId: 'cavaleiro', hpMax: 5000, sobreescudoMax: 0, habilidadesEquipadas: {} } as unknown as CharacterDocument;
+    const chefe = montarChefeMundial('2026-12-21');
+    const quadros = montarQuadros(resolverCombate(heroi, chefe, 7), personagem, chefe, 5);
+    expect(quadros.length).toBeGreaterThan(100);
+    // percorre como o replay: no máximo 16 ações e mais um salto
+    let i = 0;
+    let passos = 0;
+    while (i < quadros.length - 1) {
+      i = proximoQuadro(quadros, i, { acoes: 16 });
+      passos++;
+      expect(passos).toBeLessThan(60);
+    }
+    expect(i).toBe(quadros.length - 1);
+    expect(proximoQuadro(quadros, 3)).toBe(4);
+    expect(proximoQuadro(quadros, quadros.length - 1)).toBe(quadros.length - 1);
+  });
+});

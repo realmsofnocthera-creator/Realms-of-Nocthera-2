@@ -63,6 +63,28 @@ interface CombateCacadaProps {
   onFim: () => void;
   /** O que a tela de vitória/derrota mostra (retrato, XP, ouro, espólios) e os botões de voltar e de repetir. */
   telaDeFim?: Omit<TelaDeFimProps, 'tipo'>;
+  /**
+   * Replay resumido (Chefe Mundial, 21/12/2026): mostra só as primeiras `acoes` ações e salta para o último quadro (com o dano total).
+   * Sem isso, uma luta que vai até o limite de 100 rodadas passava uns 225 quadros, de 4 a 5 minutos.
+   */
+  resumo?: { acoes: number };
+  /** Começa em velocidade 2x. */
+  rapidoInicial?: boolean;
+  /** Sem a tela de vitória/derrota: no fim, chama `onFim` direto (a tela de quem chamou mostra o resultado). */
+  semTelaDeFim?: boolean;
+}
+
+/** Quanto uma cena em vídeo (abertura, entrada do VIP, ultimate) pode segurar a luta antes de o vigia soltá-la: um vídeo que não carrega ou não avisa o fim nunca trava a partida. */
+export const VIGIA_DAS_CENAS_MS = { abertura: 8000, entradaVip: 12000, ultimate: 10000 } as const;
+
+/** O próximo quadro: no replay resumido, depois de `acoes` ações salta para o último. */
+export function proximoQuadro(quadros: readonly Pick<QuadroLuta, 'acao'>[], indice: number, resumo?: { acoes: number }): number {
+  const ultimo = quadros.length - 1;
+  const seguinte = Math.min(ultimo, indice + 1);
+  if (!resumo) return seguinte;
+  let acoes = 0;
+  for (let i = 1; i <= seguinte; i++) if (quadros[i].acao) acoes++;
+  return acoes > resumo.acoes ? ultimo : seguinte;
 }
 
 const OURO = '#C8A656';
@@ -173,7 +195,7 @@ export function geometriaDaCena(largura: number, altura: number, alvoDoChefe?: A
  * (um por golpe) e, no crítico, a estrela, o aviso e o tremor da tela. A barra de vida desce na hora do impacto e deixa um
  * rastro claro. No último golpe tudo vai em câmera lenta e a criatura se desfaz.
  */
-export function CombateCacada({ resultado, personagem, monstro, titulo, estrela, hpInicialJogador, onFim, telaDeFim, mapa, mapaFase3, cena, melhorDoDia, semAbertura, efeitoDeEntrada: efeitoDaProp, aura: auraDaProp, skin: skinDaProp }: CombateCacadaProps) {
+export function CombateCacada({ resultado, personagem, monstro, titulo, estrela, hpInicialJogador, onFim, telaDeFim, mapa, mapaFase3, cena, melhorDoDia, semAbertura, resumo, rapidoInicial, semTelaDeFim, efeitoDeEntrada: efeitoDaProp, aura: auraDaProp, skin: skinDaProp }: CombateCacadaProps) {
   // o que o jogador equipou na Loja Premium vale em toda luta dele (as telas podem sobrescrever)
   const equipados = personagem.cosmeticosEquipados;
   const efeitoDeEntrada = efeitoDaProp ?? equipados?.efeito;
@@ -187,7 +209,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
   const [cenaVipAberta, setCenaVipAberta] = useState(!!videoDeEntradaDoVip(efeitoDeEntrada));
   // com efeito de entrada, o herói só aparece no quadro de revelação do efeito
   const [heroiRevelado, setHeroiRevelado] = useState(!dadosDoEfeito(efeitoDeEntrada));
-  const [rapido, setRapido] = useState(false);
+  const [rapido, setRapido] = useState(!!rapidoInicial);
   // o quadro cujo golpe já acertou (a vida só desce, e os efeitos só aparecem, na hora do impacto)
   const [acertou, setAcertou] = useState(-1);
   // os quadros cuja cena da ultimate já tocou
@@ -265,14 +287,35 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
     if (acao) timers.push(window.setTimeout(() => setAcertou(indice), tempos.impacto));
     if (fim) {
       timers.push(window.setTimeout(() => {
+        if (semTelaDeFim) {
+          avisarFim();
+          return;
+        }
         setTelaFinal(true);
         if (telaDeFim) avisarFim();
       }, tempos.duracao + (venceu ? 500 : 800)));
     } else {
-      timers.push(window.setTimeout(() => setIndice((i) => Math.min(quadros.length - 1, i + 1)), acao ? tempos.duracao : tempos.duracao * 0.5));
+      timers.push(window.setTimeout(() => setIndice((i) => proximoQuadro(quadros, i, resumo)), acao ? tempos.duracao : tempos.duracao * 0.5));
     }
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [abertura, cenaVipAberta, telaFinal, aguardandoUltimate, tutorialAberto, indice, fim, rapido, lenta, acao, tempos.impacto, tempos.duracao, quadros.length, venceu, telaDeFim, avisarFim]);
+  }, [abertura, cenaVipAberta, telaFinal, aguardandoUltimate, tutorialAberto, indice, fim, rapido, lenta, acao, tempos.impacto, tempos.duracao, quadros, resumo, semTelaDeFim, venceu, telaDeFim, avisarFim]);
+
+  // o vigia: uma cena em vídeo que não termina (não carregou, aba em segundo plano) é solta depois de um tempo
+  useEffect(() => {
+    if (!abertura) return;
+    const t = window.setTimeout(() => setAbertura(false), VIGIA_DAS_CENAS_MS.abertura);
+    return () => window.clearTimeout(t);
+  }, [abertura]);
+  useEffect(() => {
+    if (!cenaVipAberta || abertura) return;
+    const t = window.setTimeout(() => setCenaVipAberta(false), VIGIA_DAS_CENAS_MS.entradaVip);
+    return () => window.clearTimeout(t);
+  }, [cenaVipAberta, abertura]);
+  useEffect(() => {
+    if (!aguardandoUltimate || abertura || telaFinal) return;
+    const t = window.setTimeout(() => setUltimatesTocadas((u) => (u.includes(indice) ? u : [...u, indice])), VIGIA_DAS_CENAS_MS.ultimate);
+    return () => window.clearTimeout(t);
+  }, [aguardandoUltimate, abertura, telaFinal, indice]);
 
   // a tela não rola durante a luta (nem para cima nem para baixo)
   useEffect(() => {
@@ -485,7 +528,7 @@ export function CombateCacada({ resultado, personagem, monstro, titulo, estrela,
           <FastForward className="w-4 h-4" aria-hidden="true" />
           <span className="text-[9px] font-black leading-none">2x</span>
         </button>
-        <button type="button" onClick={() => setIndice(quadros.length - 1)} aria-label={T.pularParaOFim}
+        <button type="button" onClick={() => { setAbertura(false); setCenaVipAberta(false); setHeroiRevelado(true); setIndice(quadros.length - 1); }} aria-label={T.pularParaOFim}
           className="w-10 h-10 flex items-center justify-center border-2 cursor-pointer active:scale-95" style={{ ...MOLDURA, color: '#E9DCC8' }}>
           <SkipForward className="w-5 h-5" aria-hidden="true" />
         </button>

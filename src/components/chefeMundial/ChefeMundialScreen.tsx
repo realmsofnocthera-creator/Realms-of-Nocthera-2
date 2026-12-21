@@ -8,7 +8,6 @@ import { COLUNAS_DO_CABECALHO, ESPACOS_DA_BANDEJA, ESPACOS_DO_PAINEL, fundoDoChe
 import { ICONES_DOS_SELOS } from '@/assets/buscarUi';
 import { HUD_ICONS } from '@/assets/hud';
 import { ICONES_DE_SALDO } from '@/assets/mochilaUi';
-import { resolveAvatarSrc } from '@/assets/avatars';
 import { CombateCacada } from '@/components/cacada/CombateCacada';
 import { SELOS_DE_BUSCA, type SeloDeBusca } from '@/rules/colecionaveis';
 import { TEXTOS_DO_CHEFE_MUNDIAL as T } from '@/rules/textosDoChefeMundial';
@@ -24,6 +23,8 @@ const pixel = { imageRendering: 'pixelated' } as const;
 /** Um tamanho da arte (grade de 360 x 540) em pixels da tela: a tela escala com o menor lado. */
 const u = (n: number) => `calc(var(--u) * ${n})`;
 const sombra = '0 1px 0 #000, 0 0 3px #000';
+/** Quantas ações o replay do Chefe Mundial mostra antes de saltar para o fim (cerca de 20 segundos em 2x). */
+const RESUMO_DO_REPLAY = 16;
 
 async function chamar(tokenFresco: Token, post = false): Promise<{ ok: boolean; dados: Record<string, unknown> }> {
   try {
@@ -147,13 +148,12 @@ export function ChefeMundialScreen({ tokenFresco, personagem }: { tokenFresco: T
         titulo={T.chefeNaLuta(chefe.nome)}
         cena={ARTE_DOS_CHEFES_MUNDIAIS[chefe.id]}
         melhorDoDia={luta.melhor}
-        onFim={() => undefined}
-        telaDeFim={{
-          retrato: resolveAvatarSrc(luta.antes.avatarId, luta.antes.classeId),
-          aviso: T.danoDaLuta(numero(luta.dano), numero(luta.melhor)),
-          voltar: { rotulo: T.voltarDaLuta, acao: () => setLuta(null) },
-          repetir: { rotulo: T.lutarDeNovo, acao: () => { setLuta(null); void lutar(); } },
-        }}
+        // a luta quase sempre vai até o limite de rodadas: o replay mostra os primeiros golpes em 2x e salta para o fim, e ao
+        // acabar volta a esta tela, que mostra o dano da partida (sem o vídeo de derrota, que travava a saída; 21/12/2026)
+        resumo={{ acoes: RESUMO_DO_REPLAY }}
+        rapidoInicial
+        semTelaDeFim
+        onFim={() => setLuta(null)}
       />
     );
   }
