@@ -3,6 +3,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { FirebaseInit } from '@/components/FirebaseInit';
 import { ChatFlutuante } from '@/components/chat/ChatFlutuante';
+import { AplicaIdioma } from '@/components/config/AplicaIdioma';
+import { SCRIPT_DO_IDIOMA } from '@/idiomas/idioma';
 import { AplicaMovimento } from '@/components/config/AplicaMovimento';
 import { AudioDoJogo } from '@/components/audio/AudioDoJogo';
 import { TutorialGuia } from '@/components/tutorial/TutorialGuia';
@@ -65,7 +67,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={`${cinzel.variable} ${pixel.variable} ${silkscreen.variable}`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`${cinzel.variable} ${pixel.variable} ${silkscreen.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_DO_IDIOMA }} />
+      </head>
       <body className="bg-[#0D0D0D] text-[#F5F3E0] min-h-screen antialiased selection:bg-[#ED8A0C]/30 selection:text-[#F5F3E0]">
         <FirebaseInit />
         {children}
@@ -73,6 +78,7 @@ export default function RootLayout({
         <TutorialGuia />
         <AudioDoJogo />
         <AplicaMovimento />
+        <AplicaIdioma />
       </body>
     </html>
   );

@@ -22,7 +22,7 @@ function Linha({ p, children, detalhe }: { p: PessoaNaTela; children?: React.Rea
       <div className="flex items-center gap-2">
         <AvatarRedondo avatarId={p.avatarId} classeId={p.classeId} nome={p.nome} />
         <span className="flex-1 min-w-0 flex flex-col leading-tight">
-          <span className="font-bold truncate">{p.nome}</span>
+          <span className="font-bold truncate" translate="no">{p.nome}</span>
           <span className="text-[11px]" style={{ color: colors.text.secondary }}>
             {CLASSES_MAP[p.classeId]?.nome ?? p.classeId} · nível {p.nivel}
             {p.guilda ? ` · ${p.guilda}` : ''}
@@ -228,7 +228,7 @@ export function AmigosScreen({ api, abaInicial = 'amigos', inicial }: { api: Ami
         {perfil && (
           <section aria-label="Perfil do jogador" className="rounded-sm border-2 p-3 flex flex-col gap-1" style={{ borderColor: OURO, backgroundColor: colors.background.secondary }}>
             <div className="flex items-center justify-between">
-              <h2 className="font-cinzel font-bold text-lg">{perfil.nome}</h2>
+              <h2 className="font-cinzel font-bold text-lg" translate="no">{perfil.nome}</h2>
               <button type="button" aria-label="Fechar perfil" onClick={() => setPerfil(null)}><X className="w-4 h-4" /></button>
             </div>
             <p className="text-sm">{perfil.raca} · {perfil.classe} · nível {perfil.nivel}</p>

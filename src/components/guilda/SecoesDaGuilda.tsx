@@ -128,7 +128,7 @@ export function SecaoNossaGuilda({ guilda, agir, ocupado }: { guilda: MinhaGuild
           {descricao !== guilda.descricao && <div><BotaoG type="submit" disabled={ocupado} tipo="principal">{t.salvarDescricao}</BotaoG></div>}
         </form>
       ) : (
-        guilda.descricao && <p className="font-cinzel text-[2.3cqw] leading-snug whitespace-pre-wrap text-[#E9DDC0]">{guilda.descricao}</p>
+        guilda.descricao && <p className="font-cinzel text-[2.3cqw] leading-snug whitespace-pre-wrap text-[#E9DDC0]" translate="no">{guilda.descricao}</p>
       )}
     </>
   );
@@ -320,7 +320,7 @@ export function SecaoMembros({ guilda, agir, ocupado }: { guilda: MinhaGuilda; a
         return (
           <Item key={m.uid}>
             <span className="flex items-center justify-between gap-[2cqw]">
-              <span className="font-cinzel font-bold text-[2.6cqw] text-[#F5F3E0] truncate">{m.nome}</span>
+              <span className="font-cinzel font-bold text-[2.6cqw] text-[#F5F3E0] truncate" translate="no">{m.nome}</span>
               <span className={`font-cinzel text-[1.9cqw] uppercase tracking-wide ${m.cargo === 'lider' ? 'text-[#EDB44C]' : 'text-[#9CC4E0]'}`}>{NOME_DO_CARGO[m.cargo]}</span>
             </span>
             <span className="font-cinzel text-[2cqw] text-[#9CC4E0]">{textoDaFicha(t.contribuiu, { n: m.xpContribuido ?? 0 })}</span>
@@ -506,7 +506,7 @@ export function SecaoProcurar({ estado, agir, ocupado, tokenFresco }: { estado: 
           {lista.map((g) => (
             <li key={g.id}>
               <button type="button" onClick={() => void abrir(g.id)} className="w-full text-left flex flex-col gap-[0.6cqw] border border-[#2B3F5C] bg-[#080C16]/80 px-[2cqw] py-[1.6cqw] cursor-pointer active:translate-y-px">
-                <span className="font-cinzel font-bold text-[2.6cqw] text-[#F5F3E0]">{g.nome}</span>
+                <span className="font-cinzel font-bold text-[2.6cqw] text-[#F5F3E0]" translate="no">{g.nome}</span>
                 <span className="font-cinzel text-[2cqw] text-[#9CC4E0]">{textoDaFicha(t.resumo, { nivel: nivelDaGuilda(g.xp, regras).nome, lider: g.lider, n: g.quantidadeMembros, max: nivelDaGuilda(g.xp, regras).maxMembros })}</span>
               </button>
             </li>
@@ -515,8 +515,8 @@ export function SecaoProcurar({ estado, agir, ocupado, tokenFresco }: { estado: 
       )}
       {aberta && (
         <section aria-label={textoDaFicha(t.guildaAria, { nome: aberta.nome })} className="flex flex-col gap-[1.2cqw] border-2 border-[#B8862B] bg-[#080C16]/90 px-[2cqw] py-[1.8cqw]">
-          <h4 className="font-cinzel font-extrabold text-[3cqw] text-[#EDB44C]">{aberta.nome}</h4>
-          {aberta.descricao && <p className="font-cinzel text-[2.3cqw] leading-snug whitespace-pre-wrap text-[#E9DDC0]">{aberta.descricao}</p>}
+          <h4 className="font-cinzel font-extrabold text-[3cqw] text-[#EDB44C]" translate="no">{aberta.nome}</h4>
+          {aberta.descricao && <p className="font-cinzel text-[2.3cqw] leading-snug whitespace-pre-wrap text-[#E9DDC0]" translate="no">{aberta.descricao}</p>}
           <Fraco>{textoDaFicha(t.nivelEMembros, { nivel: aberta.nivel.nome, n: aberta.quantidadeMembros, max: aberta.maxMembros })}</Fraco>
           <ul className="flex flex-col gap-[0.4cqw] font-cinzel text-[2.1cqw] text-[#E9DDC0]">
             {aberta.membros.map((m) => <li key={m.nome}>{m.nome} <span className="text-[#9CC4E0]">· {NOME_DO_CARGO[m.cargo]}</span></li>)}

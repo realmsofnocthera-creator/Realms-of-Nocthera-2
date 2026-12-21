@@ -1,5 +1,6 @@
 'use client';
 
+import { traduzir } from '@/idiomas/traduzir';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollText, ChevronRight, X, Lock, Play, Pause, FastForward, Undo2, Gauge } from 'lucide-react';
 import type { LocalidadeNaTela, PontoNaTela } from '@/game/historia/visao';
@@ -104,7 +105,9 @@ function prefereMenosMovimento(): boolean {
 }
 
 /** Texto que aparece letra a letra; um toque completa, o seguinte avança. */
-function useDatilografia(texto: string, ativo: boolean, letras: number, ms: number): [string, boolean, () => void] {
+function useDatilografia(emPortugues: string, ativo: boolean, letras: number, ms: number): [string, boolean, () => void] {
+  // traduz antes de cortar: a tradução automática da tela só conhece a frase inteira
+  const texto = traduzir(emPortugues);
   const instantaneo = !ativo || ms === 0;
   const [n, setN] = useState(instantaneo ? texto.length : 0);
   useEffect(() => {

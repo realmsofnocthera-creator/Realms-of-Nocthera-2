@@ -12,6 +12,7 @@ import {
 import { ASSUNTO_DO_SUPORTE, EMAIL_DO_SUPORTE } from '@/content/suporte';
 import { auth, logoutUser } from '@/lib/firebase';
 import { definirMudo, definirVolume, observarAudio, preferenciasAtuais, tocar } from '@/lib/audio/motor';
+import { definirIdioma, IDIOMAS, idiomaAtual, NOME_DO_IDIOMA, preferenciaDeIdioma, type Idioma, type PreferenciaDeIdioma } from '@/idiomas/idioma';
 import { definirReduzirMovimento, EVENTO_DE_MOVIMENTO, preferenciaDeMovimento } from '@/lib/movimento';
 import { CANAIS, PREFERENCIAS_PADRAO, ROTULO_DO_CANAL } from '@/rules/audio';
 
@@ -61,6 +62,7 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
   const router = useRouter();
   const audio = useSyncExternalStore(observarAudio, preferenciasAtuais, () => PREFERENCIAS_PADRAO);
   const [reduzir, setReduzir] = useState(false);
+  const [idioma, setIdioma] = useState<{ escolha: PreferenciaDeIdioma; atual: Idioma }>({ escolha: 'auto', atual: 'pt' });
   const [privacidade, setPrivacidade] = useState<Privacidade | null>(previa ? { escondidoNoRanking: false, escondidoNaBusca: true } : null);
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean } | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -74,6 +76,14 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
     window.addEventListener(EVENTO_DE_MOVIMENTO, ler);
     return () => window.removeEventListener(EVENTO_DE_MOVIMENTO, ler);
   }, []);
+
+  useEffect(() => setIdioma({ escolha: preferenciaDeIdioma(), atual: idiomaAtual() }), []);
+
+  const trocarIdioma = (p: PreferenciaDeIdioma) => {
+    tocar('ui_selecao');
+    definirIdioma(p);
+    setIdioma({ escolha: preferenciaDeIdioma(), atual: idiomaAtual() });
+  };
 
   useEffect(() => {
     if (previa) return;
@@ -223,6 +233,22 @@ export function ConfiguracoesScreen({ nomeDoPersonagem, email, entrada, tokenFre
             style={{ ...CAMPO, ...pixel, left: u(60), top: u(11), width: u(170), height: u(20), letterSpacing: '0.12em' }}
           />
           <BotaoPequeno direita={14} y={11} largura={84} altura={20} onClick={() => void resgatarCodigo()} rotulo="Resgatar código" desligado={ocupado || !codigo.trim()}>Resgatar</BotaoPequeno>
+        </FaixaDeArte>
+
+        <Grupo>Idioma</Grupo>
+        <FaixaDeArte src={ARENA_UI.card.neutro} a={ALTURA} esq={85} dir={22}>
+          <Icone src={ARENA_UI.selo} x={10} y={6} l={30} a={30} />
+          <Rotulo x={60} y={14} tamanho={8} largura={100}>Idioma do jogo</Rotulo>
+          <Rotulo x={60} y={28} tamanho={5.6} largura={100} cor="#D9CBB0" negrito={false}>
+            {idioma.escolha === 'auto' ? 'Igual ao do aparelho' : 'Escolhido por você'}
+          </Rotulo>
+          <select
+            value={idioma.escolha} onChange={(e) => trocarIdioma(e.target.value as PreferenciaDeIdioma)} aria-label="Idioma do jogo"
+            className="absolute cursor-pointer" style={{ ...CAMPO, ...pixel, left: u(166), top: u(11), width: u(160), height: u(20) }}
+          >
+            <option value="auto">Automático</option>
+            {IDIOMAS.map((i) => <option key={i} value={i} lang={i} translate="no">{NOME_DO_IDIOMA[i]}</option>)}
+          </select>
         </FaixaDeArte>
 
         <Grupo>Som</Grupo>

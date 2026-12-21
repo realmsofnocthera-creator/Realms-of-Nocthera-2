@@ -51,8 +51,8 @@ export function LinhaDeMensagem({ m, aoClicar, filho }: { m: MensagemNaTela; aoC
           // eslint-disable-next-line @next/next/no-img-element
           <img src="/images/vip/emblema-7.webp" alt="Emblema VIP" width={16} height={16} draggable={false} className="inline-block align-text-bottom mr-0.5" style={{ imageRendering: 'pixelated' }} />
         )}
-        <b style={m.decoracao ? { color: COR_DO_NOME_DECORADO.cor, textShadow: `0 1px 0 ${COR_DO_NOME_DECORADO.sombra}, 0 0 3px ${COR_DO_NOME_DECORADO.sombra}` } : { color: m.minha ? OURO : '#F5E3B3' }}>{m.nome}</b>
-        <span>: {m.texto}</span>
+        <b translate="no" style={m.decoracao ? { color: COR_DO_NOME_DECORADO.cor, textShadow: `0 1px 0 ${COR_DO_NOME_DECORADO.sombra}, 0 0 3px ${COR_DO_NOME_DECORADO.sombra}` } : { color: m.minha ? OURO : '#F5E3B3' }}>{m.nome}</b>
+        <span translate="no">: {m.texto}</span>
       </button>
       {filho}
     </div>

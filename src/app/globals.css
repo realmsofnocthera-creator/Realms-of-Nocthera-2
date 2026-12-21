@@ -625,3 +625,6 @@ html[data-reduzir-movimento] *::after {
 @media (prefers-reduced-motion: reduce) {
   .ponto-temporada { animation: none; }
 }
+
+/* o jogo em outro idioma: a tela espera o dicionário para não piscar em português (src/idiomas/idioma.ts) */
+html[data-traduzindo] body { visibility: hidden; }
