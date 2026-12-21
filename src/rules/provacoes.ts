@@ -81,12 +81,12 @@ export const PROVACOES: readonly ProvacaoDefinition[] = [
     // Grau II (07/12/2026): o cartão do livro é a arte final do Yuri
     id: 'poco',
     nome: 'Poço sem Fundo',
-    nivelRequerido: 31,
+    nivelRequerido: 45,
   },
   {
     // Grau II (08/12/2026): a carta do livro é provisória do Claude (a torre celeste de cabeça para baixo); o Yuri manda a final
     id: 'torre-invertida',
     nome: 'Torre Invertida',
-    nivelRequerido: 31,
+    nivelRequerido: 53,
   },
 ] as const;

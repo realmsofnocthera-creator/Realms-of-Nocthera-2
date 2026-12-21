@@ -27,7 +27,7 @@ describe('Poço sem Fundo: ranking do dia e caixas de runa (servidor)', () => {
 
   async function setup(uid: string, extra: Record<string, unknown> = {}) {
     await createCharacter(uid, { nome: 'Poco_' + uid, racaId: 'elfo', classeId: 'cavaleiro', pontos: { vigor: 5, sorte: 0, forca: 5, vitalidade: 0, arcano: 0, inteligencia: 0, agilidade: 0 } });
-    await updateCharacter(uid, { nivel: 31, grau: 2, ...extra });
+    await updateCharacter(uid, { nivel: 45, grau: 2, ...extra });
   }
   /** Uma corrida que derrota `n` inimigos e desiste. */
   async function correr(uid: string, n: number, agora = DIA1) {

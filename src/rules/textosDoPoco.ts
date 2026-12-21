@@ -5,7 +5,7 @@ export const TEXTOS_DO_POCO = {
   carregando: 'Descendo ao Poço...',
   sessaoExpirada: 'Sessão expirada. Entre de novo.',
   falha: 'Não foi possível agir no Poço.',
-  nivelBaixo: 'O Poço sem Fundo abre no nível 31 (Grau II).',
+  nivelBaixo: 'O Poço sem Fundo abre no nível 45.',
   abertura: 'Um poço que não acaba. A cada inimigo derrotado você escolhe uma carta; as rodadas são poucas e os inimigos só crescem.',
   hoje: 'Hoje no Poço',
   bonusDoDia: 'Bônus do dia',

@@ -189,7 +189,7 @@ export const CAPITULOS_DO_TUTORIAL: readonly CapituloDoTutorial[] = [
   },
   {
     id: 'poco',
-    nivel: 31,
+    nivel: 45,
     nome: 'Poço sem Fundo',
     passos: [
       ...abrirProvacao('poco', 'Poço sem Fundo', 'O Poço sem Fundo é uma corrida infinita, igual para todos no dia, com bônus e ônus de elemento que mudam todo dia.'),
@@ -198,7 +198,7 @@ export const CAPITULOS_DO_TUTORIAL: readonly CapituloDoTutorial[] = [
   },
   {
     id: 'torre-invertida',
-    nivel: 31,
+    nivel: 53,
     nome: 'Torre Invertida',
     passos: [
       ...abrirProvacao('torre-invertida', 'Torre Invertida', 'A Torre Invertida desce 100 andares, com um chefe único a cada 10 e pontos extras para a Árvore dos Caminhos.'),

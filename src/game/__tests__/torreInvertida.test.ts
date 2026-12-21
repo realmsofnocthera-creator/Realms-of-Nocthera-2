@@ -6,11 +6,11 @@ import { ESTRELA_DO_CHEFE_DA_TORRE_INVERTIDA } from '@/rules/torreInvertida';
 import { nomeDoAndarInvertido, TORRE_INVERTIDA } from '@/rules/torreInvertida';
 
 describe('Torre Invertida', () => {
-  it('o andar seguinte ao mais fundo vencido; nível 31 e fim aos −100', () => {
+  it('o andar seguinte ao mais fundo vencido; nível 53 e fim aos −100', () => {
     expect(andarAtualInvertido(undefined)).toBe(1);
     expect(andarAtualInvertido(7)).toBe(8);
-    expect(conferirEntradaInvertida(30, 0)).toEqual({ ok: false, motivo: 'nivelInsuficiente' });
-    expect(conferirEntradaInvertida(31, 0)).toEqual({ ok: true, andar: 1 });
+    expect(conferirEntradaInvertida(52, 0)).toEqual({ ok: false, motivo: 'nivelInsuficiente' });
+    expect(conferirEntradaInvertida(53, 0)).toEqual({ ok: true, andar: 1 });
     expect(conferirEntradaInvertida(60, 99)).toEqual({ ok: true, andar: 100 });
     expect(conferirEntradaInvertida(60, 100)).toEqual({ ok: false, motivo: 'torreCompleta' });
     expect(nomeDoAndarInvertido(12)).toBe('−12');
