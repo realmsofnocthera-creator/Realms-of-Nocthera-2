@@ -22,7 +22,7 @@ O número aparece na tela em todo episódio, como o contador de um jogo, e **cai
 | O prazo | **40 dias**, até o navio imperial voltar ao porto de **Dornavel** (porto da costa sul) | [PROPOSTA]; Dornavel é [ESTABELECIDO] como localidade |
 | Os juros | **+10 coroas por dia** de atraso depois do dia 40 | [PROPOSTA] |
 | A garantia | **Hana, a irmã mais nova de Ren, 16 anos**, fica na corte como "penhor". Se a dívida não for paga, a Casa Takamine é riscada do registro e Hana vira serva do Império por 25 anos | [PROPOSTA] |
-| A espada | **Yukimori**, a lâmina do senhor de Ren. Vale cerca de **900 coroas**, mas não é dele para vender: é um dever | [PROPOSTA] |
+| A espada | **Yukimori**, a lâmina do senhor de Ren. Vale **600 coroas** (decidido pelo Yuri em 21/12/2026), mas não é dele para vender: é um dever | [PROPOSTA] |
 | Quanto paga um trabalho comum | **25 coroas** por um contrato de caça (valor das oferecidas a guardiões no jogo, HC-04) | [ESTABELECIDO] (HC-04); a conta de 2.400 ÷ 25 = **96 contratos** é [DERIVADO] |
 
 A conta é o motor: com trabalho honesto são 96 contratos em 40 dias, impossível. Então Ren precisa de **uma grande
@@ -40,16 +40,11 @@ tripulação sobreviveu quase toda, e a lei de Seiran é simples: **quem escolta
   ábaco de madeira e tem um respeito difícil por Ren. Segue o samurai pela costa até o dia 40.
 - Ren fala **pouco da língua do Continente**. Edran traduz, mal, e isso é fonte de humor no começo.
 
-### Ponto de cuidado com o cânone (a decidir antes de render)
+### Cânone: Seiran é outro continente (decidido pelo Yuri em 21/12/2026)
 
-Vhaldoria é "o último mundo descoberto por humanos" **[ESTABELECIDO]**, e "o Continente" é como os mais velhos a chamam
-**[ESTABELECIDO]**. Um império humano do outro lado do mar sem que ninguém saiba esbarra nessa frase. Duas saídas:
-
-- **A (recomendada):** Seiran é uma terra isolada no extremo leste de Vhaldoria, com uma rota marítima esquecida no
-  Continente; a "descoberta" dos humanos vem de Midgard e não conta Seiran. É a menor mudança.
-- **B:** Ren veio de outro mundo pelo caminho da Luz do Amanhã. Exige mais lore e mexe com Alfheim.
-
-Nada do jogo é contradito pela A. Mas é uma decisão do Yuri.
+**Vhaldoria é um mundo inteiro, maior que a Terra, com vários continentes** **[ESTABELECIDO, decisão do Yuri em 21/12/2026]**.
+O "Continente" é onde o jogo se passa; Seiran é outro continente do mesmo mundo, do outro lado do mar. Nada do jogo é
+contradito. A frase sobre o "último mundo descoberto por humanos" fala do mundo, não de cada continente.
 
 ## 4. Elenco
 
@@ -75,7 +70,7 @@ Trigalva; o mapa dobrado do terreno que nunca visitou. **A série dá origem a e
 | **Hana Takamine**, 16 | A irmã. Aparece só em cartas e em lembrança | O que Ren pode perder |
 | **Baldur Hesk**, 50 | Agiota de Dornavel. Gentil demais. Empresta com juros de **20% a cada 10 dias** | A tentação: pagar a dívida com outra dívida |
 | **Mirela Dunn**, 35 | Contratadora de caças em Arvend; honesta; quase sem dinheiro | O trabalho "pequeno" |
-| **O Lobo-de-Gelo de Arvend** | Um lobo enorme de pelagem clara, que levou 14 cabeças de gado | O grande contrato: **600 coroas** |
+| **O Lobo-de-Gelo de Arvend** | Um lobo enorme de pelagem clara, que levou 14 cabeças de gado | O grande contrato: **900 coroas** [PROPOSTA do Claude: mais que a espada, para o dilema ser 600 certas contra 900 com risco de morte] |
 | **Capitão Torvald Brisk** | Capitão do porto de Dornavel; acredita na lei e na ordem | Quem aplica a regra local quando Ren chega |
 
 Apenas Edran vem do jogo; os demais são **todos novos**. Nenhum é da Igreja, do Império de Valdren ou dos governantes.
@@ -95,7 +90,7 @@ Apenas Edran vem do jogo; os demais são **todos novos**. Nenhum é da Igreja, d
 ajuda, o que Setsu escreve na ficha dele, e **se Hana é libertada, resgatada ou deixada**. O fim da dívida é aberto: Ren
 pode quitar (e perder algo), ou **escolher o outro preço**. Ideias de final, [PROPOSTA]:
 
-1. **Paga com a espada** (900 coroas) e fica sem honra e sem arma.
+1. **Paga com a espada** (600 coroas) e fica sem honra e sem arma.
 2. **Paga o que dá e se entrega:** assume a servidão no lugar de Hana.
 3. **Não paga, e Setsu escreve o que ele fez**; o Império decide meses depois.
 
@@ -157,9 +152,14 @@ usa nomes e lugares inventados e **não copia** obra ou marca.
 
 1. **De onde vem Ren?** A (terra isolada do leste de Vhaldoria, recomendada) ou B (outro mundo)?
 2. **A dívida:** 2.400 coroas, 40 dias, +10 por dia e a irmã como penhor. Os números ficam?
-3. **A espada Yukimori (900 coroas)** como o grande dilema do piloto.
+3. **A espada Yukimori (600 coroas)** como o grande dilema do piloto.
 4. **O mapa de Trigalva** como origem do terreno de Edran, e a **moeda furada de Seiran** como objeto de epílogo.
 5. **O nome da série** continua "Vinte e Cinco Invernos" (25 anos antes da campanha), ou prefere outro, como
    "A Dívida do Samurai"?
 6. **Ren em primeira pessoa?** A locução pode ser o **Edran de 45 anos** contando a história do samurai.
 7. **O piloto** pode seguir para o roteiro (tabela de tomadas) com esta história?
+
+## Decisões do Yuri em 21/12/2026
+
+Aprovados: os números da dívida (2.400 coroas, 40 dias, +10 por dia, Hana de penhor); a espada vale 600; o mapa de Trigalva
+e a moeda furada de Seiran no epílogo; o nome *Vinte e Cinco Invernos*; Edran aos 45 anos como narrador; o piloto de 60 s.
