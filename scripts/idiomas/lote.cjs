@@ -7,7 +7,7 @@ const path = require('path');
 const { extrair, dicionario, RAIZ } = require('./textos.cjs');
 const [, , acao, area, pasta] = process.argv;
 const LIMITE = 27000;
-const lacunas = (s) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort().join();
+const lacunas = (s) => [...new Set(s.match(/\{[\w:]+\}/g) ?? [])].sort().join();
 const ignoradosEm = path.join(RAIZ, 'src/idiomas/en/ignorados.json');
 const ignorados = new Set(JSON.parse(fs.existsSync(ignoradosEm) ? fs.readFileSync(ignoradosEm, 'utf8') : '[]'));
 

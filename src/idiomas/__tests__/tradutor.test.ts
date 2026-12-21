@@ -11,6 +11,9 @@ const t = criarTradutor({
   '{0} causou {1} de dano em {2}.': '{0} dealt {1} damage to {2}.',
   'Tente de novo.': 'Try again.',
   'Sem conexão.': 'No connection.',
+  '{0}º lugar': '{0} place',
+  '"Você tentou salvá-la, {apelido:edran}."': '"You tried to save her, {apelido:edran}. Don\'t forget."',
+  Novato: 'Rookie',
 });
 
 describe('tradutor', () => {
@@ -31,6 +34,13 @@ describe('tradutor', () => {
     expect(t.traduzir('+2,4% Dano final')).toBe('+2.4% Final damage');
     expect(t.traduzir('Sem conexão. Tente de novo.')).toBe('No connection. Try again.');
     expect(t.traduzir('Lobo Cinzento · Nível 3')).toBe('Grey Wolf · Level 3');
+  });
+  it('lê os textos da História com aspas curvas, hífen colado e o apelido do Guardião', () => {
+    expect(t.traduzir('“Você tentou salvá\u2060-\u2060la, Novato.”')).toBe('“You tried to save her, Rookie. Don’t forget.”');
+  });
+  it('faz o ordinal inglês', () => {
+    expect(t.traduzir('1º lugar')).toBe('1st place');
+    expect(t.traduzir('12º lugar')).toBe('12th place');
   });
   it('põe os números no formato inglês sem estragar os outros', () => {
     expect(numerosEmIngles('1.234.567')).toBe('1,234,567');

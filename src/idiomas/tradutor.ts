@@ -25,10 +25,15 @@ interface Padrao {
   saida: string;
 }
 
-const LACUNA = /\{(\w+)\}/g;
+// "{0}", "{nome}" e "{apelido:edran}" (o nome que cada personagem da História dá ao Guardião)
+const LACUNA = /\{([\w:]+)\}/g;
 const LIMITE_DO_CACHE = 5000;
 const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const juntarEspacos = (s: string) => s.replace(/\s+/g, ' ').trim();
+/** A forma em que os textos são comparados: a História chega com aspas curvas e hífens que não quebram (`tipografia.ts`). */
+const normalizar = (s: string) => juntarEspacos(s.replace(/\u2060/g, '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'"));
+/** Devolve as aspas curvas ao texto traduzido quando o original as tinha. */
+const curvar = (s: string) => s.replace(/(^|[\s(\[—–])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[—–“])'/g, '$1‘').replace(/'/g, '’');
 const temLetra = (s: string) => /\p{L}/u.test(s);
 
 /** 1 vira "1st", 22 vira "22nd". */
@@ -46,12 +51,12 @@ export function numerosEmIngles(s: string): string {
 }
 
 function criarPadrao(chave: string, saida: string): Padrao | null {
-  const literais = chave.split(/\{\w+\}/);
+  const literais = chave.split(/\{[\w:]+\}/);
   const ancora = [...literais].sort((a, b) => b.trim().length - a.trim().length)[0];
   const literal = literais.join('');
   if (!temLetra(literal)) return null;
   const nomes: string[] = [];
-  const ordinais = new Set([...chave.matchAll(/\{(\w+)\}[ºª]/g)].map((m) => m[1]));
+  const ordinais = new Set([...chave.matchAll(/\{([\w:]+)\}[ºª]/g)].map((m) => m[1]));
   let regex = '^';
   let alta = '^';
   let fim = 0;
@@ -77,7 +82,7 @@ export function criarTradutor(dicionario: Dicionario): Tradutor {
   const maiusculos = new Map<string, string>();
   const padroes: Padrao[] = [];
   for (const [chave, valor] of Object.entries(dicionario)) {
-    const k = juntarEspacos(chave);
+    const k = normalizar(chave);
     exatos.set(k, valor);
     if (!maiusculos.has(k.toUpperCase())) maiusculos.set(k.toUpperCase(), valor);
     if (k.includes('{')) {
@@ -142,7 +147,7 @@ export function criarTradutor(dicionario: Dicionario): Tradutor {
 
   /** null = sem tradução. */
   function buscar(texto: string, nivel: number): string | null {
-    const s = juntarEspacos(texto);
+    const s = normalizar(texto);
     if (!s || !temLetra(s)) return null;
     let r = cache.get(s);
     if (r === undefined) {
@@ -153,7 +158,7 @@ export function criarTradutor(dicionario: Dicionario): Tradutor {
     if (r === null) return null;
     const antes = /^\s*/.exec(texto)![0];
     const depois = /\s*$/.exec(texto)![0];
-    return antes + r + depois;
+    return antes + (/[“”‘’\u2060]/.test(texto) ? curvar(r) : r) + depois;
   }
 
   return {
