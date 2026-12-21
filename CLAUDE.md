@@ -134,4 +134,5 @@ na lista normal. Bônus de conjunto só no Divino (12★); os Míticos (10★ e 
 - `docs/PODER_TOTAL.md` — o que conta no Poder Total e o Poder máximo hoje (03/12/2026, proposta a confirmar): pesos por bônus e simulação por classe.
 - `docs/VIDEOS_VIRAIS_RPG.md` — a pesquisa de vídeos de RPG que viralizam (20/12/2026): a fórmula, o roteiro-modelo e como aplicar ao jogo.
 - `docs/VINTE_E_CINCO_INVERNOS_BIBLIA.md` — a bíblia da série de vídeos curtos *Vinte e Cinco Invernos* (21/12/2026, proposta a confirmar): o inverno de 1227 D.E.P., a noite da ponte de Edran e a viúva Hedda Lark, pontos fixos e votos, elenco, arcos, estilo low poly + PS2 e o tempo de render medido; um episódio por vez, 60 a 90 s, voz do ElevenLabs.
+- `docs/VINTE_E_CINCO_INVERNOS_HISTORIA_NOVA.md` — a v2 da série (21/12/2026, proposta a confirmar): só o Edran jovem vem do jogo; o samurai Ren Takamine deve 2.400 coroas a um império em 40 dias; a v1 fica como alternativa.
 - `docs/MODELO_DE_AMEACAS.md`, `docs/SEGREDOS_E_CUSTOS.md` — segurança e custos.
