@@ -73,14 +73,21 @@ if (!SPEC.cards) for (const L of SPEC.narr) {
 const capEl = $('cap');
 
 const look = new V3();
+// spline de Hermite: a câmera passa pelas chaves sem parar em cada uma
+function herm(t, K) {
+  const n = K.length, same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6); if (t <= K[0][0]) return K[0][1]; if (t >= K[n - 1][0]) return K[n - 1][1];
+  let i = 1; while (t > K[i][0]) i++; const [t0, P0] = K[i - 1], [t1, P1] = K[i], h = t1 - t0;
+  const tg = (j) => { const P = K[j][1]; if ((j > 0 && same(K[j - 1][1], P)) || (j < n - 1 && same(K[j + 1][1], P))) return P.map(() => 0); const A = K[Math.max(0, j - 1)], B = K[Math.min(n - 1, j + 1)]; return P.map((_, q) => (B[1][q] - A[1][q]) / (B[0] - A[0])); };
+  const m0 = tg(i - 1), m1 = tg(i), u = (t - t0) / h, u2 = u * u, u3 = u2 * u;
+  return P0.map((v, q) => (2 * u3 - 3 * u2 + 1) * v + (u3 - 2 * u2 + u) * h * m0[q] + (-2 * u3 + 3 * u2) * P1[q] + (u3 - u2) * h * m1[q]);
+}
 function pose(t) {
   const g = warp(t + OFF);
   // planos: geral (113,2), a espada (114,5), o rosto de Ren (117), Baldur aponta (123,4), o cartaz (125,4), geral com a escolha (132,4)
   const KEYS = [[113.24, [2.9, 1.55, 2.6, -1.4, 1.2, -3.0, 50]], [114.4, [2.6, 1.6, 2.0, -1.2, 1.15, -3.1, 50]], [114.9, [-.1, 1.95, -.5, -.95, 1.1, -3.3, 46]], [116.9, [-.25, 1.85, -.9, -.95, 1.1, -3.3, 46]],
     [117.4, [.3, 1.68, -.9, -2.4, 1.62, -2.3, 38]], [123.0, [-.2, 1.66, -1.3, -2.4, 1.62, -2.3, 34]], [123.6, [-.6, 1.8, .4, 1.5, 1.6, -4.35, 46]], [125.1, [-.2, 1.85, .0, 1.8, 1.8, -4.6, 44]],
     [125.7, [1.9, 1.9, -2.0, 3.9, 2.2, -6.9, 44]], [131.9, [2.6, 2.05, -3.5, 3.9, 2.2, -6.9, 40]], [132.7, [-.6, 1.85, 2.0, -2.1, 1.3, -2.9, 52]], [137.2, [-.9, 1.8, 1.3, -2.1, 1.3, -2.9, 50]]];
-  let A = KEYS[0], B = KEYS[0]; for (let i = 1; i < KEYS.length; i++) { if (g <= KEYS[i][0]) { A = KEYS[i - 1]; B = KEYS[i]; break; } A = B = KEYS[i]; }
-  const k = A === B ? 1 : smooth(A[0], B[0], g), V = A[1].map((v, i) => lerp(v, B[1][i], k));
+  const V = herm(g, KEYS);
   const C = stage.cam; C.position.set(V[0] + .03 * wob(g, 53, 71, 97), V[1] + .02 * wob(g, 61, 83, 101), V[2]); look.set(V[3], V[4], V[5]); C.up.set(0, 1, 0); C.lookAt(look); C.rotateZ(.012 * Math.sin(g * .8));
   C.fov = V[6]; C.updateProjectionMatrix();
   POSE.idle(ren, g, 0); POSE.idle(bal, g, 2);

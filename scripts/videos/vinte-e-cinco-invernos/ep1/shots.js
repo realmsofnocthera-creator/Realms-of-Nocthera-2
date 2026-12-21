@@ -3,11 +3,27 @@ const SH = [];
 const shot = (o) => { o.g = new THREE.Group(); o.g.visible = false; scene.add(o.g); SH.push(o); return o; };
 const sm = (a, b, t) => smooth(a, b, t);
 // chaves de câmera: [[t, [px,py,pz, lx,ly,lz]], ...] com passagem suave entre elas
+// spline de Hermite com tangentes pelas vizinhas: a câmera passa pelas chaves sem parar; só para onde há duas chaves iguais (pausa)
+const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
 function ck(t, K) {
-  if (t <= K[0][0]) return K[0][1];
-  for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i]; const k = smooth(a[0], b[0], t); return a[1].map((v, j) => lerp(v, b[1][j], k)); }
-  return K[K.length - 1][1];
+  const n = K.length; if (n === 1 || t <= K[0][0]) return K[0][1]; if (t >= K[n - 1][0]) return K[n - 1][1];
+  let i = 1; while (t > K[i][0]) i++;
+  const [t0, P0] = K[i - 1], [t1, P1] = K[i], h = t1 - t0; if (same(P0, P1)) return P0;
+  const tg = (j) => {                              // velocidade na chave j
+    const [tj, Pj] = K[j];
+    if (j > 0 && same(K[j - 1][1], Pj)) return Pj.map(() => 0);
+    if (j < n - 1 && same(K[j + 1][1], Pj)) return Pj.map(() => 0);
+    const A = K[Math.max(0, j - 1)], B = K[Math.min(n - 1, j + 1)];
+    return Pj.map((_, q) => (B[1][q] - A[1][q]) / (B[0] - A[0]));
+  };
+  const m0 = tg(i - 1), m1 = tg(i), u = (t - t0) / h, u2 = u * u, u3 = u2 * u;
+  const a = 2 * u3 - 3 * u2 + 1, b = u3 - 2 * u2 + u, c = -2 * u3 + 3 * u2, d = u3 - u2;
+  return P0.map((v, q) => a * v + b * h * m0[q] + c * P1[q] + d * h * m1[q]);
 }
+// brilho em volta das luzes (lanternas, velas, fogo): um plano aditivo virado para a câmera
+const HALOS = [];
+const haloT = tex(32, 32, (g) => { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const r = Math.hypot(x - 15.5, y - 15.5) / 16; const a = Math.max(0, 1 - r) ** 2.2; if (a > .02) { g.fillStyle = `rgba(255,255,255,${(Math.round(a * 6) / 6).toFixed(3)})`; g.fillRect(x, y, 1, 1); } } });
+function halo(g, x, y, z, size, color) { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: haloT, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.position.set(x, y, z); m.userData.halo = true; g.add(m); HALOS.push(m); return m; }
 const glow = (c, e) => mat(c, { emissive: e });
 function seaMesh(g, size, segs, rep, y, z, map, c = 0xffffff) {
   const sea = new THREE.PlaneGeometry(size, size, segs, segs); sea.rotateX(-Math.PI / 2); uvs(sea, rep, rep);
@@ -43,7 +59,7 @@ function tower(g, x, z, h, broken) {
   if (!broken) CONE(g, 1.4, 1.6, 0x3a3a44, x, h + .8, z, 8);
 }
 function deadTree(g, x, z, s = 1) { BOX(g, .18 * s, 2.2 * s, .18 * s, 0x2a2420, x, 1.1 * s, z); BOX(g, .1 * s, .9 * s, .1 * s, 0x2a2420, x + .3 * s, 1.8 * s, z).rotation.z = -.8; BOX(g, .1 * s, .7 * s, .1 * s, 0x2a2420, x - .25 * s, 1.5 * s, z).rotation.z = .9; }
-function lantern(g, x, y, z, c = 0xffc070, e = 0xaa6a20, s = 1) { BOX(g, .4 * s, .55 * s, .4 * s, glow(c, e), x, y, z); BOX(g, .48 * s, .08 * s, .48 * s, 0x1b1b24, x, y + .32 * s, z); }
+function lantern(g, x, y, z, c = 0xffc070, e = 0xaa6a20, s = 1) { BOX(g, .4 * s, .55 * s, .4 * s, glow(c, e), x, y, z); BOX(g, .48 * s, .08 * s, .48 * s, 0x1b1b24, x, y + .32 * s, z); halo(g, x, y, z, 1.6 * s, c); }
 function house(g, x, z, h, roof = 0x6a2a2a, lit = true) { BOX(g, 3, h, 3, lam({ map: T.wood }), x, h / 2, z); CONE(g, 2.7, 1.6, roof, x, h + .8, z, 4).rotation.y = Math.PI / 4; if (lit) BOX(g, .5, .5, .06, glow(0xffc070, 0xaa6a20), x, 1.4, z + 1.52); }
 function pagoda(g, x, z, n = 4, s = 1) {
   for (let i = 0; i < n; i++) { const w = (2.2 - i * .38) * s, y = i * 1.15 * s; BOX(g, w * .7, .9 * s, w * .7, 0x8a2428, x, y + .45 * s, z); const r = CONE(g, w * .95, .5 * s, 0x1b1b24, x, y + 1.1 * s, z, 4); r.rotation.y = Math.PI / 4; }
@@ -99,7 +115,8 @@ const MW = 14, MH = MW * 64 / 96, mx = (u) => (u / 96 - .5) * MW, mz = (v) => (v
   const ed = person({ who: 'velho', k: 1.0 }); ed.position.set(.35, 0, -1.4); ed.rotation.y = -.35; g.add(ed);
   BOX(g, 2.2, .1, 1.1, 0x4a2e18, .9, .9, -.4); for (const [x, z] of [[-.1, -.85], [1.9, -.85], [-.1, .05], [1.9, .05]]) BOX(g, .1, .9, .1, 0x3a2412, x, .45, z);
   const map = BOX(g, .7, .03, .5, lam({ map: T2.map }), 1.0, .97, -.3); map.rotation.y = .3;
-  CYL(g, .06, .06, .3, 0xe8e0c8, 1.6, 1.1, -.6, 6); const fl = CONE(g, .04, .1, glow(0xffd070, 0xffa040), 1.6, 1.3, -.6, 4);
+  CYL(g, .06, .06, .3, 0xe8e0c8, 1.6, 1.1, -.6, 6); const fl = CONE(g, .04, .1, glow(0xffd070, 0xffa040), 1.6, 1.3, -.6, 4); halo(g, 1.6, 1.32, -.6, .7, 0xffb060);
+  const shaft = BOX(g, 1.4, .02, 3.2, basic({ color: 0x8ea4c8, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false }), -1.1, 1.0, -.9); shaft.rotation.set(-.62, .3, 0);
   const cl = new THREE.PointLight(0xffa850, 1.2, 5); cl.position.set(1.6, 1.5, -.5); g.add(cl);
   const c = coin(ed.userData.armR, .07); c.position.set(0, -.72, .08);
   s.upd = (t, u) => { stand(ed, t, 0); ed.userData.armR.rotation.x = -.9; ed.userData.head.rotation.y = .25; cl.intensity = 1.1 + .15 * Math.sin(t * 9) + .1 * Math.sin(t * 23); fl.scale.y = 1 + .2 * Math.sin(t * 17); };
@@ -125,7 +142,7 @@ const MW = 14, MH = MW * 64 / 96, mx = (u) => (u / 96 - .5) * MW, mz = (v) => (v
   s.pins = [pin(40, 44.5, 'DORNAVEL'), pin(33, 24, 'ARVEND')];
   const lab = (u, v, str, h = .45) => { const m = sign(g, str, 0x4a3218, null, h, mx(u), .02, mz(v), 0, 2); m.rotation.x = -Math.PI / 2; return m; };
   lab(38, 31, 'O CONTINENTE', .42); lab(75, 42, 'SEIRAN', .42); lab(60, 34, 'MAR', .3);
-  const cand = []; for (const [x, z] of [[-3.8, 2.2], [3.9, -2.1]]) { CYL(g, .12, .12, .5, 0xe8e0c8, x, .25, z, 6); cand.push(CONE(g, .06, .16, glow(0xffd070, 0xffa040), x, .58, z, 4)); }
+  const cand = []; for (const [x, z] of [[-3.8, 2.2], [3.9, -2.1]]) { CYL(g, .12, .12, .5, 0xe8e0c8, x, .25, z, 6); cand.push(CONE(g, .06, .16, glow(0xffd070, 0xffa040), x, .58, z, 4)); halo(g, x, .62, z, 1.2, 0xffb060); }
   const L1 = new THREE.PointLight(0xffa850, 1.4, 9); L1.position.set(-3.8, 1.2, 2.2); g.add(L1);
   const L2 = new THREE.PointLight(0xffa850, 1.0, 9); L2.position.set(3.9, 1.2, -2.1); g.add(L2);
   s.upd = (t) => { L1.intensity = 1.3 + .2 * Math.sin(t * 8); L2.intensity = .9 + .2 * Math.sin(t * 7 + 1); s.pins[0].visible = t > 15.9; s.pins[1].visible = t > 16.25; for (const p of s.pins) p.scale.setScalar(.8 + .2 * Math.sin(t * 3)); };
@@ -143,7 +160,7 @@ const MW = 14, MH = MW * 64 / 96, mx = (u) => (u / 96 - .5) * MW, mz = (v) => (v
   tower(g, -4.5, -14, 6, true); tower(g, 5.5, -22, 4, true);
   for (let i = 0; i < 6; i++) deadTree(g, (i % 2 ? 1 : -1) * (3 + hash(i + 8) * 5), -6 - i * 3.5, 1 + hash(i) * .4);
   const mk = holder(g, 1.7, 0, -5); BOX(mk, 1.4, 1.2, .3, lam({ map: T.stone }), 0, .6, 0); sign(mk, '1227', 0xe8e0d0, null, .38, 0, .7, .16, 0, 2);
-  const rl = new THREE.PointLight(0xff3a24, 1.2, 8); rl.position.set(0, .6, -6); g.add(rl);
+  const rl = new THREE.PointLight(0xff3a24, 1.2, 8); rl.position.set(0, .6, -6); g.add(rl); for (let i = 0; i < 5; i++) halo(g, .6 * Math.sin(i * 1.8), .3, -2 - i * 4.4, 2.2, 0xff3020);
   s.upd = (t) => { rl.intensity = 1.0 + .3 * Math.sin(t * 2.2); };
   s.cam = (t, u) => ck(u, [[0, [-.6, 1.4, 1.5, .8, .8, -6]], [2.6, [.2, 1.6, -1.2, 1.2, .9, -7]], [5, [0, 3.6, -2.5, 0, .4, -16]]]);
 }
@@ -395,7 +412,7 @@ const MW = 14, MH = MW * 64 / 96, mx = (u) => (u / 96 - .5) * MW, mz = (v) => (v
   const g = s.g; ground(g, 40, 40, T.snow, 6, 0, 0x6a78a0);
   const ren = person({ who: 'ren', face: 'rensleep', sash: 0x1b1b24, hat: 'straw', sword: true }); g.add(ren); ren.position.set(0, 0, -4); ren.rotation.y = .3;
   const u0 = ren.userData; stack(ren); u0.armL.rotation.x = -.5; u0.armR.rotation.x = -.5; u0.head.rotation.x = .6;
-  BOX(g, .18, .12, .18, glow(RED, 0xaa1a20), 1.4, .08, -3.4);
+  BOX(g, .18, .12, .18, glow(RED, 0xaa1a20), 1.4, .08, -3.4); halo(g, 1.4, .15, -3.4, .9, 0xff4020);
   const emL = new THREE.PointLight(0xff5a34, .5, 3); emL.position.set(1.4, .5, -3.4); g.add(emL);
   const ed = EDRAN(); ed.position.set(2.8, 0, -7); ed.rotation.y = -2.6; g.add(ed);
   for (let i = 0; i < 8; i++) pine(g, (i % 2 ? 1 : -1) * (4 + hash(i + 3) * 5), -3 - i * 1.6, 1 + hash(i) * .5);
@@ -410,12 +427,12 @@ const MW = 14, MH = MW * 64 / 96, mx = (u) => (u / 96 - .5) * MW, mz = (v) => (v
   for (let i = 0; i < 10; i++) pine(g, Math.cos(i * .63 + .3) * (6 + hash(i) * 2), Math.sin(i * .63 + .3) * (6 + hash(i) * 2) - 6, 1.1);
   const fire = holder(g, 0, 0, -3); for (let i = 0; i < 5; i++) { const l = BOX(fire, .12, .12, .9, 0x3a2412, 0, .06, 0); l.rotation.y = i * 1.26; }
   const fl = [CONE(fire, .32, .9, glow(0xff8a2a, 0xff5a10), 0, .5, 0, 5), CONE(fire, .2, .6, glow(0xffd060, 0xffa020), .1, .4, .05, 5), CONE(fire, .14, .5, glow(RED, 0xaa1a10), -.12, .35, -.05, 4)];
-  const FL = new THREE.PointLight(0xff8a3a, 2.2, 9); FL.position.set(0, 1, -3); g.add(FL);
+  const FL = new THREE.PointLight(0xff8a3a, 2.2, 9); FL.position.set(0, 1, -3); g.add(FL); const fh = halo(g, 0, .7, -3, 2.6, 0xff9a40);
   const ren = REN(); ren.position.set(-1.3, 0, -3.2); ren.rotation.y = Math.PI / 2 - .3; stack(ren); g.add(ren);
   const ed = EDRAN(); ed.position.set(1.3, 0, -3.0); ed.rotation.y = -Math.PI / 2 + .3; stack(ed); g.add(ed);
   const pile = holder(g, 0, 0, -1.9); for (let i = 0; i < 12; i++) { const c = CYL(pile, .09, .09, .03, gold(), (hash(i) - .5) * .4, .02 + (i % 4) * .03, (hash(i + 2) - .5) * .3, 8); }
   const l300 = sign(g, '300', 0xffffff, 0x14141c, .6, 0, 2.7, -5.2, 0, 3); const lf = sign(g, 'FALTAM 2.100', 0xffffff, RED, .3, 0, 2.05, -5.2, 0, 2);
-  s.upd = (t, u) => { FL.intensity = 2 + .5 * Math.sin(t * 11) + .3 * Math.sin(t * 27); fl.forEach((f, i) => { f.scale.y = 1 + .25 * Math.sin(t * (13 + i * 4) + i); }); l300.visible = t > 110.1; lf.visible = t > 111.5; ren.userData.head.rotation.x = .2; ed.userData.head.rotation.x = .2; };
+  s.upd = (t, u) => { FL.intensity = 2 + .5 * Math.sin(t * 11) + .3 * Math.sin(t * 27); fl.forEach((f, i) => { f.scale.y = 1 + .25 * Math.sin(t * (13 + i * 4) + i); }); fh.scale.setScalar(1 + .12 * Math.sin(t * 11)); l300.visible = t > 110.1; lf.visible = t > 111.5; ren.userData.head.rotation.x = .2; ed.userData.head.rotation.x = .2; };
   s.cam = (t, u) => ck(u, [[0, [0, 1.3, 2.4, 0, .9, -3]], [4.52, [0, 1.6, .6, 0, 1.0, -2.6]]]);
 }
 
@@ -456,6 +473,7 @@ const MW = 14, MH = MW * 64 / 96, mx = (u) => (u / 96 - .5) * MW, mz = (v) => (v
   const wolf = holder(h, 5, 3, -24); wolf.scale.setScalar(.9); wolf.rotation.y = Math.PI * 1.1;
   BOX(wolf, 1.8, .85, .7, 0xdfe6ee, 0, .75, 0); BOX(wolf, .7, .6, .6, 0xdfe6ee, 1.1, 1.1, 0);
   for (const z of [-.14, .14]) BOX(wolf, .08, .08, .06, basic({ color: RED, fog: false }), 1.43, 1.18, z);
+  halo(wolf, 1.5, 1.18, 0, 1.4, 0xff2010);
   const wl = new THREE.PointLight(0xff3a24, .8, 6); wl.position.set(4, 4.3, -23); h.add(wl);
   s2.upd = (t, u) => { const k = Math.min(u, 3.2); walk(ren, t, 4); walk(ed, t, 4.4); ren.position.z = -4 - k * .7; ed.position.z = -4.4 - k * .7; if (u > 3.2) { stand(ren, t, 0); stand(ed, t, 1); } };
   s2.cam = (t, u) => ck(u, [[0, [-2.4, .9, 1.2, 2, 2.2, -14]], [3.5, [0, 1.4, .4, 2, 2.2, -14]], [6, [.2, 1.5, .2, 2.5, 2.4, -14]]]);

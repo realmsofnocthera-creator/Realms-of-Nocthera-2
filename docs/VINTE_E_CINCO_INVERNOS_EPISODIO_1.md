@@ -123,7 +123,27 @@ As fontes ficam em `scripts/videos/vinte-e-cinco-invernos/ep1/`: `head.html`, `s
 `(tempo do vídeo + offset) x 1,01`, sem o mapeamento do piloto. As câmeras andam por chaves suaves. Os nomes na tela, o título e o
 cartão final também seguem o tempo da voz.
 
-## 5. Pendências para o Yuri
+## 5. Luz, sombra e movimento (v2, 21/12/2026)
+
+Pedido depois da primeira versão: luz e sombra melhores, e movimentos mais suaves e rápidos.
+
+- **Sombras projetadas.** O sol de cada plano projeta sombra, num mapa de 1024 px com o filtro PCF. A caixa da sombra segue o ponto
+  para onde a câmera olha.
+- **Mais contraste.** A luz do céu caiu para 55% e o sol subiu para 1,9 vez. Uma luz de contorno, na cor do céu, vem do lado oposto
+  e recorta as silhuetas.
+- **Brilhos.** Lanternas, velas, fogueiras, brasas, a fenda vermelha e os olhos do lobo ganharam um brilho aditivo virado para a
+  câmera. A janela do Edran velho tem um feixe de luz.
+- **Vinheta.** As bordas do quadro escurecem de leve.
+- **Câmera sem trancos.** As chaves agora formam uma spline de Hermite: a câmera passa por elas sem parar. Antes ela freava e
+  arrancava a cada chave. Só para onde há duas chaves iguais, de propósito. O trecho PS2 usa a mesma curva.
+- **Personagens mais vivos.**
+  - No passo: pernas e braços em contrafase, quadril e ombros girando, corpo e cabeça subindo a cada passada, cadência 15% mais
+    rápida.
+  - Parados: respiram, trocam o peso de perna e passeiam o olhar.
+- **Medida.** Nos primeiros 112 s, os quadros quase parados caíram de 63 para 35. Os que restam são pausas de propósito ou cenas
+  estáticas, como o mapa.
+
+## 6. Pendências para o Yuri
 
 1. **Aprovar as propostas novas:** a Costa das Brumas; a Garça Branca; "a palavra vale mais que ouro"; Setsu chegar duas semanas
    depois; os 300 em 12 dias; a origem da Yukimori (o senhor que morreu protegendo a família de Ren); o lobo ter matado 14 cabeças

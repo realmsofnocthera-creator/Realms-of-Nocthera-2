@@ -27,6 +27,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="1080" data-height="1920">
 <canvas id="c" width="360" height="640"></canvas>
+<div id="vig" style="position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)"></div>
 <div class="cap" id="cap"></div>
 <div id="title"><div class="a">vinte e cinco<br>invernos</div><div class="r"></div><div class="b">episódio 1 · a dívida</div></div>
 <div id="name"><div class="a"></div><div class="b"></div></div>
@@ -47,6 +48,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false });
 renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;      // sombras projetadas pelo sol de cada plano
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x000000, 8, 30);
 const camera = new THREE.PerspectiveCamera(58, RW / RH, 0.08, 120);
@@ -231,16 +233,32 @@ function person(o) {
   }
   if (o.bow) { const b = holder(g, .1, 1.2 * k, -.22); BOX(b, .04, 1.1, .04, 0x5a3a1c, 0, 0, 0); BOX(b, .04, .4, .04, 0x5a3a1c, 0, .52, .1).rotation.x = .5; BOX(b, .04, .4, .04, 0x5a3a1c, 0, -.52, .1).rotation.x = -.5; BOX(b, .012, 1.3, .012, 0xe6e0d0, 0, 0, .18);
     const q = holder(g, -.14, 1.18 * k, -.22); q.rotation.z = .3; BOX(q, .14, .5, .12, 0x4a2e18, 0, 0, 0); for (let i = 0; i < 3; i++) BOX(q, .02, .2, .02, 0xd8d0c0, -.03 + i * .03, .32, 0); }
-  g.userData = { legL, legR, armL, armR, head, torso };
+  g.userData = { legL, legR, armL, armR, head, torso, ty: 1.12 * k, hy: 1.58 * k };
   return g;
 }
 
-function walk(p, t, sp = 5) {
+function walkOld(p, t, sp = 5) {
   const u = p.userData, s = Math.sin(t * sp) * .55;
   u.legL.rotation.x = s; u.legR.rotation.x = -s; u.armL.rotation.x = -s * .7; u.armR.rotation.x = s * .7;
   u.torso.position.y = 1.12 + Math.abs(Math.cos(t * sp)) * .03;
 }
-function stand(p, t, ph = 0) { const u = p.userData; u.legL.rotation.x = u.legR.rotation.x = 0; u.armL.rotation.x = u.armR.rotation.x = .04 * Math.sin(t * 1.3 + ph); u.head.rotation.y = .05 * Math.sin(t * .8 + ph); }
+// passo: pernas e braços em contrafase, quadril e ombros girando, corpo e cabeça subindo a cada passada
+function walk(p, t, sp = 5) {
+  const u = p.userData, ph = t * sp * 1.15, s = Math.sin(ph), c = Math.abs(Math.cos(ph));
+  u.legL.rotation.x = .62 * s; u.legR.rotation.x = -.62 * s; u.armL.rotation.x = -.7 * s; u.armR.rotation.x = .7 * s;
+  u.armL.rotation.z = -.07; u.armR.rotation.z = .07;
+  u.torso.position.y = u.ty + c * .05; u.torso.rotation.set(.07, .14 * s, .03 * Math.sin(ph * 2)); u.torso.scale.y = 1;
+  u.head.position.y = u.hy + c * .05; u.head.rotation.set(.05 + .03 * Math.sin(ph * 2), -.1 * s, 0);
+}
+// parado: respiração, peso trocando de perna, braços soltos e olhar que passeia
+function stand(p, t, ph = 0) {
+  const u = p.userData, b = Math.sin(t * 1.7 + ph), w = Math.sin(t * .6 + ph);
+  u.legL.rotation.x = u.legR.rotation.x = 0;
+  u.armL.rotation.x = .06 * b; u.armR.rotation.x = -.05 * b; u.armL.rotation.z = -.05 - .025 * b; u.armR.rotation.z = .05 + .025 * b;
+  u.torso.scale.y = 1 + .014 * b; u.torso.rotation.set(.015 * b, .05 * w, .025 * w);
+  u.head.rotation.set(.04 * Math.sin(t * .9 + ph), .16 * Math.sin(t * .5 + ph) + .05 * Math.sin(t * 1.9 + ph), .02 * w);
+}
+function standOld(p, t, ph = 0) { const u = p.userData; u.legL.rotation.x = u.legR.rotation.x = 0; u.armL.rotation.x = u.armR.rotation.x = .04 * Math.sin(t * 1.3 + ph); u.head.rotation.y = .05 * Math.sin(t * .8 + ph); }
 const REN = () => person({ who: 'ren', sash: 0x1b1b24, hat: 'straw', sword: true });
 const EDRAN = () => person({ who: 'edran', hat: 'hood', bow: true });
 

@@ -12,8 +12,17 @@ function rainAt(T0, cp) {
   drops.instanceMatrix.needsUpdate = true;
 }
 
-const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1), sun = new THREE.DirectionalLight(0xffffff, 1);
-scene.add(hemi, sun, sun.target);
+// luz: céu baixo (preenche as sombras), sol forte com sombra e uma luz de contorno do lado oposto
+const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1), sun = new THREE.DirectionalLight(0xffffff, 1), rim = new THREE.DirectionalLight(0xffffff, .5);
+scene.add(hemi, sun, sun.target, rim, rim.target);
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+const SC = sun.shadow.camera; SC.near = .5; SC.far = 80;
+scene.traverse((o) => {
+  if (!o.isMesh || o.isInstancedMesh || o.userData.halo) return;
+  const m = Array.isArray(o.material) ? o.material[0] : o.material;
+  const lit = !m.isMeshBasicMaterial; o.receiveShadow = lit; o.castShadow = lit && !m.transparent;
+});
+const _d = new THREE.Vector3(), _look = new THREE.Vector3();
 
 // ---------------------------------------------------------------- legendas, título, nomes e cartão final (tempo da voz original)
 const CARDS = SPEC.cards || [];
@@ -30,11 +39,16 @@ function renderAt(tl) {
   cur.upd && cur.upd(t, uu);
   const bg = cur.bgc != null ? cur.bgc : cur.bg, fg = cur.fogc || cur.fog;
   scene.background = new THREE.Color(bg); scene.fog.color.set(bg); scene.fog.near = fg[0]; scene.fog.far = fg[1];
-  hemi.color.set(cur.hemi[0]); hemi.groundColor.set(cur.hemi[1]); hemi.intensity = cur.hint != null ? cur.hint : cur.hemi[2];
-  sun.color.set(cur.dir[0]); sun.intensity = cur.dir[1]; sun.position.set(...cur.dir[2]);
+  hemi.color.set(cur.hemi[0]); hemi.groundColor.set(cur.hemi[1]); hemi.intensity = .55 * (cur.hint != null ? cur.hint : cur.hemi[2]);
   const c = cur.cam(t, uu); camera.position.set(c[0] + .03 * Math.sin(t * .9), c[1] + .02 * Math.sin(t * 1.3), c[2]); camera.lookAt(c[3], c[4], c[5]);
+  // o sol acompanha o ponto para onde a câmera olha, e a caixa da sombra cobre a ação
+  _look.set(c[3], 0, c[5]); _d.set(...cur.dir[2]).normalize();
+  sun.color.set(cur.dir[0]); sun.intensity = 1.9 * cur.dir[1]; sun.target.position.copy(_look); sun.position.copy(_look).addScaledVector(_d, 30);
+  const S = cur.shs || 9; SC.left = -S; SC.right = S; SC.top = S; SC.bottom = -S; SC.updateProjectionMatrix();
+  rim.color.set(cur.hemi[0]); rim.intensity = .6 * cur.hemi[2]; rim.target.position.copy(_look); rim.position.copy(_look).add(_d.set(-cur.dir[2][0], cur.dir[2][1] * .6, -cur.dir[2][2]).normalize().multiplyScalar(20));
   if (SPEC.dbg) { camera.position.set(...SPEC.dbg.slice(0, 3)); camera.lookAt(...SPEC.dbg.slice(3)); }
   camera.updateMatrixWorld();
+  for (const h of HALOS) h.quaternion.copy(camera.quaternion);
   flakes.visible = !!cur.snow; if (cur.snow) snowAt(t, camera.position);
   drops.visible = !!cur.rain; if (cur.rain) rainAt(t, camera.position);
   renderer.render(scene, camera);
