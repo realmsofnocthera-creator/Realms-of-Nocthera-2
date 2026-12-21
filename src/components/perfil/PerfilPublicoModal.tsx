@@ -301,7 +301,7 @@ export function PerfilPublicoModal({
           {/* Nome e Raça/Classe na parte de baixo da faixa roxa, sobre o filete dourado */}
           <div className="relative z-20 w-full pb-5 sm:pb-7 pt-2 px-3 text-center">
             <h2 className="font-cinzel font-extrabold text-sm sm:text-xl md:text-2xl tracking-wide text-[#F7E396] [text-shadow:0_2px_0_#1A120B,0_0_6px_rgba(0,0,0,0.9)] truncate">
-              {viewedProfile.nome}
+              <span translate="no">{viewedProfile.nome}</span>
             </h2>
             <p className="font-cinzel font-bold text-[8px] sm:text-[10px] tracking-[0.14em] uppercase text-[#E2D6B6] [text-shadow:0_1px_0_#1A120B] truncate">
               {viewedProfile.raca} · {viewedProfile.classe}
@@ -423,7 +423,7 @@ export function PerfilPublicoModal({
 
               <div className={`min-w-0 space-y-1 ${viewedProfile.molduraId ? 'flex flex-col items-center' : 'flex-1'}`}>
                 <h3 className="font-cinzel font-extrabold text-sm sm:text-lg text-[#231A12] truncate leading-tight">
-                  {viewedProfile.nome}
+                  <span translate="no">{viewedProfile.nome}</span>
                 </h3>
 
                 {/* A faixa do título escolhido (arte do Yuri), logo abaixo do nome */}
@@ -477,7 +477,7 @@ export function PerfilPublicoModal({
                 <div className="flex items-center gap-1 mt-0.5 text-[#5C4D3C]">
                   <Shield className="w-3.5 h-3.5 text-[#6E5D4F] shrink-0" />
                   <span className={`text-[10px] sm:text-xs font-semibold truncate ${viewedProfile.guilda ? '' : 'italic'}`}>
-                    {viewedProfile.guilda ?? 'Sem guilda'}
+                    {viewedProfile.guilda ? <span translate="no">{viewedProfile.guilda}</span> : 'Sem guilda'}
                   </span>
                 </div>
               </div>
@@ -553,7 +553,7 @@ export function PerfilPublicoModal({
               ) : (
                 <p className="text-[10px] sm:text-xs text-[#5C4D3C] leading-snug break-words min-h-[26px]">
                   {viewedProfile.sobre ? (
-                    viewedProfile.sobre
+                    <span translate="no">{viewedProfile.sobre}</span>
                   ) : (
                     <span className="italic text-[#8A7966]">Nenhuma descrição...</span>
                   )}

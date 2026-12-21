@@ -76,7 +76,7 @@ function Podio({ entradas, unidade }: { entradas: EntradaDoRanking[]; unidade: r
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={MEDALHAS_DO_PODIO[i]} alt="" aria-hidden="true" draggable={false} className="absolute object-contain" style={{ left: `${l.x}%`, top: `${l.medalha}%`, width: '8cqw', height: '8cqw', transform: 'translate(-50%, -50%)', ...pixel }} />
               <p className="absolute text-center font-cinzel font-extrabold leading-none text-[#F5F3E0]" style={{ left: `${l.x}%`, top: `${l.nome}%`, width: `${l.larguraTexto}cqw`, transform: 'translate(-50%, -50%)', fontSize: '2.3cqw', textShadow: CONTORNO }}>
-                <span className="block truncate">{e ? e.nome : 'Vago'}</span>
+                <span className="block truncate">{e ? <span translate="no">{e.nome}</span> : 'Vago'}</span>
               </p>
               {e && (
                 <p className="absolute text-center font-[family-name:var(--font-silk)] font-bold leading-none text-[#FFF3C4] tabular-nums" style={{ left: `${l.x}%`, top: `${l.valor}%`, width: `${l.larguraTexto}cqw`, transform: 'translate(-50%, -50%)', fontSize: '2.9cqw', textShadow: CONTORNO }}>
@@ -100,7 +100,7 @@ function Linha({ posicao, avatarId, classeId, nome, subtitulo, valor, unidade, i
       </span>
       <span className="flex items-center py-[1cqw]"><QuadroDoAvatar avatarId={avatarId} classeId={classeId} nome={nome} tamanho={11} /></span>
       <span className="flex-1 min-w-0 flex flex-col justify-center leading-tight">
-        <span className="font-cinzel font-extrabold text-[3.1cqw] text-[#F5F3E0] truncate" style={{ textShadow: CONTORNO }}>{nome}</span>
+        <span className="font-cinzel font-extrabold text-[3.1cqw] text-[#F5F3E0] truncate" translate="no" style={{ textShadow: CONTORNO }}>{nome}</span>
         <span className={`${TEXTO_PIXEL} text-[1.9cqw] text-[#9CC4E0] truncate`}>{subtitulo}</span>
       </span>
       <span className="flex items-center pr-[1.6cqw]">

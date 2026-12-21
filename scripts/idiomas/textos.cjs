@@ -12,7 +12,7 @@ const SRC = path.join(RAIZ, 'src');
 const FORA = /__tests__|^test\/|^idiomas\/|previa|\/mestre\/|mestre\w*\.ts|Mestre\w*\.ts|rules\/(tileset|verificarMapa|objetosDoMapa|mapa)\.ts|editor|Editor|^app\/mestre|Tela\.test|^server\/persistencia|Simulacao|^content\/(identificacao|termos|privacidade|reembolso)/;
 /** Os catálogos: nomes e descrições de itens, monstros, habilidades. O resto das regras vai com a interface. */
 const CATALOGOS = /^rules\/(habilidades|armasCatalogo|armadurasCatalogo|arvore|loreColecionaveis|emblemas|materiais|classes|races|conquistas|subclasse|bonusDeConjunto|cartas|almas|monster|monstros|equipamentosDos|gemas|afixos|skills|habilidade|runas|statusEffects|elementos|avatars|titulos|bestiario|missoes|maestrias|dragoes|cosmeticos|lojaPaga|raridade|colecion)/;
-const areaDe = (f) => (/historia/i.test(f) ? 'historia' : CATALOGOS.test(f) ? 'catalogos' : 'interface');
+const areaDe = (f) => (/historia/i.test(f) && !/landing/.test(f) ? 'historia' : CATALOGOS.test(f) ? 'catalogos' : 'interface');
 
 /** Atributos e propriedades que nunca são texto para o jogador. */
 const NAO_TEXTO = new Set(['className', 'style', 'src', 'href', 'key', 'id', 'd', 'viewBox', 'fill', 'stroke', 'type', 'role', 'transform', 'background', 'backgroundImage', 'border', 'boxShadow', 'textShadow', 'filter', 'animation', 'fontFamily', 'transition', 'padding', 'margin', 'gridTemplateColumns', 'aspectRatio', 'clipPath', 'maskImage', 'mask', 'cor', 'sombra', 'autoComplete', 'autoCapitalize', 'inputMode', 'data-tutorial', 'preload', 'sizes', 'evento', 'codigo', 'conteudoSecreto', 'allow']);
@@ -20,11 +20,13 @@ const juntar = (s) => s.replace(/\s+/g, ' ').trim();
 const LETRAS = /\p{L}{2}/u;
 
 function ehTexto(s) {
-  if (!LETRAS.test(s.replace(/\{\w+\}/g, ''))) return false;
+  if (/^\S+@\S+$/.test(s)) return false;
+  if (!LETRAS.test(s.replace(/\{[\w:]+\}/g, ''))) return false;
   if (/^(@\/|\.{1,2}\/|https?:|\/|#[0-9a-f]|data:|url\(|--|var\()/i.test(s)) return false;
   if (/(rgba?\(|gradient\(|calc\(|cubic-bezier|@keyframes|px;|solid #|drop-shadow|translate\(|\bcqw\b|\binset-|flex-|items-center|text-\[|bg-\[|text-shadow|\(\?|\\d|\.webp|\.png|\.mp3|\.ogg|\.mp4)/.test(s)) return false;
   if (/cqw|#[0-9A-Fa-f]{6}|hue-rotate|brightness\(|prefers-reduced|mailto:|^\?|^&\w+=|^[a-z]+:\{|^use client$/.test(s)) return false;
   if (/^[a-z]+(-[\w{}]+)+$|^[a-z-]+\{\d\}(-?\{\d\})*(px|h)?$/.test(s)) return false;
+  if (/^[A-Z][a-z]+(-[A-Za-z][a-z]+)?(\.{1,3}|[:!?…])?$/.test(s)) return true; // "Objetivo:", "Forjando...", "Quebra-Gelo"
   if (/[À-ÿ]/.test(s)) return !/^[\p{L}\d-]+-[\p{L}\d-]+$/u.test(s) || /^\p{Lu}/u.test(s);
   if (/^[\w./:-]+$/.test(s)) return /^[A-Z][a-z]+$/.test(s); // id, rota, constante; "Voltar" passa
   if (/^[a-z0-9 :\/.\[\]%-]+$/.test(s)) return / /.test(s) && !/(^| )[a-z]+(-[a-z0-9]+)+( |$)/.test(s) && !/[:\[\]]/.test(s);
@@ -35,10 +37,22 @@ function textosDoArquivo(arquivo, conteudo) {
   const achados = new Set();
   const fonte = ts.createSourceFile(arquivo, conteudo, ts.ScriptTarget.Latest, true, arquivo.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const juntarTexto = (s) => { const k = juntar(s); if (k && ehTexto(k)) achados.add(k); };
+  // dentro da tela tudo é texto, até "de" e "faltam" entre dois valores
+  const juntarFrase = (s) => { const k = juntar(s); if (LETRAS.test(k.replace(/\{\d+\}/g, '')) && !/[<>;#@]|https?:/.test(k)) achados.add(k); };
   const semLacunaDeNome = (n) => {
     let i = 0;
     return n.head.text + n.templateSpans.map((x) => `{${i++}}${x.literal.text}`).join('');
   };
+  /** "dia" em `${n === 1 ? 'dia' : 'dias'}`: a palavra solta que entra numa frase montada. */
+  function entraNumaFrase(n) {
+    if (!/^[\p{L} -]{2,}$/u.test(n.text)) return false;
+    let x = n.parent;
+    let escolha = false;
+    while (x && (ts.isConditionalExpression(x) || ts.isParenthesizedExpression(x) || (ts.isBinaryExpression(x) && [ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarBarToken].includes(x.operatorToken.kind)))) { escolha = true; x = x.parent; }
+    if (!escolha || !(ts.isTemplateSpan(x) || (ts.isJsxExpression(x) && !ts.isJsxAttribute(x.parent)))) return false;
+    for (let a = x; a && !ts.isStatement(a); a = a.parent) if ((ts.isJsxAttribute(a) || ts.isPropertyAssignment(a)) && NAO_TEXTO.has(a.name.getText().replace(/['"]/g, ''))) return false;
+    return !/^[a-z]+(-[a-z0-9]+)+$/.test(n.text);
+  }
   function ignorar(n) {
     const p = n.parent;
     if (!p) return false;
@@ -57,7 +71,7 @@ function textosDoArquivo(arquivo, conteudo) {
       // "Nível {n} de {m}": textos e valores vizinhos são uma frase só na tela
       let frase = '';
       let i = 0;
-      const fechar = () => { juntarTexto(frase); frase = ''; i = 0; };
+      const fechar = () => { juntarFrase(frase); frase = ''; i = 0; };
       const temJsx = (x) => { let r = false; const v = (y) => { if (ts.isJsxElement(y) || ts.isJsxSelfClosingElement(y) || ts.isJsxFragment(y)) r = true; else ts.forEachChild(y, v); }; v(x); return r; };
       for (const f of n.children) {
         if (ts.isJsxText(f)) frase += f.text.replace(/\s*\n\s*/g, (q, o) => (o === 0 || o + q.length === f.text.length ? '' : ' ')).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&apos;/g, "'").replace(/&nbsp;/g, ' ');
@@ -68,6 +82,9 @@ function textosDoArquivo(arquivo, conteudo) {
       }
       fechar();
     }
+    if (ts.isStringLiteral(n) && entraNumaFrase(n)) achados.add(juntar(n.text));
+    // os arquivos de textos (`rules/textos*.ts`) só têm textos: vale até a palavra solta em minúscula
+    if (ts.isStringLiteral(n) && /textos\w*\.ts$/.test(arquivo) && ts.isPropertyAssignment(n.parent) && n.parent.initializer === n && /^[\p{L} ]{2,}$/u.test(n.text) && !NAO_TEXTO.has(n.parent.name.getText())) achados.add(juntar(n.text));
     if (!ignorar(n)) {
       if (ts.isStringLiteral(n) || n.kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral) juntarTexto(n.text);
       else if (ts.isTemplateExpression(n)) juntarTexto(semLacunaDeNome(n));

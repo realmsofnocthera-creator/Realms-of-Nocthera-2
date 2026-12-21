@@ -8,13 +8,17 @@ export type Dicionario = Readonly<Record<string, string>>;
 export interface Tradutor {
   /** O texto traduzido; o próprio texto quando não há tradução. */
   traduzir(texto: string): string;
-  /** Existe tradução para o texto inteiro (ou para todas as partes dele)? */
+  /** Existe tradução para o texto, mesmo que um pedaço dele (um nome de jogador, por exemplo) fique como está? */
   conhece(texto: string): boolean;
+  /** Tudo no texto tem tradução? Quando é falso, algum pedaço continua em português: a auditoria mostra esses textos. */
+  completo(texto: string): boolean;
 }
 
 interface Padrao {
   ancora: string;
   peso: number;
+  /** Quase só lacunas: ver PADRAO_FRACO. */
+  fraco: boolean;
   regex: RegExp;
   /** A mesma frase toda em maiúsculas (botões e títulos em caixa alta). */
   ancoraAlta: string;
@@ -35,6 +39,16 @@ const normalizar = (s: string) => juntarEspacos(s.replace(/\u2060/g, '').replace
 /** Devolve as aspas curvas ao texto traduzido quando o original as tinha. */
 const curvar = (s: string) => s.replace(/(^|[\s(\[—–])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[—–“])'/g, '$1‘').replace(/'/g, '’');
 const temLetra = (s: string) => /\p{L}/u.test(s);
+/** Uma letra sozinha não é palavra: "10,7K", "R$ 1.000", "4º" e "2x" são números. */
+const temPalavra = (s: string) => /\p{L}{2}/u.test(s);
+/** Menos letras fixas que isto ("{0} de {1}") e o padrão só vale quando todos os valores têm tradução: senão sairia "Fragmento of Roots". */
+const PADRAO_FRACO = 6;
+
+interface Achado {
+  texto: string;
+  /** Falso quando algum valor ou parte ficou em português. */
+  inteiro: boolean;
+}
 
 /** 1 vira "1st", 22 vira "22nd". */
 function ordinal(n: string): string {
@@ -69,13 +83,14 @@ function criarPadrao(chave: string, saida: string): Padrao | null {
   }
   const resto = chave.slice(fim);
   return {
-    ancora, ancoraAlta: ancora.toUpperCase(), peso: literal.length, nomes, ordinais, saida,
+    ancora, ancoraAlta: ancora.toUpperCase(), peso: literal.length, fraco: literal.replace(/[^\p{L}]/gu, '').length < PADRAO_FRACO, nomes, ordinais, saida,
     regex: new RegExp(`${regex}${escapar(resto)}$`), regexAlta: new RegExp(`${alta}${escapar(resto.toUpperCase())}$`),
   };
 }
 
 /** Os separadores que o jogo usa para juntar textos prontos; cada parte é traduzida sozinha. */
-const SEPARADORES = [/( · )/, /((?<=[.!?…])\s+(?=\p{Lu}|\())/u, /( \| )/, /( — )/, /(: )/, /(; )/, /(, )/, /( \+ )/, /(\s?\/\s?)/, /( \()/];
+const FRASES = /((?<=[.!?…])\s+(?=\p{Lu}|\())/u;
+const SEPARADORES = [/( · )/, FRASES, /( \| )/, /( — )/, /(: )/, /(; )/, /(, )/, /( \+ )/, /(\s?\/\s?)/, /( \()/];
 
 export function criarTradutor(dicionario: Dicionario): Tradutor {
   const exatos = new Map<string, string>();
@@ -93,60 +108,129 @@ export function criarTradutor(dicionario: Dicionario): Tradutor {
   // o padrão mais específico (mais texto fixo) ganha
   padroes.sort((a, b) => b.peso - a.peso);
 
-  const cache = new Map<string, string | null>();
+  const cache = new Map<string, Achado | null>();
 
-  function porPadrao(s: string, nivel: number, alta: boolean): string | null {
+  /** As palavras com maiúscula que já aparecem nos textos em inglês: um nome próprio ("Seraphyel", "Eldervar") não precisa de tradução. */
+  const nomesProprios = new Set(Object.values(dicionario).flatMap((v) => v.match(/\p{Lu}[\p{L}'-]*/gu) ?? []));
+  const ehNome = (s: string) => (s.match(/[\p{L}'-]{2,}/gu) ?? []).every((p) => nomesProprios.has(p) || /^[IVX]+$/.test(p));
+
+  /** Um valor ou uma parte: traduzido, ou como está (com os números no formato inglês). */
+  function pedaco(s: string, nivel: number): Achado {
+    return buscar(s, nivel + 1) ?? { texto: temPalavra(s) ? s : numerosEmIngles(s), inteiro: ehNome(s) };
+  }
+
+  /** Várias frases: junta de novo as que formam um texto só no dicionário (os textos do jogo costumam ter duas ou três frases). */
+  function porFrases(s: string, nivel: number): Achado | null {
+    const partes = s.split(FRASES);
+    if (partes.length < 3) return null;
+    let saida = '';
+    let inteiro = true;
+    let achou = false;
+    for (let i = 0; i < partes.length; ) {
+      let fim = partes.length;
+      let a: Achado | null = null;
+      // o trecho inteiro já falhou: começa pelo maior que é menor que ele
+      if (i === 0) fim -= 2;
+      for (; fim > i + 1; fim -= 2) {
+        a = direto(normalizar(partes.slice(i, fim).join('')), nivel);
+        if (a?.inteiro) break;
+        a = null;
+      }
+      if (!a) { fim = i + 1; a = pedaco(partes[i], nivel); }
+      if (a.texto !== partes[i]) achou = true;
+      if (!a.inteiro) inteiro = false;
+      saida += a.texto + (partes[fim] ?? '');
+      i = fim + 1;
+    }
+    return achou || inteiro ? { texto: saida, inteiro } : null;
+  }
+
+  /** O primeiro padrão que traduz tudo; na falta dele, o mais específico que não seja fraco. */
+  function porPadrao(s: string, nivel: number, alta: boolean): Achado | null {
+    let parcial: Achado | null = null;
     for (const p of padroes) {
       if (!s.includes(alta ? p.ancoraAlta : p.ancora)) continue;
       const m = (alta ? p.regexAlta : p.regex).exec(s);
       if (!m) continue;
       const valores = new Map<string, string>();
+      let inteiro = true;
       p.nomes.forEach((n, i) => {
         const v = m[i + 1];
-        valores.set(n, p.ordinais.has(n) && /^\d+$/.test(v) ? ordinal(v) : buscar(v, nivel + 1) ?? numerosEmIngles(v));
+        const achado = p.ordinais.has(n) && /^\d+$/.test(v) ? { texto: ordinal(v), inteiro: true } : pedaco(v, nivel);
+        valores.set(n, achado.texto);
+        if (!achado.inteiro) inteiro = false;
       });
+      if (!inteiro && (p.fraco || parcial)) continue;
       const saida = p.saida.replace(LACUNA, (t, n: string) => valores.get(n) ?? t);
-      return alta ? saida.toUpperCase() : saida;
+      const r = { texto: alta ? saida.toUpperCase() : saida, inteiro };
+      if (inteiro) return r;
+      parcial = r;
     }
-    return null;
+    return parcial;
   }
 
-  function porPartes(s: string, nivel: number): string | null {
+  function porPartes(s: string, nivel: number): Achado | null {
+    let parcial: Achado | null = null;
     for (const sep of SEPARADORES) {
       const partes = s.split(sep);
       if (partes.length < 3) continue;
+      if (sep === FRASES) {
+        const a = porFrases(s, nivel);
+        if (a?.inteiro) return a;
+        parcial ??= a;
+        continue;
+      }
       let achou = false;
+      let inteiro = true;
       const saida = partes.map((parte, i) => {
-        if (i % 2 === 1 || !temLetra(parte)) return i % 2 === 1 ? parte : numerosEmIngles(parte);
-        const t = buscar(parte, nivel + 1);
-        if (t !== null) achou = true;
-        return t ?? parte;
+        if (i % 2 === 1) return parte;
+        const a = pedaco(parte, nivel);
+        if (temPalavra(parte) && a.texto !== parte) achou = true;
+        if (!a.inteiro) inteiro = false;
+        return a.texto;
       });
-      if (achou) return saida.join('');
+      if (inteiro) return { texto: saida.join(''), inteiro };
+      if (achou) parcial ??= { texto: saida.join(''), inteiro };
+    }
+    // "Mordida Voraz III": o numeral romano fica
+    const romano = /^(.+) ([IVX]+)$/.exec(s);
+    if (romano) {
+      const a = buscar(romano[1], nivel + 1);
+      if (a?.inteiro) return { texto: `${a.texto} ${romano[2]}`, inteiro: true };
     }
     // "+12% Dano final", "3x Pele", "Dano final +5%", "Nome!": o miolo com letras é traduzido e o resto fica
-    const m = /^([^\p{L}]*)(\p{L}[\s\S]*?)([^\p{L}]*)$/u.exec(s);
-    if (m && (m[1] || m[3])) {
-      const t = buscar(m[2], nivel + 1);
-      if (t !== null) return numerosEmIngles(m[1]) + t + numerosEmIngles(m[3]);
+    const m = /^([^\p{L}]*)(\p{L}[\s\S]*?)([^\p{L}]*)$/u.exec(s) ?? null;
+    const x = m && !m[1] && !m[3] ? null : m;
+    if (x) {
+      const a = buscar(x[2], nivel + 1);
+      if (a) return a.inteiro || !parcial ? { texto: numerosEmIngles(x[1]) + a.texto + numerosEmIngles(x[3]), inteiro: a.inteiro } : parcial;
     }
-    return null;
+    return parcial;
   }
 
-  function calcular(s: string, nivel: number): string | null {
+  /** O texto inteiro no dicionário: igual ou por um padrão. */
+  function direto(s: string, nivel: number): Achado | null {
     const exato = exatos.get(s);
-    if (exato !== undefined) return exato;
+    if (exato !== undefined) return { texto: exato, inteiro: true };
     const alta = s.length > 1 && s === s.toUpperCase();
     if (alta) {
       const m = maiusculos.get(s);
-      if (m !== undefined) return m.toUpperCase();
+      if (m !== undefined) return { texto: m.toUpperCase(), inteiro: true };
     }
     if (nivel > 5) return null;
-    return porPadrao(s, nivel, false) ?? (alta ? porPadrao(s, nivel, true) : null) ?? porPartes(s, nivel);
+    const a = porPadrao(s, nivel, false);
+    return a?.inteiro || !alta ? a : (porPadrao(s, nivel, true) ?? a);
+  }
+
+  function calcular(s: string, nivel: number): Achado | null {
+    const a = direto(s, nivel);
+    if (a?.inteiro || nivel > 5) return a;
+    const b = porPartes(s, nivel);
+    return b?.inteiro ? b : (a ?? b);
   }
 
   /** null = sem tradução. */
-  function buscar(texto: string, nivel: number): string | null {
+  function buscar(texto: string, nivel: number): Achado | null {
     const s = normalizar(texto);
     if (!s || !temLetra(s)) return null;
     let r = cache.get(s);
@@ -158,11 +242,12 @@ export function criarTradutor(dicionario: Dicionario): Tradutor {
     if (r === null) return null;
     const antes = /^\s*/.exec(texto)![0];
     const depois = /\s*$/.exec(texto)![0];
-    return antes + (/[“”‘’\u2060]/.test(texto) ? curvar(r) : r) + depois;
+    return { texto: antes + (/[“”‘’\u2060]/.test(texto) ? curvar(r.texto) : r.texto) + depois, inteiro: r.inteiro };
   }
 
   return {
-    traduzir: (texto) => buscar(texto, 0) ?? (temLetra(texto) ? texto : numerosEmIngles(texto)),
-    conhece: (texto) => !temLetra(texto) || buscar(texto, 0) !== null,
+    traduzir: (texto) => pedaco(texto, -1).texto,
+    conhece: (texto) => !temPalavra(texto) || buscar(texto, 0) !== null,
+    completo: (texto) => pedaco(texto, -1).inteiro,
   };
 }

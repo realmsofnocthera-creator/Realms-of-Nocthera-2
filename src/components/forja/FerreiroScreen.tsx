@@ -1,5 +1,6 @@
 'use client';
 
+import { traduzir } from '@/idiomas/traduzir';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Gem, Shield, Swords } from 'lucide-react';
@@ -72,7 +73,8 @@ export function FerreiroScreen({ character }: { character: CharacterDocument }) 
     };
   }, [character.nome]);
 
-  const linha = fala ? fala.linhas[fala.indice] : '';
+  // traduz antes de cortar em letras: a tradução automática da tela só conhece a frase inteira
+  const linha = fala ? traduzir(fala.linhas[fala.indice]) : '';
 
   // Máquina de escrever: uma letra por vez (com movimento reduzido, a fala aparece inteira)
   useEffect(() => {
@@ -173,7 +175,7 @@ export function FerreiroScreen({ character }: { character: CharacterDocument }) 
         <div role="dialog" aria-label={`${NOME_DO_FERREIRO} fala`} className="absolute inset-x-3 bottom-4 z-30 mx-auto max-w-[480px]">
           <button type="button" onClick={tocarNaCaixa} aria-label="Avançar a conversa" className="caixa-pixel relative block w-full text-left px-3.5 pt-5 pb-3 cursor-pointer">
             <span className="absolute -top-2.5 left-3 bg-[#ED8A0C] px-2 py-1 font-[family-name:var(--font-pixel)] text-[8px] leading-none text-[#1A120B] shadow-[0_0_0_2px_#1A120B]">{NOME_DO_FERREIRO.toUpperCase()}</span>
-            <span className={`block min-h-[2.8em] font-cinzel font-bold text-[14px] leading-snug text-[#F5E3B3] ${SOMBRA}`}>
+            <span translate="no" className={`block min-h-[2.8em] font-cinzel font-bold text-[14px] leading-snug text-[#F5E3B3] ${SOMBRA}`}>
               {linha.slice(0, digitadas)}
               <span aria-hidden="true" className="opacity-0">{linha.slice(digitadas)}</span>
             </span>

@@ -375,7 +375,7 @@ export function PocoScreen({ character, onCharacterChange, tokenFresco, estadoIn
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={PODIO_DO_POCO} alt="" aria-hidden="true" className="w-[56cqw] mx-auto block" style={pixel} />
                   <div className={`${TEXTO_PIXEL} grid grid-cols-3 gap-[1cqw] text-center text-[2cqw] text-[#F5F3E0] mt-[0.6cqw]`}>
-                    {[2, 1, 3].map((p) => <span key={p} className="truncate">{tela.ranking.find((e) => e.posicao === p)?.nome ?? '—'}</span>)}
+                    {[2, 1, 3].map((p) => <span key={p} translate="no" className="truncate">{tela.ranking.find((e) => e.posicao === p)?.nome ?? '—'}</span>)}
                   </div>
                 </div>
                 <ol className="flex flex-col gap-[0.6cqw]">

@@ -173,7 +173,7 @@ export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
         {/* Placa em pixel acoplada à direita da moldura: nome, nível e barra de XP em blocos */}
         <div className="caixa-pixel relative -ml-3 sm:-ml-4 pl-4 sm:pl-6 pr-2 sm:pr-4 py-1.5 sm:py-2 min-w-[84px] max-w-[110px] sm:min-w-[176px] sm:max-w-[230px]">
           <div className="flex items-center gap-1 min-w-0">
-            <h1 className="font-[family-name:var(--font-silk)] text-[12px] sm:text-[15px] font-bold truncate leading-none text-[#F5F3E0] [text-shadow:1px_1px_0_#1A120B]">
+            <h1 translate="no" className="font-[family-name:var(--font-silk)] text-[12px] sm:text-[15px] font-bold truncate leading-none text-[#F5F3E0] [text-shadow:1px_1px_0_#1A120B]">
               {personagem.nome}
             </h1>
             {/* Emblema do VIP 7 em diante (arte do Yuri, 16 px) */}

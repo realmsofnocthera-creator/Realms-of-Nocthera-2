@@ -241,7 +241,7 @@ export function TesteEquipeScreen({ tokenFresco }: { tokenFresco: Token }) {
                   <button type="button" disabled={ocupado} onClick={() => void agir('pronto', { pronto: !membro.pronto })} aria-pressed={membro.pronto} aria-label={`${membro.nome}: ${membro.pronto ? T.pronto : T.naoPronto}. ${eu ? (membro.pronto ? T.desmarcarPronto : T.marcarPronto) : ''}`}
                     className="absolute cursor-pointer" style={{ left: u(x), top: u(al.y), width: u(al.l), height: u(al.a), display: 'block', pointerEvents: eu ? 'auto' : 'none' }} />
                 )}
-                <Texto x={x + al.l / 2} y={al.y + al.nomeY} tamanho={7} caixaAlta largura={80} cor={membro ? CREME : SUB}>{nome}</Texto>
+                <Texto x={x + al.l / 2} y={al.y + al.nomeY} tamanho={7} caixaAlta largura={80} cor={membro ? CREME : SUB}>{membro || convite ? <span translate="no">{nome}</span> : nome}</Texto>
               </div>
             );
           })}
@@ -347,7 +347,7 @@ export function TesteEquipeScreen({ tokenFresco }: { tokenFresco: Token }) {
               {desfecho.resultado.aliados.map((a, i) => (
                 <div key={a.nome}>
                   <Peca src={TESTE_UI.placaRecompensa} p={{ x: POSICAO.placasDePremio.x, y: 130 + i * 62, l: 150, a: 56 }} />
-                  <Texto x={POSICAO.placasDePremio.x + 14} y={130 + i * 62 + 20} tamanho={8} alinhar="left" largura={125} caixaAlta>{a.nome}</Texto>
+                  <Texto x={POSICAO.placasDePremio.x + 14} y={130 + i * 62 + 20} tamanho={8} alinhar="left" largura={125} caixaAlta><span translate="no">{a.nome}</span></Texto>
                   <Texto x={POSICAO.placasDePremio.x + 14} y={130 + i * 62 + 34} tamanho={6.2} alinhar="left" largura={125} cor={SUB} negrito={false}>{`${a.dano.toLocaleString('pt-BR')}${a.caiuNaRodada ? ` · ${a.caiuNaRodada}ª rodada` : ''}`}</Texto>
                 </div>
               ))}

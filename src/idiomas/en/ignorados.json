@@ -166,5 +166,9 @@
  "{0}-senao",
  "vesemir?",
  "thalvar?",
- "lysenne?"
+ "lysenne?",
+ "on",
+ "off",
+ "-anim",
+ "Retry-After"
 ]

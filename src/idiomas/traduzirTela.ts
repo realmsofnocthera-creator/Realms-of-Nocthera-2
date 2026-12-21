@@ -13,7 +13,13 @@ interface Marca {
   escrito: string;
 }
 
-export function traduzirTela(raiz: HTMLElement, tradutor: Tradutor, aoFaltar?: (texto: string) => void): () => void {
+export interface OpcoesDaTela {
+  /** As imagens com texto desenhado: endereço em português para o endereço da versão traduzida. */
+  imagens?: Readonly<Record<string, string>>;
+  aoFaltar?: (texto: string) => void;
+}
+
+export function traduzirTela(raiz: HTMLElement, tradutor: Tradutor, { imagens = {}, aoFaltar }: OpcoesDaTela = {}): () => void {
   const textos = new WeakMap<Text, Marca>();
   const atributos = new WeakMap<Element, Record<string, Marca>>();
 
@@ -26,7 +32,7 @@ export function traduzirTela(raiz: HTMLElement, tradutor: Tradutor, aoFaltar?: (
     if (n.data !== novo) n.data = novo;
   };
   const traduzir = (s: string) => {
-    if (aoFaltar && !tradutor.conhece(s)) aoFaltar(s.trim());
+    if (aoFaltar && !tradutor.completo(s)) aoFaltar(s.trim());
     return tradutor.traduzir(s);
   };
 
@@ -35,7 +41,7 @@ export function traduzirTela(raiz: HTMLElement, tradutor: Tradutor, aoFaltar?: (
     const frase = orig.join('');
     if (!frase.trim()) return;
     if (nos.length > 1 && tradutor.conhece(frase)) {
-      nos.forEach((n, i) => escrever(n, orig[i], i === 0 ? tradutor.traduzir(frase) : ''));
+      nos.forEach((n, i) => escrever(n, orig[i], i === 0 ? traduzir(frase) : ''));
       return;
     }
     nos.forEach((n, i) => escrever(n, orig[i], traduzir(orig[i])));
@@ -65,8 +71,14 @@ export function traduzirTela(raiz: HTMLElement, tradutor: Tradutor, aoFaltar?: (
     if (novo !== atual) el.setAttribute(nome, novo);
   }
 
+  function imagem(el: Element) {
+    const nova = imagens[el.getAttribute('src') ?? ''];
+    if (nova) el.setAttribute('src', nova);
+  }
+
   function elemento(el: Element) {
     filhos(el);
+    if (el.tagName === 'IMG') imagem(el);
     for (const a of ATRIBUTOS) if (el.hasAttribute(a)) atributo(el, a);
   }
 
@@ -86,7 +98,8 @@ export function traduzirTela(raiz: HTMLElement, tradutor: Tradutor, aoFaltar?: (
     for (const r of registros) {
       if (r.type === 'attributes') {
         const el = r.target as Element;
-        if (el.isConnected && !el.closest(FORA)) atributo(el, r.attributeName!);
+        if (r.attributeName === 'src') imagem(el);
+        else if (el.isConnected && !el.closest(FORA)) atributo(el, r.attributeName!);
       } else if (r.type === 'characterData') {
         // o que nós escrevemos é descartado abaixo: esta mudança veio do jogo, e o valor atual é o original novo
         textos.delete(r.target as Text);
@@ -102,6 +115,6 @@ export function traduzirTela(raiz: HTMLElement, tradutor: Tradutor, aoFaltar?: (
   });
 
   arvore(raiz);
-  observador.observe(raiz, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
+  observador.observe(raiz, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATRIBUTOS, 'src'] });
   return () => observador.disconnect();
 }

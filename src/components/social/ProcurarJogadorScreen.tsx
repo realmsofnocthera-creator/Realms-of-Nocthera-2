@@ -90,7 +90,7 @@ export function ProcurarJogadorScreen({ tokenFresco }: { tokenFresco: () => Prom
                 <button onClick={() => void abrir(r.nome)} className="w-full text-left rounded-sm border flex items-center gap-2 px-2 py-1.5" style={{ borderColor: '#4A3F2A', backgroundColor: colors.background.secondary }}>
                   <AvatarRedondo avatarId={r.avatarId} classeId={r.classeId} nome={r.nome} />
                   <span className="flex-1 min-w-0 flex flex-col leading-tight">
-                    <span className="font-bold truncate">{r.nome}</span>
+                    <span className="font-bold truncate" translate="no">{r.nome}</span>
                     <span className="text-[11px]" style={{ color: colors.text.secondary }}>{CLASSES_MAP[r.classeId]?.nome ?? r.classeId} · nível {r.nivel}</span>
                   </span>
                 </button>
@@ -100,7 +100,7 @@ export function ProcurarJogadorScreen({ tokenFresco }: { tokenFresco: () => Prom
         )}
         {perfil && (
           <section aria-label="Perfil do jogador" className="rounded-sm border-2 p-3 flex flex-col gap-1" style={{ borderColor: '#C8A656', backgroundColor: colors.background.secondary }}>
-            <h2 className="font-cinzel font-bold text-lg">{perfil.nome}</h2>
+            <h2 className="font-cinzel font-bold text-lg" translate="no">{perfil.nome}</h2>
             <p className="text-sm">{perfil.raca} · {perfil.classe} · nível {perfil.nivel}</p>
             <p className="text-sm">Poder total: {perfil.poderTotal}</p>
             {perfil.sobre && <p className="text-sm whitespace-pre-wrap" style={{ color: colors.text.secondary }}>{perfil.sobre}</p>}

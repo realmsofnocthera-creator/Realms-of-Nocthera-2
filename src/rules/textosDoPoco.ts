@@ -1,4 +1,6 @@
 /** Textos do Poço sem Fundo (rascunho do Claude, a aprovar pelo Yuri). */
+const FECHANDO = 'O ranking está fechando';
+
 export const TEXTOS_DO_POCO = {
   titulo: 'Poço sem Fundo',
   voltar: 'Voltar às Provações',
@@ -12,8 +14,8 @@ export const TEXTOS_DO_POCO = {
   onusDoDia: 'Ônus do dia',
   bonusTexto: (pct: number, elemento: string) => `+${pct}% de dano ${elemento}`,
   onusTexto: (pct: number, elemento: string) => `−${pct}% de dano ${elemento}`,
-  fechaEm: (tempo: string) => `O ranking fecha em ${tempo}`,
-  fechando: 'O ranking está fechando',
+  fechaEm: (tempo: string) => (tempo === FECHANDO ? FECHANDO : `O ranking fecha em ${tempo}`),
+  fechando: FECHANDO,
   descer: 'Descer ao Poço',
   entrar: 'Entrar no Poço',
   continuar: 'Continuar a descida',

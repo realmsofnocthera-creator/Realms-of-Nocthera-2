@@ -32,7 +32,7 @@ function PainelDoLutador({ lado, painel, agindo, direita }: { lado: LadoNaTela; 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={resolveAvatarSrc(lado.avatarId, lado.classeId)} alt="" aria-hidden="true" className="w-11 h-14 shrink-0 object-cover border-[3px]" style={{ borderColor: agindo ? '#F3C769' : '#C9B79A', boxShadow: '0 0 0 2px #2A1A12, 0 2px 8px rgba(0,0,0,.7)', filter: painel.hp <= 0 ? 'grayscale(1)' : undefined }} />
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-        <span className="font-cinzel font-black text-[12px] leading-none truncate text-[#F3E6CC]" style={{ textShadow: '1px 1px 0 #000, -1px -1px 0 #000' }}>{lado.nome} <span className="text-[10px] font-bold text-[#C8A25A]">Nv {lado.nivel}</span></span>
+        <span className="font-cinzel font-black text-[12px] leading-none truncate text-[#F3E6CC]" style={{ textShadow: '1px 1px 0 #000, -1px -1px 0 #000' }}><span translate="no">{lado.nome}</span> <span className="text-[10px] font-bold text-[#C8A25A]">Nv {lado.nivel}</span></span>
         <div className="border-2" style={MOLDURA} role="meter" aria-valuemin={0} aria-valuemax={painel.hpMax} aria-valuenow={Math.round(painel.hp)} aria-label={textoDaFicha(T.vida, { hp: Math.round(painel.hp), max: painel.hpMax })}>
           <BarraComRastro vida={vida} altura={11} />
         </div>

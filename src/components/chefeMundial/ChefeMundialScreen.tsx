@@ -259,7 +259,7 @@ export function ChefeMundialScreen({ tokenFresco, personagem }: { tokenFresco: T
                     <li key={`${r.posicao}-${i}`} className="contents">
                       <Peca src={linhaDoRanking(r.posicao)} p={{ x: LINHAS.x, y, l: LINHAS.l, a: LINHAS.a }} />
                       <Texto x={LINHAS.numeroX} y={centro} tamanho={r.posicao >= 10 ? 8 : 10} largura={30}>{r.posicao}</Texto>
-                      <Texto x={LINHAS.nomeX} y={centro} tamanho={6.6} alinhar="left" largura={60}>{r.nome}</Texto>
+                      <Texto x={LINHAS.nomeX} y={centro} tamanho={6.6} alinhar="left" largura={60}><span translate="no">{r.nome}</span></Texto>
                       <Texto x={LINHAS.danoFimX} y={centro} tamanho={6.6} alinhar="right" largura={60}>{numero(r.dano)}</Texto>
                     </li>
                   );

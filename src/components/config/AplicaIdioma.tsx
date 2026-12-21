@@ -34,13 +34,14 @@ export function AplicaIdioma() {
     const confirmar = window.confirm;
     void (async () => {
       try {
-        const [base, historia] = await Promise.all([carregarBase(), comHistoria ? carregarHistoria() : {}]);
+        const [base, historia, { IMAGENS_EM_INGLES }] = await Promise.all([carregarBase(), comHistoria ? carregarHistoria() : {}, import('@/idiomas/en/imagens')]);
         if (cancelado) return;
         const tradutor = criarTradutor({ ...historia, ...base });
         usarTradutor(tradutor);
-        parar = traduzirTela(document.body, tradutor, process.env.NODE_ENV === 'production' ? undefined : anotarFalta);
+        parar = traduzirTela(document.body, tradutor, { imagens: IMAGENS_EM_INGLES, aoFaltar: process.env.NODE_ENV === 'production' ? undefined : anotarFalta });
         window.confirm = (m) => confirmar.call(window, m ? tradutor.traduzir(m) : m);
         document.documentElement.lang = 'en';
+        document.documentElement.setAttribute('data-traduzido', ''); // a auditoria espera por isto
       } catch {
         // sem o dicionário (rede), o jogo continua em português
       } finally {

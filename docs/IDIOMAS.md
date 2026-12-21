@@ -11,6 +11,11 @@ Pedido do Yuri em 21/12/2026: traduzir o jogo inteiro para o inglês, com seleto
 - **Escolha automática:** o primeiro idioma do navegador que o jogo tem; se não tiver nenhum, inglês. O jogador troca em Configurações → Idioma
   (fica guardado no aparelho).
 - **Texto escrito por jogador** (nome, chat, descrição) leva `translate="no"` e nunca é traduzido.
+- **Nunca meio traduzido:** um padrão curto (`{0} de {1}`) só vale se tudo dentro dele tiver tradução. O que não tem fica inteiro em português.
+- **Imagens com texto desenhado** (Eventos: título, 6 faixas, 5 botões, "Novo!", e o atalho do Hub) têm versão em inglês em
+  `src/assets/images/eventos/en`, feita por `scripts/idiomas/eventos_em_ingles.py` e ligada em `src/idiomas/en/imagens.ts`. São **provisórias**, até o
+  Yuri mandar as dele.
+- Efeito de letra a letra: use `traduzir()` antes de cortar o texto (`src/idiomas/traduzir.ts`).
 - `{0}º` na chave vira ordinal em inglês: escreva `"{0} place"`, e o 1 aparece como `1st`.
 
 ## Texto novo no jogo
@@ -18,6 +23,9 @@ Pedido do Yuri em 21/12/2026: traduzir o jogo inteiro para o inglês, com seleto
 1. Escreva em português, como sempre.
 2. `node scripts/idiomas/textos.cjs` mostra quantos textos estão sem tradução (`--faltam` lista).
 3. Acrescente a linha no JSON da área. O teste `src/idiomas/__tests__` confere as lacunas e a cobertura.
+
+4. Confira a tela em inglês: com `npx next dev -p 3100` ligado, `node scripts/idiomas/auditar.cjs [--prints=<pasta>] [--clicar=25] [cena ...]` lista o
+   que apareceu em português e o que foi cortado. Nomes de jogadores aparecem na lista e estão certos.
 
 Para muitos textos: `node scripts/idiomas/lote.cjs separar <area> <pasta>` grava os `.pt`; escreva os `.en` com as mesmas linhas e rode `juntar`.
 
@@ -46,4 +54,25 @@ Para muitos textos: `node scripts/idiomas/lote.cjs separar <area> <pasta>` grava
 | Escada do Crescimento, marco, degrau | Growth Ladder, milestone, tier |
 | Grau II, Selo da Travessia, povo, vocação | Grade II, Seal of the Crossing, people, calling |
 
+| Guardião, cria, Conselho das Coroas, o Sem-Nome | Guardian, cub, Council of Crowns, the Nameless One |
+| Ilhas do Sol Negro, Caverna Muda, a Chamada, os chamados | Black Sun Isles, Mute Cave, the Call, the called |
+| vigias (dragões), vigias de Namar, Devorador de Essência | watchers, wardens, Essence Devourer (it; Kaldrun é "he") |
+| Quieto, Pé-Leve, Seu Guarda, o Calado, o Sem-Sombra | Quiet One, Light-Foot, Mister Guard, the Silent One, the Shadowless One |
+| Intendente, mestre-de-porto, sacristão, coroas (moeda) | Quartermaster, harbormaster, sexton, crowns |
+| senhor Guardião, meu filho, moço, freguês | sir Guardian, my child, youngster, customer |
+
 Nomes próprios (monstros, lugares, pessoas) não mudam; só o epíteto: "Gravoskar, Titã das Raízes Partidas" → "Gravoskar, Titan of the Broken Roots".
+
+
+## Revisão de 21/12/2026
+
+- Cerca de 14,5 mil textos em inglês: interface, catálogos e o Modo História inteiro.
+- Conferido por programa: lacunas, ortografia (dicionário de inglês), palavras portuguesas esquecidas, "a/an", palavras repetidas e nomes próprios.
+- Conferido na tela: 55 cenas da prévia, a página inicial e o login. Não foi lido por uma pessoa nativa.
+
+## O que continua em português
+
+- Termos de Uso, Privacidade e Reembolso: a versão em português é a que vale, e uma tradução precisa de revisão de advogado.
+- O painel do Mestre (`/mestre`), que só a equipe usa.
+- O que os jogadores e a equipe escrevem: chat, nomes, descrições, anúncios e cartas do correio escritas à mão.
+- Os preços continuam em reais.

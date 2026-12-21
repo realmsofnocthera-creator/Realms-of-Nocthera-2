@@ -125,7 +125,7 @@ export function RecrutamentoScreen({ onCharacterChange, tokenFresco, estadoInici
               {v.podio.map((e) => (
                 <li key={e.posicao} className="flex items-center gap-2 rounded px-2 py-1" style={{ background: e.voce ? 'rgba(201,168,76,0.18)' : 'transparent' }}>
                   <span className="w-8 text-center text-sm font-cinzel font-bold">{MEDALHA[e.posicao - 1] ?? `${e.posicao}º`}</span>
-                  <span className="min-w-0 flex-1 truncate text-[13px]">{e.nome}{e.voce ? ' (você)' : ''}</span>
+                  <span className="min-w-0 flex-1 truncate text-[13px]"><span translate="no">{e.nome}</span>{e.voce ? ' (você)' : ''}</span>
                   <span className="text-[13px] font-cinzel font-bold" style={{ color: '#fff4d6' }}>{e.recrutados}</span>
                   {e.posicao <= v.premiosDoPodio.length && <span className="w-24 flex justify-end"><Premio r={{ diamantes: v.premiosDoPodio[e.posicao - 1].diamantes }} /></span>}
                 </li>

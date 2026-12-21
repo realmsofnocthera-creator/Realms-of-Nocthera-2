@@ -1,5 +1,6 @@
 'use client';
 
+import { traduzir } from '@/idiomas/traduzir';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { falanteDaTela, fundoDaTela, vozDaTela, type CenaDados } from '@/rules/cena';
@@ -40,7 +41,7 @@ export function CenaPlayer({
   const ultima = indice >= cena.telas.length - 1;
   const falante = tela ? falanteDaTela(cena, tela, jogador) : null;
   const fundo = tela ? fundoDaTela(cena, indice) : null;
-  const letras = tela ? Array.from(tela.texto) : [];
+  const letras = tela ? Array.from(traduzir(tela.texto)) : [];
   const completo = mostradas >= letras.length;
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function CenaPlayer({
   // letra a letra, com o bipe da voz de quem fala
   useEffect(() => {
     if (!tela) return;
-    const todas = Array.from(tela.texto);
+    const todas = Array.from(traduzir(tela.texto));
     const voz = vozDaTela(cena, tela);
     let contadas = 0;
     let i = 0;

@@ -142,7 +142,7 @@ export function PersonalizarPerfil({ personagem, abaInicial = 'avatar', aoFechar
         <Cabecalho titulo={T.titulo} voltar={aoFechar} rotuloVoltar={TT.voltar} />
         <AvisoDaTela aviso={aviso} y={66} />
         <Rosto avatarId={avatarId} classeId={personagem.classeId} molduraId={molduraId || null} x={158} y={86} d={44} />
-        <Texto x={180} y={166} tamanho={9} largura={300} cor={CREME}>{personagem.nome}</Texto>
+        <Texto x={180} y={166} tamanho={9} largura={300} cor={CREME}><span translate="no">{personagem.nome}</span></Texto>
         <Texto x={180} y={178} tamanho={6.4} caixaAlta largura={300} cor={DOURADO}>{tituloId ? TITULO_MAP[tituloId]?.nome ?? T.semTitulo : T.semTitulo}</Texto>
         <Abas rotulo={T.titulo} y={186} ativa={aba} aoMudar={setAba} abas={[{ id: 'avatar', nome: T.abas.avatar }, { id: 'titulo', nome: T.abas.titulo }, { id: 'moldura', nome: T.abas.moldura }]} />
 

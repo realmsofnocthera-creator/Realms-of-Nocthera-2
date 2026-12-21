@@ -58,7 +58,7 @@ function PodioDaCorrida({ entradas }: { entradas: EntradaDoPodioDaEscada[] }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={MEDALHAS_DO_PODIO[i]} alt="" aria-hidden="true" draggable={false} className="absolute object-contain" style={{ left: `${l.x}%`, top: `${l.medalha}%`, width: '8cqw', height: '8cqw', transform: 'translate(-50%, -50%)', ...PIXEL }} />
                 <p className="absolute text-center font-cinzel font-extrabold leading-none" style={{ left: `${l.x}%`, top: `${l.nome}%`, width: `${l.larguraTexto}cqw`, transform: 'translate(-50%, -50%)', fontSize: '2.3cqw', color: e?.eu ? '#6FE3EE' : '#F5F3E0', textShadow: CONTORNO }}>
-                  <span className="block truncate">{e ? e.nome : 'Vago'}</span>
+                  <span className="block truncate">{e ? <span translate="no">{e.nome}</span> : 'Vago'}</span>
                 </p>
                 {e && (
                   <p className="absolute text-center font-bold leading-none tabular-nums whitespace-nowrap" style={{ left: `${l.x}%`, top: `${l.valor}%`, transform: 'translate(-50%, -50%)', fontSize: '2.1cqw', color: '#FFF3C4', textShadow: CONTORNO }}>
@@ -165,7 +165,7 @@ export function EscadaScreen({ onCharacterChange, tokenFresco, estadoInicial, ca
                 {podio.entradas.slice(3).map((e) => (
                   <li key={e.posicao} className="flex items-center gap-2 text-[12px]" style={{ color: e.eu ? '#6FE3EE' : '#f5e6c0' }}>
                     <span className="w-6 font-cinzel font-black text-right">{e.posicao}º</span>
-                    <span className="flex-1 truncate font-cinzel font-bold">{e.nome}</span>
+                    <span className="flex-1 truncate font-cinzel font-bold" translate="no">{e.nome}</span>
                     <span className="tabular-nums" style={{ color: '#c9b48a' }}>{hora(e.em)}</span>
                   </li>
                 ))}

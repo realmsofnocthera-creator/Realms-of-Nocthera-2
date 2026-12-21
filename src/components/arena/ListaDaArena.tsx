@@ -149,7 +149,7 @@ export function ListaDaArena({ modo, tokenFresco, abrirReplay, irPara, aviso, se
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={INSIGNIA_DO_RANQUE(meu, 'p')} alt="" aria-hidden draggable={false} className="absolute" style={{ left: u(POSICAO.painelCirculo.cx - 17), top: u(POSICAO.painelCirculo.cy - 19), width: u(34), height: 'auto', ...pixel }} />
                   : <Medalhao src={resolveAvatarSrc(estado.eu.avatarId, estado.eu.classeId)} cx={POSICAO.painelCirculo.cx} cy={POSICAO.painelCirculo.cy} d={POSICAO.painelCirculo.d} />}
-                <Texto x={86} y={19} tamanho={9} alinhar="left" largura={190} cor={TINTA}>{ranqueada ? RANQUES[meu].nome : estado.eu.nome}</Texto>
+                <Texto x={86} y={19} tamanho={9} alinhar="left" largura={190} cor={TINTA}>{ranqueada ? RANQUES[meu].nome : <span translate="no">{estado.eu.nome}</span>}</Texto>
                 <Texto x={86} y={30} tamanho={5.8} alinhar="left" largura={190} cor="#5a4630" negrito={false} caixaAlta>{`${T.pontos(estado.pontos)} · ${T.lugar(estado.posicao)}`}</Texto>
                 {ranqueada && prog && (
                   <>
@@ -203,7 +203,7 @@ export function ListaDaArena({ modo, tokenFresco, abrirReplay, irPara, aviso, se
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={INSIGNIA_DO_RANQUE(indiceDoRanque(a.pontos), 'p')} alt="" aria-hidden draggable={false} className="absolute" style={{ left: u(cartoes.x + 10), top: u(y + 2), width: u(34), height: 'auto', ...pixel }} />
                   : <Medalhao src={resolveAvatarSrc(undefined, a.classeId)} cx={cartoes.x + 29} cy={y + 26} d={30} />}
-                <Texto x={cartoes.x + (ranqueada ? 50 : 60)} y={y + (ranqueada ? 13 : 17)} tamanho={ranqueada ? 7 : 8} alinhar="left" largura={190} caixaAlta>{a.nome}</Texto>
+                <Texto x={cartoes.x + (ranqueada ? 50 : 60)} y={y + (ranqueada ? 13 : 17)} tamanho={ranqueada ? 7 : 8} alinhar="left" largura={190} caixaAlta><span translate="no">{a.nome}</span></Texto>
                 <Texto x={cartoes.x + (ranqueada ? 50 : 60)} y={y + (ranqueada ? 25 : 31)} tamanho={5} alinhar="left" largura={200} caixaAlta negrito={false} cor="#D9CBB0">
                   {`${classe(a.classeId)} · ${T.nivelEPontos(a.nivel, a.pontos)}${ranqueada ? ` · ${T.ganhaEPerde}` : ''}`}
                 </Texto>
@@ -262,7 +262,7 @@ export function ListaDaArena({ modo, tokenFresco, abrirReplay, irPara, aviso, se
             <ol>
               {estado.podio.map((p) => (
                 <li key={`${p.posicao}-${p.nome}`} className="flex justify-between" style={{ gap: u(4), marginBottom: u(2) }}>
-                  <span className="truncate"><b style={{ color: DOURADO }}>{p.posicao}º</b> {p.nome} <span style={{ color: SUB }}>· {classe(p.classeId)} {p.nivel}</span></span>
+                  <span className="truncate"><b style={{ color: DOURADO }}>{p.posicao}º</b> <span translate="no">{p.nome}</span> <span style={{ color: SUB }}>· {classe(p.classeId)} {p.nivel}</span></span>
                   <span className="shrink-0">{T.pontos(p.pontos)}</span>
                 </li>
               ))}
@@ -271,7 +271,7 @@ export function ListaDaArena({ modo, tokenFresco, abrirReplay, irPara, aviso, se
           <h3 className="font-cinzel font-black uppercase" style={{ color: DOURADO, margin: `${u(6)} 0 ${u(3)}` }}>{T.premios}</h3>
           <ul>
             {estado.faixas.map((f) => (
-              <li key={f.de} style={{ marginBottom: u(1.5) }}>{f.nome}: {f.ouro.toLocaleString('pt-BR')} de ouro{f.diamantes ? ` e ${f.diamantes} Diamantes` : ''}{f.ate === null ? ' (com pelo menos 1 luta)' : ''}</li>
+              <li key={f.de} style={{ marginBottom: u(1.5) }}><span translate="no">{f.nome}</span>: {f.ouro.toLocaleString('pt-BR')} de ouro{f.diamantes ? ` e ${f.diamantes} Diamantes` : ''}{f.ate === null ? ' (com pelo menos 1 luta)' : ''}</li>
             ))}
           </ul>
         </Janela>

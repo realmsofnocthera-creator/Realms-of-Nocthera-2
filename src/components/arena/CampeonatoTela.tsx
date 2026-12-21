@@ -54,7 +54,7 @@ function Cartao({ p, x, y, escala, aoAbrir }: { p: PartidaNaChave; x: number; y:
         {pessoa
           ? <Medalhao src={resolveAvatarSrc(undefined, pessoa.classeId)} cx={x + 14 * escala} cy={y + cy * escala} d={17 * escala} />
           : null}
-        <Texto x={x + 24 * escala} y={y + cy * escala} tamanho={Math.max(2.6, 4.8 * escala)} alinhar="left" largura={36 * escala} cor={venceu ? DOURADO : perdeu ? '#8d97ab' : CREME} negrito={venceu}>{pessoa ? pessoa.nome : p.luta ? T.campeonato.passouDireto : ''}</Texto>
+        <Texto x={x + 24 * escala} y={y + cy * escala} tamanho={Math.max(2.6, 4.8 * escala)} alinhar="left" largura={36 * escala} cor={venceu ? DOURADO : perdeu ? '#8d97ab' : CREME} negrito={venceu}>{pessoa ? <span translate="no">{pessoa.nome}</span> : p.luta ? T.campeonato.passouDireto : ''}</Texto>
       </>
     );
   };
@@ -313,7 +313,7 @@ export function CampeonatoTela({ tokenFresco, abrirReplay, irPara, aviso, setAvi
         <Janela titulo={dialogo.nome} aoFechar={() => setDialogo(null)} fechar={T.fechar}>
           {[dialogo.luta.a, dialogo.luta.b].map((p, k) => (
             <p key={k} style={{ marginBottom: u(3) }}>
-              <b style={{ color: dialogo.luta.vencedor === (k === 0 ? 'a' : 'b') ? DOURADO : CREME }}>{p?.nome ?? T.campeonato.passouDireto}</b>
+              <b style={{ color: dialogo.luta.vencedor === (k === 0 ? 'a' : 'b') ? DOURADO : CREME }}>{p ? <span translate="no">{p.nome}</span> : T.campeonato.passouDireto}</b>
               {p ? <span style={{ color: SUB }}> · {T.pontos(p.pontos)}{dialogo.luta.vidaA !== undefined ? ` · ${k === 0 ? dialogo.luta.vidaA : dialogo.luta.vidaB}%` : ''}</span> : null}
             </p>
           ))}
