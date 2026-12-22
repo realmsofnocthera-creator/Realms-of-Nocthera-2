@@ -27,6 +27,19 @@ export function exigirEmailVerificado(user: Pick<AuthenticatedUser, 'emailVerifi
 }
 
 /**
+ * O e-mail está confirmado? O token só passa a dizer que sim quando é renovado (até 1 h depois da confirmação); se ele diz que não, vale o que
+ * está no cadastro do Firebase agora. Se essa consulta falhar (API desativada), fica a resposta do token.
+ */
+export async function emailConfirmadoAgora(user: Pick<AuthenticatedUser, 'uid' | 'emailVerificado'>): Promise<boolean> {
+  if (user.emailVerificado) return true;
+  try {
+    return (await adminAuth.getUser(user.uid)).emailVerified === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Revogação de sessão por logout (0.5-A4), guardada no Firestore em revogacoes/{uid}.
  *
  * Por que não verifyIdToken(token, true): essa checagem consulta a API de login do Firebase

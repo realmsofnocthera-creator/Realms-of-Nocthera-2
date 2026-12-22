@@ -13,6 +13,8 @@ import { iconeDaGema } from '@/assets/gemasUi';
 import { BONUS_DE_GEMA_ATIVOS, type RaridadeDeGema, type TipoDeGema } from '@/rules/gemas';
 import { rotuloDoBonus } from '@/lib/gemasBonus';
 import { TEXTOS_DAS_TELAS as TT } from '@/rules/textosDasTelasSociais';
+import { auth } from '@/lib/firebase';
+import { atualizarConfirmacaoDoEmail } from '@/lib/emailConfirmado';
 import type { AnuncioNaTela, EstadoDoMercado, ItemVendavel } from '@/server/mercado';
 
 type Token = () => Promise<string | null>;
@@ -95,6 +97,7 @@ export function MercadoScreen({ tokenFresco }: { tokenFresco: Token }) {
   const [busca, setBusca] = useState('');
 
   const carregar = useCallback(async () => {
+    await atualizarConfirmacaoDoEmail(auth.currentUser);
     const r = await chamar(tokenFresco, filtro);
     if (r.ok) {
       setEstado(r.dados as unknown as EstadoDoMercado);
@@ -105,6 +108,17 @@ export function MercadoScreen({ tokenFresco }: { tokenFresco: Token }) {
   useEffect(() => {
     void carregar();
   }, [carregar]);
+
+  // quem ainda não pode negociar pode ter acabado de confirmar o e-mail (em outra aba): confere de novo ao abrir e ao voltar para o jogo
+  const podeNegociar = estado?.podeNegociar;
+  useEffect(() => {
+    if (podeNegociar !== false) return;
+    const conferir = async () => {
+      if (document.visibilityState === 'visible' && (await atualizarConfirmacaoDoEmail(auth.currentUser))) await carregar();
+    };
+    document.addEventListener('visibilitychange', conferir);
+    return () => document.removeEventListener('visibilitychange', conferir);
+  }, [podeNegociar, carregar]);
 
   async function agir(corpo: Record<string, unknown>): Promise<boolean> {
     setOcupado(true);

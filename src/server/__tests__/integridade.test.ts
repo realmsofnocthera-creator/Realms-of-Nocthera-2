@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { ACEITE_DE_TESTE } from '@/test/aceiteDeTeste';
 import { POST as criarRota } from '@/app/api/character/create/route';
 import { GET as filaGet, POST as filaPost } from '@/app/api/mestre/revisao/route';
-import { exigirEmailVerificado, limparCacheRevogacao, verifyAuthToken } from '@/server/auth';
+import { emailConfirmadoAgora, exigirEmailVerificado, limparCacheRevogacao, verifyAuthToken } from '@/server/auth';
 import { carregarPersonagem, createCharacter, executarCombate, getCharacterByUid, salvarPersonagem, updateCharacter, type CharacterDocument } from '@/server/characterService';
 import { cadastrarNaRede, ErroDeMulticonta, marcaDaRede, observarJogadores } from '@/server/integridade';
 import { DONOS_DO_PROJETO, type SessaoMestre } from '@/server/mestre';
@@ -194,5 +194,9 @@ describe('Integridade: no servidor', () => {
     expect([ok?.emailVerificado, nao?.emailVerificado]).toEqual([true, false]);
     expect(() => exigirEmailVerificado(ok!)).not.toThrow();
     expect(() => exigirEmailVerificado(nao!)).toThrow(/Confirme o seu e-mail/);
+    // confirmou depois de entrar: o token ainda diz que não, o cadastro já diz que sim
+    const velho = await verifyAuthToken(`Bearer ${tokenDeTeste('tokenvelho1')}`);
+    expect(velho?.emailVerificado).toBe(false);
+    expect([await emailConfirmadoAgora(velho!), await emailConfirmadoAgora(nao!)]).toEqual([true, false]);
   });
 });

@@ -6,6 +6,7 @@ import { Lock, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { onAuthStateChanged, sendEmailVerification, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { atualizarConfirmacaoDoEmail } from '@/lib/emailConfirmado';
 import { CharacterDocument } from '@/server/characterService';
 import { xpParaProximoNivel } from '@/game';
 import { formatarCompacto, formatarTotal } from '@/rules/numerosCompactos';
@@ -108,6 +109,22 @@ export function HudHeader({ personagem, onOpenProfile }: HudHeaderProps) {
     });
     return () => unsubscribe();
   }, []);
+
+  // o aviso some assim que o jogador confirma e volta para o jogo, sem sair e entrar de novo
+  useEffect(() => {
+    if (!firebaseUser || emailVerified) return;
+    let cancelado = false;
+    const conferir = async () => {
+      if (document.visibilityState !== 'visible') return;
+      if ((await atualizarConfirmacaoDoEmail(firebaseUser)) && !cancelado) setEmailVerified(true);
+    };
+    void conferir();
+    document.addEventListener('visibilitychange', conferir);
+    return () => {
+      cancelado = true;
+      document.removeEventListener('visibilitychange', conferir);
+    };
+  }, [firebaseUser, emailVerified]);
 
   useEffect(() => {
     if (cooldown <= 0) return;

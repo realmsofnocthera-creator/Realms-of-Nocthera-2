@@ -39,12 +39,12 @@ export const adminAuth = {
     if (!decoded || !decoded.uid) {
       throw Object.assign(new Error('Token inválido.'), { code: 'auth/argument-error' });
     }
-    // uids que começam com "naoverificado" simulam o e-mail ainda não confirmado
-    return { uid: decoded.uid, email: `${decoded.uid}@test.com`, auth_time: decoded.authTime, email_verified: !decoded.uid.startsWith('naoverificado') };
+    // uids que começam com "naoverificado" simulam o e-mail ainda não confirmado; "tokenvelho", o confirmado depois do login
+    return { uid: decoded.uid, email: `${decoded.uid}@test.com`, auth_time: decoded.authTime, email_verified: !/^(naoverificado|tokenvelho)/.test(decoded.uid) };
   },
   /** Usuário do Auth pelo uid (o e-mail de teste é <uid>@test.com). */
   async getUser(uid: string) {
-    return { uid, email: `${uid}@test.com` };
+    return { uid, email: `${uid}@test.com`, emailVerified: !uid.startsWith('naoverificado') };
   },
   /** Remove o login; uids que começam com "semlogin" simulam a API falhando. */
   async deleteUser(uid: string) {
