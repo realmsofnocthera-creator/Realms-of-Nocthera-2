@@ -10,7 +10,7 @@ import { HUD_ICONS } from '@/assets/hud';
 import { IconesDeElementos } from '@/components/IconeDeElemento';
 import { formatarCompacto } from '@/rules/numerosCompactos';
 import type { CategoriaArma } from '@/rules/armas';
-import type { DetalheArmaTela, DetalheMinhaArmaTela, LinhaReceitaTela } from '@/lib/forjaTela';
+import { origemDoMaterialDeMundo, type DetalheArmaTela, type DetalheMinhaArmaTela, type LinhaReceitaTela } from '@/lib/forjaTela';
 import { IconeCategoria } from './IconeDeCategoria';
 import { IconeDoMaterial, EtiquetaDeStatus } from './IconeDoMaterial';
 import { ICONE_DANO_FISICO, ICONE_DANO_MAGICO } from '@/assets/forjaItens';
@@ -59,6 +59,7 @@ export function Info({ icone, rotulo, children, cor, empilhar = false }: { icone
 
 /** O material da receita: o ícone (a inicial por enquanto), "Nome x3" e, à direita, quantos você tem. */
 export function Material({ m }: { m: LinhaReceitaTela }) {
+  const origem = origemDoMaterialDeMundo(m.id);
   return (
     <div className="flex items-center gap-[1.4cqw] py-[0.9cqw] border-b border-[#1C2D44]">
       <span className="w-[6.4cqw] h-[6.4cqw] shrink-0 flex items-center justify-center border border-[#3A5B7A] bg-[#0B0F1A]" aria-hidden="true">
@@ -67,6 +68,7 @@ export function Material({ m }: { m: LinhaReceitaTela }) {
       <span className="font-cinzel font-bold text-[2.5cqw] leading-tight min-w-0 flex-1 [text-shadow:1px_1px_0_#05070D]" style={{ color: m.cor }}>
         {m.nome}
         <span className="block text-[#DFF3FF]">× {m.precisa}</span>
+        {origem && <span className={`${TEXTO_PIXEL} block text-[2cqw] font-normal text-[#8FB3D1]`}>{origem}</span>}
       </span>
       <span className="flex items-center gap-[0.8cqw] shrink-0" aria-label={`Você tem ${m.tem}`}>
         <span className={`${TEXTO_PIXEL} text-[2.8cqw] font-bold tabular-nums`} style={{ color: m.ok ? VERDE : VERMELHO }}>{m.tem}</span>

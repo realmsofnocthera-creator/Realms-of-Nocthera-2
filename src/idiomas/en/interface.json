@@ -2098,6 +2098,7 @@
  "Perfuração": "Pierce",
  "{0} (já definido na árvore): {1}": "{0} (already set in the tree): {1}",
  "Sorteado entre {0}: {1}": "Rolled among {0}: {1}",
+ "Diverso {0} ({1} ou {2})": "{0} sundry ({1} or {2})",
  "Diverso {0} ({1})": "{0} sundry ({1})",
  "+{0}% no dano fixo": "+{0}% to fixed damage",
  "+{0} em {1}": "+{0} {1}",
@@ -5355,5 +5356,9 @@
  "O poder que restou é disputado por reinos, raças e criaturas de doze mundos diferentes.": "The power that remained is contested by kingdoms, races and creatures from twelve different worlds.",
  "Um mundo sem deuses": "A world without gods",
  "Nocthera já viu seus deuses partirem": "Nocthera has already seen its gods depart",
- "Os seis deuses": "The six gods"
+ "Os seis deuses": "The six gods",
+ "Do mundo": "From the world",
+ "Caçada {0}★": "Hunt {0}★",
+ "Caçada {0}★ e {1}★": "Hunt {0}★ and {1}★",
+ "Caçada {0}★ a {1}★": "Hunt {0}★ to {1}★"
 }

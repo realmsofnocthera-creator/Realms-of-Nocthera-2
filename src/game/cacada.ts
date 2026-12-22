@@ -154,12 +154,39 @@ export const MAXIMO_DE_UNIDADES_DE_MATERIAL_DE_MUNDO = 3;
 const unidadesDoDrop = (sorteio: (indice: number) => number, indice: number): number =>
   1 + Math.min(MAXIMO_DE_UNIDADES_DE_MATERIAL_DE_MUNDO - 1, Math.floor((sorteio(indice) / 100) * MAXIMO_DE_UNIDADES_DE_MATERIAL_DE_MUNDO));
 
+/** Só os monstros destas estrelas sorteiam os materiais de mundo Míticos. */
+const temMitico = (estrela: number) => estrela === 10 || estrela === 11;
+
+/** As raridades de material de mundo que um monstro sorteia (as dos drops dele e, nos 10★ e 11★, a Mítica por último). */
+function raridadesDeMundoDoMonstro(drops: readonly string[], estrela: number): RaridadeMundo[] {
+  const raridades: RaridadeMundo[] = [...new Set(drops.map((id) => MATERIAIS_MAP[id]?.raridade).filter((r): r is RaridadeMaterial => !!r))];
+  return temMitico(estrela) ? [...raridades, 'mitico'] : raridades;
+}
+
+const ORDEM_DE_MUNDO: readonly RaridadeMundo[] = ['comum', 'raro', 'muitoRaro', 'epico', 'lendario', 'mitico', 'divino'];
+
+/** Os materiais de mundo da raridade mais alta do monstro, com a chance de cada um por vitória (para a página da criatura). */
+export function materiaisDeMundoDoMonstro(drops: readonly string[], estrela: number): { id: string; chance: number }[] {
+  const raridade = raridadesDeMundoDoMonstro(drops, estrela).sort((a, b) => ORDEM_DE_MUNDO.indexOf(b) - ORDEM_DE_MUNDO.indexOf(a))[0];
+  if (!raridade) return [];
+  const comuns = MATERIAIS_MUNDO.filter((m) => m.raridade === raridade && m.tipo !== 'diverso').map((m) => m.id);
+  const diversos = diversosDaRaridade(raridade);
+  return [
+    ...comuns.map((id) => ({ id, chance: CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL[raridade] / comuns.length })),
+    ...diversos.map((id) => ({ id, chance: CHANCE_DIVERSO_PERCENTUAL / diversos.length })),
+  ];
+}
+
+/** As estrelas da Caçada em que uma raridade de material de mundo cai, da menor para a maior. */
+export function estrelasDaRaridadeDeMundo(raridade: RaridadeMundo): number[] {
+  const estrelas = Object.values(DADOS_CACADA_MAP).filter((m) => raridadesDeMundoDoMonstro(m.drops, m.estrela).includes(raridade)).map((m) => m.estrela);
+  return [...new Set(estrelas)].sort((a, b) => a - b);
+}
+
 export function sortearMateriaisDeMundo(drops: readonly string[], estrela: number, sorteio: (indice: number) => number): DropSorteado[] {
   const resultado: DropSorteado[] = [];
-  const raridades: RaridadeMundo[] = [...new Set(drops.map((id) => MATERIAIS_MAP[id]?.raridade).filter((r): r is RaridadeMaterial => !!r))];
-  if (estrela === 10 || estrela === 11) raridades.push('mitico');
   let i = INDICE_SORTEIO_MUNDO;
-  for (const raridade of raridades) {
+  for (const raridade of raridadesDeMundoDoMonstro(drops, estrela)) {
     const cai = sorteio(i++) < CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL[raridade];
     const escolha = sorteio(i++);
     const quantidade = unidadesDoDrop(sorteio, i++);
@@ -167,7 +194,7 @@ export function sortearMateriaisDeMundo(drops: readonly string[], estrela: numbe
     if (cai && opcoes.length > 0) resultado.push({ materialId: opcoes[Math.min(opcoes.length - 1, Math.floor((escolha / 100) * opcoes.length))].id, quantidade });
   }
   // Os dois diversos Míticos ainda não tinham fonte: caem dos 10★ e 11★ (1%, como os outros diversos).
-  if (estrela === 10 || estrela === 11) {
+  if (temMitico(estrela)) {
     const cai = sorteio(i++) < CHANCE_DIVERSO_PERCENTUAL;
     const escolha = sorteio(i++);
     const quantidade = unidadesDoDrop(sorteio, i++);

@@ -2,8 +2,8 @@ import type { CharacterDocument } from '@/server/characterService';
 import { DADOS_CACADA_MAP, ESTRELAS_CACADA, MONSTROS_CACADA_DADOS, MONSTROS_CACADA_MAP, RanqueCacada } from '@/rules/cacada';
 import { MATERIAIS_MAP } from '@/rules/materiais';
 import { RARIDADE_MAP, RaridadeMaterial } from '@/rules/raridades';
-import type { RaridadeMundo } from '@/rules/materiaisArmas';
-import { estadoDaEstrela, ranqueLiberado } from '@/game/cacada';
+import { MATERIAIS_MUNDO_MAP, type RaridadeMundo } from '@/rules/materiaisArmas';
+import { estadoDaEstrela, materiaisDeMundoDoMonstro, ranqueLiberado } from '@/game/cacada';
 import type { Elemento } from '@/rules/elements';
 import { CORPOS, NOMES_TIPO_GOLPE, type TipoGolpe } from '@/rules/corposMonstros';
 
@@ -95,6 +95,25 @@ export function dropsTela(ids: readonly string[]): DropTela[] {
     }));
 }
 
+/** Um material de mundo que o monstro também pode dar. */
+export interface DropDeMundoTela extends Omit<DropTela, 'raridade'> {
+  raridade: RaridadeMundo;
+}
+
+function dropsDeMundoTela(drops: readonly string[], estrela: number): DropDeMundoTela[] {
+  return materiaisDeMundoDoMonstro(drops, estrela).map(({ id, chance }) => {
+    const m = MATERIAIS_MUNDO_MAP[id];
+    return {
+      id,
+      nome: m.nome,
+      raridade: m.raridade,
+      raridadeNome: NOME_RARIDADE_MUNDO(m.raridade),
+      chance: `${chance.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% por vitória`,
+      cor: COR_RARIDADE_MUNDO[m.raridade],
+    };
+  });
+}
+
 export interface MonstroTela {
   id: string;
   nome: string;
@@ -114,6 +133,8 @@ export interface MonstroTela {
   tracosFracos: TracoTela[];
   tracosResistentes: TracoTela[];
   drops: DropTela[];
+  /** Os materiais de mundo mais raros que ele dá (ossos, minérios, plantas e diversos). */
+  dropsDeMundo: DropDeMundoTela[];
 }
 
 /** Uma fraqueza ou resistência: um elemento (ícone do elemento) ou um tipo de golpe. */
@@ -157,6 +178,7 @@ export function monstrosDaEstrela(estrela: number): MonstroTela[] {
     tracosFracos: tracosFracos(d),
     tracosResistentes: tracosResistentes(d),
     drops: dropsTela(d.drops),
+    dropsDeMundo: dropsDeMundoTela(d.drops, d.estrela),
   }));
 }
 

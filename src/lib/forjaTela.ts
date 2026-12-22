@@ -27,6 +27,7 @@ import { EFEITOS_STATUS } from '@/rules/statusEffects';
 import { RaridadeMaterial } from '@/rules/raridades';
 import { COR_RARIDADE, COR_RARIDADE_MUNDO, NOME_ELEMENTO } from '@/lib/cacadaTela';
 import type { RaridadeMundo } from '@/rules/materiaisArmas';
+import { estrelasDaRaridadeDeMundo } from '@/game/cacada';
 import { ArmaPersonagem, bilheteDaCustomizacao, custoDaReceita, diversosDaRaridade, nomeDoItem, pagarCusto, pontosDeCustomizacao } from '@/game/forja';
 
 /** Lógica da tela da Forja (árvore de armas por monstro, lista de forja e detalhe da arma), sem React. */
@@ -196,9 +197,18 @@ export interface LinhaReceitaTela {
   ok: boolean;
 }
 
+/** De onde vem um material de mundo, curto, para a linha da receita ("Caçada 10★ e 11★"). Vazio para os outros. */
+export function origemDoMaterialDeMundo(id: string): string {
+  const raridade = MATERIAIS_MUNDO_MAP[id]?.raridade ?? (id.startsWith('diverso-') ? (id.slice('diverso-'.length) as RaridadeMundo) : undefined);
+  const estrelas = raridade ? estrelasDaRaridadeDeMundo(raridade) : [];
+  if (!estrelas.length) return '';
+  const [a, b] = [estrelas[0], estrelas[estrelas.length - 1]];
+  return a === b ? `Caçada ${a}★` : b === a + 1 ? `Caçada ${a}★ e ${b}★` : `Caçada ${a}★ a ${b}★`;
+}
+
 export const COR_ITEM = (id: string): string => {
-  const rar: RaridadeMaterial | undefined = MATERIAIS_MAP[id]?.raridade ?? MATERIAIS_MUNDO_MAP[id]?.raridade;
-  return rar ? COR_RARIDADE[rar] : COR_RARIDADE.comum;
+  const rar = MATERIAIS_MAP[id]?.raridade ?? MATERIAIS_MUNDO_MAP[id]?.raridade;
+  return COR_RARIDADE_MUNDO[rar ?? 'comum'];
 };
 
 const ROTULO_MODIFICADOR: Readonly<Record<AlvoModificadorArma, string>> = {

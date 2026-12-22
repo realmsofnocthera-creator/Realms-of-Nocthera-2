@@ -57,6 +57,11 @@ describe('LivroDaCacada', () => {
     expect(h).not.toContain('Resist.');
     expect(h).toContain('Drops');
   });
+  it('a página de um 10★ mostra os materiais de mundo Míticos, mesmo sem Bestiário', () => {
+    const h = html(personagem(40, [1, 2, 3, 4, 5, 6, 7, 8, 9]), { ranque: 'alto', estrela: 10, monstroId: primeiroMonstro(10) });
+    expect(h).toContain('Do mundo');
+    for (const nome of ['Osso do Primeiro Colosso', 'Seiva de Yggdrasil', 'Minério de Adamante']) expect(h).toContain(`aria-label="${nome}: ver informações"`);
+  });
   it('as caixas de abas, fitas e virada cabem no livro', () => {
     const caixas = [L.abas.baixo.caixa, L.abas.alto.caixa, ...L.fitas.map((f) => f.caixa), L.virada.caixa, L.paginas.esquerda, L.paginas.direita];
     for (const c of caixas) {

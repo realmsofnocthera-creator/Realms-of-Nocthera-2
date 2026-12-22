@@ -5,7 +5,7 @@ import { Crown } from 'lucide-react';
 import { iconeDeElemento } from '@/assets/elementos';
 import { ICONE_DA_CATEGORIA, ICONE_DANO_FISICO, ICONE_DANO_MAGICO } from '@/assets/forjaItens';
 import { ICONE_MONSTRO, SPRITE_MONSTRO } from '@/lib/cacadaArte';
-import type { MonstroTela, TracoTela } from '@/lib/cacadaTela';
+import type { DropDeMundoTela, DropTela, MonstroTela, TracoTela } from '@/lib/cacadaTela';
 import { fichaDesbloqueada } from '@/rules/bestiario';
 import { MODIFICADOR_FRAQUEZA, MODIFICADOR_RESISTENCIA_FORTE } from '@/rules/elements';
 import { textoDaFicha } from '@/rules/textosDaFicha';
@@ -104,6 +104,22 @@ function GrupoDeIcones({ titulo, vazio, children }: { titulo: string; vazio: boo
   );
 }
 
+/** Um drop já revelado: a moldura da raridade e, tocado, o nome e a chance. */
+function IconeDoDrop({ d, tamanho, aoInfo }: { d: DropTela | DropDeMundoTela; tamanho: string; aoInfo: (i: InfoDoIcone) => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={textoDaFicha(T.iconeAria, { nome: d.nome })}
+      onClick={() => aoInfo({ titulo: textoDaFicha(T.infoDropTitulo, { nome: d.nome }), texto: textoDaFicha(T.infoDrop, { raridade: d.raridadeNome, chance: d.chance }) })}
+      className="relative shrink-0 flex cursor-pointer active:translate-y-px before:absolute before:-inset-[0.4cqw] before:content-[''] focus-visible:outline focus-visible:outline-[0.6cqw] focus-visible:outline-[#6FE3EE]"
+    >
+      <SlotDeArma raridade={d.raridade} tamanho={tamanho}>
+        <IconeDoMaterial id={d.id} nome={d.nome} cor={d.cor} className="w-full h-full" tamanhoDaInicial="2.4cqw" />
+      </SlotDeArma>
+    </button>
+  );
+}
+
 /** A largura útil (cqw) da página e de cada coluna ao lado do retrato. */
 const LARGURA_DA_PAGINA = 25;
 const LARGURA_AO_LADO_DO_RETRATO = 14.2;
@@ -159,7 +175,7 @@ export function DetalhesDoMonstro({ monstro, nivelBestiario, aoInfo, rodape, com
         ) : (
           <div className="flex justify-center shrink-0">
             <span className="relative">
-              <Retrato monstro={monstro} tamanho="17cqw" largura="24cqw" tipo="retrato" />
+              <Retrato monstro={monstro} tamanho="9.8cqw" largura="20cqw" tipo="retrato" />
               {monstro.chave && <Crown aria-label={T.monstroChave} className="absolute -top-[1.2cqw] -left-[1.2cqw]" style={{ width: '3.4cqw', height: '3.4cqw', color: '#B8832E', filter: 'drop-shadow(0 0 0.2cqw #2A0F0A)' }} />}
             </span>
           </div>
@@ -167,22 +183,18 @@ export function DetalhesDoMonstro({ monstro, nivelBestiario, aoInfo, rodape, com
         <GrupoDeIcones titulo={T.drops} vazio={!monstro.drops.length}>
           {monstro.drops.map((d, i) =>
             i < aberto.drops ? (
-              <button
-                key={d.id}
-                type="button"
-                aria-label={textoDaFicha(T.iconeAria, { nome: d.nome })}
-                onClick={() => aoInfo({ titulo: textoDaFicha(T.infoDropTitulo, { nome: d.nome }), texto: textoDaFicha(T.infoDrop, { raridade: d.raridadeNome, chance: d.chance }) })}
-                className="relative shrink-0 cursor-pointer active:translate-y-px before:absolute before:-inset-[0.4cqw] before:content-[''] focus-visible:outline focus-visible:outline-[0.6cqw] focus-visible:outline-[#6FE3EE]"
-              >
-                <SlotDeArma raridade={d.raridade} tamanho={tamDrops}>
-                  <IconeDoMaterial id={d.id} nome={d.nome} cor={d.cor} className="w-full h-full" tamanhoDaInicial="2.4cqw" />
-                </SlotDeArma>
-              </button>
+              <IconeDoDrop key={d.id} d={d} tamanho={tamDrops} aoInfo={aoInfo} />
             ) : (
               <IconeBloqueado key={d.id} nivel={i < metade ? 1 : 2} tamanho={tamDrops} aoTocar={aoInfo} moldura />
             )
           )}
         </GrupoDeIcones>
+        {/* na Caçada, sempre à vista: sem isto o jogador não sabe de onde vêm os ossos, minérios e plantas das receitas. No Bestiário, só com os drops revelados */}
+        {monstro.dropsDeMundo.length > 0 && (!comTracos || aberto.drops >= monstro.drops.length) && (
+          <GrupoDeIcones titulo={T.dropsDeMundo} vazio={false}>
+            {monstro.dropsDeMundo.map((d) => <IconeDoDrop key={d.id} d={d} tamanho={tamanhoDoIcone(monstro.dropsDeMundo.length, LARGURA_DA_PAGINA)} aoInfo={aoInfo} />)}
+          </GrupoDeIcones>
+        )}
       </div>
       {rodape && <div className="shrink-0 flex justify-center">{rodape}</div>}
     </div>

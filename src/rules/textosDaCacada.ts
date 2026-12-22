@@ -31,6 +31,7 @@ export const TEXTOS_DA_CACADA = {
   fraquezas: 'Fraquezas',
   resistencias: 'Resist.',
   drops: 'Drops',
+  dropsDeMundo: 'Do mundo',
   nenhuma: '—',
   fechar: 'Fechar',
   /** O que cada ícone conta quando é tocado. */

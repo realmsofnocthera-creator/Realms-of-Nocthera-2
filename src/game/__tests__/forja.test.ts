@@ -15,7 +15,7 @@ import {
   planejarFabricacao,
   planejarReforja,
 } from '@/game/forja';
-import { CHANCE_DIVERSO_PERCENTUAL, CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL, sortearDropsExtras, sortearMateriaisDeMundo } from '@/game/cacada';
+import { CHANCE_DIVERSO_PERCENTUAL, CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL, estrelasDaRaridadeDeMundo, materiaisDeMundoDoMonstro, sortearDropsExtras, sortearMateriaisDeMundo } from '@/game/cacada';
 import { ARMAS_BASE, ARMAS_BASE_MAP } from '@/rules/armasCatalogo';
 import { RARIDADES_ARMA_MAP } from '@/rules/armas';
 import { DADOS_CACADA_MAP } from '@/rules/cacada';
@@ -176,6 +176,13 @@ describe('Materiais de mundo na Caçada (14/12/2026)', () => {
     expect(doze.some((m) => m.raridade === 'divino' && m.tipo === 'osso')).toBe(true);
     expect(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL.divino).toBe(1);
     expect(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL.mitico).toBe(5);
+    // o que a página do monstro promete é o que o sorteio dá
+    const promete = materiaisDeMundoDoMonstro(gravoskar.drops, 10);
+    expect(promete).toContainEqual({ id: 'mundo-osso-do-primeiro-colosso', chance: 1 });
+    expect(promete).toContainEqual({ id: 'mundo-seiva-de-yggdrasil', chance: 1 });
+    expect(promete).toContainEqual({ id: 'mundo-minerio-de-adamante', chance: 1 });
+    expect(estrelasDaRaridadeDeMundo('mitico')).toEqual([10, 11]);
+    expect(estrelasDaRaridadeDeMundo('divino')).toEqual([12]);
     // de 1 a 3 unidades por drop
     const qtd = (n: number) => sortearMateriaisDeMundo(rato.drops, 1, (i) => ((i - 140) % 3 === 2 ? n : (i - 140) % 3 === 0 ? 0 : 0))[0].quantidade;
     expect([qtd(0), qtd(33), qtd(34), qtd(66), qtd(67), qtd(99.9)]).toEqual([1, 1, 2, 2, 3, 3]);
