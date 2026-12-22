@@ -142,7 +142,8 @@ export const CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL: Readonly<Record<RaridadeMundo,
   muitoRaro: 3,
   epico: 2,
   lendario: 1.5,
-  mitico: 1,
+  // 1% → 5% em 22/12/2026: com 0,2% por material, uma arma 10★ pedia cerca de 1.100 vitórias. Proposta, a confirmar.
+  mitico: 5,
   divino: 1,
 };
 /** Os sorteios dos materiais de mundo têm índices só deles (não mexem nos outros drops). */

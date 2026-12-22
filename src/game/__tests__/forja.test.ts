@@ -175,6 +175,7 @@ describe('Materiais de mundo na Caçada (14/12/2026)', () => {
     const doze = sortearMateriaisDeMundo(DADOS_CACADA_MAP['ozrakhael'].drops, 12, () => 0).map((d) => MATERIAIS_MUNDO_MAP[d.materialId]);
     expect(doze.some((m) => m.raridade === 'divino' && m.tipo === 'osso')).toBe(true);
     expect(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL.divino).toBe(1);
+    expect(CHANCE_MATERIAL_DE_MUNDO_PERCENTUAL.mitico).toBe(5);
     // de 1 a 3 unidades por drop
     const qtd = (n: number) => sortearMateriaisDeMundo(rato.drops, 1, (i) => ((i - 140) % 3 === 2 ? n : (i - 140) % 3 === 0 ? 0 : 0))[0].quantidade;
     expect([qtd(0), qtd(33), qtd(34), qtd(66), qtd(67), qtd(99.9)]).toEqual([1, 1, 2, 2, 3, 3]);
